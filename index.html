@@ -7,11 +7,19 @@
 <script src="https://cdn.jsdelivr.net/npm/3dmol@3.0.0/build/3Dmol-min.js"></script>
 <title>Alchemiespel – boom van complexiteit (prototype)</title>
 <style>
-  :root{--bg:#F7F9FB;--card:#FFFFFF;--ink:#111111;--kop:#003A5C;--rand:#4B5563;--accent:#0072B2;--oranje:#D55E00;}
+  :root{--bg:#F7F9FB;--card:#FFFFFF;--ink:#111111;--kop:#003A5C;--rand:#4B5563;--accent:#0072B2;--oranje:#D55E00;--fase-accent:#0072B2;--fase-bg:#E3F0F8;--fase-ink:#003A5C;--fase-label-bg:#0072B2;--fase-label-ink:#FFFFFF;--header-bg:#E3F0F8;--meng-bg:#F4FAFD;--meng-rand:#0072B2;--niveau-accent:#0072B2;}
+  body.fase-1{--fase-accent:#0072B2;--fase-bg:#E3F0F8;--fase-ink:#003A5C;--fase-label-bg:#0072B2;--fase-label-ink:#FFFFFF;--header-bg:#E3F0F8;--meng-bg:#F4FAFD;--meng-rand:#0072B2;}
+  body.fase-2{--fase-accent:#1B7A3A;--fase-bg:#E7F5EA;--fase-ink:#145A1A;--fase-label-bg:#1B7A3A;--fase-label-ink:#FFFFFF;--header-bg:#E7F5EA;--meng-bg:#F4FBF5;--meng-rand:#1B7A3A;}
+  body.fase-3{--fase-accent:#C65A00;--fase-bg:#FBEFE4;--fase-ink:#6B3A00;--fase-label-bg:#C65A00;--fase-label-ink:#FFFFFF;--header-bg:#FBEFE4;--meng-bg:#FFF8F2;--meng-rand:#C65A00;}
+  body.niv-1{--niveau-accent:#0072B2}
+  body.niv-2{--niveau-accent:#4B6BB5}
+  body.niv-3{--niveau-accent:#6A4FA3}
+  body.niv-4{--niveau-accent:#8A3E7A}
+  body.niv-5,body.niv-6,body.niv-7,body.niv-8{--niveau-accent:#A14A4A}
   *{box-sizing:border-box}
   html,body{height:100%}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Atkinson Hyperlegible",sans-serif;font-size:16px;line-height:1.35;display:flex;flex-direction:column;overflow:hidden}
-  header{flex-shrink:0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 12px;background:#E1EDF6;border-bottom:2px solid var(--kop);z-index:40;overflow:visible}
+  header{flex-shrink:0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 12px;background:var(--header-bg);border-bottom:2px solid var(--meng-rand);z-index:40;overflow:visible;transition:background-color .45s ease,border-color .45s ease}
   h1{font-size:clamp(16px,2vw,20px);margin:0;color:var(--kop);flex:1 1 180px;min-width:0;line-height:1.25;overflow-wrap:break-word}
   .menu-wrap{position:relative;flex:0 0 auto;margin-left:auto}
   #knop-menu{font-weight:bold;min-width:5.5em}
@@ -66,40 +74,81 @@
   main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
   .paneel{background:var(--card);border:1.3px solid var(--rand);border-radius:10px;padding:12px}
   h2{font-size:18px;margin:0 0 8px;color:var(--kop)}
-  .meng-blok{padding:14px 14px 12px;background:#F7FBFF;border:2px solid var(--kop);border-radius:12px}
+  .meng-blok{padding:14px 14px 12px;background:var(--meng-bg);border:2px solid var(--meng-rand);border-radius:12px;position:relative;transition:background-color .45s ease,border-color .45s ease}
   .meng-blok h2{margin-bottom:4px}
-  .mengbak{display:flex;align-items:flex-end;justify-content:center;gap:12px;flex-wrap:wrap;padding:12px 0 8px}
+  .mengbak{display:flex;align-items:flex-end;justify-content:center;gap:8px;flex-wrap:nowrap;padding:8px 0 4px}
   .slot-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
   .slot-label{font-size:13px;font-weight:bold;color:var(--kop);letter-spacing:.04em;text-transform:uppercase}
-  .slot{width:190px;min-height:122px;border:3px dashed var(--rand);border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;background:#fff;cursor:pointer}
+  .slot{width:110px;min-height:96px;border:3px dashed var(--rand);border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;background:#fff;cursor:pointer}
   .slot .slot-leeg{color:#4B5563;font-size:15px;line-height:1.3}
   .slot.over{border-color:var(--accent);background:#D6EAF8;box-shadow:0 0 0 3px rgba(0,114,178,.3)}
   .slot.vol{border-style:solid;border-color:var(--accent);background:#E6F1F9}
+  .slot .struct,.slot .struct-grote{display:none !important}
   .slot .item{min-width:88px;padding:8px 10px}
   .item .f{display:flex;justify-content:center;align-items:center}
   .nuclide{display:inline-flex;align-items:center;line-height:1;gap:0}
   .nucl-getallen{display:inline-flex;flex-direction:column;align-items:flex-end;justify-content:center;margin-right:0.1em;font-size:0.62em;line-height:1.05;font-weight:700}
   .nucl-a,.nucl-z{display:block;font-variant-numeric:tabular-nums}
   .nucl-sym{font-weight:bold;line-height:1}
-  .fase-badge{font-size:13px;font-weight:700;color:var(--kop);background:#E1EDF6;border:1.5px solid var(--kop);border-radius:999px;padding:3px 8px;white-space:nowrap}
-  #fase-toast{position:fixed;left:50%;top:var(--header-h,64px);transform:translate(-50%,8px);z-index:80;max-width:min(360px,calc(100vw - 24px));background:#E3F4E1;border:2.5px solid #2E7D32;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.22);padding:10px 14px;text-align:center}
+  .fase-badge,#meng-dock h2.fase-label{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:800;color:var(--fase-label-ink);background:var(--fase-label-bg);border:none;border-radius:999px;padding:5px 12px 5px 10px;white-space:nowrap;line-height:1.15;box-shadow:0 1px 2px rgba(0,0,0,.18);transition:background-color .45s ease,color .45s ease,box-shadow .45s ease}
+  .fase-badge .fase-icoon,#meng-dock h2 .fase-icoon{font-size:1.05em;line-height:1}
+  .niveau-badge{transition:box-shadow .45s ease,border-color .45s ease,background-color .45s ease;box-shadow:inset 0 -3px 0 var(--niveau-accent)}
+  .voortgang-vul{transition:width .3s ease,background-color .45s ease;background:var(--niveau-accent)}
+  .slot.slot-wacht{border-color:var(--fase-accent);border-style:solid;animation:slot-wacht-puls 1.4s ease-in-out infinite}
+  .slot.slot-wacht .slot-wacht-tekst{color:var(--fase-ink);font-weight:700;font-size:12px}
+  @keyframes slot-wacht-puls{
+    0%,100%{box-shadow:0 0 0 0 color-mix(in srgb, var(--fase-accent) 35%, transparent)}
+    50%{box-shadow:0 0 0 6px color-mix(in srgb, var(--fase-accent) 28%, transparent)}
+  }
+  .meng-blok.knal{animation:knal-flikker .55s ease, knal-schud .45s ease}
+  @keyframes knal-flikker{
+    0%,100%{background:var(--meng-bg)}
+    25%{background:#FFF3B0}
+    55%{background:#FFE08A}
+  }
+  @keyframes knal-schud{
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-6px) rotate(-1deg)}
+    40%{transform:translateX(6px) rotate(1deg)}
+    60%{transform:translateX(-4px)}
+    80%{transform:translateX(4px)}
+  }
+  .knal-burst{position:absolute;inset:0;pointer-events:none;z-index:8;overflow:visible}
+  .knal-burst span{position:absolute;font-size:42px;animation:knal-pop .7s ease forwards;text-shadow:0 2px 6px rgba(0,0,0,.2)}
+  .knal-burst span:nth-child(1){left:18%;top:8%}
+  .knal-burst span:nth-child(2){left:48%;top:0;font-size:52px}
+  .knal-burst span:nth-child(3){right:16%;top:10%}
+  @keyframes knal-pop{
+    0%{transform:scale(.2);opacity:0}
+    35%{transform:scale(1.15);opacity:1}
+    100%{transform:scale(.8) translateY(-12px);opacity:0}
+  }
+  #fase-toast{position:fixed;left:50%;top:var(--header-h,64px);transform:translate(-50%,8px);z-index:80;max-width:min(360px,calc(100vw - 24px));background:var(--fase-bg);border:2.5px solid var(--fase-accent);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.22);padding:10px 14px;text-align:center;transition:background-color .45s ease,border-color .45s ease}
   #fase-toast[hidden]{display:none !important}
-  #fase-toast strong{display:block;font-size:16px;color:#145A1A;margin:0 0 4px}
-  #fase-toast p{margin:0;font-size:14px;color:#1A3A1C}
-  body.smal #meng-dock h2{
-    display:block !important;
-    font-size:11px !important;
-    font-weight:700;
-    margin:0 !important;
-    padding:0 0 2px;
-    line-height:1.2;
-    color:var(--kop);
+  #fase-toast strong{display:block;font-size:16px;color:var(--fase-ink);margin:0 0 4px}
+  #fase-toast p{margin:0;font-size:14px;color:var(--ink)}
+  body.smal #meng-dock h2,body.smal #meng-dock h2.fase-label{
+    display:inline-flex !important;
+    align-items:center;
+    gap:5px;
+    font-size:14px !important;
+    font-weight:800;
+    margin:0 0 2px !important;
+    padding:4px 10px 4px 8px !important;
+    line-height:1.15;
+    color:var(--fase-label-ink) !important;
+    background:var(--fase-label-bg);
+    border:none;
+    border-radius:999px;
+    width:max-content;
+    max-width:100%;
     grid-area:fase;
+    box-shadow:0 1px 2px rgba(0,0,0,.16);
   }
   body.smal #fase-kop{display:none}
   .slot .item .f{font-size:20px}
   .slot .item .n{font-size:13px}
-  .plus{font-size:40px;font-weight:bold;color:var(--kop);padding-bottom:36px;line-height:1}
+  .plus{font-size:28px;font-weight:bold;color:var(--kop);padding-bottom:20px;line-height:1}
   .meng-acties{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:2px 0 8px}
   .meng-acties .hint{font-size:14px;color:var(--ink)}
   #leegknop{font-weight:bold}
@@ -218,8 +267,8 @@
   #meng-scheid::before{content:"";position:absolute;inset:-4px  -6px; }
   #meng-dock .meng-blok{margin:0;padding:10px;border-radius:10px}
   #meng-dock .meng-blok h2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;font-size:clamp(16px,6.2cqi,20px)}
-  #meng-dock .mengbak{padding:6px 0 4px;gap:clamp(4px,2cqi,10px)}
-  #meng-dock .slot{width:clamp(72px,37cqi,150px);min-height:clamp(56px,26cqi,100px);padding:4px;border-width:2.5px;border-radius:10px}
+  #meng-dock .mengbak{padding:6px 0 4px;gap:clamp(4px,1.6cqi,8px);flex-wrap:nowrap}
+  #meng-dock .slot{width:clamp(64px,26cqi,110px);min-height:clamp(56px,24cqi,92px);padding:4px;border-width:2.5px;border-radius:10px}
   #meng-dock .slot .slot-leeg{font-size:clamp(11px,4.2cqi,14px)}
   #meng-dock .slot .item{min-width:0;padding:4px 6px}
   #meng-dock .slot .item .f{font-size:clamp(13px,5.2cqi,18px)}
@@ -343,16 +392,17 @@
     #meng-scheid, body.smal #meng-scheid{display:none !important}
     #stoffen-kolom{flex:1;min-width:0;min-height:0}
     #stoffen{padding-bottom:8px}
-    #meng-dock h2,#meng-dock h2.fase-label{display:block !important;font-size:11px !important;font-weight:700;margin:0 !important;padding:0 0 2px;line-height:1.2;color:var(--kop);grid-area:fase}
+    #meng-dock h2,#meng-dock h2.fase-label{display:inline-flex !important;align-items:center;gap:5px;font-size:14px !important;font-weight:800;margin:0 0 2px !important;padding:4px 10px 4px 8px !important;line-height:1.15;color:var(--fase-label-ink) !important;background:var(--fase-label-bg);border:none;border-radius:999px;width:max-content;max-width:100%;grid-area:fase;box-shadow:0 1px 2px rgba(0,0,0,.16)}
     #meng-dock .meng-blok{display:grid;grid-template-columns:1fr auto;grid-template-areas:"fase fase" "slots reset" "result result";gap:2px 6px;align-items:center;margin:0;padding:4px 6px;border-radius:8px}
-    #meng-dock .mengbak{grid-area:slots;padding:0;gap:4px;justify-content:flex-start;flex-wrap:nowrap}
-    #meng-dock .slot{width:58px;min-height:52px;height:54px;padding:1px;border-width:2px;border-radius:8px}
+    #meng-dock .mengbak{grid-area:slots;padding:0;gap:3px;justify-content:flex-start;flex-wrap:nowrap}
+    #meng-dock .slot{width:50px;min-height:50px;height:50px;padding:1px;border-width:2px;border-radius:8px}
     #meng-dock .slot .slot-leeg{font-size:9px;line-height:1.15}
     #meng-dock .slot .item{padding:1px 2px}
     #meng-dock .slot .item .f{font-size:13px}
     #meng-dock .slot .item .n{font-size:9px}
     #meng-dock .slot-label{display:none}
-    #meng-dock .plus{font-size:16px;padding-bottom:0}
+    #meng-dock .plus{font-size:14px;padding-bottom:0}
+    #meng-dock .slot.slot-wacht .slot-wacht-tekst{font-size:9px;line-height:1.15}
     #meng-dock .meng-acties{grid-area:reset;margin:0}
     #leegknop{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center}
     #leegknop .leeg-tekst{display:none}
@@ -389,7 +439,7 @@
   }
 </style>
 </head>
-<body>
+<body class="fase-1 niv-1">
 <header>
   <h1 class="titel-lang" data-i18n="ui.titel">Alchemiespel: van deeltje tot molecuul</h1>
   <div class="stat" id="statbalk">
@@ -580,6 +630,11 @@
           <div class="slot-wrap">
             <div class="slot-label" data-i18n="ui.stof2">Stof 2</div>
             <div class="slot" id="slotB" data-slot="1"><span class="slot-leeg" data-i18n="ui.slot_leeg">Sleep of klik hier</span></div>
+          </div>
+          <div class="plus" aria-hidden="true">+</div>
+          <div class="slot-wrap">
+            <div class="slot-label" data-i18n="ui.stof3">Stof 3</div>
+            <div class="slot" id="slotC" data-slot="2"><span class="slot-leeg" data-i18n="ui.slot_leeg">Sleep of klik hier</span></div>
           </div>
         </div>
         <div class="meng-acties">
@@ -779,7 +834,6 @@ I("NH2","NH2","groep",{smiles:"[NH2]"});
 I("H2","H2","anorganisch",{dag:1,smiles:"[H][H]"});
 I("O2","O2","anorganisch",{dag:1,smiles:"O=O"});
 I("H2O2","H2O2","anorganisch",{dag:1,smiles:"OO"});
-I("H2vonk","H2⚡","anorganisch",{pts:3});
 I("O3","O3","anorganisch",{dag:1,smiles:"O=[O+][O-]"});
 I("N2","N2","anorganisch",{dag:1,smiles:"N#N"});
 I("Cl2","Cl2","anorganisch",{smiles:"ClCl"});
@@ -902,12 +956,30 @@ I("paracetamol","C8H9NO2","medicijn",{dag:1,cid:1983,smiles:"CC(=O)Nc1ccc(O)cc1"
 // ---------- Recepten ----------
 // R(a, b, [uitkomsten], uitleg, vereenvoudigd?)
 const RECIPES = {};
-const key = (a,b) => [a,b].sort().join("|");
-function R(a,b,uit,ster,uitlegSleutel,uitlegVars){
-  const k = key(a,b);
+const key = (...ids) => ids.filter(Boolean).slice().sort().join("|");
+function receptIngangen(r){ return (r && (r.ins||[r.a,r.b,r.c].filter(Boolean))) || []; }
+function R(){
+  const args=[...arguments];
+  const uitIdx=args.findIndex(a=>Array.isArray(a));
+  if (uitIdx<2) throw new Error("Recept zonder uitkomst");
+  const ins=args.slice(0,uitIdx);
+  const uit=args[uitIdx];
+  let ster=false, knal=false, uitlegSleutel, uitlegVars;
+  for (const x of args.slice(uitIdx+1)){
+    if (typeof x==="boolean") ster=x;
+    else if (typeof x==="string") uitlegSleutel=x;
+    else if (x && typeof x==="object"){
+      if ("knal" in x) knal=!!x.knal;
+      if ("ster" in x) ster=!!x.ster;
+      if (x.uitlegSleutel) uitlegSleutel=x.uitlegSleutel;
+      if (x.uitlegVars) uitlegVars=x.uitlegVars;
+      if (!("knal" in x) && !("ster" in x) && !x.uitlegSleutel && !x.uitlegVars) uitlegVars=x;
+    }
+  }
+  const k=key(...ins);
   if (RECIPES[k]) throw new Error("Dubbel recept: "+k);
-  for (const x of [a,b,...uit]) if (!ITEMS[x]) throw new Error("Onbekend item: "+x+" in "+k);
-  RECIPES[k] = {a,b,uit,ster:!!ster,uitlegSleutel,uitlegVars};
+  for (const x of [...ins,...uit]) if (!ITEMS[x]) throw new Error("Onbekend item: "+x+" in "+k);
+  RECIPES[k] = {ins,a:ins[0],b:ins[1],c:ins[2]||null,uit,ster:!!ster,knal:!!knal,uitlegSleutel,uitlegVars};
 }
 function receptUitleg(r){
   if (r.uitlegSleutel){
@@ -915,7 +987,7 @@ function receptUitleg(r){
     if (vars.naam_id) vars.naam=itemNaam(vars.naam_id);
     return t(r.uitlegSleutel, vars);
   }
-  return t("recept."+key(r.a,r.b)+".uitleg");
+  return t("recept."+key(...receptIngangen(r))+".uitleg");
 }
 
 // Kernen en atomen
@@ -953,14 +1025,13 @@ R("N","H",["NH"]);
 R("NH","H",["NH2"]);
 R("NH2","H",["NH3"]);
 R("H2","O",["H2O"]);
-R("H2","O2",["H2O2"],true);
-R("H2","energie",["H2vonk"]);
-R("H2vonk","O2",["H2O"],true);
+R("H2","O2","energie",["H2O"],true,{knal:true});
+R("H2","O2","katalysator",["H2O2"],true);
 R("H2O2","energie",["H2O","O2"],true);
 R("H2O","energie",["H2","O2"],true);
 R("C","O",["CO"]);
 R("CO","O",["CO2"]);
-R("C","O2",["CO2"]);
+R("C","O2","energie",["CO2"]);
 R("CO2","H2O",["H2CO3"],true);
 R("N2","H2",["NH3"],true);
 R("H2","Cl2",["HCl"],true);
@@ -995,8 +1066,8 @@ R("C3H8","energie",["C3H6","H2"]);
 R("C2H4","H2",["C2H6"]);
 R("C2H2","H2",["C2H4"]);
 R("C2H4","C2H4",["PE"],true);
-R("CH4","O2",["CO2","H2O"],true);
-R("C8H18","O2",["CO2","H2O"],true);
+R("CH4","O2","energie",["CO2","H2O"],true);
+R("C8H18","O2","energie",["CO2","H2O"],true);
 
 // Alcoholen: OH-groep erbij
 R("CH4","OH",["CH3OH","H"],true);
@@ -1260,7 +1331,7 @@ function zoekProfiel(sleutel){
   return alsNaam.length===1?alsNaam[0]:null;
 }
 
-const slots=[null,null];
+const slots=[null,null,null];
 const $=id=>document.getElementById(id);
 
 // ---------- Structuurformules (streepjes) en ionen ----------
@@ -1300,7 +1371,6 @@ STBauw("N2",[["N",0,0],["N",1,0]],[[0,1,3]]);
 STBauw("Cl2",[["Cl",0,0],["Cl",1.2,0]],[[0,1,1]]);
 STBauw("H2O",[["O",0,0]],[],{0:Hs(52,128)});
 STBauw("H2O2",[["O",0,0],["O",1,0.15]],[[0,1,1]],{0:[[130,"H"]],1:[[50,"H"]]});
-STBauw("H2vonk",[["H",0,0],["H",1,0]],[[0,1,1]]);
 STBauw("O3",[["O",0,0],["O",0.95,0.2],["O",1.9,0]],[[0,1,1],[1,2,2]]);
 STBauw("OH",[["O",0,0]],[],{0:[[128,"H"],[52,"*"]]});
 STBauw("CH2",[["C",0,0]],[],{0:[[180,"H"],[0,"H"],[90,"*"],[270,"*"]]});
@@ -1417,7 +1487,7 @@ STion("PbCl2",["Pb²⁺","Cl⁻","Cl⁻"]);
 STion("NaAc",["Na⁺","CH₃COO⁻"]);
 STion("FeS",["Fe²⁺","S²⁻"]);
 
-const TEKEN_MET_DE_HAND=new Set(["H2","O2","N2","Cl2","H2O","CO2","NH3","CH4","CO","HCl","OH","CH2","CH3","H2vonk"]);
+const TEKEN_MET_DE_HAND=new Set(["H2","O2","N2","Cl2","H2O","CO2","NH3","CH4","CO","HCl","OH","CH2","CH3"]);
 function moldrawUrl(smiles){
   return "https://www.moldraw.com/?smiles="+encodeURIComponent(smiles);
 }
@@ -1819,31 +1889,58 @@ function tekenLijst(){
   tekenPT();
 }
 
-function tekenSlots(){
-  [$("slotA"),$("slotB")].forEach((el,i)=>{
-    el.innerHTML="";
-    if (slots[i]){ const e=itemEl(slots[i],{slot:true}); e.addEventListener("click",()=>{slots[i]=null; tekenSlots();}); el.appendChild(e); el.classList.add("vol"); }
-    else { el.innerHTML='<span class="slot-leeg">'+t("ui.slot_leeg")+'</span>'; el.classList.remove("vol"); }
+function slotInhoud(){ return slots.filter(Boolean); }
+function zoekRecept(ids){ return RECIPES[key(...ids)]; }
+function heeftRuimteVoorDerde(ids){
+  if (ids.length!==2) return false;
+  return Object.values(RECIPES).some(r=>{
+    const ins=receptIngangen(r);
+    return ins.length===3 && ids.every(id=>ins.includes(id));
   });
+}
+function verversWachtHint(){
+  document.querySelectorAll(".slot").forEach(el=>el.classList.remove("slot-wacht"));
+  const ids=slotInhoud();
+  const leeg=slots.findIndex(s=>!s);
+  if (ids.length===2 && leeg>=0 && !zoekRecept(ids) && heeftRuimteVoorDerde(ids)){
+    const el=[$("slotA"),$("slotB"),$("slotC")][leeg];
+    if(el){
+      el.classList.add("slot-wacht");
+      el.innerHTML='<span class="slot-leeg slot-wacht-tekst">'+t("ui.nog_iets_bij")+'</span>';
+    }
+  }
+}
+function tekenSlots(){
+  [$("slotA"),$("slotB"),$("slotC")].forEach((el,i)=>{
+    if(!el) return;
+    el.innerHTML="";
+    el.classList.remove("vol","slot-wacht");
+    if (slots[i]){ const e=itemEl(slots[i],{slot:true}); e.addEventListener("click",()=>{slots[i]=null; tekenSlots();}); el.appendChild(e); el.classList.add("vol"); }
+    else { el.innerHTML='<span class="slot-leeg">'+t("ui.slot_leeg")+'</span>'; }
+  });
+  verversWachtHint();
 }
 
 function kies(id, slotNr){
-  if (slotNr===undefined) slotNr = slots[0]===null ? 0 : (slots[1]===null ? 1 : 0);
-  if (slotNr===0 && slots[0]!==null && slots[1]!==null){ slots[1]=null; }
+  if (slotNr===undefined){
+    slotNr = slots.findIndex(s=>s===null);
+    if (slotNr<0) return;
+  }
   slots[slotNr]=id;
   tekenSlots();
-  if (slots[0] && slots[1]) setTimeout(reageer, 250);
+  if (slotInhoud().length>=2) setTimeout(reageer, 250);
 }
 
 function chipEl(id){
   return itemEl(id,{chip:true});
 }
-function vulReactie(u,a,b,producten,opt){
+function vulReactie(u,ingang,producten,opt){
   u.innerHTML="";
   const rij=document.createElement("div"); rij.className="reactie";
-  rij.appendChild(chipEl(a));
-  const plus=document.createElement("span"); plus.className="reactie-plus"; plus.textContent="+"; rij.appendChild(plus);
-  rij.appendChild(chipEl(b));
+  (ingang||[]).forEach((id,i)=>{
+    if (i){ const s=document.createElement("span"); s.className="reactie-plus"; s.textContent="+"; rij.appendChild(s); }
+    rij.appendChild(chipEl(id));
+  });
   const pijl=document.createElement("span"); pijl.className="reactie-pijl"; pijl.textContent="→"; rij.appendChild(pijl);
   if (producten && producten.length){
     producten.forEach((id,i)=>{
@@ -1853,22 +1950,41 @@ function vulReactie(u,a,b,producten,opt){
   } else {
     const g=document.createElement("span"); g.className="geen"; g.textContent=t("ui.geen_reactie"); rij.appendChild(g);
   }
-  if (opt.badge){ const bdg=document.createElement("span"); bdg.className=opt.badgeClass; bdg.textContent=opt.badge; rij.appendChild(bdg); }
+  if (opt && opt.badge){ const bdg=document.createElement("span"); bdg.className=opt.badgeClass; bdg.textContent=opt.badge; rij.appendChild(bdg); }
   u.appendChild(rij);
-  const uitleg=document.createElement("div"); uitleg.className="uitleg"; uitleg.innerHTML=opt.uitleg; u.appendChild(uitleg);
+  const uitleg=document.createElement("div"); uitleg.className="uitleg"; uitleg.innerHTML=(opt&&opt.uitleg)||""; u.appendChild(uitleg);
+}
+function speelKnal(){
+  const host=$("mengblok"); if(!host) return;
+  host.classList.add("knal");
+  host.querySelectorAll(".knal-burst").forEach(el=>el.remove());
+  const burst=document.createElement("div");
+  burst.className="knal-burst";
+  burst.setAttribute("aria-hidden","true");
+  burst.innerHTML="<span>💥</span><span>💥</span><span>💥</span>";
+  host.appendChild(burst);
+  setTimeout(()=>{ host.classList.remove("knal"); burst.remove(); }, 800);
 }
 function reageer(){
-  const [a,b]=slots;
-  if (!a||!b) return;
-  const r=RECIPES[key(a,b)];
+  const ids=slotInhoud();
+  if (ids.length<2) return;
   const u=$("uitslag");
   const n0=niveau();
+  let r=null;
+  if (ids.length===2){
+    r=zoekRecept(ids);
+    if (!r){
+      if (heeftRuimteVoorDerde(ids)){ verversWachtHint(); return; }
+    }
+  } else {
+    r=zoekRecept(ids);
+  }
   let pts=0;
   if (!r){
     state.fouten++;
     u.className="niets";
     const extra=state.fouten>=3 ? " "+hintTekst() : " "+t("ui.probeer_anders");
-    vulReactie(u,a,b,null,{uitleg:extra});
+    vulReactie(u,ids,null,{uitleg:extra});
   } else {
     state.fouten=0;
     const nieuw=[];
@@ -1880,10 +1996,11 @@ function reageer(){
     const kop=nieuw.length
       ? {badge:t("ui.nieuw_punten",{n:pts}), badgeClass:"badge-nieuw", uitleg:esc(receptUitleg(r))+ster}
       : {badge:t("ui.al_gehad"), badgeClass:"badge-bekend", uitleg:esc(receptUitleg(r))+ster};
-    vulReactie(u,a,b,r.uit,kop);
-    if (nieuw.length) state.log.push(`${fmt(esc(ITEMS[a].formule))} + ${fmt(esc(ITEMS[b].formule))} → ${r.uit.map(x=>fmt(esc(ITEMS[x].formule))).join(" + ")}${r.ster?" *":""} (+${pts})`);
+    vulReactie(u,ids,r.uit,kop);
+    if (nieuw.length) state.log.push(ids.map(id=>fmt(esc(ITEMS[id].formule))).join(" + ")+" → "+r.uit.map(x=>fmt(esc(ITEMS[x].formule))).join(" + ")+(r.ster?" *":"")+" (+"+pts+")");
+    if (r.knal) speelKnal();
   }
-  slots[0]=slots[1]=null;
+  slots[0]=slots[1]=slots[2]=null;
   bewaar(); tekenSlots(); tekenLijst();
   const nieuwOntdekt=!!(r && typeof flitsIds!=="undefined" && flitsIds.length);
   zetMeerVak(u, {open:nieuwOntdekt});
@@ -1896,7 +2013,10 @@ function reageer(){
 }
 
 function mogelijkeTips(){
-  return Object.values(RECIPES).filter(r=>state.ontdekt.includes(r.a)&&state.ontdekt.includes(r.b)&&r.uit.some(x=>!state.ontdekt.includes(x)));
+  return Object.values(RECIPES).filter(r=>{
+    const ins=receptIngangen(r);
+    return ins.every(id=>state.ontdekt.includes(id)) && r.uit.some(x=>!state.ontdekt.includes(x));
+  });
 }
 // ---------- Winkel, punten en eerste opdrachten ----------
 const PER_NIVEAU=150;
@@ -1932,12 +2052,14 @@ function tekenDoel(){
   el.innerHTML=d?d.tekst:t("ui.doel_klaar");
 }
 function tipVoorRecept(r){
-  return t("ui.tip_recept",{a:esc(ITEMS[r.a].naam),b:esc(ITEMS[r.b].naam)});
+  const ins=receptIngangen(r);
+  if (ins.length>=3) return t("ui.tip_recept3",{a:esc(ITEMS[ins[0]].naam),b:esc(ITEMS[ins[1]].naam),c:esc(ITEMS[ins[2]].naam)});
+  return t("ui.tip_recept",{a:esc(ITEMS[ins[0]].naam),b:esc(ITEMS[ins[1]].naam)});
 }
 function hintTekst(){
   const d=huidigDoel();
   if (d){
-    const naar=Object.values(RECIPES).filter(r=>r.uit.includes(d.id)&&state.ontdekt.includes(r.a)&&state.ontdekt.includes(r.b));
+    const naar=Object.values(RECIPES).filter(r=>r.uit.includes(d.id)&&receptIngangen(r).every(id=>state.ontdekt.includes(id)));
     if (naar.length) return tipVoorRecept(naar[0]);
     return d.tip;
   }
@@ -1962,14 +2084,24 @@ function faseNaam(n){
   if(n===2) return t("ui.fase_moleculen");
   return t("ui.fase_elementen");
 }
+function zetFaseKleur(f){
+  document.body.classList.remove("fase-1","fase-2","fase-3");
+  document.body.classList.add("fase-"+Math.max(1, Math.min(3, f||1)));
+}
+function faseLabelHTML(f, tekst){
+  const icoon=t("ui.fase_icoon_"+f);
+  const ico=(icoon && icoon.indexOf("ui.")!==0)?`<span class="fase-icoon" aria-hidden="true">${icoon}</span>`:"";
+  return ico+`<span class="fase-tekst">${esc(tekst)}</span>`;
+}
 function tekenFase(){
   const f=huidigeFase();
+  zetFaseKleur(f);
   const tekst=t("ui.fase_label",{n:f,naam:faseNaam(f)});
-  const kop=$("fase-kop"); if(kop) kop.textContent=tekst;
+  const kop=$("fase-kop"); if(kop) kop.innerHTML=faseLabelHTML(f, tekst);
   const lab=$("fase-label");
   if(lab){
     if(typeof isSmalScherm==="function" && isSmalScherm()){
-      lab.textContent=tekst;
+      lab.innerHTML=faseLabelHTML(f, tekst);
       lab.classList.add("fase-label");
     } else {
       lab.textContent=t("ui.mengbak");
@@ -2015,6 +2147,8 @@ function tekenStat(){
   tekenWinkelBadge();
   if(typeof tekenGereedschapBadge==="function") tekenGereedschapBadge();
   if(typeof tekenFase==="function") tekenFase();
+  [...document.body.classList].filter(c=>c.indexOf("niv-")===0).forEach(c=>document.body.classList.remove(c));
+  document.body.classList.add("niv-"+niveau());
   if (typeof zetKopHoogte==="function") zetKopHoogte();
 }
 function toonLevelUp(n){
@@ -2130,8 +2264,8 @@ function sluitMol3d(){
   el.addEventListener("drop",ev=>{ev.preventDefault(); el.classList.remove("over"); const id=ev.dataTransfer.getData("text/plain"); if (ITEMS[id]) kies(id,i);});
 });
 $("zoek").addEventListener("input",tekenLijst);
-$("leegknop").addEventListener("click",()=>{ slots[0]=slots[1]=null; tekenSlots(); });
-[$("slotA"),$("slotB")].forEach(el=>{ if(el) el.addEventListener("pointerdown",()=>{ if(typeof klapUitlegIn==="function") klapUitlegIn(); }); });
+$("leegknop").addEventListener("click",()=>{ slots[0]=slots[1]=slots[2]=null; tekenSlots(); });
+[$("slotA"),$("slotB"),$("slotC")].forEach(el=>{ if(el) el.addEventListener("pointerdown",()=>{ if(typeof klapUitlegIn==="function") klapUitlegIn(); }); });
 function sluitMenu(){
   document.body.classList.remove("menu-open");
   const kn=$("knop-menu"), lijst=$("menu-lijst");

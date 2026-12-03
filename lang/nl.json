@@ -56,7 +56,7 @@
     "tip_recept": "Tip: probeer <b>{a}</b> + <b>{b}</b>.",
     "doel_klaar": "🎯 Mooi, de eerste stappen zitten erop. Ontdek verder, of koop iets in de winkel.",
     "start_hint": "Begin met proton, neutron en elektron. Probeer eens <b>proton + elektron</b>.",
-    "uitleg_1": "<b>Hoe speel je?</b> Sleep of klik twee stoffen in de vakjes. Ze reageren vanzelf als er een vast recept is. Klik een vakje om het te legen.",
+    "uitleg_1": "<b>Hoe speel je?</b> Sleep of klik twee of drie stoffen in de vakjes. Ze reageren vanzelf als er een vast recept is. Soms moet er nog iets bij, bijvoorbeeld energie. Klik een vakje om het te legen.",
     "uitleg_2": "Beweeg over een stof voor naam, formule, structuur en gebruik.",
     "uitleg_ster": "* = vereenvoudigd. In het echt zijn er meer stappen, andere verhoudingen of extra hulp nodig (bijvoorbeeld een katalysator of enzym).",
     "koop": "Koop",
@@ -132,7 +132,13 @@
     "nuclide_titel": "{sym} met massagetal {a} en atoomnummer {z}",
     "nuclide_uitleg": "massagetal A = protonen + neutronen, atoomnummer Z = protonen",
     "massagetal": "massagetal A",
-    "atoomnummer": "atoomnummer Z"
+    "atoomnummer": "atoomnummer Z",
+    "stof3": "Stof 3",
+    "nog_iets_bij": "er moet nog iets bij",
+    "fase_icoon_1": "⚛",
+    "fase_icoon_2": "💧",
+    "fase_icoon_3": "🧂",
+    "tip_recept3": "Tip: combineer <b>{a}</b>, <b>{b}</b> en <b>{c}</b>."
   },
   "cat": {
     "deeltje": "Deeltjes en energie",
@@ -216,10 +222,6 @@
     "H2O2": {
       "naam": "waterstofperoxide",
       "gebruik": "Bleekmiddel en desinfectie; wordt ook gebruikt om haar te blondieren."
-    },
-    "H2vonk": {
-      "naam": "waterstof met vonk",
-      "gebruik": "Waterstof dat je hebt aangestoken met een vonk. Met zuurstof verbrandt het tot water."
     },
     "O3": {
       "naam": "ozon",
@@ -1230,12 +1232,6 @@
     "H2|O2": {
       "uitleg": "Waterstof en zuurstof samen, zonder vonk: waterstofperoxide. In de fabriek vaak met een katalysator."
     },
-    "H2|energie": {
-      "uitleg": "Je steekt de waterstof aan: een vonk, klaar om te verbranden."
-    },
-    "H2vonk|O2": {
-      "uitleg": "Knalgasreactie: aangestoken waterstof verbrandt in zuurstof tot water (in het echt 2 H₂ + O₂)."
-    },
     "H2O2|energie": {
       "uitleg": "Ontleding: waterstofperoxide valt uiteen in water en zuurstof (in het echt vaak met een katalysator, zoals MnO₂)."
     },
@@ -1664,6 +1660,21 @@
     },
     "H|NH2": {
       "uitleg": "Nog één waterstof erbij: ammoniak (NH₃)."
+    },
+    "H2|O2|katalysator": {
+      "uitleg": "Waterstof en zuurstof met een katalysator: waterstofperoxide. Zo gaat het vaak in de fabriek."
+    },
+    "H2|O2|energie": {
+      "uitleg": "Knalgasreactie: met een vonk verbranden waterstof en zuurstof tot water (in het echt 2 H₂ + O₂)."
+    },
+    "C|O2|energie": {
+      "uitleg": "Koolstof verbrandt met een vonk volledig tot koolstofdioxide."
+    },
+    "CH4|O2|energie": {
+      "uitleg": "Verbranding van aardgas (in het echt CH₄ + 2 O₂)."
+    },
+    "C8H18|O2|energie": {
+      "uitleg": "Benzine verbrandt in de motor (in het echt veel O₂ per octaan)."
     }
   },
   "recept_plus_proton": "De kern krijgt er een proton bij: {van} → {naar} protonen, dus {naam}. (Het extra elektron en de neutronen tellen we niet.)",
