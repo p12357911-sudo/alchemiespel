@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://cdn.jsdelivr.net/npm/smiles-drawer@2.4.2/dist/smiles-drawer.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/3dmol@3.0.0/build/3Dmol-min.js"></script>
-<title>Alchemiespel – boom van complexiteit (prototype)</title>
+<title>Alleschemie – boom van complexiteit (prototype)</title>
 <style>
   :root{--bg:#F7F9FB;--card:#FFFFFF;--ink:#111111;--kop:#003A5C;--rand:#4B5563;--accent:#0072B2;--oranje:#D55E00;--fase-accent:#0072B2;--fase-bg:#E3F0F8;--fase-ink:#003A5C;--fase-label-bg:#0072B2;--fase-label-ink:#FFFFFF;--header-bg:#E3F0F8;--meng-bg:#F4FAFD;--meng-rand:#0072B2;--niveau-accent:#0072B2;}
   body.fase-1{--fase-accent:#0072B2;--fase-bg:#E3F0F8;--fase-ink:#003A5C;--fase-label-bg:#0072B2;--fase-label-ink:#FFFFFF;--header-bg:#E3F0F8;--meng-bg:#F4FAFD;--meng-rand:#0072B2;}
@@ -445,7 +445,7 @@
 </head>
 <body class="fase-1 niv-1">
 <header>
-  <h1 class="titel-lang" data-i18n="ui.titel">Alchemiespel: van deeltje tot molecuul</h1>
+  <h1 class="titel-lang" data-i18n="ui.titel">Alleschemie: van deeltje tot molecuul</h1>
   <div class="stat" id="statbalk">
     <div class="punt-groot" id="score"><span class="munt" aria-hidden="true">🪙</span><span class="punt-getal">0</span><span class="punt-label" data-i18n="ui.punten">punten</span></div>
     <div class="te-besteden" id="saldo-kop">te besteden: 0</div>
@@ -491,7 +491,7 @@
 <div id="toestemming">
   <div class="toest-kaart" role="dialog" aria-modal="true" aria-labelledby="toest-titel">
     <div id="toest-start">
-      <h2 id="toest-titel" data-i18n="ui.welkom_titel">Welkom bij het Alchemiespel</h2>
+      <h2 id="toest-titel" data-i18n="ui.welkom_titel">Welkom bij Alleschemie</h2>
       <p data-i18n="ui.welkom_vraag">Wil je je naam erbij zetten?</p>
       <p data-i18n="ui.welkom_bewaar">Je naam en gegevens nodig voor de voortgang van het spel worden bewaard.</p>
       <p><a href="#toest-privacy" class="privacy-link" id="toest-privacy-link" data-i18n="ui.privacy">privacy</a></p>
@@ -705,7 +705,8 @@ function lookupPad(obj, pad){
 }
 function heeftTaal(code){
   const o=(window.ALCHEMIE_TEKSTEN||{})[code];
-  return !!(o && Object.keys(o).length);
+  // Een taal telt pas mee als de kernteksten erin staan, niet alleen de titel.
+  return !!(o && o.ui && o.ui.titel && o.ui.menu && o.ui.document_titel);
 }
 function browserTaal(){
   const l=(navigator.language||"nl").toLowerCase();
@@ -713,7 +714,7 @@ function browserTaal(){
 }
 function leesOpgeslagenTaal(){
   try{ const s=localStorage.getItem(TAAL_SLEUTEL); if(s==="en"||s==="nl") return s; }catch(e){}
-  return browserTaal();
+  return "nl";
 }
 let taal="nl";
 function t(sleutel, vars){
@@ -1642,10 +1643,11 @@ function puntInSlot(x,y){
   const slot=onder && onder.closest ? onder.closest(".slot") : null;
   if(slot===$("slotA")) return 0;
   if(slot===$("slotB")) return 1;
+  if(slot===$("slotC")) return 2;
   return -1;
 }
 function zetSlotOver(i){
-  [$("slotA"),$("slotB")].forEach((el,n)=>{ if(el) el.classList.toggle("over", n===i); });
+  [$("slotA"),$("slotB"),$("slotC")].forEach((el,n)=>{ if(el) el.classList.toggle("over", n===i); });
 }
 function startSleepGeest(bron,x,y){
   let g=$("sleep-geest");
@@ -1712,7 +1714,8 @@ function bindItemSlepen(el, id, modus){
       }
       if(act.long){ toonTip(id); return; }
       toonTip(id);
-      if(modus==="lijst" || modus==="chip") kies(id);
+      if(modus==="chip") kies(id, undefined, {vervang:true});
+      else if(modus==="lijst") kies(id);
     };
     const up=ev2=>einde(ev2,false);
     const cancel=ev2=>einde(ev2,true);
@@ -1957,18 +1960,27 @@ function tekenSlots(){
   verversWachtHint();
 }
 
-function kies(id, slotNr){
+function kies(id, slotNr, opt){
   if (slotNr===undefined){
     slotNr = slots.findIndex(s=>s===null);
-    if (slotNr<0) return;
+    if (slotNr<0){
+      if (opt && opt.vervang) slotNr=0;
+      else return;
+    }
   }
   slots[slotNr]=id;
   tekenSlots();
   if (slotInhoud().length>=2) setTimeout(reageer, 250);
 }
 
-function chipEl(id){
-  return itemEl(id,{chip:true});
+function chipEl(id, alsProduct){
+  const e=itemEl(id,{chip:true});
+  if (alsProduct){
+    e.title=t("ui.tik_in_vak");
+    e.setAttribute("aria-label",(ITEMS[id]&&ITEMS[id].naam?ITEMS[id].naam:id)+". "+t("ui.tik_in_vak"));
+    e.classList.add("resultaat-chip");
+  }
+  return e;
 }
 function vulReactie(u,ingang,producten,opt){
   u.innerHTML="";
@@ -1981,10 +1993,10 @@ function vulReactie(u,ingang,producten,opt){
   if (producten && producten.length){
     producten.forEach((id,i)=>{
       if (i){ const s=document.createElement("span"); s.className="reactie-plus"; s.textContent="+"; rij.appendChild(s); }
-      rij.appendChild(chipEl(id));
+      rij.appendChild(chipEl(id, true));
     });
   } else {
-    const g=document.createElement("span"); g.className="geen"; g.textContent=t("ui.geen_reactie"); rij.appendChild(g);
+    const g=document.createElement("span"); g.className="geen"; g.textContent=(opt&&opt.geen)||t("ui.geen_reactie"); rij.appendChild(g);
   }
   if (opt && opt.badge){ const bdg=document.createElement("span"); bdg.className=opt.badgeClass; bdg.textContent=opt.badge; rij.appendChild(bdg); }
   u.appendChild(rij);
@@ -2019,9 +2031,15 @@ function reageer(){
   if (!r){
     state.fouten++;
     u.className="niets";
-    const extra=state.fouten>=3 ? " "+hintTekst() : " "+t("ui.probeer_anders");
-    vulReactie(u,ids,null,{uitleg:extra});
-    if (state.fouten>=3) toonSpeelTip(true);
+    if (ids.length>=3){
+      const tip=hintTekst(ids);
+      vulReactie(u,ids,null,{geen:t("ui.drie_niets"), uitleg:tip||""});
+      toonSpeelTip(true, {tekst:tip, bewaarUitslag:true});
+    } else {
+      const extra=state.fouten>=3 ? " "+hintTekst(ids) : " "+t("ui.probeer_anders");
+      vulReactie(u,ids,null,{uitleg:extra});
+      if (state.fouten>=3) toonSpeelTip(true, {voorkeur:ids, bewaarUitslag:true});
+    }
   } else {
     state.fouten=0;
     const nieuw=[];
@@ -2037,7 +2055,6 @@ function reageer(){
     if (nieuw.length) state.log.push(ids.map(id=>fmt(esc(ITEMS[id].formule))).join(" + ")+" → "+r.uit.map(x=>fmt(esc(ITEMS[x].formule))).join(" + ")+(r.ster?" *":"")+" (+"+pts+")");
     if (r.knal) speelKnal();
   }
-  slots[0]=slots[1]=slots[2]=null;
   bewaar(); tekenSlots(); tekenLijst();
   const nieuwOntdekt=!!(r && typeof flitsIds!=="undefined" && flitsIds.length);
   zetMeerVak(u, {open:nieuwOntdekt});
@@ -2111,10 +2128,11 @@ function receptIsElementGrond(r){
   const ins=receptIngangen(r);
   return ins.some(id=>id==="p"||id==="He"||id==="n"||id==="D") && ins.some(id=>ITEMS[id]&&ITEMS[id].cat==="atoom");
 }
-function kiesTipRecept(){
+function kiesTipRecept(voorkeurIds){
   const d=huidigDoel();
   const alle=mogelijkeTips();
-  if (d){
+  const voorkeur=voorkeurIds||[];
+  if (d && !voorkeur.length){
     const naar=alle.filter(r=>r.uit.includes(d.id));
     if (naar.length) return naar[0];
   }
@@ -2128,25 +2146,28 @@ function kiesTipRecept(){
     const uit=ITEMS[r.uit[0]];
     if (uit && uit.cat!=="atoom" && uit.cat!=="deeltje") s+=2;
     if (nAt>=8 && receptIsElementGrond(r)) s-=5;
+    if (voorkeur.length){
+      s+=ins.filter(id=>voorkeur.includes(id)).length*4;
+    }
     return s;
   };
   return alle.slice().sort((a,b)=>score(b)-score(a))[0];
 }
-function hintTekst(){
-  const r=kiesTipRecept();
+function hintTekst(voorkeurIds){
+  const r=kiesTipRecept(voorkeurIds);
   if (r) return tipVoorRecept(r);
   const d=huidigDoel();
   if (d && d.tip) return d.tip;
   return t("ui.alles_gevonden");
 }
 let speelTipTimer=null;
-function toonSpeelTip(alsToast){
+function toonSpeelTip(alsToast, opt){
   sluitMenu();
-  const tekst=hintTekst();
+  const tekst=(opt&&opt.tekst)||hintTekst(opt&&opt.voorkeur);
   const u=$("uitslag");
-  if (u){ u.className="start"; u.innerHTML=tekst; zetMeerVak(u,{open:true}); }
+  if (u && !(opt&&opt.bewaarUitslag)){ u.className="start"; u.innerHTML=tekst; zetMeerVak(u,{open:true}); }
   const tip=$("speel-tip"), vak=$("speel-tip-tekst");
-  if (alsToast && tip && vak){
+  if (alsToast && tip && vak && tekst){
     vak.innerHTML=tekst;
     tip.hidden=false;
     clearTimeout(speelTipTimer);
@@ -2370,7 +2391,8 @@ function sluitMol3d(){
 }
 
 // Slepen naar vakjes
-[$("slotA"),$("slotB")].forEach((el,i)=>{
+[$("slotA"),$("slotB"),$("slotC")].forEach((el,i)=>{
+  if(!el) return;
   el.addEventListener("dragover",ev=>{ev.preventDefault(); el.classList.add("over");});
   el.addEventListener("dragleave",()=>el.classList.remove("over"));
   el.addEventListener("drop",ev=>{ev.preventDefault(); el.classList.remove("over"); const id=ev.dataTransfer.getData("text/plain"); if (ITEMS[id]) kies(id,i);});

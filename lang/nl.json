@@ -1,7 +1,7 @@
 {
   "ui": {
-    "titel": "Alchemiespel: van deeltje tot molecuul",
-    "document_titel": "Alchemiespel – boom van complexiteit (prototype)",
+    "titel": "Alleschemie: van deeltje tot molecuul",
+    "document_titel": "Alleschemie – boom van complexiteit (prototype)",
     "menu": "Menu",
     "winkel": "Winkel",
     "periodiek": "Periodiek systeem",
@@ -71,7 +71,7 @@
     "wissen_vraag": "Je voortgang, naam of code op dit apparaat worden gewist. Dit kan niet ongedaan worden gemaakt.",
     "meer": "meer…",
     "minder": "minder",
-    "welkom_titel": "Welkom bij het Alchemiespel",
+    "welkom_titel": "Welkom bij Alleschemie",
     "welkom_vraag": "Wil je je naam erbij zetten?",
     "welkom_bewaar": "Je naam en gegevens nodig voor de voortgang van het spel worden bewaard.",
     "privacy": "privacy",
@@ -143,7 +143,9 @@
     "tip_probeer": "Probeer eens {keten}.",
     "vanaf_elementen": "vanaf {n} elementen",
     "oven_uitslag": "De {naam} levert {n} nieuwe elementen.",
-    "oven_uitslag_leeg": "Je had deze elementen al. De {naam} is nu in je hulpmiddelen."
+    "oven_uitslag_leeg": "Je had deze elementen al. De {naam} is nu in je hulpmiddelen.",
+    "drie_niets": "Deze drie leveren (nog) niets op.",
+    "tik_in_vak": "Tik om in een vakje te zetten"
   },
   "cat": {
     "deeltje": "Deeltjes en energie",
