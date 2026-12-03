@@ -51,9 +51,30 @@
   #mol3d{display:none;position:fixed;inset:0;background:rgba(17,17,17,.35);z-index:90;align-items:center;justify-content:center;padding:16px}
   body.mol3d-open #mol3d{display:flex}
   .mol3d-kaart{background:#F7F9FB;color:var(--ink);border:2px solid var(--kop);border-radius:12px;width:min(640px,96vw);max-height:92vh;padding:12px 14px 16px;box-shadow:0 10px 28px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:8px;overflow:hidden;position:relative}
-  .mol3d-kaart .float-kop,.feedback-kaart .float-kop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .mol3d-kaart .float-kop,.feedback-kaart .float-kop,.bohr-kaart .float-kop{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .mol3d-kaart h2,.feedback-kaart h2{margin:0;color:var(--kop);font-size:18px}
   #mol3d-viewer{width:100%;height:min(420px,56vh);min-height:280px;border:1.5px solid var(--rand);border-radius:8px;background:#fff;position:relative;overflow:hidden}
+  #bohr{display:none;position:fixed;inset:0;background:rgba(17,17,17,.35);z-index:94;align-items:center;justify-content:center;padding:16px}
+  body.bohr-open #bohr{display:flex}
+  .bohr-kaart{background:#F7F9FB;color:#111;border:2px solid var(--kop);border-radius:12px;width:min(640px,96vw);max-height:92vh;padding:12px 14px 16px;box-shadow:0 10px 28px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:8px;overflow:auto;position:relative}
+  .bohr-kaart h2{margin:0;color:var(--kop);font-size:18px}
+  .bohr-tekst{margin:0;font-size:15px;line-height:1.4;color:#111}
+  .bohr-intro{display:block;margin:0 0 6px}
+  #bohr-viewer{width:100%;min-height:220px;border:1.5px solid var(--rand);border-radius:8px;background:#fff;position:relative;overflow:hidden}
+  #bohr-viewer.bohr-flits{animation:pop .45s ease}
+  .bohr-svg{width:100%;height:auto;max-height:min(420px,58vh);display:block;background:#fff}
+  .bohr-schil-draai{transform-box:fill-box;transform-origin:center;animation:bohr-draai var(--bohr-duur,10s) linear infinite}
+  @keyframes bohr-draai{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){
+    .bohr-schil-draai{animation:none}
+  }
+  #bohr-legenda{margin:0;color:#4B5563}
+  .bohr-acties{display:flex;gap:8px;flex-wrap:wrap}
+  #bohr-overslaan{font-weight:bold}
+  .item .btn-atoom,.item .btn-ionen{position:absolute;top:2px;right:2px;z-index:2;margin:0;width:22px;height:22px;padding:0;border-radius:5px;border:1.5px solid var(--kop);background:#fff;color:var(--kop);display:flex;align-items:center;justify-content:center}
+  .reactie .item .btn-atoom,.slot .item .btn-atoom,.reactie .item .btn-ionen,.slot .item .btn-ionen{display:none}
+  body.smal .item .btn-atoom,body.smal .item .btn-ionen{width:20px;height:20px}
+  .stofinfo .btn-atoom,.stofinfo .btn-ionen,.stofinfo .btn-3d{position:static;width:auto;height:auto;padding:2px 8px;font-size:12px;line-height:1.2;margin:6px 6px 0 0;display:inline-flex;gap:4px}
   #mol3d-link{font-weight:bold;color:var(--accent)}
   .feedback-kaart{background:#fff;color:var(--ink);border:2px solid var(--kop);border-radius:12px;max-width:440px;width:100%;padding:18px 20px;box-shadow:0 10px 28px rgba(0,0,0,.22)}
   .item .btn-3d{margin-top:4px;font-size:12px;padding:2px 8px;font-weight:bold}
@@ -620,6 +641,20 @@
     </form>
     <p id="feedback-status" hidden></p>
     <p><button type="button" id="feedback-export" hidden data-i18n="ui.download_export">Download export</button></p>
+  </div>
+</div>
+<div id="bohr">
+  <div class="bohr-kaart" role="dialog" aria-modal="true" aria-labelledby="bohr-titel">
+    <div class="float-kop">
+      <h2 id="bohr-titel" data-i18n="ui.atoommodel">Atoommodel</h2>
+      <button type="button" id="sluit-bohr" data-i18n="ui.sluiten">Sluiten</button>
+    </div>
+    <p id="bohr-tekst" class="bohr-tekst"></p>
+    <div id="bohr-viewer"></div>
+    <div class="bohr-acties">
+      <button type="button" id="bohr-overslaan" hidden data-i18n="ui.overslaan">Overslaan</button>
+    </div>
+    <p class="klein" id="bohr-legenda" data-i18n="ui.atoommodel_legenda">Protonen rood, neutronen grijs, elektronen blauw. Schillen: K (max. 2), L (8), M (8), N (18).</p>
   </div>
 </div>
 <div id="mol3d">
@@ -1385,7 +1420,7 @@ const CATNAAM={deeltje:"",atoom:"",groep:"",anorganisch:"",metaal:"",hulpmiddel:
 function fmt(f){ return f.replace(/([A-Za-z\)])(\d+)/g,(m,a,d)=>a+"<sub>"+d+"</sub>"); }
 function esc(s){ return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
 
-function legeState(){ return {ontdekt:[...START], score:0, besteed:0, log:[], fouten:0, faseGetoond:1, uitdagingen:{}}; }
+function legeState(){ return {ontdekt:[...START], score:0, besteed:0, log:[], fouten:0, faseGetoond:1, uitdagingen:{}, bohrGetoond:false, ionAnimGetoond:{}}; }
 function normaliseerState(s){
   const st=Object.assign(legeState(), s||{});
   if ((st.ontdekt||[]).includes("dkern") && !(st.ontdekt||[]).includes("D")) st.ontdekt.push("D");
@@ -1396,6 +1431,11 @@ function normaliseerState(s){
   if (typeof st.fouten!=="number") st.fouten=0;
   if (typeof st.faseGetoond!=="number") st.faseGetoond=1;
   if (!st.uitdagingen || typeof st.uitdagingen!=="object") st.uitdagingen={};
+  if (typeof st.bohrGetoond!=="boolean"){
+    st.bohrGetoond=(st.ontdekt||[]).some(id=>ITEMS[id]&&ITEMS[id].cat==="atoom");
+  }
+  if (!st.ionAnimGetoond || typeof st.ionAnimGetoond!=="object") st.ionAnimGetoond={};
+  (st.ontdekt||[]).forEach(id=>{ if(typeof ionAnimMogelijk==="function" && ionAnimMogelijk(id) && st.ionAnimGetoond[id]==null) st.ionAnimGetoond[id]=true; });
   return st;
 }
 let state=legeState();
@@ -1933,6 +1973,11 @@ function itemEl(id, opt){
   const badge=isAfwijkendeIsotoop(it)?`<span class="isotoop-badge">${t("ui.isotoop")}</span>`:"";
   const structHtml=tekening?`<div class="struct">${tekening}</div>`:`<div class="struct"></div>`;
   d.innerHTML=badge+structHtml+`<span class="f">${formuleHTML(it,"kaart")}</span><span class="n">${esc(it.naam)}</span>`;
+  if (opt&&opt.lijst&&it.cat==="atoom"){
+    d.appendChild(knopAtoommodel(id));
+  } else if (opt&&opt.lijst&&ionAnimMogelijk(id)){
+    d.appendChild(knopIonen(id));
+  }
   if (opt&&opt.lijst&&heeft3d(it)){
     const b=document.createElement("button");
     b.type="button"; b.className="btn-3d"; b.textContent=t("ui.knop_3d");
@@ -2265,7 +2310,10 @@ function reageer(){
   else if(!nieuwOntdekt) klapUitlegIn();
   if (r && typeof pts==="number" && pts>0) vliegPunten(pts, u);
   if(typeof vierNieuweFase==="function") vierNieuweFase();
-  if (r && typeof flitsIds!=="undefined" && flitsIds.length) checkUitdagingen(flitsIds, "reactie");
+  if (r && typeof flitsIds!=="undefined" && flitsIds.length){
+    checkUitdagingen(flitsIds, "reactie");
+    checkBohrEnIonen(flitsIds);
+  }
   const n1=niveau();
   if (n1>n0) toonLevelUp(n1);
 }
@@ -2852,7 +2900,13 @@ function toonTip(id){
     (n?`<br><span class="klein">${esc(t("ui.nuclide_uitleg"))}</span>`:"")+
     (tekening?`<div class="struct-grote">${tekening}</div>`:"")+
     `<br>${esc(it.gebruik)}<br><span class="klein">${t("ui.punten_ontdekken",{n:punten(id)})}</span>`+
+    (it.cat==="atoom"?` <button type="button" class="btn-atoom" id="knop-bekijk-atoom">${t("ui.bekijk_atoommodel")}</button>`:"")+
+    (ionAnimMogelijk(id)?` <button type="button" class="btn-ionen" id="knop-bekijk-ionen">${t("ui.bekijk_ionen")}</button>`:"")+
     (heeft3d(it)?` <button type="button" class="btn-3d" id="knop-bekijk-3d">${t("ui.bekijk_3d")}</button>`:"");
+  const knA=$("knop-bekijk-atoom");
+  if (knA) knA.addEventListener("click",()=>openBohr(id));
+  const knI=$("knop-bekijk-ionen");
+  if (knI) knI.addEventListener("click",()=>openIonAnim(id));
   const kn=$("knop-bekijk-3d");
   if (kn) kn.addEventListener("click",()=>openMol3d(id));
   zetMeerVak(vak);
@@ -3029,6 +3083,7 @@ $("sluit-pt").addEventListener("click",()=>openPT(false));
 if ($("sluier")) $("sluier").addEventListener("click",()=>{ sluitPanelen(); });
 document.addEventListener("keydown",ev=>{
   if(ev.key!=="Escape") return;
+  if(document.body.classList.contains("bohr-open")){ sluitBohr(); return; }
   if(document.body.classList.contains("mol3d-open")){ sluitMol3d(); return; }
   if(document.body.classList.contains("feedback-open")){ openFeedback(false); return; }
   if(document.body.classList.contains("toest-open")) return;
@@ -3237,6 +3292,8 @@ if ($("stofinfo")){
 }
 $("sluit-mol3d").addEventListener("click",sluitMol3d);
 $("mol3d").addEventListener("click",ev=>{ if(ev.target.id==="mol3d") sluitMol3d(); });
+if($("sluit-bohr")) $("sluit-bohr").addEventListener("click",sluitBohr);
+if($("bohr")) $("bohr").addEventListener("click",ev=>{ if(ev.target.id==="bohr") sluitBohr(); });
 
 function toonToestScherm(id){
   ["toest-start","toest-naam","toest-code","toest-terugkeer"].forEach(x=>{ const el=$(x); if(el) el.hidden=(x!==id); });
@@ -3409,7 +3466,346 @@ function startSessie(){
   tekenSlots(); tekenLijst(); tekenUitdagingKnoppen();
 }
 
-window.ALCHEMIE={ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN};
+
+// ---- Bohr-atoommodel en ionenvorming (v7.7) ----
+const SCHIL_NAMEN=["K","L","M","N","O","P"];
+const SCHIL_MAX=[2,8,8,18,18,32];
+const BOHR_KLEUR={p:"#C1121F", n:"#6B7280", e:"#0072B2", schil:"#7B8490", kern:"#F4E6E6", bg:"#FFFFFF"};
+let bohrAnimTimer=null;
+let bohrIonFase="klaar";
+
+function schillenVan(elektronen){
+  const out=[];
+  let rest=Math.max(0, elektronen|0);
+  for(const m of SCHIL_MAX){
+    if(rest<=0) break;
+    const k=Math.min(m, rest);
+    out.push(k);
+    rest-=k;
+  }
+  while(rest>0){
+    const k=Math.min(18, rest);
+    out.push(k);
+    rest-=k;
+  }
+  return out;
+}
+function schillenTekst(schillen){
+  return schillen.map((n,i)=>(SCHIL_NAMEN[i]||("schil "+(i+1)))+": "+n).join(", ");
+}
+function atoomKernGegevens(id){
+  const it=ITEMS[id]; if(!it) return null;
+  const n=typeof nuclideVan==="function"?nuclideVan(it):null;
+  const Z=n?n.Z:(it.Z|| (ELEM.indexOf(id)>0?ELEM.indexOf(id):0));
+  if(!Z && id!=="e") {
+    if(id==="p") return {id, it, Z:1, A:1, N:0, schillen:[], naam:it.naam, sym:"p"};
+  }
+  if(!Z) return null;
+  const A=n?n.A:((STANDAARD_A&&STANDAARD_A[Z])||Z);
+  const N=Math.max(0, A-Z);
+  const sym=(n&&n.sym)||String(it.formule||id).replace(/[^A-Za-z]/g,"" )||id;
+  return {id, it, Z, A, N, schillen:schillenVan(Z), naam:it.naam, sym};
+}
+function parseIonLabel(s){
+  const ruw=String(s||"");
+  const m=ruw.match(/^([A-Z][a-z]?)(.*)$/);
+  if(!m) return null;
+  const sym=m[1];
+  if(!ELEM || ELEM.indexOf(sym)<1) return null;
+  let rest=m[2]
+    .replace(/[⁺⁺]/g,"+").replace(/[⁻−]/g,"-")
+    .replace(/²/g,"2").replace(/³/g,"3").replace(/⁴/g,"4")
+    .replace(/¹/g,"1").replace(/⁰/g,"0").replace(/\s/g,"");
+  let lading=0;
+  if(rest==="" || rest==="+") lading=1;
+  else if(rest==="-") lading=-1;
+  else {
+    const mm=rest.match(/^(\d+)([+-])$/);
+    if(!mm) return null;
+    lading=parseInt(mm[1],10)*(mm[2]==="-"?-1:1);
+  }
+  return {sym, lading};
+}
+function ionAnimData(id){
+  const def=STRUCT[id];
+  if(!def||!def.ion||!def.ion.length) return null;
+  const parsed=def.ion.map(parseIonLabel);
+  if(parsed.some(p=>!p)) return null;
+  const plus=parsed.filter(p=>p.lading>0);
+  const min=parsed.filter(p=>p.lading<0);
+  if(!plus.length||!min.length) return null;
+  return {id, ionen:parsed, plus, min, labels:def.ion.slice()};
+}
+function ionAnimMogelijk(id){ return !!ionAnimData(id); }
+
+function wilWeinigBeweging(){
+  try{ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  catch(e){ return false; }
+}
+
+function bohrPuntjes(Z, N, maxPunt){
+  const tot=Z+N, max=maxPunt||12;
+  const punten=[];
+  if(tot<=0) return punten;
+  const toon=Math.min(tot, max);
+  let p=Math.round(Z*(toon/tot)), n=toon-p;
+  if(Z>0 && p===0){ p=1; if(n>0) n--; }
+  if(N>0 && n===0 && toon>1){ n=1; if(p>1) p--; }
+  const alle=[];
+  for(let i=0;i<p;i++) alle.push("p");
+  for(let i=0;i<n;i++) alle.push("n");
+  const r0=tot<=4?5.2:4.2;
+  alle.forEach((soort,i)=>{
+    const a=(i*2.399)+0.3;
+    const r=r0*Math.sqrt((i+0.4)/alle.length)*1.55;
+    punten.push({soort, x:Math.cos(a)*r, y:Math.sin(a)*r});
+  });
+  return punten;
+}
+
+function svgBohrAtoom(gegevens, opt){
+  opt=opt||{};
+  const lading=opt.lading||0;
+  const elektronen=Math.max(0, gegevens.Z-lading);
+  const schillen=schillenVan(elektronen);
+  const cx=opt.cx||0, cy=opt.cy||0, s=opt.scale||1;
+  const stil=!!opt.stil || wilWeinigBeweging();
+  const toonLeeg=!!opt.toonLeeg;
+  const nSchil=Math.max(schillen.length, toonLeeg?gegevens.schillen.length:0, 1);
+  const rKern=14*s;
+  const r0=26*s, stap=16*s;
+  let out=`<g class="bohr-atoom" data-id="${esc(gegevens.id)}" transform="translate(${cx},${cy})">`;
+  for(let i=0;i<nSchil;i++){
+    const R=r0+i*stap;
+    const vol=SCHIL_MAX[i]||18;
+    const bezet=schillen[i]||0;
+    const volSchil=bezet>=vol && vol>0;
+    out+=`<circle cx="0" cy="0" r="${R.toFixed(1)}" fill="none" stroke="${BOHR_KLEUR.schil}" stroke-width="${s*1.1}" stroke-dasharray="${volSchil?"":(stil?"":"")} " opacity="${bezet?0.9:0.35}"/>`;
+    const naam=SCHIL_NAMEN[i]||"";
+    if(naam) out+=`<text x="${(-R-1).toFixed(1)}" y="${(-2*s).toFixed(1)}" class="bohr-schilnaam" font-size="${Math.max(7,8*s)}" fill="#4B5563" text-anchor="end">${naam}</text>`;
+    if(!bezet) continue;
+    const duur=(7+i*4)+(opt.fase||0);
+    const startHoek=opt.startHoek||(i*0.4);
+    const draai=stil?"":` class="bohr-schil-draai" style="--bohr-duur:${duur}s"`;
+    out+=`<g${draai}>`;
+    for(let k=0;k<bezet;k++){
+      const a=startHoek+k*(Math.PI*2/bezet);
+      const ex=Math.cos(a)*R, ey=Math.sin(a)*R;
+      out+=`<circle class="bohr-e" cx="${ex.toFixed(2)}" cy="${ey.toFixed(2)}" r="${Math.max(2.4,3.1*s)}" fill="${BOHR_KLEUR.e}" stroke="#fff" stroke-width="0.6"/>`;
+    }
+    out+=`</g>`;
+  }
+  const puntjes=bohrPuntjes(gegevens.Z, gegevens.N, gegevens.Z+gegevens.N<=16?20:12);
+  out+=`<circle cx="0" cy="0" r="${rKern}" fill="${BOHR_KLEUR.kern}" stroke="#8A1C1C" stroke-width="0.8"/>`;
+  puntjes.forEach(p=>{
+    out+=`<circle cx="${p.x*s}" cy="${p.y*s}" r="${Math.max(1.7,2.2*s)}" fill="${p.soort==="p"?BOHR_KLEUR.p:BOHR_KLEUR.n}"/>`;
+  });
+  const ladTekst=lading===0?"":(lading>0?("⁺"+(lading>1?String(lading).replace(/2/,"²").replace(/3/,"³").replace(/4/,"⁴"):"")):(("⁻"+(lading<-1?String(-lading).replace(/2/,"²").replace(/3/,"³").replace(/4/,"⁴"):""))));
+  // simpler superscript
+  const ladLabel=lading===0?"":ladingTekst(lading);
+  const label=opt.label || (gegevens.sym+ladLabel);
+  out+=`<text x="0" y="${(r0+nSchil*stap+14*s).toFixed(1)}" text-anchor="middle" font-size="${Math.max(12,14*s)}" font-weight="bold" fill="#111">${esc(label)}</text>`;
+  out+=`<text x="0" y="${(r0+nSchil*stap+26*s).toFixed(1)}" text-anchor="middle" font-size="${Math.max(8,9*s)}" fill="#4B5563">p ${gegevens.Z} · n ${gegevens.N}</text>`;
+  out+=`</g>`;
+  return {svg:out, rBuiten:r0+(nSchil-1)*stap, nSchil, schillen};
+}
+function ladingTekst(l){
+  if(!l) return "";
+  const teken=l>0?"⁺":"⁻";
+  const n=Math.abs(l);
+  if(n===1) return teken;
+  const sup={"2":"²","3":"³","4":"⁴","5":"⁵"};
+  return (sup[String(n)]||n)+teken;
+}
+
+function bohrKaartOpen(titel, tekst, svg, opt){
+  opt=opt||{};
+  sluitMenu();
+  clearTimeout(tipTimer);
+  const titelEl=$("bohr-titel"), tekstEl=$("bohr-tekst"), view=$("bohr-viewer"), skip=$("bohr-overslaan");
+  if(titelEl) titelEl.textContent=titel;
+  if(tekstEl){ tekstEl.innerHTML=tekst||""; tekstEl.hidden=!tekst; }
+  if(view) view.innerHTML=svg;
+  if(skip){ skip.hidden=!opt.overslaan; skip.textContent=t("ui.overslaan"); }
+  document.body.classList.add("bohr-open");
+}
+function sluitBohr(){
+  document.body.classList.remove("bohr-open");
+  if(bohrAnimTimer){ cancelAnimationFrame(bohrAnimTimer); bohrAnimTimer=null; }
+  bohrIonFase="klaar";
+  const view=$("bohr-viewer"); if(view) view.innerHTML="";
+  const skip=$("bohr-overslaan"); if(skip) skip.hidden=true;
+}
+function openBohr(id, opt){
+  opt=opt||{};
+  const g=atoomKernGegevens(id); if(!g) return;
+  const w=320, h=340, cx=w/2, cy=h/2-10;
+  const stuk=svgBohrAtoom(g,{cx,cy,scale:1.15,stil:wilWeinigBeweging()});
+  const svg=`<svg class="bohr-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(t("ui.atoommodel_van",{naam:g.naam}))}" xmlns="http://www.w3.org/2000/svg">${stuk.svg}</svg>`;
+  const schil=schillenTekst(g.schillen);
+  const nTekst=g.N===1?t("ui.neutron"):t("ui.neutronen");
+  const pTekst=g.Z===1?t("ui.proton"):t("ui.protonen");
+  let tekst="";
+  if(opt.intro) tekst=`<span class="bohr-intro">${esc(t("ui.atoommodel_intro"))}</span> `;
+  const schilZin=t("ui.atoommodel_schillen",{naam:g.naam,p:String(g.Z),protonwoord:pTekst,n:String(g.N),neutronwoord:nTekst,schillen:schil});
+  tekst+=esc(schilZin?schilZin.charAt(0).toUpperCase()+schilZin.slice(1):schilZin);
+  bohrKaartOpen(t("ui.atoommodel_van",{naam:g.naam}), tekst, svg, {overslaan:false});
+}
+
+function ionUitleg(data){
+  const metaal=data.plus[0], niet=data.min[0];
+  const mIt=ITEMS[metaal.sym], nIt=ITEMS[niet.sym];
+  const e=data.plus.reduce((s,p)=>s+p.lading,0);
+  const ionen=data.labels.join(", ");
+  const vars={
+    metaal:(mIt&&mIt.naam)||metaal.sym,
+    nietmetaal:(nIt&&nIt.naam)||niet.sym,
+    e:String(e),
+    elektronwoord:e===1?t("ui.elektron"):t("ui.elektronen"),
+    ionen
+  };
+  const zin=(data.min.length>1 || data.plus.length>1)?t("ui.ionen_uitleg_meer", vars):t("ui.ionen_uitleg", vars);
+  return zin?zin.charAt(0).toUpperCase()+zin.slice(1):zin;
+}
+
+function tekenIonSvg(data, fase){
+  // fase: "start" (neutral) or "klaar" (ions)
+  const kernen=[];
+  data.plus.forEach(p=>kernen.push({sym:p.sym, lading:p.lading, rol:"metaal"}));
+  data.min.forEach(p=>kernen.push({sym:p.sym, lading:p.lading, rol:"niet"}));
+  const n=kernen.length;
+  const scale=n>=5?0.62:n>=4?0.72:n===3?0.82:1;
+  const slot=n>=4?150:n===3?170:200;
+  const w=Math.max(320, slot*n+20), h=310;
+  const y=h/2-8;
+  const startX=(w-(n-1)*slot)/2;
+  let binnen="";
+  kernen.forEach((k,i)=>{
+    const g=atoomKernGegevens(k.sym);
+    if(!g) return;
+    const lad=fase==="klaar"?k.lading:0;
+    const label=fase==="klaar"?(g.sym+ladingTekst(k.lading)):g.sym;
+    const stuk=svgBohrAtoom(g,{cx:startX+i*slot, cy:y, scale, lading:lad, label, stil:fase==="klaar"||wilWeinigBeweging(), toonLeeg:fase==="klaar"});
+    binnen+=stuk.svg;
+  });
+  const svg=`<svg class="bohr-svg bohr-ionen" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(t("ui.ionenvorming"))}" xmlns="http://www.w3.org/2000/svg">${binnen}</svg>`;
+  return {svg, w, h, kernen, slot, startX, y, scale};
+}
+
+function planSprongen(data){
+  const givers=[];
+  data.plus.forEach((p,i)=>{ for(let k=0;k<p.lading;k++) givers.push(i); });
+  const takers=[];
+  data.min.forEach((p,i)=>{ for(let k=0;k<(-p.lading);k++) takers.push(data.plus.length+i); });
+  const n=Math.min(givers.length, takers.length);
+  const sprongen=[];
+  for(let i=0;i<n;i++) sprongen.push({van:givers[i], naar:takers[i]});
+  return sprongen;
+}
+function startElektronSprong(data, layout, uitleg){
+  const view=$("bohr-viewer"); if(!view) return;
+  const svg=view.querySelector("svg"); if(!svg) return;
+  const sprongen=planSprongen(data);
+  const R=26*layout.scale + Math.max(0, (schillenVan(ITEMS[data.plus[0].sym]?atoomKernGegevens(data.plus[0].sym).Z:1).length-1))*16*layout.scale;
+  sprongen.forEach((s,i)=>{
+    const x0=layout.startX+s.van*layout.slot + R*0.85;
+    const y0=layout.y - 6 + (i%3-1)*8;
+    const x1=layout.startX+s.naar*layout.slot - R*0.85;
+    const y1=layout.y - 6 + (i%3-1)*8;
+    const c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+    c.setAttribute("r","4");
+    c.setAttribute("fill", BOHR_KLEUR.e);
+    c.setAttribute("stroke","#fff");
+    c.setAttribute("stroke-width","0.7");
+    c.setAttribute("cx", String(x0));
+    c.setAttribute("cy", String(y0));
+    c.classList.add("bohr-sprong");
+    svg.appendChild(c);
+    const delay=180+i*160;
+    const duur=900;
+    const t0=performance.now()+delay;
+    const loop=nu=>{
+      if(bohrIonFase!=="start") return;
+      const u=Math.max(0, Math.min(1, (nu-t0)/duur));
+      const e=u<0.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+      const xm=(x0+x1)/2, ym=Math.min(y0,y1)-40-i*6;
+      const x=(1-e)*(1-e)*x0 + 2*(1-e)*e*xm + e*e*x1;
+      const y=(1-e)*(1-e)*y0 + 2*(1-e)*e*ym + e*e*y1;
+      c.setAttribute("cx", x.toFixed(2));
+      c.setAttribute("cy", y.toFixed(2));
+      if(u<1) bohrAnimTimer=requestAnimationFrame(loop);
+    };
+    setTimeout(()=>{ if(bohrIonFase==="start") bohrAnimTimer=requestAnimationFrame(loop); }, delay);
+  });
+  setTimeout(()=>{ if(bohrIonFase==="start") toonIonEind(data, uitleg, true); }, 180+sprongen.length*160+1100);
+}
+function openIonAnim(id, opt){
+  opt=opt||{};
+  const data=ionAnimData(id); if(!data) return;
+  const uitleg=ionUitleg(data);
+  const start=tekenIonSvg(data, "start");
+  bohrIonFase="start";
+  bohrKaartOpen(t("ui.ionenvorming")+" — "+(ITEMS[id]?ITEMS[id].naam:id), uitleg, start.svg, {overslaan:true});
+  const skip=$("bohr-overslaan");
+  if(skip) skip.onclick=()=>toonIonEind(data, uitleg);
+  if(wilWeinigBeweging() || opt.direct){ toonIonEind(data, uitleg); return; }
+  if(bohrAnimTimer) cancelAnimationFrame(bohrAnimTimer);
+  requestAnimationFrame(()=>startElektronSprong(data, start, uitleg));
+}
+function toonIonEind(data, uitleg, anim){
+  bohrIonFase="klaar";
+  if(bohrAnimTimer){ cancelAnimationFrame(bohrAnimTimer); bohrAnimTimer=null; }
+  const eind=tekenIonSvg(data, "klaar");
+  const view=$("bohr-viewer");
+  if(view){
+    view.innerHTML=eind.svg;
+    if(anim) view.classList.add("bohr-flits");
+    setTimeout(()=>view.classList.remove("bohr-flits"), 600);
+  }
+  const tekstEl=$("bohr-tekst");
+  if(tekstEl) tekstEl.innerHTML=esc(uitleg);
+  const skip=$("bohr-overslaan"); if(skip) skip.hidden=true;
+}
+
+function knopAtoommodel(id){
+  const b=document.createElement("button");
+  b.type="button"; b.className="btn-atoom";
+  b.setAttribute("aria-label", t("ui.bekijk_atoommodel"));
+  b.title=t("ui.bekijk_atoommodel");
+  b.innerHTML=`<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="8" cy="8" r="2.1" fill="${BOHR_KLEUR.p}"/><ellipse cx="8" cy="8" rx="6.4" ry="3.4" fill="none" stroke="${BOHR_KLEUR.e}" stroke-width="1.3"/></svg>`;
+  b.addEventListener("click",ev=>{ ev.preventDefault(); ev.stopPropagation(); openBohr(id); });
+  return b;
+}
+function knopIonen(id){
+  const b=document.createElement("button");
+  b.type="button"; b.className="btn-ionen";
+  b.setAttribute("aria-label", t("ui.bekijk_ionen"));
+  b.title=t("ui.bekijk_ionen");
+  b.innerHTML=`<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="5" cy="8" r="1.7" fill="${BOHR_KLEUR.p}"/><circle cx="11.2" cy="8" r="1.7" fill="${BOHR_KLEUR.e}"/><path d="M6.6 8h3.2" stroke="${BOHR_KLEUR.e}" stroke-width="1.2" fill="none"/></svg>`;
+  b.addEventListener("click",ev=>{ ev.preventDefault(); ev.stopPropagation(); openIonAnim(id,{direct:false}); });
+  return b;
+}
+
+function checkBohrEnIonen(nieuwIds){
+  const nieuw=(nieuwIds||[]).filter(Boolean);
+  if(!nieuw.length) return;
+  if(!state.ionAnimGetoond || typeof state.ionAnimGetoond!=="object") state.ionAnimGetoond={};
+  const eersteAtoom=nieuw.find(id=>ITEMS[id]&&ITEMS[id].cat==="atoom");
+  const eersteIon=nieuw.find(id=>ionAnimMogelijk(id));
+  if(eersteAtoom && !state.bohrGetoond){
+    state.bohrGetoond=true;
+    bewaar();
+    setTimeout(()=>openBohr(eersteAtoom,{intro:true}), 650);
+    return;
+  }
+  if(eersteIon && !state.ionAnimGetoond[eersteIon]){
+    state.ionAnimGetoond[eersteIon]=true;
+    bewaar();
+    setTimeout(()=>openIonAnim(eersteIon), 700);
+  }
+}
+
+window.ALCHEMIE={ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN,openBohr,sluitBohr,openIonAnim,schillenVan,ionAnimMogelijk,ionAnimData,atoomKernGegevens,checkBohrEnIonen};
 function startTaal(){ zetTaal(leesOpgeslagenTaal(), false); }
 startTaal();
 vulItemTeksten();

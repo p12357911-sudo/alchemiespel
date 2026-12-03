@@ -163,7 +163,21 @@
     "neutron_meer": "meer",
     "neutron_minder": "minder",
     "lanthaniden": "lantha­niden",
-    "actiniden": "actini­den"
+    "actiniden": "actini­den",
+    "atoommodel": "Atoommodel",
+    "atoommodel_van": "Atoommodel van {naam}",
+    "atoommodel_intro": "Dit is het atoommodel van Bohr. In de kern zitten protonen (rood) en neutronen (grijs). Daaromheen bewegen de elektronen (blauw) in schillen.",
+    "atoommodel_schillen": "{naam} heeft {p} {protonwoord} en {n} {neutronwoord}. De elektronen zitten in de schillen {schillen}.",
+    "atoommodel_legenda": "Protonen rood, neutronen grijs, elektronen blauw. Schillen: K (max. 2), L (8), M (8), N (18).",
+    "bekijk_atoommodel": "Atoommodel",
+    "ionenvorming": "Ionenvorming",
+    "bekijk_ionen": "Bekijk ionenvorming",
+    "ionen_uitleg": "{metaal} staat {e} {elektronwoord} af aan {nietmetaal}. Beide krijgen een edelgasconfiguratie: {ionen}.",
+    "ionen_uitleg_meer": "{metaal} staat {e} {elektronwoord} af aan {nietmetaal}. Alle deeltjes krijgen een edelgasconfiguratie: {ionen}.",
+    "edelgasconfiguratie": "Edelgasconfiguratie",
+    "overslaan": "Overslaan",
+    "elektron": "elektron",
+    "elektronen": "elektronen"
   },
   "cat": {
     "deeltje": "Deeltjes en energie",
