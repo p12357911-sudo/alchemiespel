@@ -1,0 +1,2135 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/smiles-drawer@2.4.2/dist/smiles-drawer.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/3dmol@3.0.0/build/3Dmol-min.js"></script>
+<title>Alchemiespel – boom van complexiteit (prototype)</title>
+<style>
+  :root{--bg:#F7F9FB;--card:#FFFFFF;--ink:#111111;--kop:#003A5C;--rand:#4B5563;--accent:#0072B2;--oranje:#D55E00;}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Atkinson Hyperlegible",sans-serif;font-size:16px;line-height:1.35;display:flex;flex-direction:column;overflow:hidden}
+  header{flex-shrink:0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 12px;background:#E1EDF6;border-bottom:2px solid var(--kop);z-index:40;overflow:visible}
+  h1{font-size:clamp(16px,2vw,20px);margin:0;color:var(--kop);flex:1 1 180px;min-width:0;line-height:1.25;overflow-wrap:break-word}
+  .menu-wrap{position:relative;flex:0 0 auto;margin-left:auto}
+  #knop-menu{font-weight:bold;min-width:5.5em}
+  #knop-menu[aria-expanded="true"]{background:var(--kop);color:#fff}
+  #menu-lijst{display:none;position:absolute;right:0;top:calc(100% + 4px);background:#fff;border:2px solid var(--kop);border-radius:8px;min-width:230px;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.22);padding:4px}
+  body.menu-open #menu-lijst{display:block}
+  #menu-lijst button{display:block;width:100%;text-align:left;border:none;border-radius:6px;padding:8px 12px;background:#fff;color:var(--kop);font-weight:bold}
+  #menu-lijst button:hover{background:#E1EDF6}
+  #menu-lijst button.aan{background:#003A5C;color:#fff}
+  #speler-kop{font-size:14px;font-weight:normal;color:var(--ink)}
+  #toestemming{display:none;position:fixed;inset:0;background:rgba(17,17,17,.35);z-index:80;align-items:center;justify-content:center;padding:16px}
+  body.toest-open #toestemming{display:flex}
+  .toest-kaart{background:#fff;color:var(--ink);border:2px solid var(--kop);border-radius:12px;max-width:440px;width:100%;padding:20px 22px;box-shadow:0 10px 28px rgba(0,0,0,.22)}
+  .toest-kaart h2{margin:0 0 10px;color:var(--kop);font-size:20px}
+  .toest-kaart p{margin:0 0 10px}
+  .toest-acties{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}
+  .toest-codevak{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:22px;letter-spacing:.06em;font-weight:bold;color:var(--kop);background:#E1EDF6;border:2px solid var(--kop);border-radius:8px;padding:10px 12px;text-align:center}
+  .toest-kaart label{display:block;font-weight:bold;margin:8px 0 4px}
+  .toest-kaart input,.toest-kaart select,.toest-kaart textarea{width:100%;font:inherit;padding:8px 10px;border:1.5px solid var(--rand);border-radius:8px;background:#fff;color:var(--ink)}
+  .toest-kaart textarea{min-height:90px;resize:vertical}
+  a.privacy-link{font-size:14px;color:var(--accent);font-weight:bold}
+  #toest-privacy{display:none;margin-top:10px;padding:10px 12px;background:#F7F9FB;border:1.5px solid var(--kop);border-radius:8px;font-size:14px}
+  #toest-privacy.aan{display:block}
+  #toest-privacy ul{margin:6px 0 0;padding-left:18px}
+  #toest-fout{color:#9B1B30;font-weight:bold;min-height:1.2em}
+  #toest-profielkeuze{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+  #feedback-venster{display:none;position:fixed;inset:0;background:rgba(17,17,17,.35);z-index:75;align-items:center;justify-content:center;padding:16px}
+  body.feedback-open #feedback-venster{display:flex}
+  #mol3d{display:none;position:fixed;inset:0;background:rgba(17,17,17,.35);z-index:90;align-items:center;justify-content:center;padding:16px}
+  body.mol3d-open #mol3d{display:flex}
+  .mol3d-kaart{background:#F7F9FB;color:var(--ink);border:2px solid var(--kop);border-radius:12px;width:min(640px,96vw);max-height:92vh;padding:12px 14px 16px;box-shadow:0 10px 28px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:8px;overflow:hidden;position:relative}
+  .mol3d-kaart .float-kop,.feedback-kaart .float-kop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .mol3d-kaart h2,.feedback-kaart h2{margin:0;color:var(--kop);font-size:18px}
+  #mol3d-viewer{width:100%;height:min(420px,56vh);min-height:280px;border:1.5px solid var(--rand);border-radius:8px;background:#fff;position:relative;overflow:hidden}
+  #mol3d-link{font-weight:bold;color:var(--accent)}
+  .feedback-kaart{background:#fff;color:var(--ink);border:2px solid var(--kop);border-radius:12px;max-width:440px;width:100%;padding:18px 20px;box-shadow:0 10px 28px rgba(0,0,0,.22)}
+  .item .btn-3d{margin-top:4px;font-size:12px;padding:2px 8px;font-weight:bold}
+  .stat{flex:1 1 280px;min-width:0}
+  .stat{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:16px;font-weight:bold}
+  .punt-groot{display:inline-flex;align-items:baseline;gap:6px;background:#FFF8E1;border:2px solid #8A6D00;border-radius:10px;padding:4px 12px 4px 8px;color:var(--kop)}
+  .punt-groot .munt{font-size:22px;line-height:1}
+  .punt-groot .punt-getal{font-size:26px;line-height:1;color:var(--kop)}
+  .punt-groot .punt-label{font-size:13px;font-weight:normal;color:var(--ink)}
+  .te-besteden{font-size:14px}
+  .niveau-badge{background:var(--kop);color:#fff;border-radius:999px;padding:6px 14px;font-size:17px;letter-spacing:.02em}
+  .voortgang{display:flex;align-items:center;gap:8px}
+  .voortgang-balk{width:130px;height:16px;background:#D0D7DE;border:1.5px solid var(--rand);border-radius:8px;overflow:hidden}
+  .voortgang-vul{height:100%;width:0;background:var(--accent);transition:width .35s ease}
+  .voortgang-tekst{font-size:13px;font-weight:bold;white-space:nowrap}
+  button{font:inherit;font-size:15px;padding:6px 12px;border:1.5px solid var(--kop);background:#fff;color:var(--kop);border-radius:6px;cursor:pointer}
+  button:hover{background:#E1EDF6}
+  main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+  .paneel{background:var(--card);border:1.3px solid var(--rand);border-radius:10px;padding:12px}
+  h2{font-size:18px;margin:0 0 8px;color:var(--kop)}
+  .meng-blok{padding:14px 14px 12px;background:#F7FBFF;border:2px solid var(--kop);border-radius:12px}
+  .meng-blok h2{margin-bottom:4px}
+  .mengbak{display:flex;align-items:flex-end;justify-content:center;gap:12px;flex-wrap:wrap;padding:12px 0 8px}
+  .slot-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .slot-label{font-size:13px;font-weight:bold;color:var(--kop);letter-spacing:.04em;text-transform:uppercase}
+  .slot{width:190px;min-height:122px;border:3px dashed var(--rand);border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;background:#fff;cursor:pointer}
+  .slot .slot-leeg{color:#4B5563;font-size:15px;line-height:1.3}
+  .slot.over{border-color:var(--accent);background:#D6EAF8;box-shadow:0 0 0 3px rgba(0,114,178,.3)}
+  .slot.vol{border-style:solid;border-color:var(--accent);background:#E6F1F9}
+  .slot .item{min-width:88px;padding:8px 10px}
+  .slot .item .f{font-size:20px}
+  .slot .item .n{font-size:13px}
+  .plus{font-size:40px;font-weight:bold;color:var(--kop);padding-bottom:36px;line-height:1}
+  .meng-acties{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:2px 0 8px}
+  .meng-acties .hint{font-size:14px;color:var(--ink)}
+  #leegknop{font-weight:bold}
+  #uitslag{min-height:96px;margin-top:4px;padding:14px 16px;border-radius:12px;background:#EEF2F5;font-size:16px;border:2px solid #C5CDD6}
+  #uitslag.nieuw{background:#E3F4E1;border:2.5px solid #2E7D32}
+  #uitslag.bekend{background:#E1EDF6;border:2.5px solid var(--accent)}
+  #uitslag.niets{background:#FBEBDD;border:2.5px solid var(--oranje)}
+  .reactie{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-bottom:8px}
+  .reactie-plus,.reactie-pijl{font-size:28px;font-weight:bold;color:var(--kop)}
+  .reactie .item{cursor:pointer}
+  .reactie .geen{font-weight:bold;font-size:20px;color:var(--oranje)}
+  .badge-nieuw{display:inline-block;background:#2E7D32;color:#fff;border-radius:999px;padding:4px 12px;font-size:15px;font-weight:bold}
+  .badge-bekend{display:inline-block;background:#4B5563;color:#fff;border-radius:999px;padding:4px 12px;font-size:15px;font-weight:bold}
+  .uitleg{text-align:center}
+  .noot{font-size:14px;color:var(--ink)}
+  .zoek{width:100%;font:inherit;padding:7px 10px;border:1.5px solid var(--rand);border-radius:6px;margin-bottom:8px}
+  .groep{margin:8px 0 4px;font-weight:bold;color:var(--kop);font-size:15px}
+  .lijst{display:flex;flex-wrap:wrap;gap:6px}
+  .item{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;padding:5px 8px;border-radius:8px;border:2px solid;cursor:grab;user-select:none;background:#fff;font-size:14px;text-align:center}
+  .item .f{font-weight:bold;font-size:16px}
+  .item .n{font-size:12px}
+  .item:hover{outline:3px solid var(--accent)}
+  .slot .item{cursor:pointer}
+  .cat-deeltje{border-color:#7B2CBF;background:#F3EAFB}
+  .cat-atoom{border-color:#0072B2;background:#E6F1F9}
+  .cat-groep{border-color:#4B5563;background:#F1F2F4}
+  .cat-anorganisch{border-color:#00796B;background:#E2F3F1}
+  .cat-koolwaterstof{border-color:#D55E00;background:#FCEDE3}
+  .cat-zuurstoforganisch{border-color:#8A6D00;background:#FBF5DD}
+  .cat-suiker{border-color:#C2185B;background:#FBE7EF}
+  .cat-metaal{border-color:#6D4C41;background:#F1EAE6}
+  .cat-hulpmiddel{border-color:#111111;background:#FFF8D6}
+  .cat-medicijn{border-color:#5E35B1;background:#EDE7F6}
+  .cat-bio{border-color:#2E7D32;background:#E6F4E7}
+  #log{max-height:220px;overflow:auto;font-size:14px;margin:0;padding-left:18px}
+  #log li{margin-bottom:4px}
+  sub{font-size:70%}
+  .klein{font-size:13px}
+  .opdracht{margin:10px 0 0;padding:10px 12px;background:#FFF8D6;border:2px solid #8A6D00;border-radius:10px;font-size:16px;color:var(--ink)}
+  .opdracht b{color:var(--kop)}
+  .winkel-blok{margin-top:16px;padding:12px;background:#F3F7FB;border:2px solid var(--kop);border-radius:12px}
+  .winkel-blok h2{margin:0}
+  .winkel-kop{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .winkel-stats{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+  .winkel-blok .punt-groot{padding:6px 14px}
+  .winkel-blok .punt-groot .punt-getal{font-size:30px}
+  .winkel-blok .niveau-badge{font-size:18px;padding:7px 16px}
+  .winkel-blok .voortgang-balk{width:160px;height:18px}
+  .winkel-uitleg{margin:0 0 10px;font-size:14px}
+  #winkel{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+  .wk-kaart{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;background:#fff;border:1.5px solid var(--rand);border-radius:8px;padding:8px 6px 8px}
+  .wk-kaart.bezit{border-color:#2E7D32;background:#E8F5E9}
+  .wk-kaart.vergrendeld{background:#F1F2F4;border-color:#9AA3AE;color:#4B5563}
+  .wk-kaart.vergrendeld .wk-icoon{filter:grayscale(1);opacity:.7}
+  .wk-kaart.gekocht{animation:pop .45s ease}
+  .wk-icoon{font-size:22px;line-height:1;margin:2px 0 4px}
+  .wk-naam{font-weight:bold;font-size:12px;color:var(--kop);line-height:1.2}
+  .wk-kaart.vergrendeld .wk-naam{color:#4B5563}
+  .wk-kort{display:none}
+  .wk-prijs{background:#FFF8E1;border:1.5px solid #8A6D00;border-radius:999px;padding:1px 6px;font-size:11px;font-weight:bold;color:#111;margin-bottom:2px}
+  .wk-kaart.vergrendeld .wk-prijs{background:#E5E7EB;border-color:#9AA3AE;color:#4B5563}
+  .wk-actie{margin-top:4px;width:100%}
+  .wk-koop{width:auto;font-weight:bold;padding:3px 8px;border-radius:6px;font-size:12px}
+  .wk-koop.klaar{background:#2E7D32;color:#fff;border-color:#1B5E20}
+  .wk-koop.klaar:hover{background:#1B5E20}
+  .wk-koop.teweinig{background:#F1F2F4;color:#4B5563;border-color:#9AA3AE;cursor:default}
+  .wk-slot{font-size:14px;margin:0}
+  .wk-vanaf{font-weight:bold;font-size:11px}
+  .wk-bezit{font-weight:bold;color:#2E7D32;font-size:11px}
+  .wk-kaart[data-tip]:hover::after,.wk-kaart[data-tip]:focus-within::after{
+    content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);
+    background:#FFF8D6;color:#111;border:1.5px solid #8A6D00;border-radius:8px;padding:6px 8px;
+    font-size:12px;font-weight:normal;line-height:1.3;width:max-content;max-width:200px;z-index:6;text-align:left;box-shadow:0 4px 12px rgba(0,0,0,.15)
+  }
+  .stofinfo{display:none;margin:0 0 10px;padding:10px 12px;background:#FFF8D6;border:1.5px solid #8A6D00;border-radius:10px;font-size:14px}
+  .stofinfo.aan{display:block}
+  #levelup{position:fixed;left:50%;top:18%;transform:translateX(-50%) scale(.9);background:var(--kop);color:#fff;border-radius:14px;padding:16px 28px;font-size:26px;font-weight:bold;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none;text-align:center}
+  #levelup.aan{display:block;animation:pop .5s ease}
+  #uitslag.nieuw{animation:pop .4s ease}
+  .item.flits{animation:pop .45s ease}
+  @keyframes pop{0%{transform:scale(.85)} 55%{transform:scale(1.08)} 100%{transform:scale(1)}}
+  @keyframes gloed{0%,100%{box-shadow:0 0 0 0 rgba(46,125,50,.45)} 50%{box-shadow:0 0 0 5px rgba(46,125,50,.15)}}
+  .item .struct{margin:0 auto 2px;pointer-events:none}
+  .item .struct svg{margin:0 auto}
+  .item .struct-tekst{font-size:11px;max-width:110px;color:#4B5563;line-height:1.2;margin:0 0 2px}
+  .item .ionen{display:flex;gap:4px;align-items:center;justify-content:center;font-weight:bold;color:var(--kop);margin:0 0 2px}
+  .item .ion{border:1.5px solid var(--rand);border-radius:6px;padding:1px 4px;background:#fff;font-size:12px}
+  .stofinfo .struct-grote{display:flex;justify-content:center;margin:8px 0}
+  .stofinfo .struct-grote svg{max-width:100%}
+  .stofinfo .ionen{display:flex;gap:10px;align-items:center;justify-content:center;font-weight:bold;color:var(--kop);margin:6px 0}
+  .stofinfo .ion{border:2px solid var(--kop);border-radius:8px;padding:4px 10px;background:#fff}
+  .stofinfo .struct-tekst{text-align:center;margin:6px 0;color:var(--ink)}
+  #ptabel-wrap{margin:10px 0 12px}
+  #ptabel-cap{font-size:14px;font-weight:bold;color:var(--kop);margin:0;flex:1;min-width:0;line-height:1.3;overflow-wrap:break-word}
+  .pt-grid{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:2px}
+  .pt-cel{min-height:28px;border:1px solid #9AA3AE;border-radius:3px;background:#F1F2F4;color:#9AA3AE;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1px 0;line-height:1.05;user-select:none}
+  .pt-cel .z{font-size:8px}
+  .pt-cel .s{font-size:11px;font-weight:bold}
+  .pt-cel.aan{background:#E6F1F9;border-color:#0072B2;color:#003A5C;cursor:pointer}
+  .pt-cel.aan:hover{outline:2px solid #0072B2}
+  .pt-cel.pt-leeg{border-color:transparent;background:transparent}
+  .pt-cel.pt-label{background:transparent;border:none;color:#4B5563;font-size:8px;text-align:right;justify-content:center;align-items:flex-end;padding-right:2px}
+  svg{display:block;overflow:visible}
+
+  /* v6-indeling: compacte mengbak links, stoffenlijst over de volle restbreedte */
+  #speel{flex:1;min-height:0;width:100%;display:flex;flex-direction:row;align-items:stretch}
+  #meng-dock{flex:0 0 var(--meng-w,320px);width:var(--meng-w,320px);min-width:260px;z-index:10;background:var(--bg);padding:10px 10px 16px;overflow:auto;display:flex;flex-direction:column;gap:8px;container-type:inline-size;container-name:meng}
+  #meng-scheid{flex:0 0 8px;width:8px;cursor:col-resize;background:#E1EDF6;border-left:1.5px solid var(--kop);border-right:1.5px solid var(--kop);z-index:12;position:relative;touch-action:none}
+  #meng-scheid:hover,#meng-scheid.aan{background:#B7D0E3}
+  #meng-scheid::before{content:"";position:absolute;inset:-4px  -6px; }
+  #meng-dock .meng-blok{margin:0;padding:10px;border-radius:10px}
+  #meng-dock .meng-blok h2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;font-size:clamp(16px,6.2cqi,20px)}
+  #meng-dock .mengbak{padding:6px 0 4px;gap:clamp(4px,2cqi,10px)}
+  #meng-dock .slot{width:clamp(72px,37cqi,150px);min-height:clamp(56px,26cqi,100px);padding:4px;border-width:2.5px;border-radius:10px}
+  #meng-dock .slot .slot-leeg{font-size:clamp(11px,4.2cqi,14px)}
+  #meng-dock .slot .item{min-width:0;padding:4px 6px}
+  #meng-dock .slot .item .f{font-size:clamp(13px,5.2cqi,18px)}
+  #meng-dock .slot .item .n{font-size:clamp(10px,3.6cqi,12px)}
+  #meng-dock .slot-label{font-size:clamp(11px,4cqi,13px)}
+  #meng-dock .plus{font-size:clamp(18px,8cqi,30px);padding-bottom:clamp(8px,6cqi,22px)}
+  #meng-dock #uitslag{min-height:clamp(48px,22cqi,80px);margin-top:4px;padding:8px 10px;font-size:clamp(13px,4.8cqi,16px)}
+  #meng-dock .reactie-plus,#meng-dock .reactie-pijl{font-size:clamp(16px,6cqi,22px)}
+  #meng-dock .meng-acties{margin:2px 0 4px}
+  #meng-dock .meng-acties .hint{display:none}
+  #meng-dock .noot{display:none}
+  #meng-dock .meng-acties button{font-size:clamp(13px,4.4cqi,15px);padding:5px 10px}
+  #knop-uitleg{font-size:14px;padding:3px 10px;font-weight:bold}
+  #uitleg-paneel{display:none;padding:10px;background:#FFF8D6;border:2px solid #8A6D00;border-radius:10px;font-size:14px}
+  body.uitleg-open #uitleg-paneel{display:block}
+  body.uitleg-open #knop-uitleg{background:var(--kop);color:#fff}
+  #uitleg-paneel .opdracht{margin:8px 0 0;padding:8px 10px}
+  #stoffen-kolom{flex:1;min-width:0;min-height:0;position:relative;display:flex;flex-direction:column;background:var(--card)}
+  #stoffen{flex:1;min-height:0;overflow:auto;padding:10px 16px 24px}
+  #stoffen .stoffen-binnen{max-width:none;margin:0;width:100%}
+  #log-venster{display:none;position:fixed;z-index:50;left:360px;top:110px;width:380px;height:320px;min-width:260px;min-height:180px;background:#fff;border:2px solid var(--kop);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.25);flex-direction:column;overflow:hidden;resize:both}
+  body.log-open #log-venster{display:flex}
+  #log-venster .float-kop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#E1EDF6;border-bottom:1.5px solid var(--kop);cursor:move;flex-shrink:0}
+  #log-venster .float-kop h2{margin:0;font-size:17px}
+  #log-venster .float-body{flex:1;min-height:0;overflow:auto;padding:8px 12px}
+  #log-venster #log{margin:0;padding-left:18px}
+  #sluier{display:none;position:fixed;inset:0;background:rgba(17,17,17,.28);z-index:30}
+  /* Winkel: zwevend venster, compacte kaarten */
+  #winkel-paneel{display:none;position:fixed;z-index:52;left:80px;top:110px;width:440px;height:520px;min-width:280px;min-height:240px;background:#F7F9FB;border:2px solid var(--kop);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.25);flex-direction:column;overflow:hidden;resize:both}
+  body.winkel-open #winkel-paneel{display:flex}
+  #winkel-paneel .float-kop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#E1EDF6;border-bottom:1.5px solid var(--kop);cursor:move;flex-shrink:0}
+  #winkel-paneel .float-kop h2{margin:0;font-size:17px}
+  #winkel-paneel .float-body{flex:1;min-height:0;overflow:auto;padding:8px 10px 12px}
+  #winkel-paneel .winkel-stats{margin:0 0 8px;gap:6px 10px}
+  #winkel-paneel .winkel-stats .punt-groot{padding:3px 8px}
+  #winkel-paneel .winkel-stats .punt-groot .punt-getal{font-size:20px}
+  #winkel-paneel .winkel-stats .niveau-badge{font-size:13px;padding:4px 10px}
+  #winkel-paneel .winkel-stats .voortgang-balk{width:90px;height:12px}
+  #winkel-paneel .winkel-uitleg{margin:0 0 8px;font-size:12px}
+  .paneel-kop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-shrink:0;flex-wrap:wrap}
+  .paneel-kop h2{margin:0}
+  /* Periodiek systeem: schuiflade vanaf de rechterrand */
+  :root{--pt-tab:34px;--pt-w:520px}
+  #pt-lade{position:fixed;top:var(--header-h,64px);right:0;bottom:0;z-index:28;display:flex;flex-direction:row;width:calc(var(--pt-tab) + 6px + var(--pt-w));transform:translateX(calc(100% - var(--pt-tab)));transition:transform .28s ease;background:transparent;pointer-events:none}
+  body.pt-open #pt-lade{transform:translateX(0);pointer-events:auto}
+  #pt-lade.slepen{transition:none}
+  #pt-greep{pointer-events:auto;flex:0 0 var(--pt-tab);width:var(--pt-tab);margin:0;border-radius:8px 0 0 8px;border:2px solid var(--kop);border-right:none;background:#E1EDF6;color:var(--kop);font-weight:bold;font-size:13px;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.04em;cursor:grab;padding:10px 4px;box-shadow:-2px 0 8px rgba(0,0,0,.12)}
+  #pt-greep:hover,body.pt-open #pt-greep{background:var(--kop);color:#fff}
+  #pt-lade-binnen{flex:1;min-width:0;display:flex;flex-direction:row;background:#fff;border-left:2px solid var(--kop);box-shadow:-6px 0 18px rgba(0,0,0,.12)}
+  #pt-rand{flex:0 0 6px;cursor:ew-resize;background:#E1EDF6;border-right:1px solid var(--kop);touch-action:none}
+  #pt-rand:hover,#pt-rand.aan{background:#B7D0E3}
+  #pt-overlay{flex:1;min-width:0;display:flex;flex-direction:column;overflow:auto;padding:10px 12px 16px;background:#fff}
+  #ptabel-wrap{margin:0;overflow:auto}
+  @media (max-width:1100px){
+    header{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title actions" "stat stat";align-items:center}
+    h1{grid-area:title;flex:none}
+    .menu-wrap{grid-area:actions;margin-left:0}
+    .stat{grid-area:stat}
+    .voortgang-balk{width:100px}
+  }
+  @media (max-width:700px){
+    #speel, body.smal #speel{flex-direction:column}
+    #meng-dock, body.smal #meng-dock{
+      flex:0 0 auto !important;
+      width:100% !important;
+      min-width:0 !important;
+      max-width:none;
+      height:auto;
+      max-height:46vh;
+      overflow:auto;
+      position:sticky;
+      top:0;
+      z-index:12;
+      border-bottom:2px solid var(--kop);
+      padding:8px 10px 10px;
+    }
+    #meng-scheid, body.smal #meng-scheid{display:none !important}
+    #stoffen-kolom{flex:1;min-width:0;min-height:0}
+    #stoffen{padding-bottom:8px}
+    header{padding:6px 10px}
+    h1{font-size:16px}
+    .stat{font-size:14px;gap:6px 8px}
+    #winkel-paneel, #log-venster{
+      max-width:calc(100vw - 12px);
+      max-height:calc(100dvh - var(--header-h,64px) - 12px);
+    }
+    .pt-grid{min-width:520px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Alchemiespel: van deeltje tot molecuul</h1>
+  <div class="stat" id="statbalk">
+    <div class="punt-groot" id="score"><span class="munt" aria-hidden="true">🪙</span><span class="punt-getal">0</span><span class="punt-label">punten</span></div>
+    <div class="te-besteden" id="saldo-kop">te besteden: 0</div>
+    <div class="niveau-badge" id="niveau-kop">Niveau 1</div>
+    <div class="voortgang">
+      <div class="voortgang-balk" title="Voortgang naar het volgende niveau"><div class="voortgang-vul" id="voortgang-kop-vul"></div></div>
+      <span class="voortgang-tekst" id="voortgang-kop-tekst">0 / 150</span>
+    </div>
+    <div id="teller">Ontdekt: 0</div>
+    <div id="speler-kop"></div>
+  </div>
+  <div class="menu-wrap" id="menu-wrap">
+    <button type="button" id="knop-menu" aria-expanded="false" aria-haspopup="true" aria-controls="menu-lijst">Menu</button>
+    <div id="menu-lijst" role="menu" hidden>
+      <button type="button" role="menuitem" id="knop-winkel">Winkel</button>
+      <button type="button" role="menuitem" id="knop-pt">Periodiek systeem</button>
+      <button type="button" role="menuitem" id="hintknop">Tip</button>
+      <button type="button" role="menuitem" id="knop-log">Logboek</button>
+      <button type="button" role="menuitem" id="knop-uitleg">Uitleg</button>
+      <button type="button" role="menuitem" id="knop-feedback">Tip / verbetering</button>
+      <button type="button" role="menuitem" id="knop-wissel">Wisselen van speler</button>
+      <button type="button" role="menuitem" id="knop-wissen">Mijn gegevens wissen</button>
+      <button type="button" role="menuitem" id="reset">Opnieuw beginnen</button>
+    </div>
+  </div>
+</header>
+<div id="levelup" role="status"></div>
+<div id="sluier" hidden></div>
+<div id="toestemming">
+  <div class="toest-kaart" role="dialog" aria-modal="true" aria-labelledby="toest-titel">
+    <div id="toest-start">
+      <h2 id="toest-titel">Welkom bij het Alchemiespel</h2>
+      <p>Wil je je naam erbij zetten?</p>
+      <p>Je naam en gegevens nodig voor de voortgang van het spel worden bewaard.</p>
+      <p><a href="#toest-privacy" class="privacy-link" id="toest-privacy-link">privacy</a></p>
+      <div id="toest-privacy">
+        <p><b>Wat er wordt bewaard en waarom</b></p>
+        <ul>
+          <li><b>Naam</b> — alleen als je “ja” kiest, zodat je later op naam verder kunt spelen.</li>
+          <li><b>Voortgang</b> — ontdekte stoffen, punten, niveau en logboek, zodat je het spel kunt hervatten.</li>
+          <li><b>Anonieme code</b> — als je “nee” kiest, bewaren we een willekeurige code in plaats van je naam. Geen IP bij je voortgang.</li>
+          <li><b>Internetadres (IP)</b> — niet in het spel zelf en niet bij je voortgang. Als het spel later op een server staat, kan het IP kort in een apart beveiligingslog (maximaal 30 dagen) worden gezet, alleen om misbruik te herkennen.</li>
+        </ul>
+        <p>Je kunt je gegevens wissen via Menu → Mijn gegevens wissen.</p>
+      </div>
+      <div class="toest-acties">
+        <button type="button" id="toest-ja">Ja, met naam</button>
+        <button type="button" id="toest-nee">Nee, anoniem</button>
+      </div>
+      <p><button type="button" id="toest-eerder">Ik speelde eerder</button></p>
+    </div>
+    <div id="toest-naam" hidden>
+      <h2>Je naam</h2>
+      <label for="toest-naamveld">Naam</label>
+      <input id="toest-naamveld" maxlength="40" autocomplete="nickname">
+      <p id="toest-naam-fout" class="toest-fout" hidden></p>
+      <div class="toest-acties">
+        <button type="button" id="toest-naam-ok">Opslaan en starten</button>
+        <button type="button" id="toest-terug">Terug</button>
+      </div>
+    </div>
+    <div id="toest-code" hidden>
+      <h2>Je anonieme code</h2>
+      <p>Bewaar deze code. Daarmee kun je later verder spelen.</p>
+      <p class="toest-codevak" id="toest-codewaarde"></p>
+      <div class="toest-acties">
+        <button type="button" id="toest-code-ok">Ik heb de code bewaard, start</button>
+      </div>
+    </div>
+    <div id="toest-terugkeer" hidden>
+      <h2>Verder spelen</h2>
+      <p>Kies je naam of vul je naam of code in.</p>
+      <div id="toest-profielkeuze"></div>
+      <label for="toest-sleutel">Naam of code</label>
+      <input id="toest-sleutel" maxlength="40">
+      <p id="toest-hervat-fout" hidden></p>
+      <div class="toest-acties">
+        <button type="button" id="toest-hervat">Hervatten</button>
+        <button type="button" id="toest-terug2">Terug</button>
+        <button type="button" id="toest-annuleer" hidden>Annuleren</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="feedback-venster">
+  <div class="feedback-kaart" role="dialog" aria-modal="true" aria-labelledby="feedback-titel">
+    <div class="float-kop">
+      <h2 id="feedback-titel">Tip / verbetering</h2>
+      <button type="button" id="sluit-feedback">Sluiten</button>
+    </div>
+    <form id="feedback-form">
+      <label for="feedback-type">Type</label>
+      <select id="feedback-type" required>
+        <option value="fout">Fout</option>
+        <option value="idee">Idee</option>
+        <option value="tip">Tip</option>
+      </select>
+      <label for="feedback-tekst">Je bericht</label>
+      <textarea id="feedback-tekst" maxlength="4000" required></textarea>
+      <label for="feedback-onderdeel">Onderdeel of stof (niet verplicht)</label>
+      <input id="feedback-onderdeel" list="feedback-stoffen" maxlength="80">
+      <datalist id="feedback-stoffen"></datalist>
+      <div class="toest-acties">
+        <button type="submit" id="feedback-stuur">Versturen</button>
+      </div>
+    </form>
+    <p id="feedback-status" hidden></p>
+    <p><button type="button" id="feedback-export" hidden>Download export</button></p>
+  </div>
+</div>
+<div id="mol3d">
+  <div class="mol3d-kaart" role="dialog" aria-modal="true" aria-labelledby="mol3d-titel">
+    <div class="float-kop">
+      <h2 id="mol3d-titel">3D-structuur</h2>
+      <button type="button" id="sluit-mol3d">Sluiten</button>
+    </div>
+    <div id="mol3d-viewer"></div>
+    <p class="klein" id="mol3d-status">Draai het model met de muis.</p>
+    <p><a id="mol3d-link" href="#" target="_blank" rel="noopener noreferrer">Verder knutselen in MolDraw</a></p>
+  </div>
+</div>
+<div id="log-venster" aria-label="Logboek" aria-hidden="true">
+  <div class="float-kop" id="log-sleep">
+    <h2>Logboek</h2>
+    <button type="button" id="sluit-log">Sluiten</button>
+  </div>
+  <div class="float-body">
+    <ol id="log"></ol>
+    <p class="klein">* = vereenvoudigd. In het echt zijn er meer stappen, andere verhoudingen of extra hulp nodig (bijvoorbeeld een katalysator of enzym).</p>
+  </div>
+</div>
+<aside id="winkel-paneel" aria-label="Winkel" aria-hidden="true">
+  <div class="float-kop" id="winkel-sleep">
+    <h2>Winkel</h2>
+    <button type="button" id="sluit-winkel">Sluiten</button>
+  </div>
+  <div class="float-body" id="winkelblok">
+    <div class="winkel-stats">
+      <div class="punt-groot"><span class="munt" aria-hidden="true">🪙</span><span class="punt-getal" id="winkel-saldo">0</span><span class="punt-label">te besteden</span></div>
+      <div class="niveau-badge" id="winkel-niveau">Niveau 1</div>
+      <div class="voortgang">
+        <div class="voortgang-balk"><div class="voortgang-vul" id="voortgang-vul"></div></div>
+        <span class="voortgang-tekst" id="voortgang-tekst">0 / 150</span>
+      </div>
+    </div>
+    <p class="winkel-uitleg" id="winkel-uitleg">Koop hulpmiddelen met punten. Scheidingsmethoden vanaf niveau 3.</p>
+    <div id="winkel"></div>
+  </div>
+</aside>
+<main>
+  <div id="speel">
+    <div id="meng-dock">
+      <div class="meng-blok" id="mengblok">
+        <h2>Mengbak</h2>
+        <div class="mengbak">
+          <div class="slot-wrap">
+            <div class="slot-label">Stof 1</div>
+            <div class="slot" id="slotA" data-slot="0"><span class="slot-leeg">Sleep of klik hier</span></div>
+          </div>
+          <div class="plus" aria-hidden="true">+</div>
+          <div class="slot-wrap">
+            <div class="slot-label">Stof 2</div>
+            <div class="slot" id="slotB" data-slot="1"><span class="slot-leeg">Sleep of klik hier</span></div>
+          </div>
+        </div>
+        <div class="meng-acties">
+          <button type="button" id="leegknop">Vakjes legen</button>
+        </div>
+        <div id="uitslag" class="start">Begin met proton, neutron en elektron. Probeer eens <b>proton + elektron</b>.</div>
+      </div>
+      <div id="uitleg-paneel" hidden>
+        <p style="margin:0 0 6px"><b>Hoe speel je?</b> Sleep of klik twee stoffen in de vakjes. Ze reageren vanzelf als er een vast recept is. Klik een vakje om het te legen.</p>
+        <p style="margin:0 0 6px">Beweeg over een stof voor naam, formule, structuur en gebruik.</p>
+        <p class="klein" style="margin:0 0 6px">* = vereenvoudigd. In het echt zijn er meer stappen, andere verhoudingen of extra hulp nodig (bijvoorbeeld een katalysator of enzym).</p>
+        <div class="opdracht" id="opdracht">🎯 Eerste opdracht: maak waterstof. Probeer <b>proton + elektron</b>.</div>
+      </div>
+    </div>
+    <div id="meng-scheid" role="separator" aria-orientation="vertical" aria-label="Breedte van de mengbak"></div>
+    <div id="stoffen-kolom">
+    <div id="stoffen">
+      <div class="stoffen-binnen">
+        <h2>Ontdekte stoffen</h2>
+        <div class="stofinfo" id="stofinfo">Beweeg over een stof voor naam, formule, structuur en gebruik.</div>
+        <input class="zoek" id="zoek" placeholder="Zoek op naam of formule…">
+        <div id="ontdekt"></div>
+      </div>
+    </div>
+    </div>
+  </div>
+</main>
+<div id="pt-lade">
+  <button type="button" id="pt-greep" aria-expanded="false" aria-controls="pt-overlay" title="Periodiek systeem openen of sluiten">Periodiek systeem</button>
+  <div id="pt-lade-binnen">
+    <div id="pt-rand" title="Breedte aanpassen"></div>
+    <div id="pt-overlay" role="dialog" aria-label="Periodiek systeem" aria-hidden="true">
+      <div class="paneel-kop">
+        <div id="ptabel-cap">Periodiek systeem</div>
+        <button type="button" id="sluit-pt">Sluiten</button>
+      </div>
+      <div id="ptabel-wrap">
+        <div id="ptabel"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+// ---------- Stoffen ----------
+// cat: deeltje | atoom | groep | anorganisch | koolwaterstof | zuurstoforganisch | suiker | medicijn | bio
+const ITEMS = {};
+function I(id, naam, formule, cat, gebruik, extra){ ITEMS[id] = Object.assign({id, naam, formule, cat, gebruik}, extra||{}); }
+
+// Deeltjes en energie
+I("p","proton","p⁺","deeltje","Positief deeltje in elke atoomkern. Het aantal protonen bepaalt welk element het is.");
+I("n","neutron","n","deeltje","Neutraal deeltje in de atoomkern. Houdt de kern bij elkaar.");
+I("e","elektron","e⁻","deeltje","Klein negatief deeltje rond de kern. Elektronen vormen de bindingen tussen atomen.");
+I("dkern","deuteriumkern","p⁺n","deeltje","Een proton en een neutron samen. Zo begint kernfusie in de zon.");
+I("D","deuterium (zwaar waterstof)","²H","atoom","Waterstof met een extra neutron. Zit in zwaar water, gebruikt in kernreactoren.");
+I("energie","energie (warmte)","⚡","deeltje","Komt vrij bij kernfusie en verbranding. Nodig om bindingen te breken (kraken).");
+I("licht","licht","hν","deeltje","Ontstaat als een elektron energie afgeeft. Planten gebruiken licht om suiker te maken.");
+I("He3","helium-3","³He","atoom","Lichte heliumkern: 2 protonen en 1 neutron. Tussenstap bij kernfusie in de zon.");
+
+// Atomen (Z = aantal protonen)
+const ELEM = [null,
+ ["H","waterstof","Brandstof van sterren; zit in water en in alle organische stoffen."],
+ ["He","helium","Ballongas; koelt de magneten van MRI-scanners."],
+ ["Li","lithium","In oplaadbare batterijen (lithium-ion), bijvoorbeeld in je telefoon."],
+ ["Be","beryllium","Licht en stevig metaal, gebruikt in ruimtevaart en röntgenvensters."],
+ ["B","boor","In hittebestendig glas (ovenschalen) en in borax."],
+ ["C","koolstof","Basis van alle leven; grafiet in je potlood, en diamant."],
+ ["N","stikstof","78% van de lucht; zit in eiwitten en kunstmest."],
+ ["O","zuurstof","21% van de lucht; nodig voor ademhaling en verbranding."],
+ ["F","fluor","Als fluoride in tandpasta; in teflon-antiaanbaklaag."],
+ ["Ne","neon","Rood-oranje licht in neonreclame."],
+ ["Na","natrium","Zit in keukenzout; het metaal reageert heftig met water."],
+ ["Mg","magnesium","Brandt met fel wit licht (vuurwerk); lichte fietsframes."],
+ ["Al","aluminium","Blikjes, aluminiumfolie en vliegtuigen."],
+ ["Si","silicium","Zit in zand en glas; computerchips."],
+ ["P","fosfor","Lucifers, kunstmest, en in je DNA en botten."],
+ ["S","zwavel","Zwavelzuur, vulkaniseren van rubber; de geur van rotte eieren (H₂S)."],
+ ["Cl","chloor","Desinfecteert zwemwater; zit in keukenzout."],
+ ["Ar","argon","Beschermgas bij lassen; vult gloeilampen."],
+ ["K","kalium","Kunstmest; bananen bevatten veel kalium."],
+ ["Ca","calcium","Botten en tanden; kalk en krijt."],
+ ["Sc","scandium","Lichte legering in sportfietsen en honkbalknuppels."],
+ ["Ti","titaan","Sterk en licht: vliegtuigen en heupprotheses."],
+ ["V","vanadium","Maakt staal harder, bijvoorbeeld in gereedschap."],
+ ["Cr","chroom","Glanzende laag op kranen; zit in roestvrij staal."],
+ ["Mn","mangaan","Zit in staal en in batterijen."],
+ ["Fe","ijzer","Meest gebruikte metaal: staal voor bruggen, auto's en spijkers."],
+ ["Co","kobalt","Geeft glas een blauwe kleur; in accu's."],
+ ["Ni","nikkel","In roestvrij staal en munten."],
+ ["Cu","koper","Elektriciteitsdraad en waterleidingen; geleidt heel goed."],
+ ["Zn","zink","Dakgoten; verzinken beschermt staal tegen roest."],
+ ["Ga","gallium","Smelt al in je hand; in leds en halfgeleiders."],
+ ["Ge","germanium","Halfgeleider; in glasvezels en infraroodoptiek."],
+ ["As","arseen","Giftig; in sommige halfgeleiders (galliumarsenide)."],
+ ["Se","seleen","In zonnecellen en in de oude kopieermachine."],
+ ["Br","broom","Roodbruin vloeibaar; in vlamvertragers."],
+ ["Kr","krypton","Edelgas in flitsers en sommige lampen."],
+ ["Rb","rubidium","In atoomklokken en onderzoek."],
+ ["Sr","strontium","Geeft vuurwerk een rode kleur; isotopen bij botscans."],
+ ["Y","yttrium","In leds, lasers en groene fosforen van schermen."],
+ ["Zr","zirkonium","Tegen hoge temperaturen: nucleaire brandstofhulzen en keramiek."],
+ ["Nb","niobium","Supergeleidende magneten, bijvoorbeeld in MRI-scanners."],
+ ["Mo","molybdeen","Maakt staal harder; ook in sommige enzymen."],
+ ["Tc","technetium","Radioactief; gebruikt bij medische scans. Geen stabiel isotoop."],
+ ["Ru","ruthenium","In elektronica en als katalysator."],
+ ["Rh","rodium","In de autokatalysator; heel zeldzaam en duur."],
+ ["Pd","palladium","Katalysator (ook in auto's); kan veel waterstof opnemen."],
+ ["Ag","zilver","Sieraden, bestek, munten en elektrische contacten."],
+ ["Cd","cadmium","Vroeger in batterijen; giftig, nu sterk beperkt."],
+ ["In","indium","In touchscreens (indiumtinoxide)."],
+ ["Sn","tin","Soldeer, blik (vertind staal) en brons."],
+ ["Sb","antimoon","In vlamvertragers en in sommige legeringen."],
+ ["Te","telluur","In sommige zonnecellen en legeringen."],
+ ["I","jood","Desinfectie (joodtinctuur); het lichaam heeft het nodig voor het schildklierhormoon."],
+ ["Xe","xenon","Felle autolampen en soms als narcose-gas."],
+ ["Cs","cesium","Atoomklokken (de definitie van de seconde)."],
+ ["Ba","barium","Bariumpap als contrastmiddel bij röntgen van de darmen."],
+ ["La","lanthaan","In accu's en in glas van camera's."],
+ ["Ce","cerium","Aanstekersteentjes; polijstmiddel voor glas."],
+ ["Pr","praseodymium","In sterke magneten en gekleurd glas."],
+ ["Nd","neodymium","Sterke magneten: oordopjes, windmolens, elektrische auto's."],
+ ["Pm","promethium","Radioactief, zeer zeldzaam; geen dagelijks gebruik."],
+ ["Sm","samarium","In magneten en in sommige kernreactoren."],
+ ["Eu","europium","Rode en blauwe kleur in beeldschermen en spaarlampen."],
+ ["Gd","gadolinium","Contrastmiddel bij MRI-scans."],
+ ["Tb","terbium","Groene fosfor in schermen en lampen."],
+ ["Dy","dysprosium","In magneten die ook bij hogere temperatuur werken."],
+ ["Ho","holmium","In lasers en als kleurstof in glas."],
+ ["Er","erbium","In glasvezels: versterkt het lichtsignaal."],
+ ["Tm","thulium","In sommige lasers; zeldzaam."],
+ ["Yb","ytterbium","In lasers en atoomklokken."],
+ ["Lu","lutetium","In PET-scans (detectoren) en onderzoek."],
+ ["Hf","hafnium","In regelstaven van kernreactoren en in microchips."],
+ ["Ta","tantaal","Kleine condensatoren in telefoons; tegen lichaamsweefsel vriendelijk."],
+ ["W","wolfraam","Gloeidraad in lampen; heel hoog smeltpunt. Hardmetaal in gereedschap."],
+ ["Re","renium","In onderdelen van vliegtuigmotoren en als katalysator."],
+ ["Os","osmium","Een van de dichtste metalen; vroeger in pennenpunten."],
+ ["Ir","iridium","In bougies en smeltkroezen; zeer bestand tegen corrosie."],
+ ["Pt","platina","Sieraden en autokatalysatoren; ook elektroden in het lab."],
+ ["Au","goud","Sieraden, munten en contacten in elektronica. Reageert bijna met niets."],
+ ["Hg","kwik","Vroeger in thermometers en barometers; giftig, nu grotendeels verboden."],
+ ["Tl","thallium","Giftig; vroeger in rattenvergif, nu zelden gebruikt."],
+ ["Pb","lood","Vroeger in accu's, dakbedekking en benzine; zwaar en giftig."],
+ ["Bi","bismut","In sommige maagtabletten en in loodvrij soldeer."],
+ ["Po","polonium","Sterk radioactief; zeldzaam, geen dagelijks gebruik."],
+ ["At","astaat","Zeer zeldzaam en radioactief; alleen in onderzoek."],
+ ["Rn","radon","Radioactief edelgas; kan in sommig gesteente en huizen voorkomen."],
+ ["Fr","francium","Extreem zeldzaam en radioactief; geen praktisch gebruik."],
+ ["Ra","radium","Vroeger op lichtgevende wijzerplaten; gevaarlijk radioactief."],
+ ["Ac","actinium","Radioactief; alleen in onderzoek."],
+ ["Th","thorium","Vroeger in gloeikousjes; mogelijke kernbrandstof."],
+ ["Pa","protactinium","Zeldzaam en radioactief; alleen in onderzoek."],
+ ["U","uranium","Kernbrandstof in reactoren; vroeger ook om glas te kleuren."],
+ ["Np","neptunium","Bijproduct in kernreactoren; onderzoek."],
+ ["Pu","plutonium","Splijtstof in sommige kernreactoren."],
+ ["Am","americium","In veel rookmelders zit een heel klein beetje."],
+ ["Cm","curium","Onderzoek; sterke bron van warmte en deeltjes."],
+ ["Bk","berkelium","Alleen in laboratoria gemaakt."],
+ ["Cf","californium","Neutronenbron in onderzoek en soms in de medische wereld."],
+ ["Es","einsteinium","Alleen in laboratoria gemaakt."],
+ ["Fm","fermium","Alleen in laboratoria gemaakt."],
+ ["Md","mendelevium","Alleen in laboratoria gemaakt."],
+ ["No","nobelium","Alleen in laboratoria gemaakt."],
+ ["Lr","lawrencium","Alleen in laboratoria gemaakt."],
+ ["Rf","rutherfordium","Kunstmatig, zeer kortlevend; geen dagelijks gebruik."],
+ ["Db","dubnium","Kunstmatig, zeer kortlevend; geen dagelijks gebruik."],
+ ["Sg","seaborgium","Kunstmatig, zeer kortlevend; geen dagelijks gebruik."],
+ ["Bh","bohrium","Kunstmatig, zeer kortlevend; geen dagelijks gebruik."],
+ ["Hs","hassium","Kunstmatig, zeer kortlevend; geen dagelijks gebruik."],
+ ["Mt","meitnerium","Kunstmatig, zeer kortlevend; geen dagelijks gebruik."],
+ ["Ds","darmstadtium","Kunstmatig, zeer kortlevend; geen dagelijks gebruik."],
+ ["Rg","röntgenium","Kunstmatig, zeer kortlevend; geen dagelijks gebruik."],
+ ["Cn","copernicium","Kunstmatig, zeer kortlevend; geen dagelijks gebruik."],
+ ["Nh","nihonium","Kunstmatig, zeer kortlevend; geen dagelijks gebruik."],
+ ["Fl","flerovium","Kunstmatig, zeer kortlevend; geen dagelijks gebruik."],
+ ["Mc","moscovium","Kunstmatig, zeer kortlevend; geen dagelijks gebruik."],
+ ["Lv","livermorium","Kunstmatig, zeer kortlevend; geen dagelijks gebruik."],
+ ["Ts","tennessine","Kunstmatig, zeer kortlevend; geen dagelijks gebruik."],
+ ["Og","oganesson","Kunstmatig, zeer kortlevend; het zwaarste element tot nu toe."],
+];
+for (let z=1; z<ELEM.length; z++){ const [s,naam,g]=ELEM[z]; I(s,naam,s,"atoom",g,{Z:z}); }
+
+// Bouwgroepen (bestaan los maar heel kort)
+I("OH","hydroxylgroep","OH","groep","Bouwsteen: maakt van een koolwaterstof een alcohol. Los bestaat hij maar heel kort.",{smiles:"[OH]"});
+I("CH2","methyleen","CH2","groep","Bouwsteen: maakt een koolstofketen één schakel langer. Los bestaat hij maar heel kort.",{smiles:"[CH2]"});
+I("CH3","methylgroep","CH3","groep","Bouwsteen: twee methylgroepen samen geven ethaan. Los bestaat hij maar heel kort.",{smiles:"[CH3]"});
+
+// Anorganische stoffen
+I("H2","waterstofgas","H2","anorganisch","Lichtste gas; schone brandstof (alleen water als product).",{dag:1,smiles:"[H][H]"});
+I("O2","zuurstofgas","O2","anorganisch","Wat je inademt; nodig voor verbranding.",{dag:1,smiles:"O=O"});
+I("H2O2","waterstofperoxide","H2O2","anorganisch","Bleekmiddel en desinfectie; wordt ook gebruikt om haar te blondieren.",{dag:1,smiles:"OO"});
+I("H2vonk","waterstof met vonk","H2⚡","anorganisch","Waterstof dat je hebt aangestoken met een vonk. Met zuurstof verbrandt het tot water.",{pts:3});
+I("O3","ozon","O3","anorganisch","Ozonlaag beschermt tegen uv-straling.",{dag:1,smiles:"O=[O+][O-]"});
+I("N2","stikstofgas","N2","anorganisch","Grootste deel van de lucht; vloeibare stikstof is −196 °C.",{dag:1,smiles:"N#N"});
+I("Cl2","chloorgas","Cl2","anorganisch","Giftig geelgroen gas; grondstof voor pvc en desinfectiemiddel.",{smiles:"ClCl"});
+I("H2O","water","H2O","anorganisch","Nodig voor alle leven; oplosmiddel voor heel veel stoffen.",{dag:1,smiles:"O"});
+I("CO","koolstofmonoxide","CO","anorganisch","Giftig, reukloos gas bij onvolledige verbranding (koolmonoxidemelder!).",{dag:1,smiles:"[C-]#[O+]"});
+I("CO2","koolstofdioxide","CO2","anorganisch","Je ademt het uit; bubbels in frisdrank; broeikasgas.",{dag:1,smiles:"O=C=O"});
+I("H2CO3","koolzuur","H2CO3","anorganisch","Ontstaat als CO₂ oplost in water; maakt spuitwater licht zuur.",{dag:1,smiles:"O=C(O)O"});
+I("NH3","ammoniak","NH3","anorganisch","Scherpe geur; grondstof voor kunstmest; in schoonmaakmiddel.",{dag:1,smiles:"N"});
+I("HCl","waterstofchloride (zoutzuur)","HCl","anorganisch","Opgelost in water is het zoutzuur; zit ook in je maagsap.",{dag:1,smiles:"Cl"});
+I("NaCl","natriumchloride (keukenzout)","NaCl","anorganisch","Keukenzout; strooizout op de weg.",{dag:1});
+I("NaOH","natriumhydroxide","NaOH","anorganisch","Gootsteenontstopper; zeep maken.",{dag:1});
+I("NH4Cl","ammoniumchloride (salmiak)","NH4Cl","anorganisch","Geeft salmiakdrop zijn smaak.",{dag:1});
+I("CaO","calciumoxide (ongebluste kalk)","CaO","anorganisch","Wordt heet met water; grondstof voor cement.",{dag:1});
+I("CaOH2","calciumhydroxide (kalkwater)","Ca(OH)2","anorganisch","Kalkwater: wordt troebel met CO₂ (test op koolstofdioxide).",{dag:1});
+I("CaCO3","calciumcarbonaat (kalk)","CaCO3","anorganisch","Krijt, marmer, eierschalen en ketelsteen.",{dag:1});
+I("SO2","zwaveldioxide","SO2","anorganisch","Prikkelend gas; conserveermiddel in wijn (E220).",{dag:1,smiles:"O=S=O"});
+I("SO3","zwaveltrioxide","SO3","anorganisch","Tussenstap bij het maken van zwavelzuur.",{smiles:"O=S(=O)=O"});
+I("H2SO4","zwavelzuur","H2SO4","anorganisch","Accuzuur in auto's; meest gemaakte chemische stof ter wereld.",{dag:1,smiles:"O=S(=O)(O)O"});
+I("SiO2","siliciumdioxide (zand)","SiO2","anorganisch","Zand en kwarts; grondstof voor glas.",{dag:1,smiles:"O=[Si]=O"});
+I("MgO","magnesiumoxide","MgO","anorganisch","Wit poeder na het branden van magnesium; magnesia voor turners.",{dag:1});
+
+// Koolwaterstoffen
+I("CH4","methaan","CH4","koolwaterstof","Aardgas: koken en verwarmen; ook in koeienscheten.",{dag:1,smiles:"C"});
+I("C2H6","ethaan","C2H6","koolwaterstof","Zit in aardgas; grondstof voor etheen.",{dag:1,smiles:"CC"});
+I("C2H4","etheen","C2H4","koolwaterstof","Laat fruit rijpen; grondstof voor plastic (polyetheen).",{dag:1,cid:6325,smiles:"C=C"});
+I("C2H2","ethyn (acetyleen)","C2H2","koolwaterstof","Lasbrander: brandt zeer heet.",{dag:1,smiles:"C#C"});
+I("C3H8","propaan","C3H8","koolwaterstof","Gas in campingflessen en de bbq.",{dag:1,smiles:"CCC"});
+I("C3H6","propeen","C3H6","koolwaterstof","Grondstof voor polypropeen (bakjes, flessendoppen).",{dag:1,cid:8252,smiles:"C=CC"});
+I("C4H10","butaan","C4H10","koolwaterstof","Gas in aanstekers en campinggasjes.",{dag:1,smiles:"CCCC"});
+I("C8H18","octaan (benzine)","C8H18","koolwaterstof","Belangrijk deel van benzine; vandaar het 'octaangetal'.",{dag:1,smiles:"CCCCCCCC"});
+I("PE","polyetheen","(C2H4)n","koolwaterstof","Plastic tasjes, folie en flessen: duizenden etheen-schakels aan elkaar.",{dag:1, pts:25});
+
+// Organisch met zuurstof: alcoholen, aldehyden, zuren, esters (geurstoffen)
+I("CH3OH","methanol","CH3OH","zuurstoforganisch","Ruitensproeiervloeistof; giftig (kan blind maken).",{dag:1,smiles:"CO"});
+I("C2H5OH","ethanol (alcohol)","C2H5OH","zuurstoforganisch","De alcohol in bier en wijn; ontsmettingsmiddel; biobrandstof.",{dag:1,cid:702,smiles:"CCO"});
+I("C3H7OH","1-propanol","C3H7OH","zuurstoforganisch","Oplosmiddel in inkt en ontsmettingsmiddel.",{cid:1031,smiles:"CCCO"});
+I("IPA","2-propanol (isopropylalcohol)","C3H7OH","zuurstoforganisch","Schoonmaakalcohol voor brillen en elektronica.",{dag:1,cid:3776,smiles:"CC(C)O"});
+I("C4H9OH","1-butanol","C4H9OH","zuurstoforganisch","Oplosmiddel in lak en verf.",{cid:263,smiles:"CCCCO"});
+I("diol","propaan-1,2-diol","C3H6(OH)2","zuurstoforganisch","In e-sigaretvloeistof, cosmetica en antivries voor voedsel (E1520).",{dag:1,cid:1030,smiles:"CC(O)CO"});
+I("glycerol","glycerol","C3H5(OH)3","zuurstoforganisch","Zoet en stroperig; in zeep, tandpasta en huidcrème.",{dag:1,cid:753,smiles:"OCC(O)CO"});
+I("CH2O","methanal (formaldehyde)","CH2O","zuurstoforganisch","Conserveermiddel (formaline); grondstof voor lijm.",{dag:1,smiles:"C=O"});
+I("HCOOH","mierenzuur","HCOOH","zuurstoforganisch","Het zuur in mierenbeten en brandnetels.",{dag:1,smiles:"O=CO"});
+I("CH3COOH","azijnzuur","CH3COOH","zuurstoforganisch","Azijn is azijnzuur in water; ontkalken.",{dag:1,smiles:"CC(=O)O"});
+I("C2H5COOH","propaanzuur","C2H5COOH","zuurstoforganisch","Conserveermiddel in brood (E280).",{dag:1,smiles:"CCC(=O)O"});
+I("EtAc","ethylethanoaat (ethylacetaat)","CH3COOC2H5","zuurstoforganisch","Geurstof: fruitig; in nagellakremover.",{dag:1,cid:8857,smiles:"CCOC(C)=O"});
+I("EtFo","ethylmethanoaat (ethylformiaat)","HCOOC2H5","zuurstoforganisch","Geurstof: ruikt naar rum en frambozen.",{dag:1,cid:8025,smiles:"CCOC=O"});
+I("BuAc","butylethanoaat (butylacetaat)","CH3COOC4H9","zuurstoforganisch","Geurstof: ruikt naar peer en appel; oplosmiddel in lak.",{dag:1,cid:31272,smiles:"CCCCOC(C)=O"});
+
+// Suikers en vitamine
+I("glycolaldehyde","glycolaldehyde","C2H4O2","suiker","Kleinste suikerachtige stof; zelfs in de ruimte gevonden.",{smiles:"O=CCO"});
+I("glyceraldehyde","glyceraldehyde","C3H6O3","suiker","Suiker met 3 koolstofatomen; tussenstap in je stofwisseling.",{cid:79014,smiles:"O=C[C@H](O)CO"});
+I("fructose","fructose (vruchtensuiker)","C6H12O6","suiker","Zoetste suiker; zit in fruit en honing.",{dag:1,cid:2723872,smiles:"OCC1(O)OC[C@@H](O)[C@@H](O)[C@@H]1O"});
+I("glucose","glucose (druivensuiker)","C6H12O6","suiker","Brandstof van je cellen; dextro-tabletten.",{dag:1,cid:5793,smiles:"OC[C@H]1OC(O)[C@H](O)[C@@H](O)[C@@H]1O"});
+I("sacharose","sacharose (tafelsuiker)","C12H22O11","suiker","Gewone suiker uit suikerbiet of suikerriet.",{dag:1,cid:5988,smiles:"OC[C@H]1O[C@@](CO)(O[C@H]2O[C@H](CO)[C@@H](O)[C@H](O)[C@H]2O)[C@@H](O)[C@@H]1O"});
+I("maltose","maltose (moutsuiker)","C12H22O11","suiker","Ontstaat bij het kiemen van gerst; in bier en moutdrank.",{dag:1,cid:439186,smiles:"OC[C@H]1O[C@H](O[C@H]2[C@H](O)[C@@H](O)C(O)O[C@@H]2CO)[C@H](O)[C@@H](O)[C@@H]1O"});
+I("zetmeel","zetmeel","(C6H10O5)n","suiker","Voorraad in aardappels, rijst en brood: veel glucose aan elkaar.",{dag:1, pts:25});
+I("vitC","vitamine C (ascorbinezuur)","C6H8O6","suiker","Vitamine uit citrusfruit en paprika; nodig voor je weerstand.",{dag:1,cid:54670067,smiles:"O=C1O[C@H]([C@@H](O)CO)C(O)=C1O"});
+
+// Biologische tak (begin)
+I("glycine","glycine","NH2CH2COOH","bio","Kleinste aminozuur; bouwsteen van eiwitten zoals collageen.",{dag:1,cid:750,smiles:"NCC(=O)O"});
+I("alanine","alanine","CH3CH(NH2)COOH","bio","Aminozuur; veel in spiereiwit.",{dag:1,cid:5950,smiles:"C[C@H](N)C(=O)O"});
+I("glygly","glycylglycine (dipeptide)","C4H8N2O3","bio","Twee aminozuren gekoppeld met een peptidebinding.",{cid:11163,smiles:"NCC(=O)NCC(=O)O"});
+I("glyala","glycylalanine (dipeptide)","C5H10N2O3","bio","Twee verschillende aminozuren gekoppeld.",{cid:98153,smiles:"CC(NC(=O)CN)C(=O)O"});
+I("alaala","alanylalanine (dipeptide)","C6H12N2O3","bio","Twee alanines gekoppeld.",{cid:601,smiles:"CC(N)C(=O)NC(C)C(=O)O"});
+I("peptide","peptide","(aminozuren)n","bio","Korte keten van aminozuren; sommige hormonen zijn peptiden.",{pts:20});
+I("eiwit","eiwit","(aminozuren)n, gevouwen","bio","Lange gevouwen keten: spieren, haar, enzymen. Begin van de biologische tak.",{dag:1, pts:40});
+
+// Metalen: erts, reductie, legeringen, oxiden
+I("Fe2O3","ijzer(III)oxide (roest, ijzererts)","Fe2O3","metaal","Roest is hetzelfde als het erts hematiet: daar haal je in de hoogoven ijzer uit.",{dag:1});
+I("staal","staal","Fe + C","metaal","IJzer met een beetje koolstof: veel sterker. Bruggen, auto's, gereedschap.",{dag:1,pts:8});
+I("rvs","roestvrij staal","Fe + C + Cr","metaal","Staal met chroom (en nikkel): roest niet. Pannen, bestek, aanrecht.",{dag:1,pts:10});
+I("brons","brons","Cu + Sn","metaal","Koper met tin: harder dan koper. Beelden, medailles, klokken.",{dag:1,pts:8});
+I("messing","messing (geelkoper)","Cu + Zn","metaal","Koper met zink: goudkleurig. Deurklinken, muziekinstrumenten, schroefjes.",{dag:1,pts:8});
+I("CuO","koper(II)oxide","CuO","metaal","Zwarte laag op verhit koper; daar kun je weer koper uit maken.");
+I("ZnO","zinkoxide","ZnO","metaal","Witte zinkzalf en zonnebrandcrème.",{dag:1});
+I("Al2O3","aluminiumoxide","Al2O3","metaal","Dun beschermlaagje op aluminium; ook robijn en saffier.",{dag:1});
+I("TiO2","titaandioxide","TiO2","metaal","Wit pigment in verf, tandpasta en zonnebrand.",{dag:1});
+// Zouten
+I("CuSO4","kopersulfaat","CuSO4","anorganisch","Blauw zout; gebruikt tegen schimmels en algen.",{dag:1});
+I("ZnCl2","zinkchloride","ZnCl2","anorganisch","Zout dat ontstaat als zink in zoutzuur oplost; in batterijen en soldeervloeistof.");
+I("MgCl2","magnesiumchloride","MgCl2","anorganisch","Zout uit zeewater; strooizout en badzout.",{dag:1});
+I("FeS","ijzer(II)sulfide","FeS","anorganisch","Zwarte stof als je ijzer en zwavel verhit (klassieke proef).");
+I("FeSO4","ijzer(II)sulfaat","FeSO4","anorganisch","IJzerpillen bij bloedarmoede; mosbestrijding in het gazon.",{dag:1});
+I("CaCl2","calciumchloride","CaCl2","anorganisch","Strooizout en vochtvreter in huis.",{dag:1});
+I("NaAc","natriumethanoaat (natriumacetaat)","CH3COONa","anorganisch","Herbruikbare handwarmers; E262 in chips (zout-azijnsmaak).",{dag:1});
+I("KCl","kaliumchloride","KCl","anorganisch","Zoutvervanger (in 'lichtzout'); ook in infuusvloeistof.",{dag:1});
+I("KOH","kaliumhydroxide","KOH","anorganisch","Sterke base; in zeep, batterijen en het lab.",{dag:1});
+I("NaHCO3","natriumwaterstofcarbonaat (zuiveringszout)","NaHCO3","anorganisch","Zuiveringszout: bakken, ontzuren, schoonmaken. Bruist met zuur.",{dag:1});
+I("AgCl","zilverchloride","AgCl","anorganisch","Witte stof die in het licht paars-grijs wordt; vroeger in fotografie.",{dag:1});
+I("PbO","lood(II)oxide","PbO","metaal","Vroeger in glas en verf; giftig, nu zelden gebruikt.");
+I("PbCl2","lood(II)chloride","PbCl2","anorganisch","Wit zout van lood; slecht oplosbaar in koud water.");
+I("FeCl2","ijzer(II)chloride","FeCl2","anorganisch","Zout dat ontstaat als ijzer in zoutzuur oplost.");
+I("AlCl3","aluminiumchloride","AlCl3","anorganisch","Katalysator in de chemische industrie; ontstaat uit aluminium en chloor.");
+I("CuCl2","koper(II)chloride","CuCl2","anorganisch","Groenblauw zout; in vuurwerk (groene kleur) en als katalysator.",{dag:1});
+
+
+// Winkel: hulpmiddelen en scheidingsmethoden (koop je met punten)
+I("elektriciteit","elektriciteit","⚡e⁻","hulpmiddel","Stroom: een stroom elektronen. Kan stoffen ontleden (elektrolyse).");
+I("druk","hoge druk","p↑","hulpmiddel","Duwt deeltjes heel dicht op elkaar; diep in de aarde is de druk enorm.");
+I("katalysator","katalysator","kat.","hulpmiddel","Versnelt een reactie zonder zelf op te raken, zoals platina in de uitlaat van een auto.");
+I("filtreren","filtreren","filter","hulpmiddel","Scheidingsmethode: vaste deeltjes blijven in het filter, vloeistof loopt erdoor.");
+I("indampen","indampen","indampen","hulpmiddel","Scheidingsmethode: het oplosmiddel verdampt, de opgeloste stof blijft over.");
+I("destilleren","destilleren","destillatie","hulpmiddel","Scheidingsmethode op kookpunt: verdampen en weer laten condenseren.");
+I("aardolie","aardolie","mengsel","koolwaterstof","Mengsel van heel veel koolwaterstoffen; grondstof voor brandstof en plastic.",{dag:1,pts:10});
+I("diesel","diesel","C12–C20","koolwaterstof","Brandstof voor vrachtwagens, tractoren en schepen.",{dag:1,pts:16});
+I("smeerolie","smeerolie","C20–C40","koolwaterstof","Motorolie: laat bewegende delen soepel draaien.",{dag:1,pts:20});
+I("diamant","diamant","C","anorganisch","Koolstof onder enorme druk: de hardste natuurlijke stof. Sieraden en boren.",{dag:1,pts:6});
+I("zoutwater","zout water","NaCl + H2O","anorganisch","Mengsel: keukenzout opgelost in water, zoals zeewater.",{dag:1,pts:4});
+I("zandwater","zand in water","SiO2 + H2O","anorganisch","Mengsel (suspensie): zand zweeft in water en zakt langzaam.",{pts:4});
+
+// Medicijnentak
+I("benzeen","benzeen","C6H6","koolwaterstof","Ring van 6 koolstofatomen; grondstof voor medicijnen, kleurstoffen en plastic. Giftig.",{cid:241,smiles:"c1ccccc1"});
+I("fenol","fenol","C6H5OH","zuurstoforganisch","Benzeenring met OH; vroeger ontsmettingsmiddel; grondstof voor aspirine en paracetamol.",{cid:996,smiles:"Oc1ccccc1"});
+I("salicylzuur","salicylzuur","C6H4(OH)COOH","medicijn","Uit wilgenbast; middel tegen wratten en eelt.",{dag:1,cid:338,smiles:"O=C(O)c1ccccc1O"});
+I("aspirine","aspirine (acetylsalicylzuur)","C9H8O4","medicijn","Pijnstiller en koortsremmer; verdunt het bloed.",{dag:1,cid:2244,smiles:"CC(=O)Oc1ccccc1C(=O)O"});
+I("wintergroen","methylsalicylaat (wintergroenolie)","C8H8O3","medicijn","Spierbalsem en geurstof (ruikt naar kauwgom/wintergroen).",{dag:1,cid:4133,smiles:"COC(=O)c1ccccc1O"});
+I("aminofenol","4-aminofenol","C6H4(OH)NH2","medicijn","Bouwsteen voor paracetamol; ook in haarverf.",{cid:403,smiles:"Nc1ccc(O)cc1"});
+I("paracetamol","paracetamol","C8H9NO2","medicijn","Pijnstiller en koortsremmer; het meest gebruikte medicijn in Nederland.",{dag:1,cid:1983,smiles:"CC(=O)Nc1ccc(O)cc1"});
+
+// ---------- Recepten ----------
+// R(a, b, [uitkomsten], uitleg, vereenvoudigd?)
+const RECIPES = {};
+const key = (a,b) => [a,b].sort().join("|");
+function R(a,b,uit,uitleg,ster){
+  const k = key(a,b);
+  if (RECIPES[k]) throw new Error("Dubbel recept: "+k);
+  for (const x of [a,b,...uit]) if (!ITEMS[x]) throw new Error("Onbekend item: "+x+" in "+k);
+  RECIPES[k] = {a,b,uit,uitleg,ster:!!ster};
+}
+
+// Kernen en atomen
+R("p","e",["H"],"Een elektron blijft bij een proton door elektrische aantrekking: het eenvoudigste atoom.");
+R("p","n",["dkern"],"Proton en neutron houden elkaar vast door de sterke kernkracht.");
+R("p","p",["dkern","energie"],"In de zon versmelten twee protonen; één proton verandert daarbij in een neutron.",true);
+R("dkern","e",["D"],"Het elektron gaat om de kern heen: zwaar waterstof.");
+R("H","n",["D"],"De kern van waterstof vangt een neutron: zwaar waterstof.");
+R("D","D",["He","energie"],"Kernfusie: twee zware waterstofkernen worden helium, en er komt veel energie vrij.",true);
+R("H","p",["He3"],"Vereenvoudigd: waterstof met een extra proton geeft helium-3. In het echt gaat dit via deuterium.",true);
+R("D","p",["He3"],"Zwaar waterstof vangt een proton: helium-3 (2 protonen en 1 neutron).");
+R("He3","n",["He"],"Helium-3 vangt een neutron: gewoon helium (2 protonen en 2 neutronen).");
+R("He3","D",["He","p"],"Helium-3 en deuterium fuseren tot helium; er blijft een proton over.",true);
+R("energie","e",["licht"],"Een elektron dat energie krijgt en die weer afgeeft, zendt licht uit.",true);
+for (let z=2; z<ELEM.length-1; z++){
+  const a=ELEM[z][0], b=ELEM[z+1][0];
+  R(a,"p",[b],`De kern krijgt er een proton bij: ${z} → ${z+1} protonen, dus ${ELEM[z+1][1]}. (Het extra elektron en de neutronen tellen we niet.)`,true);
+}
+for (let z=1; z<=ELEM.length-3; z++){
+  const a=ELEM[z][0], b=ELEM[z+2][0];
+  R(a,"He",[b],`Een heliumkern (2 protonen) smelt in een ster met de kern samen: ${z} + 2 = ${z+2} protonen, dus ${ELEM[z+2][1]}.`,true);
+}
+
+// Eenvoudige moleculen
+R("H","H",["H2"],"Twee waterstofatomen delen hun elektronen: een atoombinding.");
+R("O","O",["O2"],"Zuurstofatomen gaan in de lucht in tweetallen.");
+R("O2","O",["O3"],"Met een derde zuurstofatoom ontstaat ozon (hoog in de lucht, door uv-licht).");
+R("N","N",["N2"],"Twee stikstofatomen met een sterke drievoudige binding.");
+R("Cl","Cl",["Cl2"],"Twee chlooratomen delen een elektronenpaar.");
+R("O","H",["OH"],"Zuurstof bindt een waterstof: de hydroxylgroep.");
+R("OH","H",["H2O"],"Nog een waterstof erbij: water.");
+R("H2","O",["H2O"],"Zuurstof bindt twee waterstofatomen: water (H₂O).");
+R("H2","O2",["H2O2"],"Waterstof en zuurstof samen, zonder vonk: waterstofperoxide. In de fabriek vaak met een katalysator.",true);
+R("H2","energie",["H2vonk"],"Je steekt de waterstof aan: een vonk, klaar om te verbranden.");
+R("H2vonk","O2",["H2O"],"Knalgasreactie: aangestoken waterstof verbrandt in zuurstof tot water (in het echt 2 H₂ + O₂).",true);
+R("H2O2","energie",["H2O","O2"],"Ontleding: waterstofperoxide valt uiteen in water en zuurstof (in het echt vaak met een katalysator, zoals MnO₂).",true);
+R("H2O","energie",["H2","O2"],"Ontleding van water: met veel energie splijt water in waterstofgas en zuurstofgas (in het echt 2 H₂O → 2 H₂ + O₂).",true);
+R("C","O",["CO"],"Koolstof met te weinig zuurstof: koolstofmonoxide.");
+R("CO","O",["CO2"],"Nog een zuurstof erbij: koolstofdioxide.");
+R("C","O2",["CO2"],"Koolstof verbrandt volledig tot koolstofdioxide.");
+R("CO2","H2O",["H2CO3"],"CO₂ lost op in water en vormt koolzuur.",true);
+R("N2","H2",["NH3"],"Stikstof en waterstof worden ammoniak (in het echt N₂ + 3 H₂, met katalysator).",true);
+R("H2","Cl2",["HCl"],"Waterstof en chloor reageren tot waterstofchloride (in het echt ontstaan er 2 HCl).",true);
+R("H","Cl",["HCl"],"Waterstof en chloor delen een elektronenpaar.");
+R("Na","Cl",["NaCl"],"Natrium geeft een elektron aan chloor; de ionen trekken elkaar aan: zout.");
+R("Na","H2O",["NaOH","H2"],"Natrium reageert heftig met water: natronloog en waterstofgas (in het echt 2 Na + 2 H₂O).",true);
+R("HCl","NaOH",["NaCl","H2O"],"Zuur + base = neutralisatie: zout en water.");
+R("NH3","HCl",["NH4Cl"],"Ammoniak neemt een H⁺ op: ammoniumchloride.");
+R("Ca","O",["CaO"],"Calcium geeft twee elektronen aan zuurstof: ongebluste kalk.");
+R("CaO","H2O",["CaOH2"],"Ongebluste kalk wordt met water heet: gebluste kalk.");
+R("CaOH2","CO2",["CaCO3","H2O"],"Kalkwater wordt troebel met CO₂: er ontstaat kalk.");
+R("S","O2",["SO2"],"Zwavel verbrandt tot zwaveldioxide.");
+R("SO2","O",["SO3"],"Nog een zuurstof erbij (in de fabriek met een katalysator).",true);
+R("SO3","H2O",["H2SO4"],"Zwaveltrioxide met water geeft zwavelzuur.");
+R("Si","O2",["SiO2"],"Silicium bindt zuurstof: zand en kwarts.");
+R("Mg","O",["MgO"],"Magnesium brandt fel en wordt magnesiumoxide.");
+
+// Koolwaterstoffen: bouwen, verlengen, kraken
+R("C","H2",["CH2"],"Koolstof bindt twee waterstofatomen: een bouwsteen.");
+R("CH2","H2",["CH4"],"Nog twee waterstof erbij: koolstof heeft nu 4 bindingen, methaan.");
+R("CH2","H",["CH3"],"Nog één waterstof erbij: de methylgroep.");
+R("CH3","H",["CH4"],"De vierde binding van koolstof wordt gevuld: methaan.");
+R("CH4","energie",["CH3","H"],"Hitte breekt een C–H binding.",true);
+R("CH3","CH3",["C2H6"],"Twee methylgroepen koppelen: een keten van 2 koolstofatomen.");
+R("CH4","CH2",["C2H6"],"Een CH₂-schakel ertussen: de keten wordt langer.");
+R("C2H6","CH2",["C3H8"],"Nog een CH₂-schakel: 3 koolstofatomen.");
+R("C3H8","CH2",["C4H10"],"Nog een CH₂-schakel: 4 koolstofatomen.");
+R("C4H10","C4H10",["C8H18","H2"],"Twee butaanmoleculen gekoppeld: octaan, een molecuul uit benzine.",true);
+R("C2H6","energie",["C2H4","H2"],"Kraken: hitte haalt 2 H eraf en er ontstaat een dubbele binding.");
+R("C2H4","energie",["C2H2","H2"],"Nog verder kraken: een drievoudige binding.");
+R("C3H8","energie",["C3H6","H2"],"Kraken van propaan geeft propeen.");
+R("C2H4","H2",["C2H6"],"Waterstof op de dubbele binding: weer ethaan (additie).");
+R("C2H2","H2",["C2H4"],"Waterstof op de drievoudige binding: etheen.");
+R("C2H4","C2H4",["PE"],"Etheen-schakels klikken aan elkaar: plastic (in het echt duizenden).",true);
+R("CH4","O2",["CO2","H2O"],"Verbranding van aardgas (in het echt CH₄ + 2 O₂).",true);
+R("C8H18","O2",["CO2","H2O"],"Benzine verbrandt in de motor (in het echt veel O₂ per octaan).",true);
+
+// Alcoholen: OH-groep erbij
+R("CH4","OH",["CH3OH","H"],"Een H wordt vervangen door OH: methanol.",true);
+R("C2H6","OH",["C2H5OH","H"],"Een H wordt vervangen door OH: ethanol.",true);
+R("C3H8","OH",["C3H7OH","H"],"OH aan het eind van de keten: 1-propanol.",true);
+R("C4H10","OH",["C4H9OH","H"],"OH aan het eind van de keten: 1-butanol.",true);
+R("C3H7OH","OH",["diol","H"],"Een tweede OH-groep: propaandiol.",true);
+R("diol","OH",["glycerol","H"],"Een derde OH-groep: glycerol.",true);
+R("C2H4","H2O",["C2H5OH"],"Water op de dubbele binding van etheen: ethanol (zo maakt de fabriek het).");
+R("C3H6","H2O",["IPA"],"Water op de dubbele binding van propeen: 2-propanol.");
+R("CO","H2",["CH3OH"],"Methanol uit koolmonoxide en waterstof (in het echt CO + 2 H₂, met katalysator).",true);
+
+// Oxidatie: alcohol → aldehyde → zuur
+R("CH3OH","O",["CH2O","H2O"],"Oxidatie: methanol verliest 2 H en wordt methanal.");
+R("CH2O","O",["HCOOH"],"Nog een O erbij: mierenzuur.");
+R("C2H5OH","O2",["CH3COOH","H2O"],"Ethanol wordt azijnzuur; zo wordt wijn zuur (azijn).",true);
+R("C3H7OH","O2",["C2H5COOH","H2O"],"Propanol wordt propaanzuur.",true);
+
+// Esters (geurstoffen): zuur + alcohol → ester + water
+R("CH3COOH","C2H5OH",["EtAc","H2O"],"Zuur + alcohol = ester + water: een fruitige geurstof.");
+R("HCOOH","C2H5OH",["EtFo","H2O"],"Zuur + alcohol = ester + water: ruikt naar rum.");
+R("CH3COOH","C4H9OH",["BuAc","H2O"],"Zuur + alcohol = ester + water: ruikt naar peer.");
+
+// Suikers
+R("H2CO3","licht",["glucose","O2"],"Fotosynthese: planten maken suiker uit CO₂ en water met licht (in het echt 6 CO₂ + 6 H₂O, heel veel stappen).",true);
+R("CH2O","CH2O",["glycolaldehyde"],"Twee methanal-moleculen koppelen (formose-reactie).");
+R("glycolaldehyde","CH2O",["glyceraldehyde"],"Nog een methanal erbij: een suiker met 3 C.");
+R("glyceraldehyde","glyceraldehyde",["fructose"],"Twee suikers van 3 C worden één van 6 C: vruchtensuiker (in je cel met een enzym).",true);
+R("glucose","fructose",["sacharose","H2O"],"Twee suikers koppelen en geven water af: tafelsuiker.");
+R("glucose","glucose",["maltose","H2O"],"Twee glucose koppelen: moutsuiker.");
+R("maltose","glucose",["zetmeel"],"Steeds meer glucose aan elkaar: zetmeel (in het echt honderden).",true);
+R("glucose","O2",["CO2","H2O"],"Verbranding of ademhaling: je cellen halen zo energie uit suiker (6 O₂ per glucose).",true);
+R("glucose","O",["vitC"],"Planten en veel dieren maken vitamine C uit glucose (in het echt meerdere enzymstappen).",true);
+
+// Aminozuren en peptiden (begin biologische tak)
+R("CH3COOH","NH3",["glycine","H2"],"Een NH₂-groep aan azijnzuur: het aminozuur glycine (in het echt via een omweg).",true);
+R("C2H5COOH","NH3",["alanine","H2"],"Een NH₂-groep aan propaanzuur: het aminozuur alanine (in het echt via een omweg).",true);
+R("glycine","glycine",["glygly","H2O"],"Peptidebinding: twee aminozuren koppelen en geven water af.");
+R("glycine","alanine",["glyala","H2O"],"Peptidebinding tussen twee verschillende aminozuren.");
+R("alanine","alanine",["alaala","H2O"],"Peptidebinding: twee alanines.");
+const DIP = ["glygly","glyala","alaala"];
+for (let i=0;i<DIP.length;i++) for (let j=i;j<DIP.length;j++)
+  R(DIP[i],DIP[j],["peptide","H2O"],"Twee dipeptiden koppelen: een korte keten, een peptide.");
+R("peptide","peptide",["eiwit"],"Lange ketens vouwen in water tot een eiwit (in het echt honderden aminozuren).",true);
+
+// Metalen: erts en reductie, legeringen, oxiden, metaal + zuur
+R("Zn","Ca",["Sn"],"30 + 20 = 50 protonen: tin. (*zware elementen ontstaan bij supernova's en botsende neutronensterren)",true);
+R("Fe","O2",["Fe2O3"],"IJzer roest: het reageert met zuurstof (en water) tot ijzeroxide.",true);
+R("Fe2O3","C",["Fe","CO2"],"Hoogoven: koolstof haalt de zuurstof uit het erts, er blijft ijzer over (reductie).",true);
+R("Fe2O3","CO",["Fe","CO2"],"In de hoogoven doet koolstofmonoxide het echte werk: het neemt zuurstof op uit het erts.",true);
+R("Fe2O3","Al",["Fe","Al2O3"],"Thermietreactie: aluminium pakt de zuurstof van ijzeroxide; het ijzer wordt zo heet dat het smelt.",true);
+R("Fe","C",["staal"],"Een klein beetje koolstof in ijzer maakt het veel sterker: staal (legering).");
+R("staal","Cr",["rvs"],"Chroom vormt een beschermlaagje: roestvrij staal (meestal ook met nikkel).",true);
+R("Cu","Sn",["brons"],"Koper en tin samen gesmolten: brons, de legering van de bronstijd.");
+R("Cu","Zn",["messing"],"Koper en zink samen gesmolten: messing.");
+R("Cu","O",["CuO"],"Koper reageert bij verhitten met zuurstof: zwart koperoxide.");
+R("CuO","C",["Cu","CO2"],"Koolstof haalt de zuurstof weg: weer koper (reductie).",true);
+R("CuO","H2",["Cu","H2O"],"Waterstof haalt de zuurstof weg: koper en water.");
+R("CuO","H2SO4",["CuSO4","H2O"],"Metaaloxide + zuur = zout + water: blauw kopersulfaat.");
+R("Fe","CuSO4",["FeSO4","Cu"],"IJzer is onedeler dan koper en verdringt het uit de oplossing: er slaat koper neer.");
+R("Fe","S",["FeS"],"IJzer en zwavel verhit: een nieuwe stof die niet meer magnetisch is.");
+R("Zn","HCl",["ZnCl2","H2"],"Metaal + zuur = zout + waterstofgas (in het echt Zn + 2 HCl).",true);
+R("Mg","HCl",["MgCl2","H2"],"Metaal + zuur = zout + waterstofgas; het bruist (in het echt Mg + 2 HCl).",true);
+R("Zn","O",["ZnO"],"Zink reageert met zuurstof: wit zinkoxide.");
+R("Al","O",["Al2O3"],"Aluminium krijgt meteen een dun oxidelaagje dat het beschermt (in het echt 4 Al + 3 O₂).",true);
+R("Ti","O2",["TiO2"],"Titaan met zuurstof: wit titaandioxide.");
+// Zuren, basen en zouten
+R("CaCO3","HCl",["CaCl2","H2O","CO2"],"Kalk + zuur bruist: er ontsnapt CO₂ (in het echt met 2 HCl).",true);
+R("CaCO3","energie",["CaO","CO2"],"Kalkbranden: verhitte kalk geeft CO₂ af en wordt ongebluste kalk.");
+R("NaOH","CH3COOH",["NaAc","H2O"],"Base + zuur = zout + water: natriumacetaat.");
+R("K","H2O",["KOH","H2"],"Kalium reageert nog heftiger met water dan natrium: kaliloog en waterstofgas.",true);
+R("K","Cl",["KCl"],"Kalium geeft een elektron aan chloor: de ionen vormen kaliumchloride.");
+R("K","Cl2",["KCl"],"Metaal + chloorgas: kaliumchloride (in het echt 2 K + Cl₂).",true);
+R("KOH","HCl",["KCl","H2O"],"Zuur + base = zout en water: kaliumchloride.");
+R("Na","Cl2",["NaCl"],"Natrium brandt in chloorgas: keukenzout (in het echt 2 Na + Cl₂).",true);
+R("Mg","Cl2",["MgCl2"],"Magnesium + chloorgas: magnesiumchloride.",true);
+R("Ca","Cl2",["CaCl2"],"Calcium + chloorgas: calciumchloride.",true);
+R("Al","Cl2",["AlCl3"],"Aluminium + chloorgas: aluminiumchloride (in het echt 2 Al + 3 Cl₂).",true);
+R("Fe","Cl2",["FeCl2"],"IJzer + chloorgas: ijzer(II)chloride.",true);
+R("Cu","Cl2",["CuCl2"],"Koper + chloorgas: koper(II)chloride.");
+R("Zn","Cl2",["ZnCl2"],"Zink + chloorgas: zinkchloride.",true);
+R("Ag","Cl2",["AgCl"],"Zilver + chloorgas: zilverchloride (in het echt 2 Ag + Cl₂).",true);
+R("Pb","Cl2",["PbCl2"],"Lood + chloorgas: lood(II)chloride.",true);
+R("Fe","HCl",["FeCl2","H2"],"Metaal + zuur = zout + waterstofgas: ijzer lost op in zoutzuur.",true);
+R("Al","HCl",["AlCl3","H2"],"Metaal + zuur = zout + waterstofgas; aluminium bruist in zoutzuur.",true);
+R("Ca","HCl",["CaCl2","H2"],"Metaal + zuur = zout + waterstofgas: calcium in zoutzuur.",true);
+R("Pb","HCl",["PbCl2","H2"],"Lood reageert langzaam met zoutzuur: loodchloride en waterstofgas.",true);
+R("NaOH","CO2",["NaHCO3"],"Natronloog neemt CO₂ op: zuiveringszout (in het echt ook water betrokken).",true);
+R("NaHCO3","HCl",["NaCl","H2O","CO2"],"Zuiveringszout bruist met zuur: zout, water en koolstofdioxide.",true);
+R("NaHCO3","CH3COOH",["NaAc","H2O","CO2"],"Zuiveringszout + azijn: het bruist. Je houdt natriumacetaat, water en CO₂ over.",true);
+R("Pb","O2",["PbO"],"Lood reageert bij verhitten met zuurstof: lood(II)oxide.",true);
+R("Mg","O2",["MgO"],"Magnesium brandt in zuurstof met fel wit licht: magnesiumoxide.",true);
+R("Ca","O2",["CaO"],"Calcium + zuurstof: ongebluste kalk (in het echt 2 Ca + O₂).",true);
+R("Cu","O2",["CuO"],"Koper gloeit in zuurstof: zwart koperoxide (in het echt 2 Cu + O₂).",true);
+R("Zn","O2",["ZnO"],"Zink + zuurstof: wit zinkoxide (in het echt 2 Zn + O₂).",true);
+R("Al","O2",["Al2O3"],"Aluminium + zuurstof: aluminiumoxide (in het echt 4 Al + 3 O₂).",true);
+
+
+// Recepten met hulpmiddelen en scheidingsmethoden
+R("H2O","elektriciteit",["H2","O2"],"Elektrolyse: stroom ontleedt water in waterstofgas en zuurstofgas (in het echt 2 H₂O → 2 H₂ + O₂).",true);
+R("NaCl","elektriciteit",["Na","Cl2"],"Elektrolyse van gesmolten zout geeft natrium en chloorgas.",true);
+R("C","druk",["diamant"],"Onder enorme druk en hitte gaan koolstofatomen in een supersterk rooster zitten: diamant.",true);
+R("zetmeel","druk",["aardolie"],"Resten van planten en plankton worden in miljoenen jaren onder druk en warmte aardolie.",true);
+R("aardolie","destilleren",["C8H18","diesel","smeerolie"],"Raffinaderij: in een destillatietoren worden de stoffen gescheiden op kookpunt.",true);
+R("aardolie","katalysator",["C8H18","C3H6"],"Katalytisch kraken: grote moleculen breken in kleinere, zoals benzine en propeen.",true);
+R("C2H5OH","katalysator",["C2H4","H2O"],"Met een katalysator splitst ethanol water af: etheen.",true);
+R("NaCl","H2O",["zoutwater"],"Zout lost op in water: een oplossing (mengsel, geen nieuwe stof).");
+R("zoutwater","indampen",["NaCl"],"Indampen: het water verdampt, het zout blijft over. Zo wint men zeezout.");
+R("zoutwater","destilleren",["H2O","NaCl"],"Destilleren: het water verdampt en condenseert weer; zuiver water en zout blijven gescheiden.");
+R("SiO2","H2O",["zandwater"],"Zand lost niet op in water: een suspensie.");
+R("zandwater","filtreren",["SiO2","H2O"],"Filtreren: het zand blijft in het filter, het water loopt erdoor.");
+
+// Medicijnen uit kleinere beginstoffen
+R("C2H2","C2H2",["benzeen"],"Ethyn-moleculen sluiten zich tot een ring (in het echt 3 ethyn per benzeen).",true);
+R("benzeen","OH",["fenol","H"],"Een H op de ring wordt vervangen door OH: fenol (in de fabriek via een omweg).",true);
+R("fenol","CO2",["salicylzuur"],"CO₂ wordt aan de ring van fenol gezet: salicylzuur (in het echt met natronloog, druk en hitte).",true);
+R("salicylzuur","CH3COOH",["aspirine","H2O"],"Een azijnzuurgroep op de OH van salicylzuur: aspirine (in het echt met azijnzuuranhydride).",true);
+R("salicylzuur","CH3OH",["wintergroen","H2O"],"Zuur + alcohol = ester + water: wintergroenolie.");
+R("fenol","NH3",["aminofenol","H2"],"Een NH₂-groep op de ring: 4-aminofenol (in het echt via nitreren en reduceren).",true);
+R("aminofenol","CH3COOH",["paracetamol","H2O"],"Een azijnzuurgroep op de NH₂: paracetamol (in het echt met azijnzuuranhydride).",true);
+
+// ---------- Punten ----------
+function atoomtal(f){
+  // telt atomen in formules als C2H5OH, Ca(OH)2; geeft 0 voor polymeer-notatie
+  if (/n/.test(f.replace(/[A-Z][a-z]?/g,""))) return 0;
+  let i=0;
+  function groep(){
+    let tot=0;
+    while (i<f.length && f[i]!==")"){
+      let n=0;
+      if (f[i]==="("){ i++; n=groep(); i++; }
+      else if (/[A-Z]/.test(f[i])){ i++; if (/[a-z]/.test(f[i]||"")) i++; n=1; }
+      else { i++; continue; }
+      let d=""; while (/[0-9]/.test(f[i]||"")) d+=f[i++];
+      tot += n*(d?parseInt(d):1);
+    }
+    return tot;
+  }
+  return groep();
+}
+function punten(id){
+  const it=ITEMS[id];
+  if (it.pts) return it.pts + (it.dag?5:0);
+  if (it.cat==="hulpmiddel") return 0;
+  if (it.cat==="deeltje") return 1;
+  if (it.cat==="atoom") return 2;
+  return Math.max(2, atoomtal(it.formule)) + (it.dag?5:0);
+}
+
+// ---------- Weergave ----------
+const START=["p","n","e"];
+const CATNAAM={deeltje:"Deeltjes en energie",atoom:"Atomen",groep:"Bouwgroepen",anorganisch:"Anorganisch: gassen, zouten, zuren en basen",metaal:"Metalen: erts, legeringen en oxiden",hulpmiddel:"Hulpmiddelen en scheidingsmethoden (winkel)",koolwaterstof:"Koolwaterstoffen",zuurstoforganisch:"Alcoholen, zuren en geurstoffen",suiker:"Suikers en vitamine",medicijn:"Medicijnen",bio:"Biologische tak: aminozuren en eiwitten"};
+function fmt(f){ return f.replace(/([A-Za-z\)])(\d+)/g,(m,a,d)=>a+"<sub>"+d+"</sub>"); }
+function esc(s){ return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+
+function legeState(){ return {ontdekt:[...START], score:0, besteed:0, log:[], fouten:0}; }
+function normaliseerState(s){
+  const st=Object.assign(legeState(), s||{});
+  st.ontdekt=(st.ontdekt||[]).filter(x=>ITEMS[x]);
+  if (!Array.isArray(st.log)) st.log=[];
+  if (typeof st.score!=="number") st.score=0;
+  if (typeof st.besteed!=="number") st.besteed=0;
+  if (typeof st.fouten!=="number") st.fouten=0;
+  return st;
+}
+let state=legeState();
+let actiefProfiel=null;
+let wachtendeOudeVoortgang=null;
+try{
+  const s=JSON.parse(localStorage.getItem("alchemie-v2"));
+  if (s && Array.isArray(s.ontdekt)) wachtendeOudeVoortgang=s;
+}catch(e){}
+
+// Pluggable opslag. modus "lokaal" (standaard), "apps-script" of "rest".
+// Eindpunt leeg = alleen localStorage. Geen IP in de client.
+const OPSLAG_CONFIG={ modus:"lokaal", eindpunt:"" };
+const OPSLAG_SLEUTELS={
+  profielen:"alchemie-profielen",
+  actief:"alchemie-actief",
+  voortgang:"alchemie-voortgang",
+  oud:"alchemie-v2",
+  feedback:"alchemie-feedback"
+};
+const Opslag={
+  lees(sleutel){ try{ return localStorage.getItem(sleutel); }catch(e){ return null; } },
+  schrijf(sleutel, waarde){ try{ localStorage.setItem(sleutel, waarde); return true; }catch(e){ return false; } },
+  wis(sleutel){ try{ localStorage.removeItem(sleutel); }catch(e){} },
+  leesJSON(sleutel, fallback){
+    try{ const r=JSON.parse(this.lees(sleutel)); return r==null?fallback:r; }catch(e){ return fallback; }
+  },
+  remoteAan(){ return !!(OPSLAG_CONFIG.eindpunt && OPSLAG_CONFIG.modus!=="lokaal"); },
+  stuur(payload){
+    if (!this.remoteAan()) return Promise.resolve({ok:false, via:"lokaal"});
+    return fetch(OPSLAG_CONFIG.eindpunt, {
+      method:"POST",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(payload)
+    }).then(r=>r.json()).catch(()=>({ok:false, via:"lokaal-fallback"}));
+  },
+  saveProgress(gebruikerId, voortgang){
+    const alle=this.leesJSON(OPSLAG_SLEUTELS.voortgang, {});
+    alle[gebruikerId]=voortgang;
+    this.schrijf(OPSLAG_SLEUTELS.voortgang, JSON.stringify(alle));
+    if (!this.remoteAan() || !actiefProfiel) return Promise.resolve({ok:true, via:"lokaal"});
+    return this.stuur({
+      actie:"save",
+      id:gebruikerId,
+      naam:actiefProfiel.toestemming==="ja"?(actiefProfiel.naam||""):"",
+      toestemming:actiefProfiel.toestemming,
+      voortgang
+    }).then(r=>({ok:true, via:(r&&r.ok)?"server":"lokaal"}));
+  },
+  loadProgress(gebruikerId, naam){
+    const alle=this.leesJSON(OPSLAG_SLEUTELS.voortgang, {});
+    const lokaal=alle[gebruikerId]||null;
+    if (!this.remoteAan()) return Promise.resolve(lokaal);
+    const body={actie:"load"};
+    if (gebruikerId) body.id=gebruikerId;
+    if (naam) body.naam=naam;
+    return this.stuur(body).then(r=>{
+      if (r&&r.ok&&r.voortgang){
+        if (r.id){ alle[r.id]=r.voortgang; this.schrijf(OPSLAG_SLEUTELS.voortgang, JSON.stringify(alle)); }
+        return r;
+      }
+      return lokaal?{ok:true, voortgang:lokaal, id:gebruikerId}:null;
+    });
+  },
+  wisProgress(gebruikerId){
+    const alle=this.leesJSON(OPSLAG_SLEUTELS.voortgang, {});
+    delete alle[gebruikerId];
+    this.schrijf(OPSLAG_SLEUTELS.voortgang, JSON.stringify(alle));
+    if (!this.remoteAan()) return Promise.resolve({ok:true, via:"lokaal"});
+    return this.stuur({actie:"wis", id:gebruikerId});
+  }
+};
+function saveProgress(){
+  if (!actiefProfiel) return {ok:false};
+  return Opslag.saveProgress(actiefProfiel.id, state);
+}
+function loadProgress(gebruikerId, naam){ return Opslag.loadProgress(gebruikerId, naam); }
+function bewaar(){ saveProgress(); }
+
+const CODE_ALFABET="abcdefghjkmnpqrstuvwxyz23456789";
+function nieuweCode(){
+  const b=new Uint8Array(8);
+  if (crypto&&crypto.getRandomValues) crypto.getRandomValues(b);
+  else for (let i=0;i<b.length;i++) b[i]=Math.floor(Math.random()*256);
+  const s=[...b].map(x=>CODE_ALFABET[x%CODE_ALFABET.length]).join("");
+  return s.slice(0,4)+"-"+s.slice(4);
+}
+function leesProfielen(){ return Opslag.leesJSON(OPSLAG_SLEUTELS.profielen, []); }
+function bewaarProfielen(lijst){ Opslag.schrijf(OPSLAG_SLEUTELS.profielen, JSON.stringify(lijst)); }
+function zoekProfiel(sleutel){
+  const s=String(sleutel||"").trim().toLowerCase();
+  if (!s) return null;
+  const lijst=leesProfielen();
+  const alsCode=lijst.find(p=>p.id===s);
+  if (alsCode) return alsCode;
+  const alsNaam=lijst.filter(p=>p.toestemming==="ja" && String(p.naam||"").trim().toLowerCase()===s);
+  return alsNaam.length===1?alsNaam[0]:null;
+}
+
+const slots=[null,null];
+const $=id=>document.getElementById(id);
+
+// ---------- Structuurformules (streepjes) en ionen ----------
+const ELKLEUR={H:"#111",C:"#111",N:"#0072B2",O:"#D55E00",F:"#007A5A",Cl:"#007A5A",Br:"#882255",I:"#5E35B1",S:"#8A6D00",P:"#D55E00",Si:"#4B5563",B:"#C2185B"};
+const STUBK="#CC79A7";
+function bouw(centers,bonds,subs){
+  const atoms=centers.map(([el,x,y])=>({el,x,y})), b=(bonds||[]).map(x=>x.slice()), stubs=[];
+  for (const [i,list] of Object.entries(subs||{})) for (const [h,wat] of list){
+    const a=atoms[+i], rad=h*Math.PI/180, dx=Math.cos(rad), dy=Math.sin(rad);
+    if (wat==="*") stubs.push({van:+i,dx,dy});
+    else { atoms.push({el:wat,x:a.x+dx,y:a.y+dy}); b.push([+i,atoms.length-1,1]); }
+  }
+  return {atoms,bonds:b,stubs};
+}
+const Hs=(...h)=>h.map(x=>[x,"H"]);
+const S=(...h)=>h.map(x=>[x,"*"]);
+function ketenC(n, dubbelOp){
+  const atoms=[], bonds=[];
+  for (let i=0;i<n;i++){
+    const x=i*0.95, y=(i%2===0)?0:0.35;
+    atoms.push({el:"C",x,y});
+    if (i){ const o=(dubbelOp&&dubbelOp.has(i-1))?2:1; bonds.push([i-1,i,o]); }
+  }
+  return {atoms,bonds,stubs:[],skeletal:true};
+}
+const STRUCT={};
+function ST(id,obj){ STRUCT[id]=obj; }
+function STBauw(id,c,b,s){ STRUCT[id]=bouw(c,b,s); }
+function STion(id,ionen){ STRUCT[id]={ion:ionen}; }
+function STketen(id,n,dubbel){ STRUCT[id]=Object.assign(ketenC(n,dubbel?new Set(dubbel):null),{skeletal:true}); }
+function STtekst(id,regel){ STRUCT[id]={tekst:regel}; }
+
+// Eenvoudige moleculen
+STBauw("H2",[["H",0,0],["H",1,0]],[[0,1,1]]);
+STBauw("O2",[["O",0,0],["O",1,0]],[[0,1,2]]);
+STBauw("N2",[["N",0,0],["N",1,0]],[[0,1,3]]);
+STBauw("Cl2",[["Cl",0,0],["Cl",1.2,0]],[[0,1,1]]);
+STBauw("H2O",[["O",0,0]],[],{0:Hs(52,128)});
+STBauw("H2O2",[["O",0,0],["O",1,0.15]],[[0,1,1]],{0:[[130,"H"]],1:[[50,"H"]]});
+STBauw("H2vonk",[["H",0,0],["H",1,0]],[[0,1,1]]);
+STBauw("O3",[["O",0,0],["O",0.95,0.2],["O",1.9,0]],[[0,1,1],[1,2,2]]);
+STBauw("OH",[["O",0,0]],[],{0:[[128,"H"],[52,"*"]]});
+STBauw("CH2",[["C",0,0]],[],{0:[[180,"H"],[0,"H"],[90,"*"],[270,"*"]]});
+STBauw("CH3",[["C",0,0]],[],{0:[[180,"H"],[0,"H"],[90,"H"],[270,"*"]]});
+STBauw("CO",[["C",0,0],["O",1.15,0]],[[0,1,3]]);
+STBauw("CO2",[["C",0,0],["O",-1.15,0],["O",1.15,0]],[[0,1,2],[0,2,2]]);
+STBauw("NH3",[["N",0,0]],[],{0:Hs(180,0,90)});
+STBauw("HCl",[["H",0,0],["Cl",1.15,0]],[[0,1,1]]);
+STBauw("SO2",[["S",0,0],["O",-1.1,0.35],["O",1.1,0.35]],[[0,1,2],[0,2,2]]);
+STBauw("SO3",[["S",0,0],["O",0,-1.05],["O",-0.95,0.55],["O",0.95,0.55]],[[0,1,2],[0,2,2],[0,3,2]]);
+STBauw("SiO2",[["Si",0,0],["O",-1.15,0],["O",1.15,0]],[[0,1,2],[0,2,2]]);
+STBauw("CH4",[["C",0,0]],[],{0:Hs(180,0,90,270)});
+STBauw("C2H6",[["C",0,0],["C",1,0]],[[0,1,1]],{0:Hs(180,90,270),1:Hs(0,90,270)});
+STBauw("C2H4",[["C",0,0],["C",1.1,0]],[[0,1,2]],{0:Hs(130,230),1:Hs(50,310)});
+STBauw("C2H2",[["C",0,0],["C",1.2,0]],[[0,1,3]],{0:[[180,"H"]],1:[[0,"H"]]});
+STBauw("C3H8",[["C",0,0],["C",1,0],["C",2,0]],[[0,1,1],[1,2,1]],{0:Hs(180,90,270),1:Hs(90,270),2:Hs(0,90,270)});
+STBauw("C3H6",[["C",0,0],["C",1.1,0],["C",2.1,0.2]],[[0,1,2],[1,2,1]],{0:Hs(130,230),1:[[90,"H"]],2:Hs(0,90,270)});
+STBauw("C4H10",[["C",0,0],["C",1,0],["C",2,0],["C",3,0]],[[0,1,1],[1,2,1],[2,3,1]],{0:Hs(180,90,270),1:Hs(90,270),2:Hs(90,270),3:Hs(0,90,270)});
+STBauw("CH3OH",[["C",0,0],["O",1,0]],[[0,1,1]],{0:Hs(180,90,270),1:[[40,"H"]]});
+STBauw("C2H5OH",[["C",0,0],["C",1,0],["O",2,0]],[[0,1,1],[1,2,1]],{0:Hs(180,90,270),1:Hs(90,270),2:[[40,"H"]]});
+STBauw("C3H7OH",[["C",0,0],["C",1,0],["C",2,0],["O",3,0]],[[0,1,1],[1,2,1],[2,3,1]],{0:Hs(180,90,270),1:Hs(90,270),2:Hs(90,270),3:[[40,"H"]]});
+STBauw("IPA",[["C",0,0],["C",1,0],["C",1,-1],["O",2,0]],[[0,1,1],[1,2,1],[1,3,1]],{0:Hs(180,90,270),1:[[0,"H"]],2:Hs(180,90,0),3:[[40,"H"]]});
+STBauw("C4H9OH",[["C",0,0],["C",1,0],["C",2,0],["C",3,0],["O",4,0]],[[0,1,1],[1,2,1],[2,3,1],[3,4,1]],{0:Hs(180,90,270),1:Hs(90,270),2:Hs(90,270),3:Hs(90,270),4:[[40,"H"]]});
+STBauw("diol",[["C",0,0],["C",1,0],["C",2,0],["O",1,-1],["O",3,0]],[[0,1,1],[1,2,1],[1,3,1],[2,4,1]],{0:Hs(180,90,270),1:[[0,"H"]],2:Hs(90,270),3:[[220,"H"]],4:[[40,"H"]]});
+STBauw("glycerol",[["C",0,0],["C",1,0],["C",2,0],["O",0,-1],["O",1,-1],["O",2,-1]],[[0,1,1],[1,2,1],[0,3,1],[1,4,1],[2,5,1]],{0:[[180,"H"]],1:[[0,"H"]],2:[[0,"H"]],3:[[220,"H"]],4:[[220,"H"]],5:[[40,"H"]]});
+STBauw("CH2O",[["C",0,0],["O",0,-1.05]],[[0,1,2]],{0:Hs(150,30)});
+STBauw("HCOOH",[["C",0,0],["O",0,-1.05],["O",1,0]],[[0,1,2],[0,2,1]],{0:[[180,"H"]],2:[[40,"H"]]});
+STBauw("CH3COOH",[["C",0,0],["C",1,0],["O",1,-1.05],["O",2,0]],[[0,1,1],[1,2,2],[1,3,1]],{0:Hs(180,90,270),3:[[40,"H"]]});
+STBauw("C2H5COOH",[["C",0,0],["C",1,0],["C",2,0],["O",2,-1.05],["O",3,0]],[[0,1,1],[1,2,1],[2,3,2],[2,4,1]],{0:Hs(180,90,270),1:Hs(90,270),4:[[40,"H"]]});
+STBauw("EtAc",[["C",0,0],["C",1,0],["O",1,-1.05],["O",2,0],["C",3,0],["C",4,0]],[[0,1,1],[1,2,2],[1,3,1],[3,4,1],[4,5,1]],{0:Hs(180,90,270),4:Hs(90,270),5:Hs(0,90,270)});
+STBauw("EtFo",[["H",-1,0],["C",0,0],["O",0,-1.05],["O",1,0],["C",2,0],["C",3,0]],[[0,1,1],[1,2,2],[1,3,1],[3,4,1],[4,5,1]],{4:Hs(90,270),5:Hs(0,90,270)});
+STBauw("BuAc",[["C",0,0],["C",1,0],["O",1,-1.05],["O",2,0],["C",3,0],["C",4,0],["C",5,0],["C",6,0]],[[0,1,1],[1,2,2],[1,3,1],[3,4,1],[4,5,1],[5,6,1],[6,7,1]],{0:Hs(180,90,270)});
+STBauw("glycolaldehyde",[["C",0,0],["C",1,0],["O",1,-1.05],["O",-1,0]],[[0,1,1],[1,2,2],[0,3,1]],{1:[[0,"H"]],0:Hs(90,270),3:[[220,"H"]]});
+STBauw("glyceraldehyde",[["C",0,0],["C",1,0],["C",2,0],["O",2,-1.05],["O",1,-1]],[[0,1,1],[1,2,1],[2,3,2],[1,4,1]],{0:Hs(180,90,270),1:[[0,"H"]],2:[[0,"H"]],4:[[220,"H"]]});
+STBauw("H2CO3",[["C",0,0],["O",0,-1.05],["O",-1,0.4],["O",1,0.4]],[[0,1,2],[0,2,1],[0,3,1]],{2:[[220,"H"]],3:[[40,"H"]]});
+STBauw("H2SO4",[["S",0,0],["O",0,-1.15],["O",0,1.15],["O",-1.15,0],["O",1.15,0]],[[0,1,2],[0,2,2],[0,3,1],[0,4,1]],{3:[[180,"H"]],4:[[0,"H"]]});
+// Benzeenring en medicijnen
+(function(){
+  const cs=[], bs=[];
+  for (let i=0;i<6;i++){ const a=(-90+i*60)*Math.PI/180; cs.push(["C",Math.cos(a)*1.15,Math.sin(a)*1.15]); bs.push([i,(i+1)%6,(i%2)+1]); }
+  const hex=cs.map(c=>c.slice());
+  STBauw("benzeen",cs,bs,{0:Hs(-90),1:Hs(-30),2:Hs(30),3:Hs(90),4:Hs(150),5:Hs(210)});
+  // fenol: OH op C0 i.p.v. H
+  const fp=hex.map(c=>c.slice()), fb=bs.map(x=>x.slice());
+  STBauw("fenol",fp,fb,{0:[[-90,"O"]],1:Hs(-30),2:Hs(30),3:Hs(90),4:Hs(150),5:Hs(210)});
+  // voeg H aan die O: we tekenen O als atoom via een extra binding — eenvoudiger: O zit op -90 van C0
+  // aminofenol: OH op C0, NH2 op C3
+  const ap=hex.map(c=>c.slice());
+  STBauw("aminofenol",ap,fb,{0:[[-90,"O"]],3:[[90,"N"]],1:Hs(-30),2:Hs(30),4:Hs(150),5:Hs(210)});
+})();
+STketen("C8H18",8);
+STketen("PE",6);
+STtekst("aardolie","mengsel van koolwaterstofketens");
+STketen("diesel",10);
+STketen("smeerolie",12);
+STtekst("zetmeel","keten van glucoseringschijven (n)");
+STtekst("peptide","korte keten van aminozuren");
+STtekst("eiwit","lange, gevouwen keten van aminozuren");
+STtekst("staal","legering: Fe met een beetje C");
+STtekst("rvs","legering: Fe, C en Cr");
+STtekst("brons","legering: Cu en Sn");
+STtekst("messing","legering: Cu en Zn");
+STtekst("diamant","netwerk van koolstofatomen");
+STtekst("zoutwater","mengsel: Na⁺ en Cl⁻ in water");
+STtekst("zandwater","mengsel: zand in water");
+// Suikers: vereenvoudigde zesring
+(function(){
+  const cs=[], bs=[];
+  for (let i=0;i<6;i++){ const a=(-90+i*60)*Math.PI/180; const el=i===5?"O":"C"; cs.push([el,Math.cos(a)*1.15,Math.sin(a)*1.15]); bs.push([i,(i+1)%6,1]); }
+  STBauw("glucose",cs,bs);
+  STBauw("fructose",cs.map(c=>c.slice()),bs.map(x=>x.slice()));
+  ST["sacharose"]={tekst:"twee suikerringen (glucose + fructose)"};
+  ST["maltose"]={tekst:"twee glucoserings"};
+  ST["vitC"]={tekst:"ring met OH-groepen (vereenvoudigd)"};
+})();
+// Aminozuren (vereenvoudigd)
+STBauw("glycine",[["N",-1,0],["C",0,0],["C",1,0],["O",1,-1.05],["O",2,0]],[[0,1,1],[1,2,1],[2,3,2],[2,4,1]],{0:Hs(180,90),1:Hs(90,270),4:[[40,"H"]]});
+STBauw("alanine",[["N",-1,0],["C",0,0],["C",1,0],["O",1,-1.05],["O",2,0],["C",0,-1.1]],[[0,1,1],[1,2,1],[2,3,2],[2,4,1],[1,5,1]],{0:Hs(180,90),4:[[40,"H"]],5:Hs(180,90,0)});
+ST["glygly"]={tekst:"twee aminozuren, peptidebinding"};
+ST["glyala"]={tekst:"twee aminozuren, peptidebinding"};
+ST["alaala"]={tekst:"twee aminozuren, peptidebinding"};
+// Overige organische / medicijnen: vereenvoudigde ring + tekstlabel als te groot
+ST["salicylzuur"]={tekst:"benzeenring met OH en COOH"};
+ST["aspirine"]={tekst:"benzeenring met ester en COOH"};
+ST["wintergroen"]={tekst:"benzeenring met ester (wintergroenolie)"};
+ST["paracetamol"]={tekst:"benzeenring met OH en amide"};
+// Ionen (zouten en oxiden)
+STion("NaCl",["Na⁺","Cl⁻"]);
+STion("KCl",["K⁺","Cl⁻"]);
+STion("NaOH",["Na⁺","OH⁻"]);
+STion("KOH",["K⁺","OH⁻"]);
+STion("NH4Cl",["NH₄⁺","Cl⁻"]);
+STion("CaO",["Ca²⁺","O²⁻"]);
+STion("CaOH2",["Ca²⁺","OH⁻","OH⁻"]);
+STion("CaCO3",["Ca²⁺","CO₃²⁻"]);
+STion("CaCl2",["Ca²⁺","Cl⁻","Cl⁻"]);
+STion("MgO",["Mg²⁺","O²⁻"]);
+STion("MgCl2",["Mg²⁺","Cl⁻","Cl⁻"]);
+STion("ZnCl2",["Zn²⁺","Cl⁻","Cl⁻"]);
+STion("ZnO",["Zn²⁺","O²⁻"]);
+STion("CuO",["Cu²⁺","O²⁻"]);
+STion("CuSO4",["Cu²⁺","SO₄²⁻"]);
+STion("CuCl2",["Cu²⁺","Cl⁻","Cl⁻"]);
+STion("Fe2O3",["Fe³⁺","Fe³⁺","O²⁻","O²⁻","O²⁻"]);
+STion("Al2O3",["Al³⁺","Al³⁺","O²⁻","O²⁻","O²⁻"]);
+STion("TiO2",["Ti⁴⁺","O²⁻","O²⁻"]);
+STion("FeSO4",["Fe²⁺","SO₄²⁻"]);
+STion("FeCl2",["Fe²⁺","Cl⁻","Cl⁻"]);
+STion("AlCl3",["Al³⁺","Cl⁻","Cl⁻","Cl⁻"]);
+STion("NaHCO3",["Na⁺","HCO₃⁻"]);
+STion("AgCl",["Ag⁺","Cl⁻"]);
+STion("PbO",["Pb²⁺","O²⁻"]);
+STion("PbCl2",["Pb²⁺","Cl⁻","Cl⁻"]);
+STion("NaAc",["Na⁺","CH₃COO⁻"]);
+STion("FeS",["Fe²⁺","S²⁻"]);
+
+const TEKEN_MET_DE_HAND=new Set(["H2","O2","N2","Cl2","H2O","CO2","NH3","CH4","CO","HCl","OH","CH2","CH3","H2vonk"]);
+function moldrawUrl(smiles){
+  return "https://www.moldraw.com/?smiles="+encodeURIComponent(smiles);
+}
+function tekenSmiles(smiles,unit){
+  if (!window.SmilesDrawer||!SmilesDrawer.SmiDrawer) return "";
+  unit=unit||36;
+  const w=Math.max(90,Math.round(unit*5.2)), h=Math.max(70,Math.round(unit*3.8));
+  let svg=null;
+  try{
+    const drawer=new SmilesDrawer.SmiDrawer({width:w,height:h,bondThickness:Math.max(1,unit*0.045),padding:6});
+    drawer.draw(smiles,"svg","light",el=>{svg=el;},()=>{});
+  }catch(e){ return ""; }
+  if (!svg) return "";
+  svg.setAttribute("role","img");
+  svg.style.maxWidth="100%";
+  svg.style.height="auto";
+  svg.style.background="#fff";
+  return svg.outerHTML;
+}
+function tekenStruct(id,unit){
+  unit=unit||36;
+  const def=STRUCT[id], it=ITEMS[id];
+  if (def&&def.ion) return tekenIonen(def.ion,unit);
+  if (it&&it.smiles&&!TEKEN_MET_DE_HAND.has(id)){
+    const svg=tekenSmiles(it.smiles,unit);
+    if (svg) return svg;
+  }
+  if (def&&def.tekst) return `<div class="struct-tekst">${esc(def.tekst)}</div>`;
+  if (def) return tekenStreepjes(def,unit,id);
+  return "";
+}
+function tekenIonen(ionen,unit){
+  const fs=Math.max(16,Math.round(unit*0.55));
+  return `<div class="ionen" style="font-size:${fs}px">${ionen.map(x=>`<span class="ion">${x}</span>`).join("")}</div>`;
+}
+function tekenStreepjes(m,unit,id){
+  const skeletal=!!m.skeletal;
+  let xs=[],ys=[];
+  (m.atoms||[]).forEach(a=>{xs.push(a.x);ys.push(a.y);});
+  (m.stubs||[]).forEach(st=>{const a=m.atoms[st.van];xs.push(a.x+st.dx*0.7);ys.push(a.y+st.dy*0.7);});
+  if (!xs.length) return "";
+  const pad=skeletal?.45:.7, x0=Math.min(...xs)-pad, x1=Math.max(...xs)+pad, y0=Math.min(...ys)-pad, y1=Math.max(...ys)+pad;
+  const W=Math.max(24,(x1-x0)*unit), H=Math.max(24,(y1-y0)*unit);
+  const P=(x,y)=>[(x-x0)*unit,(y-y0)*unit];
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${W.toFixed(1)}" height="${H.toFixed(1)}" viewBox="0 0 ${W} ${H}" role="img" aria-label="structuurformule">`;
+  for (const [i,j,o] of (m.bonds||[])){
+    const a=m.atoms[i],b=m.atoms[j], dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
+    const ra=skeletal?0:.28, rb=skeletal?0:.28;
+    const offs=o===2?[-.09,.09]:o===3?[-.14,0,.14]:[0];
+    for (const off of offs){
+      const [px,py]=P(a.x+ux*ra+nx*off,a.y+uy*ra+ny*off), [qx,qy]=P(b.x-ux*rb+nx*off,b.y-uy*rb+ny*off);
+      s+=`<line x1="${px}" y1="${py}" x2="${qx}" y2="${qy}" stroke="#111" stroke-width="${unit*(skeletal?.07:.05)}" stroke-linecap="round"/>`;
+    }
+  }
+  for (const st of (m.stubs||[])){
+    const a=m.atoms[st.van], r0=.28, len=.62;
+    const [px,py]=P(a.x+st.dx*r0,a.y+st.dy*r0), [qx,qy]=P(a.x+st.dx*len,a.y+st.dy*len);
+    s+=`<line x1="${px}" y1="${py}" x2="${qx}" y2="${qy}" stroke="${STUBK}" stroke-width="${unit*.055}" stroke-linecap="round" stroke-dasharray="${unit*.08} ${unit*.06}"/>`;
+    s+=`<circle cx="${qx}" cy="${qy}" r="${unit*.06}" fill="${STUBK}"/>`;
+  }
+  if (!skeletal){
+    for (const a of m.atoms){
+      const [cx,cy]=P(a.x,a.y), kol=ELKLEUR[a.el]||"#111";
+      s+=`<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif" font-weight="bold" font-size="${unit*.50}" fill="${kol}">${a.el}</text>`;
+    }
+  } else {
+    // eindpunten van een koolstofketen: geen C, alleen streepjes (skeletal); optioneel een kleine n
+    if (id==="PE"){
+      const last=m.atoms[m.atoms.length-1], [cx,cy]=P(last.x+0.55,last.y);
+      s+=`<text x="${cx}" y="${cy}" font-family="Arial,sans-serif" font-size="${unit*.4}" fill="#003A5C">n</text>`;
+    }
+  }
+  return s+"</svg>";
+}
+
+// Periodiek systeem (18 kolommen, f-blok eronder)
+const PTPOS={};
+(function(){
+  const zet=(z,c,r)=>{PTPOS[z]=[c,r];};
+  zet(1,1,1); zet(2,18,1);
+  let z=3; for (const c of [1,2,13,14,15,16,17,18]) zet(z++,c,2);
+  for (const c of [1,2,13,14,15,16,17,18]) zet(z++,c,3);
+  for (let r=4;r<=5;r++) for (let c=1;c<=18;c++) zet(z++,c,r);
+  zet(55,1,6); zet(56,2,6); // 57 La naar f-rij
+  z=72; for (let c=4;c<=18;c++) zet(z++,c,6);
+  zet(87,1,7); zet(88,2,7);
+  z=104; for (let c=4;c<=18;c++) zet(z++,c,7);
+  z=57; for (let c=4;c<=18;c++) zet(z++,c,9);
+  z=89; for (let c=4;c<=18;c++) zet(z++,c,10);
+})();
+function tekenPT(){
+  const box=$("ptabel"); if(!box) return;
+  box.innerHTML="";
+  const grid=document.createElement("div"); grid.className="pt-grid";
+  const maxR=10, maxC=18;
+  const bezet={};
+  for (const [z,xy] of Object.entries(PTPOS)) bezet[xy[1]+","+xy[0]]=+z;
+  for (let r=1;r<=maxR;r++){
+    if (r===8) continue;
+    for (let c=1;c<=maxC;c++){
+      const cel=document.createElement("div");
+      const z=bezet[r+","+c];
+      if (r>=9 && c<4){ cel.className="pt-cel pt-leeg"; if(c===3 && (r===9||r===10)){ cel.className="pt-cel pt-label"; cel.textContent=r===9?"La–Lu":"Ac–Lr"; } grid.appendChild(cel); continue; }
+      if (!z){ cel.className="pt-cel pt-leeg"; grid.appendChild(cel); continue; }
+      const it=ITEMS[ELEM[z][0]]; if(!it){ cel.className="pt-cel pt-leeg"; grid.appendChild(cel); continue; }
+      const aan=state.ontdekt.includes(it.id);
+      cel.className="pt-cel"+(aan?" aan":"");
+      cel.dataset.id=it.id;
+      cel.innerHTML=`<span class="z">${z}</span><span class="s">${it.formule}</span>`;
+      if (aan){ cel.addEventListener("click",()=>kies(it.id)); cel.addEventListener("mouseenter",()=>toonTip(it.id)); cel.addEventListener("mouseleave",verbergTip); }
+      grid.appendChild(cel);
+    }
+  }
+  box.appendChild(grid);
+  const nAt=ELEM.filter(Boolean).length, nHeb=ELEM.filter((e,z)=>z&&state.ontdekt.includes(e[0])).length;
+  const cap=$("ptabel-cap"); if(cap) cap.textContent=`Periodiek systeem: ${nHeb} / ${nAt} elementen ontdekt`;
+}
+
+function itemEl(id, opt){
+  const it=ITEMS[id];
+  const d=document.createElement("div");
+  d.className="item cat-"+it.cat;
+  d.draggable=true;
+  d.dataset.id=id;
+  const tekening=tekenStruct(id,26);
+  d.innerHTML=(tekening?`<div class="struct">${tekening}</div>`:"")+`<span class="f">${fmt(esc(it.formule))}</span><span class="n">${esc(it.naam)}</span>`;
+  if (opt&&opt.lijst&&it.cid&&it.smiles){
+    const b=document.createElement("button");
+    b.type="button"; b.className="btn-3d"; b.textContent="3D";
+    b.addEventListener("click",ev=>{ ev.preventDefault(); ev.stopPropagation(); openMol3d(id); });
+    d.appendChild(b);
+  }
+  d.addEventListener("dragstart",ev=>{ ev.dataTransfer.setData("text/plain",id); verbergTip(true); });
+  d.addEventListener("mouseenter",()=>toonTip(id));
+  d.addEventListener("mouseleave",()=>verbergTip());
+  return d;
+}
+
+function tekenLijst(){
+  const z=$("zoek").value.trim().toLowerCase();
+  const doel=$("ontdekt"); doel.innerHTML="";
+  for (const cat of Object.keys(CATNAAM)){
+    const ids=state.ontdekt.filter(id=>ITEMS[id].cat===cat && (!z || ITEMS[id].naam.toLowerCase().includes(z) || ITEMS[id].formule.toLowerCase().includes(z)));
+    if (!ids.length) continue;
+    const h=document.createElement("div"); h.className="groep"; h.textContent=CATNAAM[cat]; doel.appendChild(h);
+    const l=document.createElement("div"); l.className="lijst";
+    for (const id of ids){ const e=itemEl(id,{lijst:true}); e.addEventListener("click",()=>kies(id)); l.appendChild(e); }
+    doel.appendChild(l);
+  }
+  for (const id of flitsIds){ const e=doel.querySelector('.item[data-id="'+id+'"]'); if(e) e.classList.add("flits"); }
+  if (flitsIds.length) setTimeout(()=>{ flitsIds=[]; }, 500);
+  $("log").innerHTML=state.log.slice(-30).reverse().map(x=>"<li>"+x+"</li>").join("");
+  tekenStat();
+  tekenWinkel();
+  tekenDoel();
+  tekenPT();
+}
+
+function tekenSlots(){
+  [$("slotA"),$("slotB")].forEach((el,i)=>{
+    el.innerHTML="";
+    if (slots[i]){ const e=itemEl(slots[i]); e.addEventListener("click",()=>{slots[i]=null; tekenSlots();}); el.appendChild(e); el.classList.add("vol"); }
+    else { el.innerHTML='<span class="slot-leeg">Sleep of klik hier</span>'; el.classList.remove("vol"); }
+  });
+}
+
+function kies(id, slotNr){
+  if (slotNr===undefined) slotNr = slots[0]===null ? 0 : (slots[1]===null ? 1 : 0);
+  if (slotNr===0 && slots[0]!==null && slots[1]!==null){ slots[1]=null; }
+  slots[slotNr]=id;
+  tekenSlots();
+  if (slots[0] && slots[1]) setTimeout(reageer, 250);
+}
+
+function chipEl(id){
+  const e=itemEl(id);
+  e.draggable=false;
+  e.addEventListener("click",()=>kies(id));
+  return e;
+}
+function vulReactie(u,a,b,producten,opt){
+  u.innerHTML="";
+  const rij=document.createElement("div"); rij.className="reactie";
+  rij.appendChild(chipEl(a));
+  const plus=document.createElement("span"); plus.className="reactie-plus"; plus.textContent="+"; rij.appendChild(plus);
+  rij.appendChild(chipEl(b));
+  const pijl=document.createElement("span"); pijl.className="reactie-pijl"; pijl.textContent="→"; rij.appendChild(pijl);
+  if (producten && producten.length){
+    producten.forEach((id,i)=>{
+      if (i){ const s=document.createElement("span"); s.className="reactie-plus"; s.textContent="+"; rij.appendChild(s); }
+      rij.appendChild(chipEl(id));
+    });
+  } else {
+    const g=document.createElement("span"); g.className="geen"; g.textContent="geen reactie"; rij.appendChild(g);
+  }
+  if (opt.badge){ const bdg=document.createElement("span"); bdg.className=opt.badgeClass; bdg.textContent=opt.badge; rij.appendChild(bdg); }
+  u.appendChild(rij);
+  const uitleg=document.createElement("div"); uitleg.className="uitleg"; uitleg.innerHTML=opt.uitleg; u.appendChild(uitleg);
+}
+function reageer(){
+  const [a,b]=slots;
+  if (!a||!b) return;
+  const r=RECIPES[key(a,b)];
+  const u=$("uitslag");
+  const n0=niveau();
+  if (!r){
+    state.fouten++;
+    u.className="niets";
+    const extra=state.fouten>=3 ? " "+hintTekst() : " Probeer een andere combinatie.";
+    vulReactie(u,a,b,null,{uitleg:extra});
+  } else {
+    state.fouten=0;
+    const nieuw=[]; let pts=0;
+    for (const x of r.uit) if (!state.ontdekt.includes(x)){ state.ontdekt.push(x); nieuw.push(x); pts+=punten(x); }
+    state.score+=pts;
+    flitsIds=nieuw.slice();
+    u.className=nieuw.length?"nieuw":"bekend";
+    const ster=r.ster?" <span class=klein>*</span>":"";
+    const kop=nieuw.length
+      ? {badge:"Nieuw! +"+pts+" punten", badgeClass:"badge-nieuw", uitleg:esc(r.uitleg)+ster}
+      : {badge:"Dit had je al", badgeClass:"badge-bekend", uitleg:esc(r.uitleg)+ster};
+    vulReactie(u,a,b,r.uit,kop);
+    if (nieuw.length) state.log.push(`${fmt(esc(ITEMS[a].formule))} + ${fmt(esc(ITEMS[b].formule))} → ${r.uit.map(x=>fmt(esc(ITEMS[x].formule))).join(" + ")}${r.ster?" *":""} (+${pts})`);
+  }
+  slots[0]=slots[1]=null;
+  bewaar(); tekenSlots(); tekenLijst();
+  const n1=niveau();
+  if (n1>n0) toonLevelUp(n1);
+}
+
+function mogelijkeTips(){
+  return Object.values(RECIPES).filter(r=>state.ontdekt.includes(r.a)&&state.ontdekt.includes(r.b)&&r.uit.some(x=>!state.ontdekt.includes(x)));
+}
+// ---------- Winkel, punten en eerste opdrachten ----------
+const PER_NIVEAU=150;
+const WINKEL=[
+  {id:"energie",prijs:10,niveau:1,icoon:"🔥",kort:"Breekt bindingen; nodig bij kraken."},
+  {id:"licht",prijs:15,niveau:1,icoon:"☀️",kort:"Voor fotosynthese en vitamine D."},
+  {id:"H2O",prijs:10,niveau:1,icoon:"💧",kort:"Oplosmiddel; basis voor veel reacties."},
+  {id:"elektriciteit",prijs:20,niveau:2,icoon:"⚡",kort:"Ontleedt stoffen (elektrolyse)."},
+  {id:"druk",prijs:20,niveau:2,icoon:"⬇️",kort:"Duwt deeltjes dicht op elkaar."},
+  {id:"katalysator",prijs:30,niveau:2,icoon:"🧪",kort:"Versnelt een reactie, raakt zelf niet op."},
+  {id:"filtreren",prijs:25,niveau:3,icoon:"🫗",kort:"Vast en vloeibaar scheiden."},
+  {id:"indampen",prijs:25,niveau:3,icoon:"♨️",kort:"Oplosmiddel verdampt, de stof blijft."},
+  {id:"destilleren",prijs:40,niveau:3,icoon:"⚗️",kort:"Scheiden op kookpunt, zoals aardolie."}
+];
+const niveau=()=>1+Math.floor(state.score/PER_NIVEAU);
+const saldo=()=>state.score-(state.besteed||0);
+const inNiveau=()=>state.score % PER_NIVEAU;
+let flitsIds=[];
+let gekochtFlits=null;
+
+const DOELEN=[
+  {id:"H", tekst:"🎯 Eerste opdracht: maak waterstof. Probeer <b>proton + elektron</b>.", tip:"Tip: combineer een <b>proton</b> met een <b>elektron</b>."},
+  {id:"D", tekst:"🎯 Maak helium: probeer <b>H met een neutron</b>.", tip:"Tip: combineer <b>waterstof (H)</b> met een <b>neutron</b>."},
+  {id:"He", tekst:"🎯 Nog één stap naar helium: combineer <b>D + D</b>, of <b>D + proton</b> (via helium-3).", tip:"Tip: twee keer <b>zwaar waterstof (D)</b> samen, of <b>D + proton</b>."},
+  {id:"Li", tekst:"🎯 Volgende element: <b>helium + proton</b> geeft lithium.", tip:"Tip: combineer <b>helium</b> met een <b>proton</b>."},
+  {id:"C", tekst:"🎯 Bouw door tot koolstof. Een atoom + helium of + proton springt verder.", tip:"Tip: blijf een atoom combineren met <b>helium</b> of een <b>proton</b> tot je koolstof hebt."},
+  {id:"H2", tekst:"🎯 Maak je eerste molecuul: bijvoorbeeld <b>H + H</b> (waterstofgas).", tip:"Tip: twee <b>waterstofatomen</b> samen geven waterstofgas."}
+];
+function huidigDoel(){ return DOELEN.find(d=>!state.ontdekt.includes(d.id))||null; }
+function tekenDoel(){
+  const el=$("opdracht"); if(!el) return;
+  const d=huidigDoel();
+  el.innerHTML=d?d.tekst:"🎯 Mooi, de eerste stappen zitten erop. Ontdek verder, of koop iets in de winkel.";
+}
+function tipVoorRecept(r){
+  return `Tip: probeer <b>${esc(ITEMS[r.a].naam)}</b> + <b>${esc(ITEMS[r.b].naam)}</b>.`;
+}
+function hintTekst(){
+  const d=huidigDoel();
+  if (d){
+    const naar=Object.values(RECIPES).filter(r=>r.uit.includes(d.id)&&state.ontdekt.includes(r.a)&&state.ontdekt.includes(r.b));
+    if (naar.length) return tipVoorRecept(naar[0]);
+    return d.tip;
+  }
+  const m=mogelijkeTips();
+  if (!m.length) return "Je hebt alles gevonden wat nu kan. Knap!";
+  return tipVoorRecept(m[0]);
+}
+function tekenStat(){
+  const s=saldo(), n=niveau(), inN=inNiveau(), tot=Object.keys(ITEMS).length, pct=(inN/PER_NIVEAU)*100;
+  const pg=$("score");
+  if (pg){ const g=pg.querySelector(".punt-getal"); if(g) g.textContent=state.score; }
+  const sk=$("saldo-kop"); if(sk) sk.textContent="te besteden: "+s;
+  const nk=$("niveau-kop"); if(nk) nk.textContent="Niveau "+n;
+  const kv=$("voortgang-kop-vul"); if(kv) kv.style.width=pct+"%";
+  const kt=$("voortgang-kop-tekst"); if(kt) kt.textContent=inN+" / "+PER_NIVEAU;
+  const te=$("teller"); if(te) te.textContent=`Ontdekt: ${state.ontdekt.length} / ${tot}`;
+  const sp=$("speler-kop");
+  if (sp){
+    if (!actiefProfiel) sp.textContent="";
+    else if (actiefProfiel.toestemming==="ja" && actiefProfiel.naam) sp.textContent="Speler: "+actiefProfiel.naam;
+    else sp.textContent="Code: "+actiefProfiel.id;
+  }
+  const ws=$("winkel-saldo"); if(ws) ws.textContent=s;
+  const wn=$("winkel-niveau"); if(wn) wn.textContent="Niveau "+n;
+  const wv=$("voortgang-vul"); if(wv) wv.style.width=pct+"%";
+  const wt=$("voortgang-tekst"); if(wt) wt.textContent=inN+" / "+PER_NIVEAU;
+  if (typeof zetKopHoogte==="function") zetKopHoogte();
+}
+function toonLevelUp(n){
+  const el=$("levelup"); if(!el) return;
+  el.textContent="Niveau "+n+"!";
+  el.className="aan";
+  clearTimeout(toonLevelUp.t);
+  toonLevelUp.t=setTimeout(()=>{ el.className=""; }, 1800);
+}
+function tekenWinkel(){
+  const w=$("winkel"); if(!w) return; w.innerHTML="";
+  const sld=saldo(), niv=niveau();
+  for (const s of WINKEL){
+    const it=ITEMS[s.id], heb=state.ontdekt.includes(s.id), op=niv<s.niveau, kan=!heb&&!op&&sld>=s.prijs;
+    const kaart=document.createElement("div");
+    kaart.className="wk-kaart"+(heb?" bezit":"")+(op?" vergrendeld":"")+(gekochtFlits===s.id?" gekocht":"");
+    kaart.dataset.id=s.id;
+    kaart.dataset.tip=s.kort;
+    kaart.title=s.kort;
+    let actie;
+    if (heb) actie=`<div class="wk-bezit">✓ In bezit</div>`;
+    else if (op) actie=`<div class="wk-slot" aria-hidden="true">🔒</div><div class="wk-vanaf">vanaf niv. ${s.niveau}</div>`;
+    else actie=`<button type="button" class="wk-koop ${kan?"klaar":"teweinig"}" data-id="${s.id}" ${kan?"":"disabled"}>${kan?"Koop":"Te weinig"}</button>`;
+    kaart.innerHTML=`<div class="wk-prijs">🪙 ${s.prijs}</div><div class="wk-icoon">${s.icoon}</div><div class="wk-naam">${esc(it.naam)}</div><div class="wk-actie">${actie}</div>`;
+    const knop=kaart.querySelector(".wk-koop");
+    if (knop && kan) knop.addEventListener("click",()=>koop(s.id));
+    w.appendChild(kaart);
+  }
+  if (gekochtFlits){ const id=gekochtFlits; setTimeout(()=>{ if(gekochtFlits===id) gekochtFlits=null; }, 500); }
+}
+function koop(id){
+  const s=WINKEL.find(x=>x.id===id); if(!s||state.ontdekt.includes(id)||niveau()<s.niveau||saldo()<s.prijs) return;
+  state.besteed=(state.besteed||0)+s.prijs; state.ontdekt.push(id);
+  state.log.push(`Gekocht: ${esc(ITEMS[id].naam)} (−${s.prijs})`);
+  gekochtFlits=id;
+  const u=$("uitslag"); u.className="nieuw"; u.innerHTML=`Gekocht: <b>${esc(ITEMS[id].naam)}</b>. ${esc(ITEMS[id].gebruik)}`;
+  bewaar(); tekenLijst();
+}
+
+// Infovak in het rechterpaneel (nooit over de mengbak of de uitleg)
+let tipTimer=null;
+function toonTip(id){
+  const it=ITEMS[id], t=$("stofinfo"); if(!t) return;
+  clearTimeout(tipTimer);
+  t.className="stofinfo aan";
+  const tekening=tekenStruct(id,48);
+  t.innerHTML=`<b>${esc(it.naam)}</b> · Formule: <b>${fmt(esc(it.formule))}</b>${it.Z?` (${it.Z} ${it.Z===1?"proton":"protonen"})`:""}`+
+    (tekening?`<div class="struct-grote">${tekening}</div>`:"")+
+    `<br>${esc(it.gebruik)}<br><span class="klein">Punten bij ontdekken: ${punten(id)}</span>`+
+    (it.cid&&it.smiles?` <button type="button" class="btn-3d" id="knop-bekijk-3d">Bekijk in 3D</button>`:"");
+  const kn=$("knop-bekijk-3d");
+  if (kn) kn.addEventListener("click",()=>openMol3d(id));
+}
+function verbergTip(meteen){
+  const t=$("stofinfo"); if(!t) return;
+  clearTimeout(tipTimer);
+  const wis=()=>{ t.className="stofinfo"; t.innerHTML=""; };
+  if (meteen) wis(); else tipTimer=setTimeout(wis, 250);
+}
+function openMol3d(id){
+  sluitMenu();
+  clearTimeout(tipTimer);
+  const it=ITEMS[id]; if(!it) return;
+  $("mol3d-titel").textContent="3D-structuur: "+it.naam;
+  const a=$("mol3d-link");
+  if (it.smiles){ a.href=moldrawUrl(it.smiles); a.hidden=false; }
+  else { a.href="https://www.moldraw.com/"; a.hidden=!it.smiles; }
+  const box=$("mol3d-viewer"); box.innerHTML="";
+  const status=$("mol3d-status");
+  status.textContent="Draai het model met de muis.";
+  document.body.classList.add("mol3d-open");
+  if (!window.$3Dmol){ status.textContent="Het 3D-model kon hier niet geladen worden. Open MolDraw om de structuur te bekijken en te bewerken."; return; }
+  requestAnimationFrame(()=>{
+    const viewer=$3Dmol.createViewer(box,{backgroundColor:"#ffffff"});
+    const klaar=sdf=>{
+      viewer.addModel(sdf,"sdf");
+      viewer.setStyle({},{stick:{radius:0.15,colorscheme:"Jmol"},sphere:{scale:0.25,colorscheme:"Jmol"}});
+      viewer.resize(); viewer.zoomTo(); viewer.render();
+    };
+    const urls=[];
+    if (it.cid) urls.push("https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/"+encodeURIComponent(it.cid)+"/SDF?record_type=3d");
+    if (it.smiles) urls.push("https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/smiles/"+encodeURIComponent(it.smiles)+"/SDF?record_type=3d");
+    if (it.cid) urls.push("https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/"+encodeURIComponent(it.cid)+"/SDF?record_type=2d");
+    (function volgende(i){
+      if (i>=urls.length){ status.textContent="Geen 3D-model gevonden. Open MolDraw om de structuur te bekijken en te bewerken."; return; }
+      fetch(urls[i]).then(r=>{ if(!r.ok) throw 0; return r.text(); }).then(klaar).catch(()=>volgende(i+1));
+    })(0);
+  });
+}
+function sluitMol3d(){
+  document.body.classList.remove("mol3d-open");
+  const box=$("mol3d-viewer"); if(box) box.innerHTML="";
+}
+
+// Slepen naar vakjes
+[$("slotA"),$("slotB")].forEach((el,i)=>{
+  el.addEventListener("dragover",ev=>{ev.preventDefault(); el.classList.add("over");});
+  el.addEventListener("dragleave",()=>el.classList.remove("over"));
+  el.addEventListener("drop",ev=>{ev.preventDefault(); el.classList.remove("over"); const id=ev.dataTransfer.getData("text/plain"); if (ITEMS[id]) kies(id,i);});
+});
+$("zoek").addEventListener("input",tekenLijst);
+$("leegknop").addEventListener("click",()=>{ slots[0]=slots[1]=null; tekenSlots(); });
+function sluitMenu(){
+  document.body.classList.remove("menu-open");
+  const kn=$("knop-menu"), lijst=$("menu-lijst");
+  if(kn) kn.setAttribute("aria-expanded","false");
+  if(lijst) lijst.hidden=true;
+}
+function openMenu(aan){
+  const open = aan===undefined ? !document.body.classList.contains("menu-open") : !!aan;
+  document.body.classList.toggle("menu-open", open);
+  $("knop-menu").setAttribute("aria-expanded", open?"true":"false");
+  $("menu-lijst").hidden=!open;
+}
+$("knop-menu").addEventListener("click",ev=>{ ev.stopPropagation(); openMenu(); });
+$("menu-lijst").addEventListener("click",ev=>ev.stopPropagation());
+document.addEventListener("click",()=>sluitMenu());
+
+$("hintknop").addEventListener("click",()=>{ sluitMenu(); const u=$("uitslag"); u.className="start"; u.innerHTML=hintTekst(); });
+$("reset").addEventListener("click",()=>{ sluitMenu(); if (confirm("Alles wissen en opnieuw beginnen?")){ state={ontdekt:[...START],score:0,besteed:0,log:[],fouten:0}; flitsIds=[]; gekochtFlits=null; bewaar(); tekenSlots(); tekenLijst(); $("uitslag").className="start"; $("uitslag").innerHTML="Begin met proton, neutron en elektron. Probeer eens <b>proton + elektron</b>."; const lu=$("levelup"); if(lu) lu.className=""; sluitPanelen(); openLog(false); }});
+
+function sluitPanelen(){
+  if (document.body.classList.contains("winkel-open")) openWinkel(false);
+  if (document.body.classList.contains("pt-open")) openPT(false);
+  const sl=$("sluier"); if(sl) sl.hidden=true;
+  sluitMenu();
+}
+const WINKELGEOM="alchemie-winkel-geom";
+function leesWinkelGeom(){
+  try{ const o=JSON.parse(localStorage.getItem(WINKELGEOM)); if(o&&typeof o.left==="number") return o; }catch(e){}
+  const header=(document.querySelector("header")||{}).offsetHeight||64;
+  return {left:Math.max(40, innerWidth-500), top:header+16, width:440, height:520};
+}
+function bewaarWinkelGeom(){
+  const el=$("winkel-paneel"); if(!el) return;
+  const r=el.getBoundingClientRect();
+  try{ localStorage.setItem(WINKELGEOM, JSON.stringify({left:r.left, top:r.top, width:r.width, height:r.height})); }catch(e){}
+}
+function zetWinkelGeom(g){
+  const el=$("winkel-paneel"); if(!el||!g) return;
+  const w=Math.max(280, Math.min(g.width||440, innerWidth-16));
+  const h=Math.max(240, Math.min(g.height||520, innerHeight-16));
+  const left=Math.max(0, Math.min(g.left||0, innerWidth-w));
+  const top=Math.max(0, Math.min(g.top||0, innerHeight-h));
+  el.style.left=left+"px"; el.style.top=top+"px"; el.style.width=w+"px"; el.style.height=h+"px";
+}
+function openWinkel(aan){
+  sluitMenu();
+  const open = aan===undefined ? !document.body.classList.contains("winkel-open") : !!aan;
+  document.body.classList.toggle("winkel-open", open);
+  const el=$("winkel-paneel");
+  if(el) el.setAttribute("aria-hidden", open?"false":"true");
+  if(open){ zetWinkelGeom(leesWinkelGeom()); tekenWinkel(); }
+  else bewaarWinkelGeom();
+}
+function ptStandaardBreedte(){ return Math.max(320, Math.min(560, Math.round(innerWidth*0.45))); }
+function leesPTBreedte(){
+  try{ const n=Number(localStorage.getItem("alchemie-pt-breedte")); if(n>=280) return n; }catch(e){}
+  return ptStandaardBreedte();
+}
+function zetPTBreedte(px){
+  if(typeof isSmalScherm==="function" && isSmalScherm()){
+    const w=Math.max(160, innerWidth-34-6);
+    document.body.style.setProperty("--pt-w", w+"px");
+    return w;
+  }
+  const max=Math.max(280, innerWidth-48);
+  const w=Math.round(Math.max(280, Math.min(max, px)));
+  document.body.style.setProperty("--pt-w", w+"px");
+  try{ localStorage.setItem("alchemie-pt-breedte", String(w)); }catch(e){}
+  return w;
+}
+function openPT(aan){
+  sluitMenu();
+  const open = aan===undefined ? !document.body.classList.contains("pt-open") : !!aan;
+  document.body.classList.toggle("pt-open", open);
+  const ov=$("pt-overlay"), greep=$("pt-greep"), lade=$("pt-lade");
+  if(ov) ov.setAttribute("aria-hidden", open?"false":"true");
+  if(greep) greep.setAttribute("aria-expanded", open?"true":"false");
+  if(lade) lade.setAttribute("aria-hidden", open?"false":"true");
+  if (open) tekenPT();
+}
+$("knop-winkel").addEventListener("click",()=>openWinkel());
+$("knop-pt").addEventListener("click",()=>openPT());
+$("sluit-winkel").addEventListener("click",()=>openWinkel(false));
+$("sluit-pt").addEventListener("click",()=>openPT(false));
+if ($("sluier")) $("sluier").addEventListener("click",()=>{ sluitPanelen(); });
+document.addEventListener("keydown",ev=>{
+  if(ev.key!=="Escape") return;
+  if(document.body.classList.contains("mol3d-open")){ sluitMol3d(); return; }
+  if(document.body.classList.contains("feedback-open")){ openFeedback(false); return; }
+  if(document.body.classList.contains("toest-open")) return;
+  if(document.body.classList.contains("menu-open")){ sluitMenu(); return; }
+  if(document.body.classList.contains("log-open")){ openLog(false); return; }
+  sluitPanelen();
+});
+function zetKopHoogte(){
+  const h=document.querySelector("header");
+  if (h) document.body.style.setProperty("--header-h", Math.ceil(h.getBoundingClientRect().bottom)+"px");
+}
+zetKopHoogte();
+window.addEventListener("resize",zetKopHoogte);
+
+function uitlegAan(){
+  try{ return localStorage.getItem("alchemie-uitleg")==="aan"; }catch(e){ return false; }
+}
+function zetUitleg(aan){
+  document.body.classList.toggle("uitleg-open", !!aan);
+  const kn=$("knop-uitleg"), pan=$("uitleg-paneel");
+  if (kn) kn.setAttribute("aria-expanded", aan?"true":"false");
+  if (kn) kn.classList.toggle("aan", !!aan);
+  if (pan) pan.hidden=!aan;
+  try{ localStorage.setItem("alchemie-uitleg", aan?"aan":"uit"); }catch(e){}
+}
+if ($("knop-uitleg")) $("knop-uitleg").addEventListener("click",()=>{ sluitMenu(); zetUitleg(!document.body.classList.contains("uitleg-open")); });
+zetUitleg(uitlegAan());
+
+const LOGGEOM="alchemie-log-geom";
+function leesLogGeom(){
+  try{ const o=JSON.parse(localStorage.getItem(LOGGEOM)); if(o&&typeof o.left==="number") return o; }catch(e){}
+  return {left:Math.max(80, innerWidth-420), top:110, width:380, height:320};
+}
+function bewaarLogGeom(){
+  const el=$("log-venster"); if(!el) return;
+  const r=el.getBoundingClientRect();
+  try{ localStorage.setItem(LOGGEOM, JSON.stringify({left:r.left, top:r.top, width:r.width, height:r.height})); }catch(e){}
+}
+function zetLogGeom(g){
+  const el=$("log-venster"); if(!el||!g) return;
+  const w=Math.max(260, Math.min(g.width||380, innerWidth-16));
+  const h=Math.max(180, Math.min(g.height||320, innerHeight-16));
+  const left=Math.max(0, Math.min(g.left||0, innerWidth-w));
+  const top=Math.max(0, Math.min(g.top||0, innerHeight-h));
+  el.style.left=left+"px"; el.style.top=top+"px"; el.style.width=w+"px"; el.style.height=h+"px";
+}
+function openLog(aan){
+  sluitMenu();
+  const open = aan===undefined ? !document.body.classList.contains("log-open") : !!aan;
+  document.body.classList.toggle("log-open", open);
+  const el=$("log-venster");
+  if(el) el.setAttribute("aria-hidden", open?"false":"true");
+  const kn=$("knop-log"); if(kn) kn.classList.toggle("aan", open);
+  if(open){ zetLogGeom(leesLogGeom()); }
+  else bewaarLogGeom();
+}
+$("knop-log").addEventListener("click",()=>openLog());
+$("sluit-log").addEventListener("click",()=>openLog(false));
+(function(){
+  const kop=$("log-sleep"), el=$("log-venster");
+  if(!kop||!el) return;
+  let sleep=null;
+  kop.addEventListener("pointerdown",ev=>{
+    if(ev.target.closest("button")) return;
+    const r=el.getBoundingClientRect();
+    sleep={dx:ev.clientX-r.left, dy:ev.clientY-r.top};
+    kop.setPointerCapture(ev.pointerId);
+  });
+  kop.addEventListener("pointermove",ev=>{
+    if(!sleep) return;
+    zetLogGeom({left:ev.clientX-sleep.dx, top:ev.clientY-sleep.dy, width:el.offsetWidth, height:el.offsetHeight});
+  });
+  kop.addEventListener("pointerup",()=>{ sleep=null; bewaarLogGeom(); });
+  if(window.ResizeObserver){
+    new ResizeObserver(()=>{ if(document.body.classList.contains("log-open")) bewaarLogGeom(); }).observe(el);
+  }
+})();
+
+(function(){
+  const kop=$("winkel-sleep"), el=$("winkel-paneel");
+  if(!kop||!el) return;
+  let sleep=null;
+  kop.addEventListener("pointerdown",ev=>{
+    if(ev.target.closest("button")) return;
+    const r=el.getBoundingClientRect();
+    sleep={dx:ev.clientX-r.left, dy:ev.clientY-r.top};
+    kop.setPointerCapture(ev.pointerId);
+  });
+  kop.addEventListener("pointermove",ev=>{
+    if(!sleep) return;
+    zetWinkelGeom({left:ev.clientX-sleep.dx, top:ev.clientY-sleep.dy, width:el.offsetWidth, height:el.offsetHeight});
+  });
+  kop.addEventListener("pointerup",()=>{ sleep=null; bewaarWinkelGeom(); });
+  if(window.ResizeObserver){
+    new ResizeObserver(()=>{ if(document.body.classList.contains("winkel-open")) bewaarWinkelGeom(); }).observe(el);
+  }
+})();
+
+function mengGrenzen(){
+  const speel=$("speel");
+  const speelW=speel?speel.clientWidth:innerWidth;
+  const max=Math.max(260, Math.min(innerWidth*0.6, speelW-8-180));
+  return {min:260, max};
+}
+function leesMengBreedte(){
+  try{ const n=Number(localStorage.getItem("alchemie-meng-breedte")); if(n>=260) return n; }catch(e){}
+  return 320;
+}
+function isSmalScherm(){ return window.innerWidth < 700; }
+function zetMengBreedte(px){
+  const dock=$("meng-dock");
+  if(isSmalScherm()){
+    document.body.classList.add("smal");
+    if(dock){ dock.style.flexBasis=""; dock.style.width=""; }
+    return;
+  }
+  document.body.classList.remove("smal");
+  const {min,max}=mengGrenzen();
+  const w=Math.round(Math.max(min, Math.min(max, px)));
+  document.body.style.setProperty("--meng-w", w+"px");
+  if(dock){ dock.style.flexBasis=w+"px"; dock.style.width=w+"px"; }
+  try{ localStorage.setItem("alchemie-meng-breedte", String(w)); }catch(e){}
+  return w;
+}
+zetMengBreedte(leesMengBreedte());
+zetPTBreedte(leesPTBreedte());
+window.addEventListener("resize",()=>{ zetMengBreedte(leesMengBreedte()); zetPTBreedte(leesPTBreedte()); zetKopHoogte(); });
+
+(function(){
+  const s=$("meng-scheid"); if(!s) return;
+  let sleep=null;
+  s.addEventListener("pointerdown",ev=>{
+    ev.preventDefault();
+    sleep={x:ev.clientX, w:($("meng-dock")||{}).offsetWidth||320};
+    s.classList.add("aan");
+    s.setPointerCapture(ev.pointerId);
+  });
+  s.addEventListener("pointermove",ev=>{
+    if(!sleep) return;
+    zetMengBreedte(sleep.w + (ev.clientX-sleep.x));
+  });
+  s.addEventListener("pointerup",()=>{ sleep=null; s.classList.remove("aan"); });
+})();
+
+(function(){
+  const greep=$("pt-greep"), rand=$("pt-rand"), lade=$("pt-lade");
+  if(!greep||!lade) return;
+  let sleep=null;
+  greep.addEventListener("pointerdown",ev=>{
+    ev.preventDefault();
+    sleep={soort:"greep", x:ev.clientX, open:document.body.classList.contains("pt-open"), w:leesPTBreedte(), verzet:false};
+    lade.classList.add("slepen");
+    greep.setPointerCapture(ev.pointerId);
+  });
+  greep.addEventListener("pointermove",ev=>{
+    if(!sleep||sleep.soort!=="greep") return;
+    const dx=sleep.x-ev.clientX;
+    if(Math.abs(dx)>6) sleep.verzet=true;
+    if(!sleep.open){
+      if(dx>16){
+        document.body.classList.add("pt-open");
+        zetPTBreedte(Math.max(280, dx+40));
+      }
+    } else {
+      const nw=sleep.w+dx;
+      if(nw<200){ /* trekt dicht, wacht op pointerup */ }
+      else zetPTBreedte(nw);
+    }
+  });
+  greep.addEventListener("pointerup",ev=>{
+    if(!sleep||sleep.soort!=="greep") return;
+    lade.classList.remove("slepen");
+    const dx=sleep.x-ev.clientX;
+    if(!sleep.verzet) openPT();
+    else if(!sleep.open) openPT(dx>80);
+    else openPT(sleep.w+dx>=240);
+    sleep=null;
+  });
+  if(rand){
+    rand.addEventListener("pointerdown",ev=>{
+      ev.preventDefault();
+      sleep={soort:"rand", x:ev.clientX, w:leesPTBreedte()};
+      lade.classList.add("slepen");
+      rand.classList.add("aan");
+      rand.setPointerCapture(ev.pointerId);
+      if(!document.body.classList.contains("pt-open")) openPT(true);
+    });
+    rand.addEventListener("pointermove",ev=>{
+      if(!sleep||sleep.soort!=="rand") return;
+      zetPTBreedte(sleep.w + (sleep.x-ev.clientX));
+    });
+    rand.addEventListener("pointerup",()=>{
+      if(sleep&&sleep.soort==="rand"){ lade.classList.remove("slepen"); rand.classList.remove("aan"); sleep=null; }
+    });
+  }
+})();
+
+if ($("stofinfo")){
+  $("stofinfo").addEventListener("mouseenter",()=>clearTimeout(tipTimer));
+  $("stofinfo").addEventListener("mouseleave",()=>verbergTip());
+}
+$("sluit-mol3d").addEventListener("click",sluitMol3d);
+$("mol3d").addEventListener("click",ev=>{ if(ev.target.id==="mol3d") sluitMol3d(); });
+
+function toonToestScherm(id){
+  ["toest-start","toest-naam","toest-code","toest-terugkeer"].forEach(x=>{ const el=$(x); if(el) el.hidden=(x!==id); });
+}
+function openToestemming(wissel){
+  document.body.classList.add("toest-open");
+  $("toest-annuleer").hidden=!wissel;
+  $("toest-privacy").classList.remove("aan");
+  toonToestScherm("toest-start");
+}
+function sluitToestemming(){
+  document.body.classList.remove("toest-open");
+}
+function startMetProfiel(prof, voortgang){
+  actiefProfiel=prof;
+  Opslag.schrijf(OPSLAG_SLEUTELS.actief, prof.id);
+  const lijst=leesProfielen();
+  if (!lijst.some(p=>p.id===prof.id)){ lijst.push(prof); bewaarProfielen(lijst); }
+  if (wachtendeOudeVoortgang && (!voortgang || !(voortgang.ontdekt&&voortgang.ontdekt.length>START.length))){
+    voortgang=wachtendeOudeVoortgang;
+    wachtendeOudeVoortgang=null;
+    Opslag.wis(OPSLAG_SLEUTELS.oud);
+  }
+  state=normaliseerState(voortgang||legeState());
+  sluitToestemming();
+  bewaar();
+  tekenSlots(); tekenLijst();
+}
+function maakProfiel(toestemming, naam){
+  return {id:nieuweCode(), toestemming, naam:toestemming==="ja"?String(naam||"").trim():"", aangemaakt:new Date().toISOString()};
+}
+$("toest-privacy-link").addEventListener("click",ev=>{
+  ev.preventDefault();
+  $("toest-privacy").classList.toggle("aan");
+});
+$("toest-ja").addEventListener("click",()=>{ toonToestScherm("toest-naam"); $("toest-naamveld").focus(); });
+$("toest-nee").addEventListener("click",()=>{
+  const prof=maakProfiel("nee","");
+  $("toest-codewaarde").textContent=prof.id;
+  $("toest-code-ok").onclick=()=>startMetProfiel(prof, legeState());
+  toonToestScherm("toest-code");
+});
+$("toest-terug").addEventListener("click",()=>toonToestScherm("toest-start"));
+$("toest-terug2").addEventListener("click",()=>toonToestScherm("toest-start"));
+$("toest-annuleer").addEventListener("click",()=>{ if(actiefProfiel) sluitToestemming(); });
+$("toest-naam-ok").addEventListener("click",()=>{
+  const naam=$("toest-naamveld").value.trim();
+  const fout=$("toest-naam-fout");
+  if (!naam){ fout.hidden=false; fout.textContent="Vul je naam in, of ga terug en kies anoniem."; return; }
+  fout.hidden=true;
+  const bestaand=zoekProfiel(naam);
+  if (bestaand){ startMetProfiel(bestaand, Opslag.leesJSON(OPSLAG_SLEUTELS.voortgang, {})[bestaand.id]); return; }
+  startMetProfiel(maakProfiel("ja", naam), legeState());
+});
+function tekenProfielkeuze(){
+  const box=$("toest-profielkeuze"); box.innerHTML="";
+  for (const p of leesProfielen()){
+    const b=document.createElement("button");
+    b.type="button";
+    b.textContent=p.toestemming==="ja"&&p.naam?p.naam+" ("+p.id+")":p.id;
+    b.addEventListener("click",()=>{
+      const vg=Opslag.leesJSON(OPSLAG_SLEUTELS.voortgang, {})[p.id];
+      startMetProfiel(p, vg);
+    });
+    box.appendChild(b);
+  }
+}
+$("toest-eerder").addEventListener("click",()=>{ tekenProfielkeuze(); toonToestScherm("toest-terugkeer"); });
+$("toest-hervat").addEventListener("click",()=>{
+  const sleutel=$("toest-sleutel").value.trim();
+  const fout=$("toest-hervat-fout");
+  const lokaal=zoekProfiel(sleutel);
+  const klaar=prof=>{
+    const vg=Opslag.leesJSON(OPSLAG_SLEUTELS.voortgang, {})[prof.id];
+    startMetProfiel(prof, vg);
+  };
+  if (lokaal){ klaar(lokaal); return; }
+  if (Opslag.remoteAan()){
+    const alsCode=/^[a-z0-9]{4}-[a-z0-9]{4}$/i.test(sleutel);
+    loadProgress(alsCode?sleutel.toLowerCase():"", alsCode?"":sleutel).then(r=>{
+      if (r&&(r.voortgang||r.ok)&&r.id){
+        const prof={id:r.id, toestemming:r.toestemming||(r.naam?"ja":"nee"), naam:r.naam||"", aangemaakt:new Date().toISOString()};
+        startMetProfiel(prof, r.voortgang||legeState());
+      } else { fout.hidden=false; fout.textContent="Geen voortgang gevonden bij die naam of code."; }
+    });
+    return;
+  }
+  fout.hidden=false; fout.textContent="Geen voortgang gevonden bij die naam of code.";
+});
+
+function openFeedback(aan){
+  sluitMenu();
+  const open=aan===undefined?!document.body.classList.contains("feedback-open"):!!aan;
+  document.body.classList.toggle("feedback-open", open);
+  if (open){
+    const dl=$("feedback-stoffen"); dl.innerHTML="";
+    Object.values(ITEMS).sort((a,b)=>a.naam.localeCompare(b.naam,"nl")).forEach(it=>{
+      const o=document.createElement("option"); o.value=it.naam; dl.appendChild(o);
+    });
+    $("feedback-status").hidden=true;
+    $("feedback-form").hidden=false;
+    $("feedback-export").hidden=!Opslag.leesJSON(OPSLAG_SLEUTELS.feedback, []).length;
+  }
+}
+$("knop-feedback").addEventListener("click",()=>openFeedback(true));
+$("sluit-feedback").addEventListener("click",()=>openFeedback(false));
+$("feedback-venster").addEventListener("click",ev=>{ if(ev.target.id==="feedback-venster") openFeedback(false); });
+$("feedback-form").addEventListener("submit",ev=>{
+  ev.preventDefault();
+  const stuk={
+    type:$("feedback-type").value,
+    tekst:$("feedback-tekst").value.trim(),
+    onderdeel:$("feedback-onderdeel").value.trim(),
+    speler:actiefProfiel?(actiefProfiel.naam||actiefProfiel.id):"",
+    tijdstip:new Date().toISOString()
+  };
+  if (!stuk.tekst) return;
+  const lokaal=Opslag.leesJSON(OPSLAG_SLEUTELS.feedback, []);
+  lokaal.push(stuk);
+  Opslag.schrijf(OPSLAG_SLEUTELS.feedback, JSON.stringify(lokaal));
+  const status=$("feedback-status");
+  const klaar=msg=>{ $("feedback-form").hidden=true; status.hidden=false; status.textContent=msg; };
+  if (Opslag.remoteAan()){
+    Opslag.stuur(Object.assign({actie:"feedback"}, stuk)).then(r=>{
+      if (r&&r.ok) klaar("Bedankt, je tip is verstuurd.");
+      else { $("feedback-export").hidden=false; klaar("Versturen lukte niet. Je tip is bewaard op dit apparaat. Download de export om hem door te geven."); }
+    });
+  } else {
+    $("feedback-export").hidden=false;
+    klaar("Op dit moment is er nog geen server ingesteld. Je tip is bewaard op dit apparaat. Download de export om hem door te geven.");
+  }
+  $("feedback-tekst").value=""; $("feedback-onderdeel").value="";
+});
+$("feedback-export").addEventListener("click",()=>{
+  const data=Opslag.leesJSON(OPSLAG_SLEUTELS.feedback, []);
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="alchemie-tips.json";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+});
+
+$("knop-wissel").addEventListener("click",()=>{ sluitMenu(); openToestemming(true); tekenProfielkeuze(); });
+$("knop-wissen").addEventListener("click",()=>{
+  sluitMenu();
+  if (!actiefProfiel) return;
+  if (!confirm("Je voortgang, naam of code op dit apparaat worden gewist. Dit kan niet ongedaan worden gemaakt.")) return;
+  const id=actiefProfiel.id;
+  Opslag.wisProgress(id);
+  bewaarProfielen(leesProfielen().filter(p=>p.id!==id));
+  actiefProfiel=null;
+  Opslag.wis(OPSLAG_SLEUTELS.actief);
+  state=legeState();
+  tekenSlots(); tekenLijst();
+  const rest=leesProfielen();
+  if (rest.length) openToestemming(false);
+  else openToestemming(false);
+});
+
+function startSessie(){
+  const id=Opslag.lees(OPSLAG_SLEUTELS.actief);
+  const prof=id&&leesProfielen().find(p=>p.id===id);
+  if (prof){
+    const vg=Opslag.leesJSON(OPSLAG_SLEUTELS.voortgang, {})[prof.id];
+    startMetProfiel(prof, vg);
+    return;
+  }
+  openToestemming(false);
+  tekenSlots(); tekenLijst();
+}
+
+window.ALCHEMIE={ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming};
+startSessie();
+</script>
+</body>
+</html>
