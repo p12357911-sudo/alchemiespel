@@ -1950,9 +1950,9 @@
   "recept_plus_neutron": "De kern vangt een neutron: een zwaarder isotoop. In dit spel blijft het {naam}.",
   "uitdaging": {
     "honclbrif": {
-      "titel": "Twee-atomige elementen",
-      "les": "Sommige elementen bestaan als molecuul van twee atomen: H₂, O₂, N₂, F₂, Cl₂, Br₂ en I₂ (HONClBrIF).",
-      "hint": "Kijk naar waterstof, stikstof, zuurstof en de halogenen: H, N, O, F, Cl, Br en I."
+      "titel": "Twee-atomige elementen (BrINClHOF)",
+      "les": "Sommige elementen bestaan als molecuul van twee atomen: Br₂, I₂, N₂, Cl₂, H₂, O₂ en F₂ (BrINClHOF).",
+      "hint": "Kijk naar de elementen van BrINClHOF: Br, I, N, Cl, H, O en F."
     },
     "halogenen": {
       "titel": "De halogenen",
