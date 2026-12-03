@@ -53,7 +53,7 @@
     "nieuw_punten": "Nieuw! +{n} punten",
     "al_gehad": "Dit had je al",
     "alles_gevonden": "Je hebt alles gevonden wat nu kan. Knap!",
-    "tip_recept": "Tip: probeer <b>{a}</b> + <b>{b}</b>.",
+    "tip_recept": "Probeer eens <b>{a}</b> + <b>{b}</b>.",
     "doel_klaar": "🎯 Mooi, de eerste stappen zitten erop. Ontdek verder, of koop iets in de winkel.",
     "start_hint": "Begin met proton, neutron en elektron. Probeer eens <b>proton + elektron</b>.",
     "uitleg_1": "<b>Hoe speel je?</b> Sleep of klik twee of drie stoffen in de vakjes. Ze reageren vanzelf als er een vast recept is. Soms moet er nog iets bij, bijvoorbeeld energie. Klik een vakje om het te legen.",
@@ -138,7 +138,12 @@
     "fase_icoon_1": "⚛",
     "fase_icoon_2": "💧",
     "fase_icoon_3": "🧂",
-    "tip_recept3": "Tip: combineer <b>{a}</b>, <b>{b}</b> en <b>{c}</b>."
+    "tip_recept3": "Probeer eens <b>{a}</b> + <b>{b}</b> + <b>{c}</b>.",
+    "tip_schakel": "Tip vragen",
+    "tip_probeer": "Probeer eens {keten}.",
+    "vanaf_elementen": "vanaf {n} elementen",
+    "oven_uitslag": "De {naam} levert {n} nieuwe elementen.",
+    "oven_uitslag_leeg": "Je had deze elementen al. De {naam} is nu in je hulpmiddelen."
   },
   "cat": {
     "deeltje": "Deeltjes en energie",
@@ -178,10 +183,6 @@
     "e": {
       "naam": "elektron",
       "gebruik": "Klein negatief deeltje rond de kern. Elektronen vormen de bindingen tussen atomen."
-    },
-    "dkern": {
-      "naam": "deuteriumkern",
-      "gebruik": "Een proton en een neutron samen. Zo begint kernfusie in de zon."
     },
     "D": {
       "naam": "deuterium (zwaar waterstof)",
@@ -1114,6 +1115,26 @@
     "NH2": {
       "naam": "aminogroep",
       "gebruik": "Tussenstap naar ammoniak; zit later in aminozuren. Los bestaat hij maar heel kort."
+    },
+    "N2H4": {
+      "naam": "hydrazine",
+      "gebruik": "Reactieve brandstof, onder meer in de ruimtevaart."
+    },
+    "sterrenoven": {
+      "naam": "sterrenoven",
+      "gebruik": "In een ster smelten lichte kernen samen. Je krijgt in één keer alle elementen tot en met neon."
+    },
+    "sterrenoven_ar": {
+      "naam": "sterrenoven (tot argon)",
+      "gebruik": "Een hetere ster maakt alle elementen tot en met argon."
+    },
+    "ijzerkern": {
+      "naam": "ijzerkern",
+      "gebruik": "In de kern van een zware ster ontstaat ijzer. Je krijgt alle elementen tot en met ijzer."
+    },
+    "supernova": {
+      "naam": "supernova",
+      "gebruik": "Een ster ontploft: je krijgt de rest van het periodiek systeem in één keer."
     }
   },
   "winkel": {
@@ -1143,6 +1164,18 @@
     },
     "destilleren": {
       "kort": "Scheiden op kookpunt, zoals aardolie."
+    },
+    "sterrenoven": {
+      "kort": "Alle elementen tot en met neon, als je minstens 8 elementen hebt."
+    },
+    "sterrenoven_ar": {
+      "kort": "Alle elementen tot en met argon. Vanaf 10 elementen en niveau 2."
+    },
+    "ijzerkern": {
+      "kort": "Alle elementen tot en met ijzer. Vanaf 16 elementen en niveau 3."
+    },
+    "supernova": {
+      "kort": "De rest van de tabel. Vanaf 26 elementen en niveau 4."
     }
   },
   "doel": {
@@ -1176,13 +1209,10 @@
       "uitleg": "Een elektron blijft bij een proton door elektrische aantrekking: het eenvoudigste atoom."
     },
     "n|p": {
-      "uitleg": "Proton en neutron houden elkaar vast door de sterke kernkracht."
+      "uitleg": "Proton en neutron vormen deuterium, zwaar waterstof."
     },
     "p|p": {
-      "uitleg": "In de zon versmelten twee protonen; één proton verandert daarbij in een neutron."
-    },
-    "dkern|e": {
-      "uitleg": "Het elektron gaat om de kern heen: zwaar waterstof."
+      "uitleg": "In de zon versmelten twee protonen; één proton verandert daarbij in een neutron: deuterium, en er komt energie vrij."
     },
     "H|n": {
       "uitleg": "De kern van waterstof vangt een neutron: zwaar waterstof."
@@ -1675,8 +1705,28 @@
     },
     "C8H18|O2|energie": {
       "uitleg": "Benzine verbrandt in de motor (in het echt veel O₂ per octaan)."
+    },
+    "CH|CH": {
+      "uitleg": "Twee CH-groepen vormen een drievoudige binding: ethyn."
+    },
+    "CH2|CH2": {
+      "uitleg": "Twee methyleengroepen worden etheen."
+    },
+    "CH|CH3": {
+      "uitleg": "CH en een methylgroep worden etheen."
+    },
+    "OH|OH": {
+      "uitleg": "Twee hydroxylgroepen vormen waterstofperoxide."
+    },
+    "NH|NH": {
+      "uitleg": "Twee NH-groepen worden stikstofgas en waterstof."
+    },
+    "NH2|NH2": {
+      "uitleg": "Twee aminogroepen worden hydrazine, een reactieve brandstof."
     }
   },
   "recept_plus_proton": "De kern krijgt er een proton bij: {van} → {naar} protonen, dus {naam}. (Het extra elektron en de neutronen tellen we niet.)",
-  "recept_plus_helium": "Een heliumkern (2 protonen) smelt in een ster met de kern samen: {van} + 2 = {naar} protonen, dus {naam}."
+  "recept_plus_helium": "Een heliumkern (2 protonen) smelt in een ster met de kern samen: {van} + 2 = {naar} protonen, dus {naam}.",
+  "recept_plus_deuterium": "Een deuteriumkern (1 proton en 1 neutron) smelt samen: {van} + 1 = {naar} protonen, dus {naam}.",
+  "recept_plus_neutron": "De kern vangt een neutron: een zwaarder isotoop. In dit spel blijft het {naam}."
 }

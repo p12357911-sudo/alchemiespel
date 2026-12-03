@@ -127,6 +127,10 @@
   #fase-toast[hidden]{display:none !important}
   #fase-toast strong{display:block;font-size:16px;color:var(--fase-ink);margin:0 0 4px}
   #fase-toast p{margin:0;font-size:14px;color:var(--ink)}
+  #speel-tip{position:fixed;left:50%;top:var(--header-h,64px);transform:translate(-50%,8px);z-index:81;max-width:min(360px,calc(100vw - 24px));background:#FFF8E1;border:2.5px solid #C65A00;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.22);padding:10px 14px;text-align:center}
+  #speel-tip[hidden]{display:none !important}
+  #speel-tip strong{display:block;font-size:16px;color:#6B3A00;margin:0 0 4px}
+  #speel-tip p{margin:0;font-size:15px;color:#111}
   body.smal #meng-dock h2,body.smal #meng-dock h2.fase-label{
     display:inline-flex !important;
     align-items:center;
@@ -325,7 +329,7 @@
 
   .kop-acties{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto}
   header{position:relative;z-index:60}
-  #knop-winkel-snel,#knop-gereedschap{position:relative;min-width:2.6em;padding:6px 10px;font-size:18px;line-height:1}
+  #knop-winkel-snel,#knop-gereedschap,#knop-tip{position:relative;min-width:2.6em;padding:6px 10px;font-size:18px;line-height:1}
   body.winkel-open #knop-winkel-snel,body.gereedschap-open #knop-gereedschap{background:var(--kop);color:#fff}
   .winkel-badge,.tool-badge{position:absolute;top:-5px;right:-5px;background:var(--oranje);color:#fff;border-radius:10px;min-width:18px;height:18px;font-size:11px;font-weight:bold;line-height:18px;text-align:center;padding:0 5px;box-shadow:0 1px 2px rgba(0,0,0,.25)}
   #sluit-winkel,#sluit-gereedschap{touch-action:manipulation;cursor:pointer;position:relative;z-index:2}
@@ -373,7 +377,7 @@
     .kop-acties{margin-left:0}
     .menu-tekst{display:none}
     .menu-icoon{display:block}
-    #knop-menu,#knop-winkel-snel,#knop-gereedschap{min-width:44px;min-height:44px;padding:4px 8px}
+    #knop-menu,#knop-winkel-snel,#knop-gereedschap,#knop-tip{min-width:44px;min-height:44px;padding:4px 8px}
     #speel, body.smal #speel{flex-direction:column}
     #meng-dock, body.smal #meng-dock{
       flex:0 0 auto !important;
@@ -455,6 +459,7 @@
     <div id="speler-kop"></div>
   </div>
   <div class="kop-acties">
+    <button type="button" id="knop-tip" class="kop-icoon" data-i18n-aria="ui.tip_schakel" data-i18n-title="ui.tip" aria-label="Tip vragen" title="Tip">💡</button>
     <button type="button" id="knop-winkel-snel" class="kop-icoon" data-i18n-aria="ui.winkel_schakel" data-i18n-title="ui.winkel" aria-label="Winkel openen of sluiten" title="Winkel" aria-pressed="false" aria-expanded="false">🛒<span class="winkel-badge" id="winkel-badge" hidden></span></button>
     <button type="button" id="knop-gereedschap" class="kop-icoon" data-i18n-aria="ui.gereedschap_schakel" data-i18n-title="ui.gereedschap" aria-label="Hulpmiddelen openen of sluiten" title="Hulpmiddelen" aria-pressed="false" aria-expanded="false">🔧<span class="tool-badge" id="gereedschap-badge" hidden></span></button>
     <div class="menu-wrap" id="menu-wrap">
@@ -614,6 +619,10 @@
 <div id="fase-toast" hidden role="status">
   <strong id="fase-toast-kop"></strong>
   <p id="fase-toast-doel"></p>
+</div>
+<div id="speel-tip" hidden role="status">
+  <strong>💡 <span data-i18n="ui.tip">Tip</span></strong>
+  <p id="speel-tip-tekst"></p>
 </div>
 
 <main>
@@ -809,7 +818,6 @@ function I(id, formule, cat, extra){ ITEMS[id] = Object.assign({id, formule, cat
 I("p","p⁺","deeltje");
 I("n","n","deeltje");
 I("e","e⁻","deeltje");
-I("dkern","p⁺n","deeltje");
 I("D","²H","atoom",{Z:1,A:2});
 I("energie","⚡","deeltje");
 I("licht","hν","deeltje");
@@ -937,6 +945,11 @@ I("katalysator","kat.","hulpmiddel");
 I("filtreren","filter","hulpmiddel");
 I("indampen","indampen","hulpmiddel");
 I("destilleren","destillatie","hulpmiddel");
+I("sterrenoven","oven","hulpmiddel",{pts:0});
+I("sterrenoven_ar","oven","hulpmiddel",{pts:0});
+I("ijzerkern","Fe-kern","hulpmiddel",{pts:0});
+I("supernova","SN","hulpmiddel",{pts:0});
+I("N2H4","N2H4","anorganisch",{dag:1,smiles:"NN"});
 I("aardolie","mengsel","koolwaterstof",{dag:1,pts:10});
 I("diesel","C12–C20","koolwaterstof",{dag:1,pts:16});
 I("smeerolie","C20–C40","koolwaterstof",{dag:1,pts:20});
@@ -992,9 +1005,8 @@ function receptUitleg(r){
 
 // Kernen en atomen
 R("p","e",["H"]);
-R("p","n",["dkern"]);
-R("p","p",["dkern","energie"],true);
-R("dkern","e",["D"]);
+R("p","n",["D"]);
+R("p","p",["D","energie"],true);
 R("H","n",["D"]);
 R("D","D",["He","energie"],true);
 R("H","p",["He3"],true);
@@ -1010,6 +1022,16 @@ for (let z=1; z<=ELEM.length-3; z++){
   const a=ELEM[z], b=ELEM[z+2];
   R(a,"He",[b],true,"recept_plus_helium",{van:String(z),naar:String(z+2),naam_id:b});
 }
+for (let z=1; z<ELEM.length-1; z++){
+  const a=ELEM[z], b=ELEM[z+1];
+  const k=key(a,"D");
+  if (!RECIPES[k]) R(a,"D",[b],true,"recept_plus_deuterium",{van:String(z),naar:String(z+1),naam_id:b});
+}
+for (let z=2; z<ELEM.length; z++){
+  const a=ELEM[z];
+  const k=key(a,"n");
+  if (!RECIPES[k]) R(a,"n",[a],true,"recept_plus_neutron",{naam_id:a});
+}
 
 // Eenvoudige moleculen
 R("H","H",["H2"]);
@@ -1021,9 +1043,15 @@ R("O","H",["OH"]);
 R("OH","H",["H2O"]);
 R("C","H",["CH"]);
 R("CH","H",["CH2"]);
+R("CH","CH",["C2H2"]);
+R("CH2","CH2",["C2H4"]);
+R("CH","CH3",["C2H4"]);
 R("N","H",["NH"]);
 R("NH","H",["NH2"]);
 R("NH2","H",["NH3"]);
+R("OH","OH",["H2O2"]);
+R("NH","NH",["N2","H2"]);
+R("NH2","NH2",["N2H4"]);
 R("H2","O",["H2O"]);
 R("H2","O2","energie",["H2O"],true,{knal:true});
 R("H2","O2","katalysator",["H2O2"],true);
@@ -1226,6 +1254,7 @@ function esc(s){ return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 function legeState(){ return {ontdekt:[...START], score:0, besteed:0, log:[], fouten:0, faseGetoond:1}; }
 function normaliseerState(s){
   const st=Object.assign(legeState(), s||{});
+  if ((st.ontdekt||[]).includes("dkern") && !(st.ontdekt||[]).includes("D")) st.ontdekt.push("D");
   st.ontdekt=(st.ontdekt||[]).filter(x=>ITEMS[x]);
   if (!Array.isArray(st.log)) st.log=[];
   if (typeof st.score!=="number") st.score=0;
@@ -1724,9 +1753,16 @@ function itemEl(id, opt){
 
 
 let actieveCat=null;
+function winkelVrij(s){
+  if (!s) return false;
+  if (state.ontdekt.includes(s.id)) return false;
+  if (niveau()<(s.niveau||1)) return false;
+  if ((s.minAtomen||0)>aantalAtomen()) return false;
+  return true;
+}
 function tekenWinkelBadge(){
   const b=$("winkel-badge"); if(!b) return;
-  const n=WINKEL.filter(s=>!state.ontdekt.includes(s.id)&&niveau()>=s.niveau&&saldo()>=s.prijs).length;
+  const n=WINKEL.filter(s=>winkelVrij(s)&&saldo()>=s.prijs).length;
   b.hidden=n===0;
   b.textContent=n?String(n):"";
 }
@@ -1985,6 +2021,7 @@ function reageer(){
     u.className="niets";
     const extra=state.fouten>=3 ? " "+hintTekst() : " "+t("ui.probeer_anders");
     vulReactie(u,ids,null,{uitleg:extra});
+    if (state.fouten>=3) toonSpeelTip(true);
   } else {
     state.fouten=0;
     const nieuw=[];
@@ -2029,7 +2066,11 @@ const WINKEL=[
   {id:"katalysator",prijs:30,niveau:2,icoon:"🧪"},
   {id:"filtreren",prijs:25,niveau:3,icoon:"🫗"},
   {id:"indampen",prijs:25,niveau:3,icoon:"♨️"},
-  {id:"destilleren",prijs:40,niveau:3,icoon:"⚗️"}
+  {id:"destilleren",prijs:40,niveau:3,icoon:"⚗️"},
+  {id:"sterrenoven",prijs:45,niveau:1,icoon:"⭐",minAtomen:8,geeftTot:10},
+  {id:"sterrenoven_ar",prijs:70,niveau:2,icoon:"🌟",minAtomen:10,geeftTot:18},
+  {id:"ijzerkern",prijs:100,niveau:3,icoon:"🔶",minAtomen:16,geeftTot:26},
+  {id:"supernova",prijs:180,niveau:4,icoon:"💥",minAtomen:26,geeftTot:118}
 ];
 const niveau=()=>1+Math.floor(state.score/PER_NIVEAU);
 const saldo=()=>state.score-(state.besteed||0);
@@ -2051,26 +2092,71 @@ function tekenDoel(){
   const d=huidigDoel();
   el.innerHTML=d?d.tekst:t("ui.doel_klaar");
 }
+function aantalAtomen(){
+  return (state.ontdekt||[]).filter(id=>ITEMS[id]&&ITEMS[id].cat==="atoom"&&ELEM.indexOf(id)>0).length;
+}
+function tipDeel(id){
+  const it=ITEMS[id]; if(!it) return esc(id);
+  if (it.cat==="hulpmiddel"||id==="energie"||id==="licht"){
+    return esc((it.naam||id).replace(/ \(.*\)$/,""));
+  }
+  return fmt(esc(it.formule||it.naam||id));
+}
 function tipVoorRecept(r){
   const ins=receptIngangen(r);
-  if (ins.length>=3) return t("ui.tip_recept3",{a:esc(ITEMS[ins[0]].naam),b:esc(ITEMS[ins[1]].naam),c:esc(ITEMS[ins[2]].naam)});
-  return t("ui.tip_recept",{a:esc(ITEMS[ins[0]].naam),b:esc(ITEMS[ins[1]].naam)});
+  const keten=ins.map(tipDeel).join(" + ");
+  return t("ui.tip_probeer",{keten:keten});
+}
+function receptIsElementGrond(r){
+  const ins=receptIngangen(r);
+  return ins.some(id=>id==="p"||id==="He"||id==="n"||id==="D") && ins.some(id=>ITEMS[id]&&ITEMS[id].cat==="atoom");
+}
+function kiesTipRecept(){
+  const d=huidigDoel();
+  const alle=mogelijkeTips();
+  if (d){
+    const naar=alle.filter(r=>r.uit.includes(d.id));
+    if (naar.length) return naar[0];
+  }
+  if (!alle.length) return null;
+  const nAt=aantalAtomen();
+  const score=r=>{
+    let s=0;
+    const ins=receptIngangen(r);
+    if (ins.length>=3) s+=3;
+    if (ins.some(id=>id==="energie"||id==="licht"||id==="katalysator")) s+=2;
+    const uit=ITEMS[r.uit[0]];
+    if (uit && uit.cat!=="atoom" && uit.cat!=="deeltje") s+=2;
+    if (nAt>=8 && receptIsElementGrond(r)) s-=5;
+    return s;
+  };
+  return alle.slice().sort((a,b)=>score(b)-score(a))[0];
 }
 function hintTekst(){
+  const r=kiesTipRecept();
+  if (r) return tipVoorRecept(r);
   const d=huidigDoel();
-  if (d){
-    const naar=Object.values(RECIPES).filter(r=>r.uit.includes(d.id)&&receptIngangen(r).every(id=>state.ontdekt.includes(id)));
-    if (naar.length) return tipVoorRecept(naar[0]);
-    return d.tip;
+  if (d && d.tip) return d.tip;
+  return t("ui.alles_gevonden");
+}
+let speelTipTimer=null;
+function toonSpeelTip(alsToast){
+  sluitMenu();
+  const tekst=hintTekst();
+  const u=$("uitslag");
+  if (u){ u.className="start"; u.innerHTML=tekst; zetMeerVak(u,{open:true}); }
+  const tip=$("speel-tip"), vak=$("speel-tip-tekst");
+  if (alsToast && tip && vak){
+    vak.innerHTML=tekst;
+    tip.hidden=false;
+    clearTimeout(speelTipTimer);
+    speelTipTimer=setTimeout(()=>{ tip.hidden=true; }, 5000);
   }
-  const m=mogelijkeTips();
-  if (!m.length) return t("ui.alles_gevonden");
-  return tipVoorRecept(m[0]);
 }
 const ZOUT_OF_METAAL=new Set(["NaCl","NaOH","NH4Cl","CaO","CaOH2","CaCO3","MgO","CuSO4","ZnCl2","MgCl2","FeS","FeSO4","CaCl2","NaAc","KCl","KOH","NaHCO3","AgCl","PbCl2","FeCl2","AlCl3","CuCl2","zoutwater","diamant"]);
 function faseVanStof(id){
   const it=ITEMS[id]; if(!it) return 1;
-  if(it.cat==="deeltje"||it.cat==="atoom") return 1;
+  if(it.cat==="deeltje"||it.cat==="atoom"||it.cat==="hulpmiddel") return 1;
   if(it.cat==="metaal"||ZOUT_OF_METAAL.has(id)) return 3;
   return 2;
 }
@@ -2162,7 +2248,10 @@ function tekenWinkel(){
   const w=$("winkel"); if(!w) return; w.innerHTML="";
   const sld=saldo(), niv=niveau();
   for (const s of WINKEL){
-    const it=ITEMS[s.id], heb=state.ontdekt.includes(s.id), op=niv<s.niveau, kan=!heb&&!op&&sld>=s.prijs;
+    const it=ITEMS[s.id], heb=state.ontdekt.includes(s.id);
+    const teWeinigAt=(s.minAtomen||0)>aantalAtomen();
+    const op=niv<s.niveau || teWeinigAt;
+    const kan=!heb&&!op&&sld>=s.prijs;
     const kaart=document.createElement("div");
     kaart.className="wk-kaart"+(heb?" bezit":"")+(op?" vergrendeld":"")+(gekochtFlits===s.id?" gekocht":"");
     kaart.dataset.id=s.id;
@@ -2170,7 +2259,10 @@ function tekenWinkel(){
     kaart.title=s.kort;
     let actie;
     if (heb) actie=`<div class="wk-bezit">${t("ui.in_bezit")}</div>`;
-    else if (op) actie=`<div class="wk-slot" aria-hidden="true">🔒</div><div class="wk-vanaf">${t("ui.vanaf_niveau",{n:s.niveau})}</div>`;
+    else if (op){
+      const reden=niv<s.niveau?t("ui.vanaf_niveau",{n:s.niveau}):t("ui.vanaf_elementen",{n:s.minAtomen});
+      actie=`<div class="wk-slot" aria-hidden="true">🔒</div><div class="wk-vanaf">${reden}</div>`;
+    }
     else actie=`<button type="button" class="wk-koop ${kan?"klaar":"teweinig"}" data-id="${s.id}" ${kan?"":"disabled"}>${kan?t("ui.koop"):t("ui.te_weinig")}</button>`;
     kaart.innerHTML=`<div class="wk-prijs">🪙 ${s.prijs}</div><div class="wk-icoon">${s.icoon}</div><div class="wk-naam">${esc(it.naam)}</div><div class="wk-actie">${actie}</div>`;
     const knop=kaart.querySelector(".wk-koop");
@@ -2179,13 +2271,33 @@ function tekenWinkel(){
   }
   if (gekochtFlits){ const id=gekochtFlits; setTimeout(()=>{ if(gekochtFlits===id) gekochtFlits=null; }, 500); }
 }
+function geefElementenTot(zMax){
+  const nieuw=[];
+  for (let z=1; z<=zMax && z<ELEM.length; z++){
+    const id=ELEM[z];
+    if (id && !state.ontdekt.includes(id)){ state.ontdekt.push(id); nieuw.push(id); }
+  }
+  return nieuw;
+}
 function koop(id){
-  const s=WINKEL.find(x=>x.id===id); if(!s||state.ontdekt.includes(id)||niveau()<s.niveau||saldo()<s.prijs) return;
+  const s=WINKEL.find(x=>x.id===id);
+  if(!s||state.ontdekt.includes(id)||!winkelVrij(s)||saldo()<s.prijs) return;
   state.besteed=(state.besteed||0)+s.prijs; state.ontdekt.push(id);
   state.log.push(t("ui.gekocht_log",{naam:esc(ITEMS[id].naam),prijs:s.prijs}));
   gekochtFlits=id;
-  const u=$("uitslag"); u.className="nieuw"; u.innerHTML=t("ui.gekocht_uitslag",{naam:esc(ITEMS[id].naam),gebruik:esc(ITEMS[id].gebruik)}); zetMeerVak(u);
-  bewaar(); tekenLijst();
+  let ovenNieuw=[];
+  if (s.geeftTot) ovenNieuw=geefElementenTot(s.geeftTot);
+  if (ovenNieuw.length) flitsIds=ovenNieuw.slice();
+  const u=$("uitslag"); u.className="nieuw";
+  const it=ITEMS[id];
+  if (s.geeftTot){
+    u.innerHTML=ovenNieuw.length?t("ui.oven_uitslag",{naam:esc(it.naam),n:ovenNieuw.length}):t("ui.oven_uitslag_leeg",{naam:esc(it.naam)});
+  } else {
+    u.innerHTML=t("ui.gekocht_uitslag",{naam:esc(it.naam),gebruik:esc(it.gebruik)});
+  }
+  zetMeerVak(u,{open:true});
+  bewaar(); tekenLijst(); tekenPT(); tekenStat(); tekenWinkel();
+  if (typeof vierNieuweFase==="function") vierNieuweFase();
 }
 
 // Infovak in het rechterpaneel (nooit over de mengbak of de uitleg)
@@ -2282,7 +2394,8 @@ $("knop-menu").addEventListener("click",ev=>{ ev.stopPropagation(); openMenu(); 
 $("menu-lijst").addEventListener("click",ev=>ev.stopPropagation());
 document.addEventListener("click",()=>sluitMenu());
 
-$("hintknop").addEventListener("click",()=>{ sluitMenu(); const u=$("uitslag"); u.className="start"; u.innerHTML=hintTekst(); zetMeerVak(u); });
+$("hintknop").addEventListener("click",()=>toonSpeelTip(true));
+const knTip=$("knop-tip"); if(knTip) knTip.addEventListener("click",()=>toonSpeelTip(true));
 $("reset").addEventListener("click",()=>{ sluitMenu(); if (confirm(t("ui.reset_vraag"))){ state={ontdekt:[...START],score:0,besteed:0,log:[],fouten:0}; flitsIds=[]; gekochtFlits=null; bewaar(); tekenSlots(); tekenLijst(); $("uitslag").className="start"; $("uitslag").innerHTML=t("ui.start_hint"); zetMeerVak($("uitslag")); const lu=$("levelup"); if(lu) lu.className=""; sluitPanelen(); openLog(false); }});
 
 function sluitPanelen(){
@@ -2798,6 +2911,8 @@ window.addEventListener("resize",()=>{
 });
 const toast=$("fase-toast");
 if(toast) toast.addEventListener("click",()=>{ toast.hidden=true; });
+const sTip=$("speel-tip");
+if(sTip) sTip.addEventListener("click",()=>{ sTip.hidden=true; });
 </script>
 </body>
 </html>
