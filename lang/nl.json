@@ -48,7 +48,7 @@
     "mol3d_fout": "Het 3D-model kon hier niet geladen worden. Open MolDraw om de structuur te bekijken en te bewerken.",
     "mol3d_geen": "Geen 3D-model gevonden. Open MolDraw om de structuur te bekijken en te bewerken.",
     "moldraw": "Verder knutselen in MolDraw",
-    "geen_reactie": "geen reactie",
+    "geen_reactie": "Dit levert (nog) niets op",
     "probeer_anders": "Probeer een andere combinatie.",
     "nieuw_punten": "Nieuw! +{n} punten",
     "al_gehad": "Dit had je al",
@@ -113,7 +113,26 @@
     "la_lu": "La–Lu",
     "ac_lr": "Ac–Lr",
     "categorieen": "Categorieën",
-    "taal": "Taal"
+    "taal": "Taal",
+    "winkel_schakel": "Winkel openen of sluiten",
+    "gereedschap": "Hulpmiddelen",
+    "gereedschap_schakel": "Hulpmiddelen openen of sluiten",
+    "gereedschap_leeg": "Nog geen hulpmiddelen. Koop ze in de winkel.",
+    "periodiek_kort": "Pt",
+    "fase_label": "Fase {n}: {naam}",
+    "fase_elementen": "maak elementen",
+    "fase_moleculen": "maak moleculen",
+    "fase_zouten": "maak zouten en metalen",
+    "fase_toast_2": "Nieuw: nu ga je moleculen maken!",
+    "fase_doel_2": "Probeer bijvoorbeeld waterstof + waterstof, of koolstof + waterstof.",
+    "fase_toast_3": "Nieuw: nu ga je zouten en metalen maken!",
+    "fase_doel_3": "Probeer bijvoorbeeld natrium + chloor.",
+    "fase_later": "Dit kan in fase {n} ({naam}).",
+    "nuclide_naam": "{naam}-{a}",
+    "nuclide_titel": "{sym} met massagetal {a} en atoomnummer {z}",
+    "nuclide_uitleg": "massagetal A = protonen + neutronen, atoomnummer Z = protonen",
+    "massagetal": "massagetal A",
+    "atoomnummer": "atoomnummer Z"
   },
   "cat": {
     "deeltje": "Deeltjes en energie",
@@ -1081,6 +1100,18 @@
     "Og": {
       "naam": "oganesson",
       "gebruik": "Kunstmatig, zeer kortlevend; het zwaarste element tot nu toe."
+    },
+    "CH": {
+      "naam": "CH-groep",
+      "gebruik": "Tussenstap naar methaan. Los bestaat hij maar heel kort."
+    },
+    "NH": {
+      "naam": "NH-groep",
+      "gebruik": "Tussenstap naar ammoniak. Los bestaat hij maar heel kort."
+    },
+    "NH2": {
+      "naam": "aminogroep",
+      "gebruik": "Tussenstap naar ammoniak; zit later in aminozuren. Los bestaat hij maar heel kort."
     }
   },
   "winkel": {
@@ -1618,6 +1649,21 @@
     },
     "CH3COOH|aminofenol": {
       "uitleg": "Een azijnzuurgroep op de NH₂: paracetamol (in het echt met azijnzuuranhydride)."
+    },
+    "C|H": {
+      "uitleg": "Koolstof bindt één waterstof: een eerste stap naar methaan."
+    },
+    "CH|H": {
+      "uitleg": "Nog één waterstof erbij: methyleen."
+    },
+    "H|N": {
+      "uitleg": "Stikstof bindt één waterstof: een eerste stap naar ammoniak."
+    },
+    "H|NH": {
+      "uitleg": "Nog één waterstof erbij: de aminogroep."
+    },
+    "H|NH2": {
+      "uitleg": "Nog één waterstof erbij: ammoniak (NH₃)."
     }
   },
   "recept_plus_proton": "De kern krijgt er een proton bij: {van} → {naar} protonen, dus {naam}. (Het extra elektron en de neutronen tellen we niet.)",
