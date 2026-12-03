@@ -161,7 +161,9 @@
     "neutron": "neutron",
     "neutronen": "neutronen",
     "neutron_meer": "meer",
-    "neutron_minder": "minder"
+    "neutron_minder": "minder",
+    "lanthaniden": "lantha­niden",
+    "actiniden": "actini­den"
   },
   "cat": {
     "deeltje": "Deeltjes en energie",
@@ -1956,8 +1958,8 @@
     },
     "halogenen": {
       "titel": "De halogenen",
-      "les": "Alle halogenen bestaan uit 2 atomen (F₂, Cl₂, Br₂, I₂).",
-      "hint": "Kijk in dezelfde kolom als F."
+      "les": "De halogenen staan in dezelfde kolom: F, Cl, Br, I, At en Ts. F₂, Cl₂, Br₂ en I₂ bestaan uit twee atomen.",
+      "hint": "Kijk in dezelfde kolom als F, boven het f-blok: F, Cl, Br, I, At en Ts."
     },
     "alkalimetalen": {
       "titel": "De alkalimetalen",

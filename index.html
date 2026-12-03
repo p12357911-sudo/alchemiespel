@@ -306,6 +306,10 @@
   .pt-cel.aan:hover{outline:2px solid #0072B2}
   .pt-cel.pt-leeg{border-color:transparent;background:transparent}
   .pt-cel.pt-label{background:transparent;border:none;color:#4B5563;font-size:8px;text-align:right;justify-content:center;align-items:flex-end;padding-right:2px}
+  .pt-fblok-gap{grid-column:1/-1;height:16px;min-height:16px;margin:4px 0 2px;border:none;background:transparent;pointer-events:none;box-shadow:0 1px 0 #9AA3AE}
+  .pt-cel.pt-fblok{background:#E8ECF0;border-color:#9AA3AE;color:#6B7280}
+  .pt-cel.pt-fblok.aan{background:#DDE6EE;border-color:#0072B2;color:#003A5C}
+  .pt-cel.pt-fblok-label{grid-column:1/4;background:#E8ECF0;border:none;color:#374151;font-size:clamp(7px,2vw,11px);font-weight:bold;line-height:1.1;text-align:right;justify-content:center;align-items:center;padding:2px 5px 2px 3px;overflow:hidden;hyphens:auto;white-space:normal;word-break:break-word}
   svg{display:block;overflow:visible}
 
   /* v6-indeling: compacte mengbak links, stoffenlijst over de volle restbreedte */
@@ -1786,21 +1790,35 @@ function tekenPT(){
   const bezet={};
   for (const [z,xy] of Object.entries(PTPOS)) bezet[xy[1]+","+xy[0]]=+z;
   for (let r=1;r<=maxR;r++){
-    if (r===8) continue;
+    if (r===8){
+      const gap=document.createElement("div");
+      gap.className="pt-fblok-gap";
+      gap.setAttribute("aria-hidden","true");
+      grid.appendChild(gap);
+      continue;
+    }
     for (let c=1;c<=maxC;c++){
       const cel=document.createElement("div");
       const z=bezet[r+","+c];
-      if (r>=9 && c<4){ cel.className="pt-cel pt-leeg"; if(c===3 && (r===9||r===10)){ cel.className="pt-cel pt-label"; cel.textContent=r===9?t("ui.la_lu"):t("ui.ac_lr"); } grid.appendChild(cel); continue; }
+      if (r>=9 && c<4){
+        if(c===1){
+          cel.className="pt-cel pt-fblok-label";
+          cel.textContent=r===9?t("ui.lanthaniden"):t("ui.actiniden");
+          grid.appendChild(cel);
+        }
+        continue;
+      }
       if (!z){ cel.className="pt-cel pt-leeg"; grid.appendChild(cel); continue; }
       const it=ITEMS[ELEM[z]]; if(!it){ cel.className="pt-cel pt-leeg"; grid.appendChild(cel); continue; }
       const aan=state.ontdekt.includes(it.id);
-      const kiesbaar=!!uitdagingActief;
-      cel.className="pt-cel"+(aan?" aan":"")+(kiesbaar?" pt-kiesbaar":"")+(uitdagingSelectie.has(it.id)?" pt-gekozen":"");
+      const fblok=isFBlokZ(z);
+      const kiesbaar=!!uitdagingActief && !fblok;
+      cel.className="pt-cel"+(aan?" aan":"")+(fblok?" pt-fblok":"")+(kiesbaar?" pt-kiesbaar":"")+(uitdagingSelectie.has(it.id)?" pt-gekozen":"");
       cel.dataset.id=it.id;
       cel.innerHTML=`<span class="z">${z}</span><span class="s">${esc(it.formule||it.id)}</span>`;
       if (kiesbaar){
         cel.addEventListener("click",()=>toggleUitdagingCel(it.id));
-      } else if (aan){
+      } else if (aan && !uitdagingActief){
         cel.addEventListener("click",()=>kies(it.id));
         if(hoortHover()){ cel.addEventListener("mouseenter",()=>toonTip(it.id)); cel.addEventListener("mouseleave",verbergTip); }
       }
@@ -2374,7 +2392,7 @@ function isotoopHintVoor(ids){
 const UITDAGING_BONUS=15;
 const GROEP_UITDAGINGEN=[
   {id:"honclbrif", triggerIds:["H2","N2","O2","F2","Cl2","Br2","I2"], leden:["H","N","O","F","Cl","Br","I"], optioneel:[], moleculen:{H:"H2",N:"N2",O:"O2",F:"F2",Cl:"Cl2",Br:"Br2",I:"I2"}, bonus:15},
-  {id:"halogenen", triggerIds:["F2","Cl2","Br2","I2"], leden:["F","Cl","Br","I"], optioneel:["At"], moleculen:{F:"F2",Cl:"Cl2",Br:"Br2",I:"I2"}, bonus:15},
+  {id:"halogenen", triggerIds:["F2","Cl2","Br2","I2"], leden:["F","Cl","Br","I"], optioneel:["At","Ts"], moleculen:{F:"F2",Cl:"Cl2",Br:"Br2",I:"I2"}, bonus:15},
   {id:"alkalimetalen", triggerIds:["Li","Na"], leden:["Li","Na","K","Rb","Cs","Fr"], optioneel:[], moleculen:{}, bonus:15},
   {id:"aardalkalimetalen", triggerIds:["Be","Mg","Ca"], leden:["Be","Mg","Ca","Sr","Ba","Ra"], optioneel:[], moleculen:{}, bonus:15},
   {id:"edelgassen", triggerIds:["Ne","Ar","Kr","Xe","Rn"], leden:["He","Ne","Ar","Kr","Xe","Rn"], optioneel:["Og"], moleculen:{}, bonus:20}
@@ -2424,8 +2442,15 @@ function tekenUitdagingBanner(){
   const nodig=u.leden.length, heb=u.leden.filter(id=>uitdagingSelectie.has(id)).length;
   if(vo) vo.textContent=t("ui.uitdaging_voortgang",{n:heb,totaal:nodig});
 }
+function isFBlokZ(z){ return (z>=57 && z<=71) || (z>=89 && z<=103); }
+function isFBlok(id){
+  const it=ITEMS[id]; if(!it) return false;
+  const z=it.Z || (ELEM.indexOf(id)>0?ELEM.indexOf(id):0);
+  return isFBlokZ(z);
+}
 function toggleUitdagingCel(id){
   if(!uitdagingActief) return;
+  if(isFBlok(id)) return;
   if(uitdagingSelectie.has(id)) uitdagingSelectie.delete(id);
   else uitdagingSelectie.add(id);
   tekenPT();
@@ -2436,8 +2461,8 @@ function toggleUitdagingCel(id){
 function uitdagingSetKlopt(u, exact){
   if(!u.leden.every(id=>uitdagingSelectie.has(id))) return false;
   if(!exact) return true;
-  const toegestaan=new Set([...u.leden,...(u.optioneel||[])]);
-  for(const id of uitdagingSelectie){ if(!toegestaan.has(id)) return false; }
+  const toegestaan=new Set([...u.leden,...(u.optioneel||[])].filter(id=>!isFBlok(id)));
+  for(const id of uitdagingSelectie){ if(isFBlok(id) || !toegestaan.has(id)) return false; }
   return true;
 }
 function bevestigUitdaging(){
@@ -3384,7 +3409,7 @@ function startSessie(){
   tekenSlots(); tekenLijst(); tekenUitdagingKnoppen();
 }
 
-window.ALCHEMIE={ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,GROEP_UITDAGINGEN};
+window.ALCHEMIE={ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN};
 function startTaal(){ zetTaal(leesOpgeslagenTaal(), false); }
 startTaal();
 vulItemTeksten();
