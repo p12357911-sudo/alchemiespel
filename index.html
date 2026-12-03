@@ -191,6 +191,51 @@
   .cat-hulpmiddel{border-color:#111111;background:#FFF8D6}
   .cat-medicijn{border-color:#5E35B1;background:#EDE7F6}
   .cat-bio{border-color:#2E7D32;background:#E6F4E7}
+  /* v7.6: vaste kaartmaat, 3D-hoek, isotoop-badge, uitdaging */
+  :root{--kaart-w:96px;--kaart-h:112px;--kaart-struct:52px}
+  .item{position:relative;width:var(--kaart-w);min-width:var(--kaart-w);max-width:var(--kaart-w);height:var(--kaart-h);min-height:var(--kaart-h);max-height:var(--kaart-h);padding:4px 6px 5px;box-sizing:border-box;justify-content:flex-end;overflow:hidden}
+  .item .struct{width:100%;height:var(--kaart-struct);flex:0 0 var(--kaart-struct);display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0 0 1px;pointer-events:none}
+  .item .struct svg,.item .struct-grote svg{max-width:100%;max-height:100%;width:auto;height:auto;display:block;margin:0 auto}
+  .item .struct-tekst{font-size:10px;line-height:1.2;max-width:100%;margin:0;padding:0 2px;color:#4B5563;overflow:hidden}
+  .item .ionen{display:flex;flex-wrap:wrap;gap:2px;align-items:center;justify-content:center;margin:0;font-weight:bold;color:var(--kop);max-height:100%}
+  .item .ion{border:1.5px solid var(--rand);border-radius:4px;padding:0 3px;background:#fff;font-size:10px;line-height:1.3}
+  .item .f{font-weight:bold;font-size:14px;line-height:1.15;margin:1px 0 0;display:flex;justify-content:center;align-items:center}
+  .item .n{font-size:10px;line-height:1.15;max-width:100%;max-height:2.4em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word;hyphens:auto}
+  .item .btn-3d{position:absolute;top:2px;right:2px;z-index:2;margin:0;width:22px;height:22px;padding:0;font-size:9px;font-weight:bold;line-height:20px;border-radius:5px;border:1.5px solid var(--kop);background:#fff;color:var(--kop)}
+  .isotoop-badge{display:inline-block;font-size:8px;font-weight:bold;letter-spacing:.02em;line-height:1;padding:2px 4px;border-radius:4px;background:#5E35B1;color:#fff;vertical-align:middle}
+  .item .isotoop-badge{position:absolute;top:2px;left:2px;z-index:2}
+  #sleep-geest.item{width:var(--kaart-w);height:var(--kaart-h)}
+  .reactie .item{width:72px;min-width:72px;max-width:72px;height:88px;min-height:88px;max-height:88px;--kaart-struct:40px;padding:3px 4px}
+  .reactie .item .f{font-size:12px}
+  .reactie .item .n{font-size:10px}
+  .reactie .item .btn-3d,.slot .item .btn-3d,.slot .item .isotoop-badge{display:none}
+  .slot .item{width:auto;min-width:0;max-width:100%;height:auto;min-height:0;max-height:none;padding:4px 6px;justify-content:center}
+  #meng-dock .slot .item{width:auto;height:auto;min-width:0;max-width:100%;padding:1px 2px}
+  body.smal{--kaart-w:80px;--kaart-h:100px;--kaart-struct:44px}
+  body.smal .item .f{font-size:13px}
+  body.smal .item .n{font-size:10px}
+  body.smal .item .btn-3d{width:20px;height:20px;line-height:18px;font-size:8px}
+  #uitdaging-banner{display:none;margin:0 0 8px;padding:10px 12px;background:#FFF8E1;border:2.5px solid #C65A00;border-radius:10px;color:#111}
+  body.pt-aanwijs #uitdaging-banner, #uitdaging-banner.aan{display:block}
+  #uitdaging-banner strong{display:block;font-size:16px;color:#6B3A00;margin:0 0 4px}
+  #uitdaging-banner p{margin:0 0 4px;font-size:14px;line-height:1.35}
+  #uitdaging-banner .uitdaging-acties{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+  #uitdaging-klaar{font-weight:bold;background:var(--kop);color:#fff;border-color:var(--kop)}
+  #knop-uitdagingen.wacht,#pt-knop-uitdaging.wacht{outline:2px solid #C65A00;background:#FFF8E1}
+  .pt-cel.pt-kiesbaar{cursor:pointer;border-color:#0072B2;color:#003A5C;background:#F7F9FB}
+  .pt-cel.pt-gekozen{background:#FFF8E1;border-color:#C65A00;color:#111;box-shadow:0 0 0 2px #C65A00}
+  .pt-cel.pt-juist{background:#E8F5E9;border-color:#2E7D32;color:#1B5E20}
+  body.pt-aanwijs #pt-lade{z-index:70;--pt-w:min(720px,calc(100vw - 28px))}
+  body.pt-aanwijs #sluier{z-index:65}
+  body.smal.pt-aanwijs{--pt-w:calc(100vw - 22px)}
+  body.pt-aanwijs .pt-cel{min-height:22px;padding:0}
+  body.pt-aanwijs .pt-cel .z{font-size:7px}
+  body.pt-aanwijs .pt-cel .s{font-size:9px}
+
+  @media (max-width:699px){
+    body.pt-aanwijs{--pt-w:calc(100vw - 22px)}
+  }
+
   #log{max-height:220px;overflow:auto;font-size:14px;margin:0;padding-left:18px}
   #log li{margin-bottom:4px}
   sub{font-size:70%}
@@ -325,7 +370,9 @@
   #pt-rand{flex:0 0 6px;cursor:ew-resize;background:#E1EDF6;border-right:1px solid var(--kop);touch-action:none}
   #pt-rand:hover,#pt-rand.aan{background:#B7D0E3}
   #pt-overlay{flex:1;min-width:0;display:flex;flex-direction:column;overflow:auto;padding:10px 12px 16px;background:#fff}
-  #ptabel-wrap{margin:0;overflow:auto}
+  #ptabel-wrap{margin:0;overflow:auto;-webkit-overflow-scrolling:touch}
+  .pt-grid{width:100%;min-width:0}
+  body.pt-aanwijs .pt-grid{min-width:0;width:100%}
 
   .kop-acties{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto}
   header{position:relative;z-index:60}
@@ -422,7 +469,7 @@
       max-width:calc(100vw - 12px);
       max-height:calc(100dvh - var(--header-h,64px) - 12px);
     }
-    .pt-grid{min-width:520px}
+    .pt-grid{min-width:0;width:100%}
     body{--pt-tab:22px}
     #pt-lade{width:calc(var(--pt-tab) + 6px + var(--pt-w));bottom:0;z-index:29}
     #pt-greep{display:flex !important;align-self:center;flex:0 0 var(--pt-tab);height:7.2em;padding:8px 2px;font-size:12px;opacity:.78;background:rgba(225,237,246,.92);box-shadow:-2px 0 8px rgba(0,0,0,.14)}
@@ -470,6 +517,7 @@
       <div id="menu-lijst" role="menu" hidden>
         <button type="button" role="menuitem" id="knop-winkel" data-i18n="ui.winkel">Winkel</button>
         <button type="button" role="menuitem" id="knop-pt" data-i18n="ui.periodiek">Periodiek systeem</button>
+        <button type="button" role="menuitem" id="knop-uitdagingen" hidden data-i18n="ui.uitdaging_open">Open uitdagingen</button>
         <button type="button" role="menuitem" id="hintknop" data-i18n="ui.tip">Tip</button>
         <button type="button" role="menuitem" id="knop-log" data-i18n="ui.logboek">Logboek</button>
         <button type="button" role="menuitem" id="knop-uitleg" data-i18n="ui.uitleg">Uitleg</button>
@@ -679,7 +727,17 @@
     <div id="pt-overlay" role="dialog" aria-label="Periodiek systeem" data-i18n-aria="ui.periodiek" aria-hidden="true">
       <div class="paneel-kop">
         <div id="ptabel-cap">Periodiek systeem</div>
+        <button type="button" id="pt-knop-uitdaging" hidden data-i18n="ui.uitdaging_open">Open uitdagingen</button>
         <button type="button" id="sluit-pt" data-i18n="ui.sluiten">Sluiten</button>
+      </div>
+      <div id="uitdaging-banner" hidden>
+        <strong id="uitdaging-titel"></strong>
+        <p id="uitdaging-les"></p>
+        <p id="uitdaging-taak"></p>
+        <p id="uitdaging-voortgang"></p>
+        <div class="uitdaging-acties">
+          <button type="button" id="uitdaging-klaar" data-i18n="ui.uitdaging_klaar">Klaar</button>
+        </div>
       </div>
       <div id="ptabel-wrap">
         <div id="ptabel"></div>
@@ -781,15 +839,25 @@ function nuclideVan(it){
 }
 function nuclideNaam(it, basis){
   const bron=basis|| (it && it.naam) || "";
-  const n=nuclideVan(it);
-  if(n && it.cat==="atoom" && it.id!=="D" && it.id!=="He3" && !/-\d+$/.test(bron)) return t("ui.nuclide_naam",{naam:bron,a:n.A});
+  if(it && isAfwijkendeIsotoop(it)){
+    if(it.id==="D") return bron;
+    const n=nuclideVan(it);
+    const el=standaardElementId(it);
+    const basisNaam=el?t("item."+el+".naam"):bron;
+    if(n && !/-\d+$/.test(basisNaam)) return t("ui.nuclide_naam",{naam:basisNaam,a:n.A});
+    return bron;
+  }
   return bron;
 }
-function formuleHTML(it){
+function formuleHTML(it, modus){
   if(!it) return "";
   const n=nuclideVan(it);
   if(!n) return fmt(esc(it.formule||""));
-  return `<span class="nuclide" title="${esc(t("ui.nuclide_titel",{sym:n.sym,a:String(n.A),z:String(n.Z)}))}"><span class="nucl-getallen"><span class="nucl-a">${n.A}</span><span class="nucl-z">${n.Z}</span></span><span class="nucl-sym">${esc(n.sym)}</span></span>`;
+  if(modus==="info"){
+    return `<span class="nuclide" title="${esc(t("ui.nuclide_titel",{sym:n.sym,a:String(n.A),z:String(n.Z)}))}"><span class="nucl-getallen"><span class="nucl-a">${n.A}</span><span class="nucl-z">${n.Z}</span></span><span class="nucl-sym">${esc(n.sym)}</span></span>`;
+  }
+  if(isAfwijkendeIsotoop(it)) return fmt(esc(it.formule||n.sym));
+  return `<span class="sym">${esc(n.sym)}</span>`;
 }
 function itemNaam(id){ const it=ITEMS[id]; return (it && it.naam) || t("item."+id+".naam"); }
 function itemGebruik(id){ const it=ITEMS[id]; return (it && it.gebruik) || t("item."+id+".gebruik"); }
@@ -863,6 +931,33 @@ I("SO3","SO3","anorganisch",{cid:24682,smiles:"O=S(=O)=O"});
 I("H2SO4","H2SO4","anorganisch",{dag:1,cid:1118,smiles:"O=S(=O)(O)O"});
 I("SiO2","SiO2","anorganisch",{dag:1,smiles:"O=[Si]=O"});
 I("MgO","MgO","anorganisch",{dag:1});
+I("F2","F2","anorganisch",{cid:24524,smiles:"FF"});
+I("Br2","Br2","anorganisch",{cid:24408,smiles:"BrBr"});
+I("I2","I2","anorganisch",{cid:807,smiles:"II"});
+I("HF","HF","anorganisch",{cid:14917,smiles:"F"});
+I("HBr","HBr","anorganisch",{cid:260,smiles:"Br"});
+I("HI","HI","anorganisch",{cid:24841,smiles:"I"});
+I("LiF","LiF","anorganisch");
+I("LiCl","LiCl","anorganisch");
+I("LiOH","LiOH","anorganisch");
+I("NaF","NaF","anorganisch");
+I("NaBr","NaBr","anorganisch");
+I("NaI","NaI","anorganisch");
+I("KF","KF","anorganisch");
+I("BeO","BeO","anorganisch");
+I("SrO","SrO","anorganisch");
+I("BaO","BaO","anorganisch");
+I("B2O3","B2O3","anorganisch");
+I("BN","BN","anorganisch");
+I("H2S","H2S","anorganisch",{cid:402,smiles:"S"});
+I("PH3","PH3","anorganisch",{cid:24404,smiles:"P"});
+I("P4O10","P4O10","anorganisch",{cid:14812});
+I("SiC","SiC","anorganisch");
+I("SeO2","SeO2","anorganisch",{smiles:"O=[Se]=O"});
+I("RbCl","RbCl","anorganisch");
+I("CsCl","CsCl","anorganisch");
+I("RbOH","RbOH","anorganisch");
+I("CsOH","CsOH","anorganisch");
 
 // Koolwaterstoffen
 I("CH4","CH4","koolwaterstof",{dag:1,cid:297,smiles:"C"});
@@ -951,7 +1046,7 @@ I("sterrenoven_ar","oven","hulpmiddel",{pts:0});
 I("ijzerkern","Fe-kern","hulpmiddel",{pts:0});
 I("supernova","SN","hulpmiddel",{pts:0});
 I("N2H4","N2H4","anorganisch",{dag:1,cid:9321,smiles:"NN"});
-const MOL_SDF={"H2": "H2\n  ALLESCH  3D\n\n  2  1  0  0  0  0  0  0  0  0999 V2000\n    0.0000    0.0000    0.0000 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.7414    0.0000    0.0000 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\nM  END\n$$$$\n", "O2": "977\n  -OEChem-12032615593D\n\n  2  1  0     0  0  0  0  0  0999 V2000\n   -0.6160    0.0000    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n    0.6160    0.0000    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  2  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n977\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n0\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000003D100000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n260 1 8574713502780882945\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n29.42\n0.87\n0.49\n0.49\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n41.088\n\n> <PUBCHEM_SHAPE_VOLUME>\n22.9\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "N2": "947\n  -OEChem-12032615593D\n\n  2  1  0     0  0  0  0  0  0999 V2000\n   -0.5560    0.0000    0.0000 N   0  0  0  0  0  0  0  0  0  0  0  0\n    0.5560    0.0000    0.0000 N   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  3  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n947\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n0\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000003B300000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n260 1 18410856563934756871\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n31.2\n0.82\n0.51\n0.51\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n46.059\n\n> <PUBCHEM_SHAPE_VOLUME>\n23.1\n\n> <PUBCHEM_COORDINATE_TYPE>\n10\n5\n2\n$$$$\n", "Cl2": "24526\n  -OEChem-12032615593D\n\n  2  1  0     0  0  0  0  0  0999 V2000\n   -1.0061    0.0000    0.0000 Cl  0  0  0  0  0  0  0  0  0  0  0  0\n    1.0061    0.0000    0.0000 Cl  0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n24526\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n0\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n00005FCE00000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 18410856559639848037\n21015797 1 18122344854540255269\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n44.9\n1.67\n0.65\n0.65\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n51.957\n\n> <PUBCHEM_SHAPE_VOLUME>\n40.4\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "H2O": "962\n  -OEChem-12032615593D\n\n  3  2  0     0  0  0  0  0  0999 V2000\n    0.0000    0.0000    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n    0.2774    0.8929    0.2544 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.6068   -0.2383   -0.7169 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n962\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n3\n1 -0.86\n2 0.43\n3 0.43\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n2\n1 1 acceptor\n1 1 donor\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n1\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000003C200000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n10.148\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n260 1 18410856563934756871\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n14.71\n0.49\n0.49\n0.49\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n14.042\n\n> <PUBCHEM_SHAPE_VOLUME>\n14.7\n\n> <PUBCHEM_COORDINATE_TYPE>\n10\n5\n2\n$$$$\n", "H2O2": "784\n  -OEChem-12032615593D\n\n  4  3  0     0  0  0  0  0  0999 V2000\n    0.7247    0.0000    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.7247    0.0000    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n    0.8233   -0.7000   -0.6676 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.8233   -0.6175    0.7446 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\n  2  4  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n784\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n4\n1 -0.4\n2 -0.4\n3 0.4\n4 0.4\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000031000000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n-1.9277\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n260 1 8574713502780882945\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n29.42\n1.02\n0.49\n0.49\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n37.756\n\n> <PUBCHEM_SHAPE_VOLUME>\n24.6\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "O3": "24823\n  -OEChem-12032615593D\n\n  3  2  0     0  0  0  0  0  0999 V2000\n   -0.0950   -0.4943    0.0000 O   0  3  0  0  0  0  0  0  0  0  0  0\n    1.1489    0.2152    0.0000 O   0  5  0  0  0  0  0  0  0  0  0  0\n   -1.0540    0.2791    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  2  0  0  0  0\nM  CHG  2   1   1   2  -1\nM  END\n> <PUBCHEM_COMPOUND_CID>\n24823\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n3\n1 -0.45\n2 0.09\n3 0.36\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n3\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000060F700000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 18410856546770854853\n21015797 1 18048038759255186919\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n44.13\n1.31\n0.62\n0.49\n0.12\n0.03\n0\n-0.2\n0\n-0.02\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n67.447\n\n> <PUBCHEM_SHAPE_VOLUME>\n32.7\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "CO": "281\n  -OEChem-12032615593D\n\n  2  1  0     0  0  0  0  0  0999 V2000\n    0.5285    0.0000    0.0000 O   0  3  0  0  0  0  0  0  0  0  0  0\n   -0.5285    0.0000    0.0000 C   0  5  0  0  0  0  0  0  0  0  0  0\n  1  2  3  0  0  0  0\nM  CHG  2   1   1   2  -1\nM  END\n> <PUBCHEM_COMPOUND_CID>\n281\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000011900000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n21015797 1 18410575097600728333\n260 1 18410856563966405383\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n35.29\n0.84\n0.56\n0.56\n0.05\n0\n0\n0\n0\n0.03\n0\n0.03\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n53.568\n\n> <PUBCHEM_SHAPE_VOLUME>\n25.3\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "CO2": "280\n  -OEChem-12032615593D\n\n  3  2  0     0  0  0  0  0  0999 V2000\n   -1.1970    0.0000    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n    1.1970    0.0000    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n    0.0000    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n  1  3  2  0  0  0  0\n  2  3  2  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n280\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n3\n1 -0.78\n2 -0.78\n3 0.56\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n3\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000011800000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 18410856559639900005\n21015797 1 18122625230005338150\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n50\n1.39\n0.54\n0.54\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n83.76\n\n> <PUBCHEM_SHAPE_VOLUME>\n31.9\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "H2CO3": "767\n  -OEChem-12032615593D\n\n  6  5  0     0  0  0  0  0  0999 V2000\n   -0.6954   -1.1061    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.6949    1.1064    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n    1.3055   -0.0003    0.0001 O   0  0  0  0  0  0  0  0  0  0  0  0\n    0.0847    0.0000   -0.0001 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.1635   -1.9304    0.0001 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.1627    1.9305    0.0001 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  4  1  0  0  0  0\n  1  5  1  0  0  0  0\n  2  4  1  0  0  0  0\n  2  6  1  0  0  0  0\n  3  4  2  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n767\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n6\n1 -0.65\n2 -0.65\n3 -0.57\n4 0.87\n5 0.5\n6 0.5\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n4\n1 1 acceptor\n1 2 acceptor\n1 3 acceptor\n4 1 2 3 4 anion\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n4\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000002FF00000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n3.1875\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n20.482\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 9294198727710025410\n21015797 1 9727638314554791338\n5943 1 14086053616193404316\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n64.71\n1.14\n1.09\n0.53\n0.35\n0\n0\n0\n0\n-0.39\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n113.695\n\n> <PUBCHEM_SHAPE_VOLUME>\n42.6\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "NH3": "222\n  -OEChem-12032615593D\n\n  4  3  0     0  0  0  0  0  0999 V2000\n    0.0000    0.0000    0.0000 N   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.4417    0.2906    0.8711 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.7256    0.6896   -0.1907 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.4875   -0.8701    0.2089 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\n  1  4  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n222\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n4\n1 -1.08\n2 0.36\n3 0.36\n4 0.36\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n1\n1 1 cation\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n1\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000000DE00000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n5.074\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n260 1 18410856563934756871\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n15.6\n0.51\n0.51\n0.51\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n14.89\n\n> <PUBCHEM_SHAPE_VOLUME>\n15.6\n\n> <PUBCHEM_COORDINATE_TYPE>\n10\n5\n2\n$$$$\n", "HCl": "313\n  -OEChem-12032615593D\n\n  2  1  0     0  0  0  0  0  0999 V2000\n    0.0000    0.0000    0.0000 Cl  0  0  0  0  0  0  0  0  0  0  0  0\n    0.6058   -0.2053   -1.1384 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n313\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n2\n1 -0.46\n2 0.46\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n1\n1 1 anion\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n1\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000013900000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n5.074\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n260 1 18410856563934756871\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n22.45\n0.65\n0.65\n0.65\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n21.43\n\n> <PUBCHEM_SHAPE_VOLUME>\n22.4\n\n> <PUBCHEM_COORDINATE_TYPE>\n10\n5\n2\n$$$$\n", "SO2": "1119\n  -OEChem-12032615593D\n\n  3  2  0     0  0  0  0  0  0999 V2000\n    0.0000   -0.5774    0.0000 S   0  0  0  0  0  0  0  0  0  0  0  0\n    1.3091    0.2887    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.3091    0.2887    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  2  0  0  0  0\n  1  3  2  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n1119\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n3\n1 0.86\n2 -0.43\n3 -0.43\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n3\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000045F00000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 18410856559639796069\n20096714 4 18410575101927532536\n21015797 1 18047474709763848527\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n53.85\n1.52\n0.77\n0.58\n0\n0.14\n0\n-0.33\n0\n0\n0\n0\n0.04\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n77.316\n\n> <PUBCHEM_SHAPE_VOLUME>\n41.3\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "SO3": "24682\n  -OEChem-12032616013D\n\n  4  3  0     0  0  0  0  0  0999 V2000\n    0.0000    0.0000   -0.0003 S   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.6552   -1.2949    0.0001 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.7939    1.2148    0.0001 O   0  0  0  0  0  0  0  0  0  0  0  0\n    1.4491    0.0801    0.0001 O   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  2  0  0  0  0\n  1  3  2  0  0  0  0\n  1  4  2  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n24682\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n3\n1 2 acceptor\n1 3 acceptor\n1 4 acceptor\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n4\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000606A00000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0.0853\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n15.278\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 9293921650800905378\n20096714 4 18051693243969710840\n21015797 1 9727642712596027690\n5943 1 12588151808561512763\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n68.56\n1.24\n1.24\n0.56\n0.48\n0.09\n0\n-0.09\n0\n-0.48\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n112.506\n\n> <PUBCHEM_SHAPE_VOLUME>\n47.1\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "H2SO4": "1118\n  -OEChem-12032615593D\n\n  7  6  0     0  0  0  0  0  0999 V2000\n    0.0002   -0.0002   -0.1181 S   0  0  0  0  0  0  0  0  0  0  0  0\n    1.2744    0.0355    0.8975 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.2765   -0.0326    0.8949 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.0336    1.2577   -0.8391 O   0  0  0  0  0  0  0  0  0  0  0  0\n    0.0354   -1.2604   -0.8351 O   0  0  0  0  0  0  0  0  0  0  0  0\n    1.2111    0.6912    1.6312 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.2148   -0.6859    1.6307 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\n  1  4  2  0  0  0  0\n  1  5  2  0  0  0  0\n  2  6  1  0  0  0  0\n  3  7  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n1118\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n7\n1 1.67\n2 -0.68\n3 -0.68\n4 -0.65\n5 -0.65\n6 0.5\n7 0.5\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n5\n1 2 acceptor\n1 3 acceptor\n1 4 acceptor\n1 5 acceptor\n5 1 2 3 4 5 anion\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n5\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000045E00000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0.7489\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n25.485\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 15770059436241977761\n21015797 1 9218235668285620327\n5943 1 15606609160098021397\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n83.27\n1.13\n1.11\n1.09\n0\n0\n0.05\n0\n0.52\n0\n-0.47\n0\n0\n0.03\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n138.661\n\n> <PUBCHEM_SHAPE_VOLUME>\n57.4\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "CH4": "297\n  -OEChem-12032615593D\n\n  5  4  0     0  0  0  0  0  0999 V2000\n    0.0000    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n    0.5541    0.7996    0.4965 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.6833   -0.8134   -0.2536 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.7782   -0.3735    0.6692 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.4593    0.3874   -0.9121 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\n  1  4  1  0  0  0  0\n  1  5  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n297\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n0\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n1\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000012900000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0.0264\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n260 1 18410856563934756871\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n20.58\n0.62\n0.62\n0.62\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n19.645\n\n> <PUBCHEM_SHAPE_VOLUME>\n20.6\n\n> <PUBCHEM_COORDINATE_TYPE>\n10\n5\n2\n$$$$\n", "C2H6": "6324\n  -OEChem-12032615593D\n\n  8  7  0     0  0  0  0  0  0999 V2000\n   -0.7560    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n    0.7560    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.1404    0.6586    0.7845 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.1404    0.3501   -0.9626 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.1405   -1.0087    0.1781 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.1404   -0.3501    0.9626 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.1405    1.0087   -0.1781 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.1404   -0.6586   -0.7845 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\n  1  4  1  0  0  0  0\n  1  5  1  0  0  0  0\n  2  6  1  0  0  0  0\n  2  7  1  0  0  0  0\n  2  8  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n6324\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n0\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n2\n1 1 hydrophobe\n1 2 hydrophobe\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000018B400000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n-4.7344\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n11.18\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n21015797 1 18122626329516965916\n260 1 18410856563934756871\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n41.16\n1.19\n0.62\n0.62\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n54.823\n\n> <PUBCHEM_SHAPE_VOLUME>\n33.4\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "C2H2": "6326\n  -OEChem-12032615593D\n\n  4  3  0     0  0  0  0  0  0999 V2000\n   -0.6000    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n    0.6000    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.6650    0.0000   -0.0001 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.6650    0.0000    0.0001 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  3  0  0  0  0\n  1  3  1  0  0  0  0\n  2  4  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n6326\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n4\n1 -0.18\n2 -0.18\n3 0.18\n4 0.18\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n2\n1 1 hydrophobe\n1 2 hydrophobe\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000018B600000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n-0.0155\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n12.553\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n21015797 1 18410575119022817310\n260 1 18410856563934756871\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n41.16\n0.98\n0.62\n0.62\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n61.201\n\n> <PUBCHEM_SHAPE_VOLUME>\n30.2\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "C2H4": "6325\n  -OEChem-12032615593D\n\n  6  5  0     0  0  0  0  0  0999 V2000\n   -0.6672    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n    0.6672    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.2213   -0.9290    0.0708 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.2212    0.9290   -0.0708 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.2213    0.9290   -0.0708 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.2213   -0.9290    0.0708 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  2  0  0  0  0\n  1  3  1  0  0  0  0\n  1  4  1  0  0  0  0\n  2  5  1  0  0  0  0\n  2  6  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n6325\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n6\n1 -0.3\n2 -0.3\n3 0.15\n4 0.15\n5 0.15\n6 0.15\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n2\n1 1 hydrophobe\n1 2 hydrophobe\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000018B500000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0.1306\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n11.86\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n21015797 1 8574413327516572042\n260 1 8574713502780882945\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n41.16\n1.06\n0.62\n0.62\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n58.377\n\n> <PUBCHEM_SHAPE_VOLUME>\n31.7\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "C3H8": "6334\n  -OEChem-12032615593D\n\n 11 10  0     0  0  0  0  0  0999 V2000\n    0.0000   -0.5689    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.2571    0.2844    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n    1.2571    0.2845    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n    0.0000   -1.2183    0.8824 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.0000   -1.2183   -0.8824 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.2969    0.9244    0.8873 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.2967    0.9245   -0.8872 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -2.1475   -0.3520   -0.0001 H   0  0  0  0  0  0  0  0  0  0  0  0\n    2.1475   -0.3520    0.0000 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.2968    0.9245    0.8872 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.2968    0.9245   -0.8872 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\n  1  4  1  0  0  0  0\n  1  5  1  0  0  0  0\n  2  6  1  0  0  0  0\n  2  7  1  0  0  0  0\n  2  8  1  0  0  0  0\n  3  9  1  0  0  0  0\n  3 10  1  0  0  0  0\n  3 11  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n6334\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n0\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n1\n3 1 2 3 hydrophobe\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n3\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000018BE00000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n-4.8973\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n5.074\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 18410856559639874021\n21015797 1 18048037664017453423\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n61.74\n1.67\n0.78\n0.62\n0\n0.05\n0\n-0.3\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n92.779\n\n> <PUBCHEM_SHAPE_VOLUME>\n46.4\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "C4H10": "7843\n  -OEChem-12032615593D\n\n 14 13  0     0  0  0  0  0  0999 V2000\n   -0.5630    0.5160    0.0071 C   0  0  0  0  0  0  0  0  0  0  0  0\n    0.5630   -0.5159    0.0071 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.9293   -0.1506   -0.0071 C   0  0  0  0  0  0  0  0  0  0  0  0\n    1.9294    0.1505   -0.0071 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.4724    1.1666   -0.8706 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.4825    1.1551    0.8940 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.4825   -1.1551    0.8940 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.4723   -1.1665   -0.8706 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -2.0542   -0.7710   -0.9003 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -2.0651   -0.7856    0.8742 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -2.7203    0.6060   -0.0058 H   0  0  0  0  0  0  0  0  0  0  0  0\n    2.0542    0.7709   -0.9003 H   0  0  0  0  0  0  0  0  0  0  0  0\n    2.7202   -0.6062   -0.0059 H   0  0  0  0  0  0  0  0  0  0  0  0\n    2.0652    0.7854    0.8743 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\n  1  5  1  0  0  0  0\n  1  6  1  0  0  0  0\n  2  4  1  0  0  0  0\n  2  7  1  0  0  0  0\n  2  8  1  0  0  0  0\n  3  9  1  0  0  0  0\n  3 10  1  0  0  0  0\n  3 11  1  0  0  0  0\n  4 12  1  0  0  0  0\n  4 13  1  0  0  0  0\n  4 14  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n7843\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n3\n2\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n0\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n1\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n2\n1 3 hydrophobe\n1 4 hydrophobe\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n4\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n00001EA300000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n-5.0725\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n10.149\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 9151174250963444929\n16714656 1 18273218616069692790\n20096714 4 18412826910499937960\n21015797 1 9294413132392824864\n5460574 1 9295291637888450562\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n82.32\n2.64\n0.76\n0.62\n0\n0\n0\n0\n-0.01\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n130.674\n\n> <PUBCHEM_SHAPE_VOLUME>\n59.3\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "C8H18": "356\n  -OEChem-12032615593D\n\n 26 25  0     0  0  0  0  0  0999 V2000\n   -0.6084   -0.4286    0.0387 C   0  0  0  0  0  0  0  0  0  0  0  0\n    0.6320    0.4677    0.0288 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.9251    0.3534    0.0307 C   0  0  0  0  0  0  0  0  0  0  0  0\n    1.9162   -0.3646    0.0134 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -3.1635   -0.5416   -0.0336 C   0  0  0  0  0  0  0  0  0  0  0  0\n    3.1566    0.5275   -0.0351 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -4.4429    0.2810   -0.0264 C   0  0  0  0  0  0  0  0  0  0  0  0\n    4.4352   -0.2948   -0.0166 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.5822   -1.0768    0.9233 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.5814   -1.0883   -0.8377 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.6221    1.1178    0.9119 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.6044    1.1188   -0.8533 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.9307    1.0354   -0.8287 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.9737    0.9790    0.9306 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.9126   -1.0331   -0.8562 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.9522   -0.9984    0.9079 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -3.1698   -1.2275    0.8214 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -3.1320   -1.1542   -0.9419 H   0  0  0  0  0  0  0  0  0  0  0  0\n    3.1575    1.2109    0.8221 H   0  0  0  0  0  0  0  0  0  0  0  0\n    3.1369    1.1437   -0.9415 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -4.5183    0.8815    0.8858 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -4.4800    0.9564   -0.8871 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -5.3163   -0.3770   -0.0729 H   0  0  0  0  0  0  0  0  0  0  0  0\n    5.3093    0.3628   -0.0530 H   0  0  0  0  0  0  0  0  0  0  0  0\n    4.4807   -0.9684   -0.8784 H   0  0  0  0  0  0  0  0  0  0  0  0\n    4.5011   -0.8974    0.8948 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\n  1  9  1  0  0  0  0\n  1 10  1  0  0  0  0\n  2  4  1  0  0  0  0\n  2 11  1  0  0  0  0\n  2 12  1  0  0  0  0\n  3  5  1  0  0  0  0\n  3 13  1  0  0  0  0\n  3 14  1  0  0  0  0\n  4  6  1  0  0  0  0\n  4 15  1  0  0  0  0\n  4 16  1  0  0  0  0\n  5  7  1  0  0  0  0\n  5 17  1  0  0  0  0\n  5 18  1  0  0  0  0\n  6  8  1  0  0  0  0\n  6 19  1  0  0  0  0\n  6 20  1  0  0  0  0\n  7 21  1  0  0  0  0\n  7 22  1  0  0  0  0\n  7 23  1  0  0  0  0\n  8 24  1  0  0  0  0\n  8 25  1  0  0  0  0\n  8 26  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n356\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.6\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n23\n44\n45\n6\n43\n18\n8\n13\n39\n16\n14\n7\n33\n22\n19\n11\n4\n36\n28\n34\n32\n2\n25\n17\n3\n42\n5\n15\n29\n41\n37\n20\n35\n21\n40\n10\n26\n30\n24\n12\n27\n9\n31\n38\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n0\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n5\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n4\n1 7 hydrophobe\n1 8 hydrophobe\n3 1 3 5 hydrophobe\n3 2 4 6 hydrophobe\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n8\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000016400000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n-5.6046\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n20.324\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n11062470 55 18410575093263569505\n14325111 11 18410575093263601995\n17834076 25 16877662357402332629\n190213 19 15985108521782972158\n20645477 70 18200031733454378383\n20719005 15 18410573989446444419\n22485316 2 18131066039180505990\n23402539 116 17489862722498276925\n42788 4 18410575088979197196\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n164.64\n9.06\n0.79\n0.62\n0.09\n0\n0\n-0.05\n0.17\n0\n0\n0\n0\n-0.01\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n281.746\n\n> <PUBCHEM_SHAPE_VOLUME>\n111.3\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "CH3OH": "887\n  -OEChem-12032615593D\n\n  6  5  0     0  0  0  0  0  0999 V2000\n    0.7079    0.0000    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.7079    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.0732   -0.7690    0.6852 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.0731   -0.1947   -1.0113 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.0632    0.9786    0.3312 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.9936   -0.8804   -0.2980 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  6  1  0  0  0  0\n  2  3  1  0  0  0  0\n  2  4  1  0  0  0  0\n  2  5  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n887\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n3\n1 -0.68\n2 0.28\n6 0.4\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n2\n1 1 acceptor\n1 1 donor\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000037700000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0.6658\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n10.148\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n21015797 1 18050288360093082877\n260 1 18410856563992779143\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n35.29\n1.05\n0.56\n0.56\n0.01\n0\n0\n0\n0\n0.04\n0\n0.04\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n47.013\n\n> <PUBCHEM_SHAPE_VOLUME>\n28.6\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "CH2O": "712\n  -OEChem-12032615593D\n\n  4  3  0     0  0  0  0  0  0999 V2000\n    0.6123    0.0000    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.6123    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.2000    0.2426   -0.8998 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.2000   -0.2424    0.8998 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  2  0  0  0  0\n  2  3  1  0  0  0  0\n  2  4  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n712\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n4\n1 -0.57\n2 0.45\n3 0.06\n4 0.06\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n1\n1 1 acceptor\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000002C800000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0.0542\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n5.074\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n21015797 1 18338519741256598869\n260 1 18410856563976954887\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n35.29\n0.93\n0.56\n0.56\n0.04\n0\n0\n0\n0\n0.04\n0\n0.04\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n50.426\n\n> <PUBCHEM_SHAPE_VOLUME>\n26.8\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "HCOOH": "284\n  -OEChem-12032615593D\n\n  5  4  0     0  0  0  0  0  0999 V2000\n   -1.1685    0.1825    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n    1.1146    0.2103    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n    0.0538   -0.3927    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.0511   -1.4875    0.0002 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.1142    1.1620    0.0000 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  3  1  0  0  0  0\n  1  5  1  0  0  0  0\n  2  3  2  0  0  0  0\n  3  4  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n284\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n5\n1 -0.65\n2 -0.57\n3 0.66\n4 0.06\n5 0.5\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n3\n1 1 acceptor\n1 2 acceptor\n3 1 2 3 anion\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n3\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000011C00000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n1.6435\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n15.278\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 18410856568229821604\n21015797 1 18047756180461364166\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n50\n1.31\n0.63\n0.54\n0.07\n0.06\n0\n-0.17\n0\n-0.01\n0\n0\n0.02\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n80.997\n\n> <PUBCHEM_SHAPE_VOLUME>\n34.6\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "CH3COOH": "176\n  -OEChem-12032615593D\n\n  8  7  0     0  0  0  0  0  0999 V2000\n   -0.3035    1.2890   -0.0002 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.9800   -0.8878   -0.0002 O   0  0  0  0  0  0  0  0  0  0  0  0\n    1.3743   -0.3516   -0.0002 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.0907   -0.0496    0.0006 C   0  0  0  0  0  0  0  0  0  0  0  0\n    1.8368    0.0570   -0.9021 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.8400    0.0676    0.8952 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.5207   -1.4356    0.0064 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.2598    1.5081   -0.0008 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  4  1  0  0  0  0\n  1  8  1  0  0  0  0\n  2  4  2  0  0  0  0\n  3  4  1  0  0  0  0\n  3  5  1  0  0  0  0\n  3  6  1  0  0  0  0\n  3  7  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n176\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n5\n1 -0.65\n2 -0.57\n3 0.06\n4 0.66\n8 0.5\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n3\n1 1 acceptor\n1 2 acceptor\n3 1 2 4 anion\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n4\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000000B000000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n1.2463\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n15.279\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 9222965763108524674\n20096714 4 17761776156988475192\n21015797 1 9727630600825169738\n5943 1 8496689065323825414\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n70.58\n1.33\n1.11\n0.56\n0.54\n0.16\n0\n-0.15\n0\n-0.36\n0\n0.04\n-0.01\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n121.512\n\n> <PUBCHEM_SHAPE_VOLUME>\n47.7\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "C2H5COOH": "1032\n  -OEChem-12032615593D\n\n 11 10  0     0  0  0  0  0  0999 V2000\n   -1.6213   -0.7156    0.0046 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.5700    1.3033   -0.0019 O   0  0  0  0  0  0  0  0  0  0  0  0\n    0.7276   -0.7599   -0.0070 C   0  0  0  0  0  0  0  0  0  0  0  0\n    1.9862    0.0899    0.0054 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.5226    0.0823   -0.0012 C   0  0  0  0  0  0  0  0  0  0  0  0\n    0.7203   -1.3855   -0.9056 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.7165   -1.4038    0.8788 H   0  0  0  0  0  0  0  0  0  0  0  0\n    2.8762   -0.5468    0.0023 H   0  0  0  0  0  0  0  0  0  0  0  0\n    2.0288    0.7425   -0.8730 H   0  0  0  0  0  0  0  0  0  0  0  0\n    2.0227    0.7256    0.8964 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -2.4520   -0.1939    0.0083 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  5  1  0  0  0  0\n  1 11  1  0  0  0  0\n  2  5  2  0  0  0  0\n  3  4  1  0  0  0  0\n  3  5  1  0  0  0  0\n  3  6  1  0  0  0  0\n  3  7  1  0  0  0  0\n  4  8  1  0  0  0  0\n  4  9  1  0  0  0  0\n  4 10  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n1032\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n2\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n5\n1 -0.65\n11 0.5\n2 -0.57\n3 0.06\n5 0.66\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n1\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n4\n1 1 acceptor\n1 2 acceptor\n1 4 hydrophobe\n3 1 2 5 anion\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n5\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000040800000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n-0.0806\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n20.354\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 9295300434071260483\n16714656 1 18342745160358307902\n20096714 4 18049726213446375384\n21015797 1 9655278346218760395\n21040471 1 17978509728523723532\n29004967 10 18335709402484410451\n5460574 1 9223238446587737346\n5943 1 10829148021388883773\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n91.16\n2.11\n1.07\n0.58\n0.62\n0.2\n0\n-0.17\n0.01\n-0.23\n0\n0.05\n-0.01\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n160.194\n\n> <PUBCHEM_SHAPE_VOLUME>\n60.3\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "glycolaldehyde": "756\n  -OEChem-12032615593D\n\n  8  7  0     0  0  0  0  0  0999 V2000\n    1.3619    0.6173    0.0006 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.3528    0.5520   -0.0008 O   0  0  0  0  0  0  0  0  0  0  0  0\n    0.7455   -0.6508   -0.0012 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.7545   -0.5186    0.0014 C   0  0  0  0  0  0  0  0  0  0  0  0\n    1.0616   -1.2139    0.8809 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.0469   -1.1912   -0.9023 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.3091   -1.4725    0.0029 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.1476    1.0462    0.8467 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  3  1  0  0  0  0\n  1  8  1  0  0  0  0\n  2  4  2  0  0  0  0\n  3  4  1  0  0  0  0\n  3  5  1  0  0  0  0\n  3  6  1  0  0  0  0\n  4  7  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n756\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n2\n3\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n6\n1 -0.68\n2 -0.57\n3 0.34\n4 0.45\n7 0.06\n8 0.4\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n1\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n3\n1 1 acceptor\n1 1 donor\n1 2 acceptor\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n4\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n2\n\n> <PUBCHEM_CONFORMER_ID>\n000002F400000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n-2.6118\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n15.229\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 9221784887725905218\n20096714 4 18411420596251695736\n21015797 1 9222966879736679143\n5943 1 13290669507458296058\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n70.58\n1.66\n0.9\n0.56\n0\n0.04\n0\n-0.33\n0\n-0.06\n0\n0\n0.04\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n118.64\n\n> <PUBCHEM_SHAPE_VOLUME>\n47.6\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "N2H4": "9321\n  -OEChem-12032616003D\n\n  6  5  0     0  0  0  0  0  0999 V2000\n    0.7101    0.0000    0.0000 N   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.7101    0.0000    0.0000 N   0  0  0  0  0  0  0  0  0  0  0  0\n    1.0429   -0.5396    0.7978 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.0453   -0.4863   -0.8305 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.0453   -0.9592   -0.0786 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.0429    0.4854   -0.8318 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\n  1  4  1  0  0  0  0\n  2  5  1  0  0  0  0\n  2  6  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n9321\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n6\n1 -0.72\n2 -0.72\n3 0.36\n4 0.36\n5 0.36\n6 0.36\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000246900000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0.0214\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n260 1 8574713502780882945\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n31.2\n1.02\n0.51\n0.51\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n40.913\n\n> <PUBCHEM_SHAPE_VOLUME>\n25.7\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n"};
+const MOL_SDF={"H2": "H2\n  ALLESCH  3D\n\n  2  1  0  0  0  0  0  0  0  0999 V2000\n    0.0000    0.0000    0.0000 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.7414    0.0000    0.0000 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\nM  END\n$$$$\n", "O2": "977\n  -OEChem-12032615593D\n\n  2  1  0     0  0  0  0  0  0999 V2000\n   -0.6160    0.0000    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n    0.6160    0.0000    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  2  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n977\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n0\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000003D100000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n260 1 8574713502780882945\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n29.42\n0.87\n0.49\n0.49\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n41.088\n\n> <PUBCHEM_SHAPE_VOLUME>\n22.9\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "N2": "947\n  -OEChem-12032615593D\n\n  2  1  0     0  0  0  0  0  0999 V2000\n   -0.5560    0.0000    0.0000 N   0  0  0  0  0  0  0  0  0  0  0  0\n    0.5560    0.0000    0.0000 N   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  3  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n947\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n0\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000003B300000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n260 1 18410856563934756871\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n31.2\n0.82\n0.51\n0.51\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n46.059\n\n> <PUBCHEM_SHAPE_VOLUME>\n23.1\n\n> <PUBCHEM_COORDINATE_TYPE>\n10\n5\n2\n$$$$\n", "Cl2": "24526\n  -OEChem-12032615593D\n\n  2  1  0     0  0  0  0  0  0999 V2000\n   -1.0061    0.0000    0.0000 Cl  0  0  0  0  0  0  0  0  0  0  0  0\n    1.0061    0.0000    0.0000 Cl  0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n24526\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n0\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n00005FCE00000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 18410856559639848037\n21015797 1 18122344854540255269\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n44.9\n1.67\n0.65\n0.65\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n51.957\n\n> <PUBCHEM_SHAPE_VOLUME>\n40.4\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "H2O": "962\n  -OEChem-12032615593D\n\n  3  2  0     0  0  0  0  0  0999 V2000\n    0.0000    0.0000    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n    0.2774    0.8929    0.2544 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.6068   -0.2383   -0.7169 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n962\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n3\n1 -0.86\n2 0.43\n3 0.43\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n2\n1 1 acceptor\n1 1 donor\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n1\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000003C200000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n10.148\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n260 1 18410856563934756871\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n14.71\n0.49\n0.49\n0.49\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n14.042\n\n> <PUBCHEM_SHAPE_VOLUME>\n14.7\n\n> <PUBCHEM_COORDINATE_TYPE>\n10\n5\n2\n$$$$\n", "H2O2": "784\n  -OEChem-12032615593D\n\n  4  3  0     0  0  0  0  0  0999 V2000\n    0.7247    0.0000    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.7247    0.0000    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n    0.8233   -0.7000   -0.6676 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.8233   -0.6175    0.7446 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\n  2  4  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n784\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n4\n1 -0.4\n2 -0.4\n3 0.4\n4 0.4\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000031000000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n-1.9277\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n260 1 8574713502780882945\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n29.42\n1.02\n0.49\n0.49\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n37.756\n\n> <PUBCHEM_SHAPE_VOLUME>\n24.6\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "O3": "24823\n  -OEChem-12032615593D\n\n  3  2  0     0  0  0  0  0  0999 V2000\n   -0.0950   -0.4943    0.0000 O   0  3  0  0  0  0  0  0  0  0  0  0\n    1.1489    0.2152    0.0000 O   0  5  0  0  0  0  0  0  0  0  0  0\n   -1.0540    0.2791    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  2  0  0  0  0\nM  CHG  2   1   1   2  -1\nM  END\n> <PUBCHEM_COMPOUND_CID>\n24823\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n3\n1 -0.45\n2 0.09\n3 0.36\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n3\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000060F700000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 18410856546770854853\n21015797 1 18048038759255186919\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n44.13\n1.31\n0.62\n0.49\n0.12\n0.03\n0\n-0.2\n0\n-0.02\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n67.447\n\n> <PUBCHEM_SHAPE_VOLUME>\n32.7\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "CO": "281\n  -OEChem-12032615593D\n\n  2  1  0     0  0  0  0  0  0999 V2000\n    0.5285    0.0000    0.0000 O   0  3  0  0  0  0  0  0  0  0  0  0\n   -0.5285    0.0000    0.0000 C   0  5  0  0  0  0  0  0  0  0  0  0\n  1  2  3  0  0  0  0\nM  CHG  2   1   1   2  -1\nM  END\n> <PUBCHEM_COMPOUND_CID>\n281\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000011900000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n21015797 1 18410575097600728333\n260 1 18410856563966405383\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n35.29\n0.84\n0.56\n0.56\n0.05\n0\n0\n0\n0\n0.03\n0\n0.03\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n53.568\n\n> <PUBCHEM_SHAPE_VOLUME>\n25.3\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "CO2": "280\n  -OEChem-12032615593D\n\n  3  2  0     0  0  0  0  0  0999 V2000\n   -1.1970    0.0000    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n    1.1970    0.0000    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n    0.0000    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n  1  3  2  0  0  0  0\n  2  3  2  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n280\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n3\n1 -0.78\n2 -0.78\n3 0.56\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n3\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000011800000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 18410856559639900005\n21015797 1 18122625230005338150\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n50\n1.39\n0.54\n0.54\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n83.76\n\n> <PUBCHEM_SHAPE_VOLUME>\n31.9\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "H2CO3": "767\n  -OEChem-12032615593D\n\n  6  5  0     0  0  0  0  0  0999 V2000\n   -0.6954   -1.1061    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.6949    1.1064    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n    1.3055   -0.0003    0.0001 O   0  0  0  0  0  0  0  0  0  0  0  0\n    0.0847    0.0000   -0.0001 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.1635   -1.9304    0.0001 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.1627    1.9305    0.0001 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  4  1  0  0  0  0\n  1  5  1  0  0  0  0\n  2  4  1  0  0  0  0\n  2  6  1  0  0  0  0\n  3  4  2  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n767\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n6\n1 -0.65\n2 -0.65\n3 -0.57\n4 0.87\n5 0.5\n6 0.5\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n4\n1 1 acceptor\n1 2 acceptor\n1 3 acceptor\n4 1 2 3 4 anion\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n4\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000002FF00000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n3.1875\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n20.482\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 9294198727710025410\n21015797 1 9727638314554791338\n5943 1 14086053616193404316\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n64.71\n1.14\n1.09\n0.53\n0.35\n0\n0\n0\n0\n-0.39\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n113.695\n\n> <PUBCHEM_SHAPE_VOLUME>\n42.6\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "NH3": "222\n  -OEChem-12032615593D\n\n  4  3  0     0  0  0  0  0  0999 V2000\n    0.0000    0.0000    0.0000 N   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.4417    0.2906    0.8711 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.7256    0.6896   -0.1907 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.4875   -0.8701    0.2089 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\n  1  4  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n222\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n4\n1 -1.08\n2 0.36\n3 0.36\n4 0.36\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n1\n1 1 cation\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n1\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000000DE00000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n5.074\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n260 1 18410856563934756871\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n15.6\n0.51\n0.51\n0.51\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n14.89\n\n> <PUBCHEM_SHAPE_VOLUME>\n15.6\n\n> <PUBCHEM_COORDINATE_TYPE>\n10\n5\n2\n$$$$\n", "HCl": "313\n  -OEChem-12032615593D\n\n  2  1  0     0  0  0  0  0  0999 V2000\n    0.0000    0.0000    0.0000 Cl  0  0  0  0  0  0  0  0  0  0  0  0\n    0.6058   -0.2053   -1.1384 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n313\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n2\n1 -0.46\n2 0.46\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n1\n1 1 anion\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n1\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000013900000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n5.074\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n260 1 18410856563934756871\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n22.45\n0.65\n0.65\n0.65\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n21.43\n\n> <PUBCHEM_SHAPE_VOLUME>\n22.4\n\n> <PUBCHEM_COORDINATE_TYPE>\n10\n5\n2\n$$$$\n", "SO2": "1119\n  -OEChem-12032615593D\n\n  3  2  0     0  0  0  0  0  0999 V2000\n    0.0000   -0.5774    0.0000 S   0  0  0  0  0  0  0  0  0  0  0  0\n    1.3091    0.2887    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.3091    0.2887    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  2  0  0  0  0\n  1  3  2  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n1119\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n3\n1 0.86\n2 -0.43\n3 -0.43\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n3\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000045F00000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 18410856559639796069\n20096714 4 18410575101927532536\n21015797 1 18047474709763848527\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n53.85\n1.52\n0.77\n0.58\n0\n0.14\n0\n-0.33\n0\n0\n0\n0\n0.04\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n77.316\n\n> <PUBCHEM_SHAPE_VOLUME>\n41.3\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "SO3": "24682\n  -OEChem-12032616013D\n\n  4  3  0     0  0  0  0  0  0999 V2000\n    0.0000    0.0000   -0.0003 S   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.6552   -1.2949    0.0001 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.7939    1.2148    0.0001 O   0  0  0  0  0  0  0  0  0  0  0  0\n    1.4491    0.0801    0.0001 O   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  2  0  0  0  0\n  1  3  2  0  0  0  0\n  1  4  2  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n24682\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n3\n1 2 acceptor\n1 3 acceptor\n1 4 acceptor\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n4\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000606A00000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0.0853\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n15.278\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 9293921650800905378\n20096714 4 18051693243969710840\n21015797 1 9727642712596027690\n5943 1 12588151808561512763\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n68.56\n1.24\n1.24\n0.56\n0.48\n0.09\n0\n-0.09\n0\n-0.48\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n112.506\n\n> <PUBCHEM_SHAPE_VOLUME>\n47.1\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "H2SO4": "1118\n  -OEChem-12032615593D\n\n  7  6  0     0  0  0  0  0  0999 V2000\n    0.0002   -0.0002   -0.1181 S   0  0  0  0  0  0  0  0  0  0  0  0\n    1.2744    0.0355    0.8975 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.2765   -0.0326    0.8949 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.0336    1.2577   -0.8391 O   0  0  0  0  0  0  0  0  0  0  0  0\n    0.0354   -1.2604   -0.8351 O   0  0  0  0  0  0  0  0  0  0  0  0\n    1.2111    0.6912    1.6312 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.2148   -0.6859    1.6307 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\n  1  4  2  0  0  0  0\n  1  5  2  0  0  0  0\n  2  6  1  0  0  0  0\n  3  7  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n1118\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n7\n1 1.67\n2 -0.68\n3 -0.68\n4 -0.65\n5 -0.65\n6 0.5\n7 0.5\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n5\n1 2 acceptor\n1 3 acceptor\n1 4 acceptor\n1 5 acceptor\n5 1 2 3 4 5 anion\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n5\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000045E00000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0.7489\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n25.485\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 15770059436241977761\n21015797 1 9218235668285620327\n5943 1 15606609160098021397\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n83.27\n1.13\n1.11\n1.09\n0\n0\n0.05\n0\n0.52\n0\n-0.47\n0\n0\n0.03\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n138.661\n\n> <PUBCHEM_SHAPE_VOLUME>\n57.4\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "CH4": "297\n  -OEChem-12032615593D\n\n  5  4  0     0  0  0  0  0  0999 V2000\n    0.0000    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n    0.5541    0.7996    0.4965 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.6833   -0.8134   -0.2536 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.7782   -0.3735    0.6692 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.4593    0.3874   -0.9121 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\n  1  4  1  0  0  0  0\n  1  5  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n297\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n0\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n1\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000012900000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0.0264\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n260 1 18410856563934756871\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n20.58\n0.62\n0.62\n0.62\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n19.645\n\n> <PUBCHEM_SHAPE_VOLUME>\n20.6\n\n> <PUBCHEM_COORDINATE_TYPE>\n10\n5\n2\n$$$$\n", "C2H6": "6324\n  -OEChem-12032615593D\n\n  8  7  0     0  0  0  0  0  0999 V2000\n   -0.7560    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n    0.7560    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.1404    0.6586    0.7845 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.1404    0.3501   -0.9626 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.1405   -1.0087    0.1781 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.1404   -0.3501    0.9626 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.1405    1.0087   -0.1781 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.1404   -0.6586   -0.7845 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\n  1  4  1  0  0  0  0\n  1  5  1  0  0  0  0\n  2  6  1  0  0  0  0\n  2  7  1  0  0  0  0\n  2  8  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n6324\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n0\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n2\n1 1 hydrophobe\n1 2 hydrophobe\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000018B400000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n-4.7344\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n11.18\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n21015797 1 18122626329516965916\n260 1 18410856563934756871\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n41.16\n1.19\n0.62\n0.62\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n54.823\n\n> <PUBCHEM_SHAPE_VOLUME>\n33.4\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "C2H2": "6326\n  -OEChem-12032615593D\n\n  4  3  0     0  0  0  0  0  0999 V2000\n   -0.6000    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n    0.6000    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.6650    0.0000   -0.0001 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.6650    0.0000    0.0001 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  3  0  0  0  0\n  1  3  1  0  0  0  0\n  2  4  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n6326\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n4\n1 -0.18\n2 -0.18\n3 0.18\n4 0.18\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n2\n1 1 hydrophobe\n1 2 hydrophobe\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000018B600000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n-0.0155\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n12.553\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n21015797 1 18410575119022817310\n260 1 18410856563934756871\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n41.16\n0.98\n0.62\n0.62\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n61.201\n\n> <PUBCHEM_SHAPE_VOLUME>\n30.2\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "C2H4": "6325\n  -OEChem-12032615593D\n\n  6  5  0     0  0  0  0  0  0999 V2000\n   -0.6672    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n    0.6672    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.2213   -0.9290    0.0708 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.2212    0.9290   -0.0708 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.2213    0.9290   -0.0708 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.2213   -0.9290    0.0708 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  2  0  0  0  0\n  1  3  1  0  0  0  0\n  1  4  1  0  0  0  0\n  2  5  1  0  0  0  0\n  2  6  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n6325\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n6\n1 -0.3\n2 -0.3\n3 0.15\n4 0.15\n5 0.15\n6 0.15\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n2\n1 1 hydrophobe\n1 2 hydrophobe\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000018B500000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0.1306\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n11.86\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n21015797 1 8574413327516572042\n260 1 8574713502780882945\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n41.16\n1.06\n0.62\n0.62\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n58.377\n\n> <PUBCHEM_SHAPE_VOLUME>\n31.7\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "C3H8": "6334\n  -OEChem-12032615593D\n\n 11 10  0     0  0  0  0  0  0999 V2000\n    0.0000   -0.5689    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.2571    0.2844    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n    1.2571    0.2845    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n    0.0000   -1.2183    0.8824 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.0000   -1.2183   -0.8824 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.2969    0.9244    0.8873 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.2967    0.9245   -0.8872 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -2.1475   -0.3520   -0.0001 H   0  0  0  0  0  0  0  0  0  0  0  0\n    2.1475   -0.3520    0.0000 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.2968    0.9245    0.8872 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.2968    0.9245   -0.8872 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\n  1  4  1  0  0  0  0\n  1  5  1  0  0  0  0\n  2  6  1  0  0  0  0\n  2  7  1  0  0  0  0\n  2  8  1  0  0  0  0\n  3  9  1  0  0  0  0\n  3 10  1  0  0  0  0\n  3 11  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n6334\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n0\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n1\n3 1 2 3 hydrophobe\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n3\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000018BE00000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n-4.8973\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n5.074\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 18410856559639874021\n21015797 1 18048037664017453423\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n61.74\n1.67\n0.78\n0.62\n0\n0.05\n0\n-0.3\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n92.779\n\n> <PUBCHEM_SHAPE_VOLUME>\n46.4\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "C4H10": "7843\n  -OEChem-12032615593D\n\n 14 13  0     0  0  0  0  0  0999 V2000\n   -0.5630    0.5160    0.0071 C   0  0  0  0  0  0  0  0  0  0  0  0\n    0.5630   -0.5159    0.0071 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.9293   -0.1506   -0.0071 C   0  0  0  0  0  0  0  0  0  0  0  0\n    1.9294    0.1505   -0.0071 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.4724    1.1666   -0.8706 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.4825    1.1551    0.8940 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.4825   -1.1551    0.8940 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.4723   -1.1665   -0.8706 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -2.0542   -0.7710   -0.9003 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -2.0651   -0.7856    0.8742 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -2.7203    0.6060   -0.0058 H   0  0  0  0  0  0  0  0  0  0  0  0\n    2.0542    0.7709   -0.9003 H   0  0  0  0  0  0  0  0  0  0  0  0\n    2.7202   -0.6062   -0.0059 H   0  0  0  0  0  0  0  0  0  0  0  0\n    2.0652    0.7854    0.8743 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\n  1  5  1  0  0  0  0\n  1  6  1  0  0  0  0\n  2  4  1  0  0  0  0\n  2  7  1  0  0  0  0\n  2  8  1  0  0  0  0\n  3  9  1  0  0  0  0\n  3 10  1  0  0  0  0\n  3 11  1  0  0  0  0\n  4 12  1  0  0  0  0\n  4 13  1  0  0  0  0\n  4 14  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n7843\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n3\n2\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n0\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n1\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n2\n1 3 hydrophobe\n1 4 hydrophobe\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n4\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n00001EA300000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n-5.0725\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n10.149\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 9151174250963444929\n16714656 1 18273218616069692790\n20096714 4 18412826910499937960\n21015797 1 9294413132392824864\n5460574 1 9295291637888450562\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n82.32\n2.64\n0.76\n0.62\n0\n0\n0\n0\n-0.01\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n130.674\n\n> <PUBCHEM_SHAPE_VOLUME>\n59.3\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "C8H18": "356\n  -OEChem-12032615593D\n\n 26 25  0     0  0  0  0  0  0999 V2000\n   -0.6084   -0.4286    0.0387 C   0  0  0  0  0  0  0  0  0  0  0  0\n    0.6320    0.4677    0.0288 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.9251    0.3534    0.0307 C   0  0  0  0  0  0  0  0  0  0  0  0\n    1.9162   -0.3646    0.0134 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -3.1635   -0.5416   -0.0336 C   0  0  0  0  0  0  0  0  0  0  0  0\n    3.1566    0.5275   -0.0351 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -4.4429    0.2810   -0.0264 C   0  0  0  0  0  0  0  0  0  0  0  0\n    4.4352   -0.2948   -0.0166 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.5822   -1.0768    0.9233 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.5814   -1.0883   -0.8377 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.6221    1.1178    0.9119 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.6044    1.1188   -0.8533 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.9307    1.0354   -0.8287 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.9737    0.9790    0.9306 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.9126   -1.0331   -0.8562 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.9522   -0.9984    0.9079 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -3.1698   -1.2275    0.8214 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -3.1320   -1.1542   -0.9419 H   0  0  0  0  0  0  0  0  0  0  0  0\n    3.1575    1.2109    0.8221 H   0  0  0  0  0  0  0  0  0  0  0  0\n    3.1369    1.1437   -0.9415 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -4.5183    0.8815    0.8858 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -4.4800    0.9564   -0.8871 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -5.3163   -0.3770   -0.0729 H   0  0  0  0  0  0  0  0  0  0  0  0\n    5.3093    0.3628   -0.0530 H   0  0  0  0  0  0  0  0  0  0  0  0\n    4.4807   -0.9684   -0.8784 H   0  0  0  0  0  0  0  0  0  0  0  0\n    4.5011   -0.8974    0.8948 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\n  1  9  1  0  0  0  0\n  1 10  1  0  0  0  0\n  2  4  1  0  0  0  0\n  2 11  1  0  0  0  0\n  2 12  1  0  0  0  0\n  3  5  1  0  0  0  0\n  3 13  1  0  0  0  0\n  3 14  1  0  0  0  0\n  4  6  1  0  0  0  0\n  4 15  1  0  0  0  0\n  4 16  1  0  0  0  0\n  5  7  1  0  0  0  0\n  5 17  1  0  0  0  0\n  5 18  1  0  0  0  0\n  6  8  1  0  0  0  0\n  6 19  1  0  0  0  0\n  6 20  1  0  0  0  0\n  7 21  1  0  0  0  0\n  7 22  1  0  0  0  0\n  7 23  1  0  0  0  0\n  8 24  1  0  0  0  0\n  8 25  1  0  0  0  0\n  8 26  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n356\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.6\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n23\n44\n45\n6\n43\n18\n8\n13\n39\n16\n14\n7\n33\n22\n19\n11\n4\n36\n28\n34\n32\n2\n25\n17\n3\n42\n5\n15\n29\n41\n37\n20\n35\n21\n40\n10\n26\n30\n24\n12\n27\n9\n31\n38\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n0\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n5\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n4\n1 7 hydrophobe\n1 8 hydrophobe\n3 1 3 5 hydrophobe\n3 2 4 6 hydrophobe\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n8\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000016400000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n-5.6046\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n20.324\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n11062470 55 18410575093263569505\n14325111 11 18410575093263601995\n17834076 25 16877662357402332629\n190213 19 15985108521782972158\n20645477 70 18200031733454378383\n20719005 15 18410573989446444419\n22485316 2 18131066039180505990\n23402539 116 17489862722498276925\n42788 4 18410575088979197196\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n164.64\n9.06\n0.79\n0.62\n0.09\n0\n0\n-0.05\n0.17\n0\n0\n0\n0\n-0.01\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n281.746\n\n> <PUBCHEM_SHAPE_VOLUME>\n111.3\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "CH3OH": "887\n  -OEChem-12032615593D\n\n  6  5  0     0  0  0  0  0  0999 V2000\n    0.7079    0.0000    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.7079    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.0732   -0.7690    0.6852 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.0731   -0.1947   -1.0113 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.0632    0.9786    0.3312 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.9936   -0.8804   -0.2980 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  6  1  0  0  0  0\n  2  3  1  0  0  0  0\n  2  4  1  0  0  0  0\n  2  5  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n887\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n3\n1 -0.68\n2 0.28\n6 0.4\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n2\n1 1 acceptor\n1 1 donor\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000037700000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0.6658\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n10.148\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n21015797 1 18050288360093082877\n260 1 18410856563992779143\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n35.29\n1.05\n0.56\n0.56\n0.01\n0\n0\n0\n0\n0.04\n0\n0.04\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n47.013\n\n> <PUBCHEM_SHAPE_VOLUME>\n28.6\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "CH2O": "712\n  -OEChem-12032615593D\n\n  4  3  0     0  0  0  0  0  0999 V2000\n    0.6123    0.0000    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.6123    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.2000    0.2426   -0.8998 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.2000   -0.2424    0.8998 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  2  0  0  0  0\n  2  3  1  0  0  0  0\n  2  4  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n712\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n4\n1 -0.57\n2 0.45\n3 0.06\n4 0.06\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n1\n1 1 acceptor\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000002C800000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0.0542\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n5.074\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n21015797 1 18338519741256598869\n260 1 18410856563976954887\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n35.29\n0.93\n0.56\n0.56\n0.04\n0\n0\n0\n0\n0.04\n0\n0.04\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n50.426\n\n> <PUBCHEM_SHAPE_VOLUME>\n26.8\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "HCOOH": "284\n  -OEChem-12032615593D\n\n  5  4  0     0  0  0  0  0  0999 V2000\n   -1.1685    0.1825    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n    1.1146    0.2103    0.0000 O   0  0  0  0  0  0  0  0  0  0  0  0\n    0.0538   -0.3927    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.0511   -1.4875    0.0002 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.1142    1.1620    0.0000 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  3  1  0  0  0  0\n  1  5  1  0  0  0  0\n  2  3  2  0  0  0  0\n  3  4  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n284\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n5\n1 -0.65\n2 -0.57\n3 0.66\n4 0.06\n5 0.5\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n3\n1 1 acceptor\n1 2 acceptor\n3 1 2 3 anion\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n3\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000011C00000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n1.6435\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n15.278\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 18410856568229821604\n21015797 1 18047756180461364166\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n50\n1.31\n0.63\n0.54\n0.07\n0.06\n0\n-0.17\n0\n-0.01\n0\n0\n0.02\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n80.997\n\n> <PUBCHEM_SHAPE_VOLUME>\n34.6\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "CH3COOH": "176\n  -OEChem-12032615593D\n\n  8  7  0     0  0  0  0  0  0999 V2000\n   -0.3035    1.2890   -0.0002 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.9800   -0.8878   -0.0002 O   0  0  0  0  0  0  0  0  0  0  0  0\n    1.3743   -0.3516   -0.0002 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.0907   -0.0496    0.0006 C   0  0  0  0  0  0  0  0  0  0  0  0\n    1.8368    0.0570   -0.9021 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.8400    0.0676    0.8952 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.5207   -1.4356    0.0064 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.2598    1.5081   -0.0008 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  4  1  0  0  0  0\n  1  8  1  0  0  0  0\n  2  4  2  0  0  0  0\n  3  4  1  0  0  0  0\n  3  5  1  0  0  0  0\n  3  6  1  0  0  0  0\n  3  7  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n176\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n5\n1 -0.65\n2 -0.57\n3 0.06\n4 0.66\n8 0.5\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n3\n1 1 acceptor\n1 2 acceptor\n3 1 2 4 anion\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n4\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000000B000000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n1.2463\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n15.279\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 9222965763108524674\n20096714 4 17761776156988475192\n21015797 1 9727630600825169738\n5943 1 8496689065323825414\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n70.58\n1.33\n1.11\n0.56\n0.54\n0.16\n0\n-0.15\n0\n-0.36\n0\n0.04\n-0.01\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n121.512\n\n> <PUBCHEM_SHAPE_VOLUME>\n47.7\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "C2H5COOH": "1032\n  -OEChem-12032615593D\n\n 11 10  0     0  0  0  0  0  0999 V2000\n   -1.6213   -0.7156    0.0046 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.5700    1.3033   -0.0019 O   0  0  0  0  0  0  0  0  0  0  0  0\n    0.7276   -0.7599   -0.0070 C   0  0  0  0  0  0  0  0  0  0  0  0\n    1.9862    0.0899    0.0054 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.5226    0.0823   -0.0012 C   0  0  0  0  0  0  0  0  0  0  0  0\n    0.7203   -1.3855   -0.9056 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.7165   -1.4038    0.8788 H   0  0  0  0  0  0  0  0  0  0  0  0\n    2.8762   -0.5468    0.0023 H   0  0  0  0  0  0  0  0  0  0  0  0\n    2.0288    0.7425   -0.8730 H   0  0  0  0  0  0  0  0  0  0  0  0\n    2.0227    0.7256    0.8964 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -2.4520   -0.1939    0.0083 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  5  1  0  0  0  0\n  1 11  1  0  0  0  0\n  2  5  2  0  0  0  0\n  3  4  1  0  0  0  0\n  3  5  1  0  0  0  0\n  3  6  1  0  0  0  0\n  3  7  1  0  0  0  0\n  4  8  1  0  0  0  0\n  4  9  1  0  0  0  0\n  4 10  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n1032\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n2\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n5\n1 -0.65\n11 0.5\n2 -0.57\n3 0.06\n5 0.66\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n1\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n4\n1 1 acceptor\n1 2 acceptor\n1 4 hydrophobe\n3 1 2 5 anion\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n5\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000040800000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n-0.0806\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n20.354\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 9295300434071260483\n16714656 1 18342745160358307902\n20096714 4 18049726213446375384\n21015797 1 9655278346218760395\n21040471 1 17978509728523723532\n29004967 10 18335709402484410451\n5460574 1 9223238446587737346\n5943 1 10829148021388883773\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n91.16\n2.11\n1.07\n0.58\n0.62\n0.2\n0\n-0.17\n0.01\n-0.23\n0\n0.05\n-0.01\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n160.194\n\n> <PUBCHEM_SHAPE_VOLUME>\n60.3\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "glycolaldehyde": "756\n  -OEChem-12032615593D\n\n  8  7  0     0  0  0  0  0  0999 V2000\n    1.3619    0.6173    0.0006 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.3528    0.5520   -0.0008 O   0  0  0  0  0  0  0  0  0  0  0  0\n    0.7455   -0.6508   -0.0012 C   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.7545   -0.5186    0.0014 C   0  0  0  0  0  0  0  0  0  0  0  0\n    1.0616   -1.2139    0.8809 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.0469   -1.1912   -0.9023 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.3091   -1.4725    0.0029 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.1476    1.0462    0.8467 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  3  1  0  0  0  0\n  1  8  1  0  0  0  0\n  2  4  2  0  0  0  0\n  3  4  1  0  0  0  0\n  3  5  1  0  0  0  0\n  3  6  1  0  0  0  0\n  4  7  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n756\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n2\n3\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n6\n1 -0.68\n2 -0.57\n3 0.34\n4 0.45\n7 0.06\n8 0.4\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n1\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n3\n1 1 acceptor\n1 1 donor\n1 2 acceptor\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n4\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n2\n\n> <PUBCHEM_CONFORMER_ID>\n000002F400000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n-2.6118\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n15.229\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 9221784887725905218\n20096714 4 18411420596251695736\n21015797 1 9222966879736679143\n5943 1 13290669507458296058\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n70.58\n1.66\n0.9\n0.56\n0\n0.04\n0\n-0.33\n0\n-0.06\n0\n0\n0.04\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n118.64\n\n> <PUBCHEM_SHAPE_VOLUME>\n47.6\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "N2H4": "9321\n  -OEChem-12032616003D\n\n  6  5  0     0  0  0  0  0  0999 V2000\n    0.7101    0.0000    0.0000 N   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.7101    0.0000    0.0000 N   0  0  0  0  0  0  0  0  0  0  0  0\n    1.0429   -0.5396    0.7978 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.0453   -0.4863   -0.8305 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.0453   -0.9592   -0.0786 H   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.0429    0.4854   -0.8318 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\n  1  4  1  0  0  0  0\n  2  5  1  0  0  0  0\n  2  6  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n9321\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n6\n1 -0.72\n2 -0.72\n3 0.36\n4 0.36\n5 0.36\n6 0.36\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000246900000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0.0214\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n260 1 8574713502780882945\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n31.2\n1.02\n0.51\n0.51\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n40.913\n\n> <PUBCHEM_SHAPE_VOLUME>\n25.7\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n$$$$\n", "F2": "F2\n  ALLESCH  3D\n\n  2  1  0  0  0  0  0  0  0  0999 V2000\n    0.0000    0.0000    0.0000 F   0  0  0  0  0  0  0  0  0  0  0  0\n    1.4170    0.0000    0.0000 F   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\nM  END\n$$$$\n", "Br2": "24408\n  -OEChem-12032617023D\n\n  2  1  0     0  0  0  0  0  0999 V2000\n   -1.1460    0.0000    0.0000 Br  0  0  0  0  0  0  0  0  0  0  0  0\n    1.1460    0.0000    0.0000 Br  0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n24408\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n0\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n00005F5800000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 18410856559639796070\n21015797 1 18122343755028627500\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n53.04\n2.04\n0.73\n0.73\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n59.005\n\n> <PUBCHEM_SHAPE_VOLUME>\n48.9\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n\n$$$$\n", "I2": "807\n  -OEChem-12032617023D\n\n  2  1  0     0  0  0  0  0  0999 V2000\n   -1.3260    0.0000    0.0000 I   0  0  0  0  0  0  0  0  0  0  0  0\n    1.3260    0.0000    0.0000 I   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n807\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n0\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n2\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000032700000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n139733 1 18410856559639861030\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n65.03\n2.59\n0.84\n0.84\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n69.664\n\n> <PUBCHEM_SHAPE_VOLUME>\n61.3\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n\n$$$$\n", "HF": "14917\n  -OEChem-12032617023D\n\n  2  1  0     0  0  0  0  0  0999 V2000\n    0.0000    0.0000    0.0000 F   0  0  0  0  0  0  0  0  0  0  0  0\n    0.4358   -0.1477   -0.8188 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n14917\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n2\n1 -0.47\n2 0.47\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n1\n1 1 anion\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n1\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n00003A4500000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n5.074\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n260 1 18410856563934756871\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n13.31\n0.46\n0.46\n0.46\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n12.702\n\n> <PUBCHEM_SHAPE_VOLUME>\n13.3\n\n> <PUBCHEM_COORDINATE_TYPE>\n10\n5\n2\n\n$$$$\n", "HBr": "260\n  -OEChem-12032617023D\n\n  2  1  0     0  0  0  0  0  0999 V2000\n    0.0000    0.0000    0.0000 Br  0  0  0  0  0  0  0  0  0  0  0  0\n    0.6731   -0.2281   -1.2649 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n260\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n2\n1 -0.4\n2 0.4\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n1\n1 1 anion\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n1\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000010400000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n5.074\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n260 1 18410856563934756871\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n26.52\n0.73\n0.73\n0.73\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n25.318\n\n> <PUBCHEM_SHAPE_VOLUME>\n26.5\n\n> <PUBCHEM_COORDINATE_TYPE>\n10\n5\n2\n\n$$$$\n", "HI": "24841\n  -OEChem-12032617023D\n\n  2  1  0     0  0  0  0  0  0999 V2000\n    0.0000    0.0000    0.0000 I   0  0  0  0  0  0  0  0  0  0  0  0\n    0.7665   -0.2597   -1.4401 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n24841\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n2\n1 -0.37\n2 0.37\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n1\n1 1 anion\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n1\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000610900000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n5.074\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n260 1 18410856563934756871\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n32.52\n0.84\n0.84\n0.84\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n31.039\n\n> <PUBCHEM_SHAPE_VOLUME>\n32.5\n\n> <PUBCHEM_COORDINATE_TYPE>\n10\n5\n2\n\n$$$$\n", "H2S": "402\n  -OEChem-12032617023D\n\n  3  2  0     0  0  0  0  0  0999 V2000\n    0.0000    0.0000    0.0000 S   0  0  0  0  0  0  0  0  0  0  0  0\n    0.4855    1.2232    0.2576 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.8868   -0.2325   -0.9787 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n402\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n3\n1 -0.36\n2 0.18\n3 0.18\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n1\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n0000019200000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n260 1 18410856563934756871\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n24.43\n0.69\n0.69\n0.69\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n23.32\n\n> <PUBCHEM_SHAPE_VOLUME>\n24.4\n\n> <PUBCHEM_COORDINATE_TYPE>\n10\n5\n2\n\n$$$$\n", "PH3": "24404\n  -OEChem-12032617023D\n\n  4  3  0     0  0  0  0  0  0999 V2000\n    0.0000    0.0000    0.0000 P   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.6323    0.5130    1.1573 H   0  0  0  0  0  0  0  0  0  0  0  0\n    1.2032    0.7159    0.2052 H   0  0  0  0  0  0  0  0  0  0  0  0\n    0.4610   -1.1757    0.6383 H   0  0  0  0  0  0  0  0  0  0  0  0\n  1  2  1  0  0  0  0\n  1  3  1  0  0  0  0\n  1  4  1  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n24404\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n4\n1 -0.29\n2 0.1\n3 0.1\n4 0.1\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n0\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n0\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n1\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n00005F5400000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n0\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n0\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n260 1 18410856563934756871\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n24.43\n0.69\n0.69\n0.69\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n23.32\n\n> <PUBCHEM_SHAPE_VOLUME>\n24.4\n\n> <PUBCHEM_COORDINATE_TYPE>\n10\n5\n2\n\n$$$$\n", "P4O10": "14812\n  -OEChem-12032617023D\n\n 14 16  0     0  0  0  0  0  0999 V2000\n   -0.9023   -1.5100   -0.0887 P   0  0  0  0  0  0  0  0  0  0  0  0\n    1.7195   -0.3315   -0.1885 P   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.2830    0.7620    1.5623 P   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.5341    1.0793   -1.2851 P   0  0  0  0  0  0  0  0  0  0  0  0\n    0.7188   -1.6198   -0.2439 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.0426   -0.6579    1.2963 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.2637   -0.3787   -1.2085 O   0  0  0  0  0  0  0  0  0  0  0  0\n    1.2637    0.3789    1.2086 O   0  0  0  0  0  0  0  0  0  0  0  0\n    1.0427    0.6577   -1.2964 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.7188    1.6198    0.2439 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -1.6692   -2.7936   -0.1641 O   0  0  0  0  0  0  0  0  0  0  0  0\n    3.1811   -0.6134   -0.3489 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.5239    1.4101    2.8902 O   0  0  0  0  0  0  0  0  0  0  0  0\n   -0.9882    1.9971   -2.3775 O   0  0  0  0  0  0  0  0  0  0  0  0\n  1  5  1  0  0  0  0\n  1  6  1  0  0  0  0\n  1  7  1  0  0  0  0\n  1 11  2  0  0  0  0\n  2  5  1  0  0  0  0\n  2  8  1  0  0  0  0\n  2  9  1  0  0  0  0\n  2 12  2  0  0  0  0\n  3  6  1  0  0  0  0\n  3  8  1  0  0  0  0\n  3 10  1  0  0  0  0\n  3 13  2  0  0  0  0\n  4  7  1  0  0  0  0\n  4  9  1  0  0  0  0\n  4 10  1  0  0  0  0\n  4 14  2  0  0  0  0\nM  END\n> <PUBCHEM_COMPOUND_CID>\n14812\n\n> <PUBCHEM_CONFORMER_RMSD>\n0.4\n\n> <PUBCHEM_CONFORMER_DIVERSEORDER>\n1\n\n> <PUBCHEM_MMFF94_PARTIAL_CHARGES>\n14\n1 1.51\n10 -0.54\n11 -0.7\n12 -0.7\n13 -0.7\n14 -0.7\n2 1.51\n3 1.51\n4 1.51\n5 -0.54\n6 -0.54\n7 -0.54\n8 -0.54\n9 -0.54\n\n> <PUBCHEM_EFFECTIVE_ROTOR_COUNT>\n1.2\n\n> <PUBCHEM_PHARMACOPHORE_FEATURES>\n8\n1 11 acceptor\n1 12 acceptor\n1 13 acceptor\n1 14 acceptor\n6 1 2 3 5 6 8 rings\n6 1 2 4 5 7 9 rings\n6 1 3 4 6 7 10 rings\n6 2 3 4 8 9 10 rings\n\n> <PUBCHEM_HEAVY_ATOM_COUNT>\n14\n\n> <PUBCHEM_ATOM_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ATOM_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_DEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_BOND_UDEF_STEREO_COUNT>\n0\n\n> <PUBCHEM_ISOTOPIC_ATOM_COUNT>\n0\n\n> <PUBCHEM_COMPONENT_COUNT>\n1\n\n> <PUBCHEM_CACTVS_TAUTO_COUNT>\n1\n\n> <PUBCHEM_CONFORMER_ID>\n000039DC00000001\n\n> <PUBCHEM_MMFF94_ENERGY>\n23.5259\n\n> <PUBCHEM_FEATURE_SELFOVERLAP>\n51.178\n\n> <PUBCHEM_SHAPE_FINGERPRINT>\n10702982 57 10854770481879761565\n11129358 1 12335402732778262909\n12423570 1 13605540728222899512\n12725867 57 14725167891227600805\n13024252 1 8634161150210658569\n13898156 1 13898797491668647940\n14817 1 9711706313716662273\n16945 1 15946236658261863861\n2306618 200 9388864557649244663\n23418878 81 12542621191037839154\n23419403 2 11607011313472382084\n430814 3 10675163153106741567\n68419 9 11696255116044913958\n76951 1 17049584069811295925\n\n> <PUBCHEM_SHAPE_MULTIPOLES>\n244.82\n2.22\n2.22\n2.22\n0.93\n0.18\n1.47\n-1.72\n-0.59\n-0.76\n-0.89\n-0.17\n1.54\n0.2\n\n> <PUBCHEM_SHAPE_SELFOVERLAP>\n469.773\n\n> <PUBCHEM_SHAPE_VOLUME>\n144.5\n\n> <PUBCHEM_COORDINATE_TYPE>\n2\n5\n10\n\n$$$$\n"};
 function koppelSdf(){ Object.keys(MOL_SDF).forEach(id=>{ if(ITEMS[id]) ITEMS[id].sdf=MOL_SDF[id]; }); }
 koppelSdf();
 
@@ -1044,6 +1139,9 @@ R("O","O",["O2"]);
 R("O2","O",["O3"]);
 R("N","N",["N2"]);
 R("Cl","Cl",["Cl2"]);
+R("F","F",["F2"]);
+R("Br","Br",["Br2"]);
+R("I","I",["I2"]);
 R("O","H",["OH"]);
 R("OH","H",["H2O"]);
 R("C","H",["CH"]);
@@ -1069,8 +1167,35 @@ R("CO2","H2O",["H2CO3"],true);
 R("N2","H2",["NH3"],true);
 R("H2","Cl2",["HCl"],true);
 R("H","Cl",["HCl"]);
+R("H","F",["HF"]);
+R("H","Br",["HBr"]);
+R("H","I",["HI"]);
+R("H2","F2",["HF"],true);
+R("H2","Br2",["HBr"],true);
+R("H2","I2",["HI"],true);
 R("Na","Cl",["NaCl"]);
+R("Na","F",["NaF"]);
+R("Na","Br",["NaBr"]);
+R("Na","I",["NaI"]);
 R("Na","H2O",["NaOH","H2"],true);
+R("Li","F",["LiF"]);
+R("Li","Cl",["LiCl"]);
+R("Li","H2O",["LiOH","H2"],true);
+R("K","F",["KF"]);
+R("Rb","Cl",["RbCl"]);
+R("Cs","Cl",["CsCl"]);
+R("Rb","H2O",["RbOH","H2"],true);
+R("Cs","H2O",["CsOH","H2"],true);
+R("Be","O",["BeO"]);
+R("Sr","O",["SrO"]);
+R("Ba","O",["BaO"]);
+R("B","O2",["B2O3"],true);
+R("B","N",["BN"]);
+R("H2","S",["H2S"]);
+R("P","H2",["PH3"],true);
+R("P","O2",["P4O10"],true);
+R("Si","C",["SiC"]);
+R("Se","O2",["SeO2"]);
 R("HCl","NaOH",["NaCl","H2O"]);
 R("NH3","HCl",["NH4Cl"]);
 R("Ca","O",["CaO"]);
@@ -1256,7 +1381,7 @@ const CATNAAM={deeltje:"",atoom:"",groep:"",anorganisch:"",metaal:"",hulpmiddel:
 function fmt(f){ return f.replace(/([A-Za-z\)])(\d+)/g,(m,a,d)=>a+"<sub>"+d+"</sub>"); }
 function esc(s){ return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
 
-function legeState(){ return {ontdekt:[...START], score:0, besteed:0, log:[], fouten:0, faseGetoond:1}; }
+function legeState(){ return {ontdekt:[...START], score:0, besteed:0, log:[], fouten:0, faseGetoond:1, uitdagingen:{}}; }
 function normaliseerState(s){
   const st=Object.assign(legeState(), s||{});
   if ((st.ontdekt||[]).includes("dkern") && !(st.ontdekt||[]).includes("D")) st.ontdekt.push("D");
@@ -1266,6 +1391,7 @@ function normaliseerState(s){
   if (typeof st.besteed!=="number") st.besteed=0;
   if (typeof st.fouten!=="number") st.fouten=0;
   if (typeof st.faseGetoond!=="number") st.faseGetoond=1;
+  if (!st.uitdagingen || typeof st.uitdagingen!=="object") st.uitdagingen={};
   return st;
 }
 let state=legeState();
@@ -1369,7 +1495,7 @@ const slots=[null,null,null];
 const $=id=>document.getElementById(id);
 
 // ---------- Structuurformules (streepjes) en ionen ----------
-const ELKLEUR={H:"#111",C:"#111",N:"#0072B2",O:"#D55E00",F:"#007A5A",Cl:"#007A5A",Br:"#882255",I:"#5E35B1",S:"#8A6D00",P:"#D55E00",Si:"#4B5563",B:"#C2185B"};
+const ELKLEUR={H:"#888888",C:"#111111",N:"#3050F8",O:"#E10600",F:"#2E8B2E",Cl:"#1FA01F",Br:"#A52A2A",I:"#940094",S:"#C4A000",P:"#FF8000",Si:"#8A8A40",B:"#FF6F6F",Na:"#AB5CF2",K:"#8F40D4",Li:"#6E6E80",Mg:"#8AFF00",Ca:"#3DFF00"};
 const STUBK="#CC79A7";
 function bouw(centers,bonds,subs){
   const atoms=centers.map(([el,x,y])=>({el,x,y})), b=(bonds||[]).map(x=>x.slice()), stubs=[];
@@ -1407,8 +1533,20 @@ STBauw("H2O",[["O",0,0]],[],{0:Hs(52,128)});
 STBauw("H2O2",[["O",0,0],["O",1,0.15]],[[0,1,1]],{0:[[130,"H"]],1:[[50,"H"]]});
 STBauw("O3",[["O",0,0],["O",0.95,0.2],["O",1.9,0]],[[0,1,1],[1,2,2]]);
 STBauw("OH",[["O",0,0]],[],{0:[[128,"H"],[52,"*"]]});
+STBauw("CH",[["C",0,0]],[],{0:[[0,"H"],[90,"*"],[180,"*"],[270,"*"]]});
 STBauw("CH2",[["C",0,0]],[],{0:[[180,"H"],[0,"H"],[90,"*"],[270,"*"]]});
 STBauw("CH3",[["C",0,0]],[],{0:[[180,"H"],[0,"H"],[90,"H"],[270,"*"]]});
+STBauw("NH",[["N",0,0]],[],{0:[[0,"H"],[120,"*"],[240,"*"]]});
+STBauw("NH2",[["N",0,0]],[],{0:[[20,"H"],[160,"H"],[270,"*"]]});
+STBauw("F2",[["F",0,0],["F",1.15,0]],[[0,1,1]]);
+STBauw("Br2",[["Br",0,0],["Br",1.25,0]],[[0,1,1]]);
+STBauw("I2",[["I",0,0],["I",1.3,0]],[[0,1,1]]);
+STBauw("HF",[["H",0,0],["F",1.1,0]],[[0,1,1]]);
+STBauw("HBr",[["H",0,0],["Br",1.2,0]],[[0,1,1]]);
+STBauw("HI",[["H",0,0],["I",1.25,0]],[[0,1,1]]);
+STBauw("H2S",[["S",0,0]],[],{0:Hs(52,128)});
+STBauw("PH3",[["P",0,0]],[],{0:Hs(180,0,90)});
+STBauw("N2H4",[["N",0,0],["N",1,0]],[[0,1,1]],{0:Hs(130,230),1:Hs(50,310)});
 STBauw("CO",[["C",0,0],["O",1.15,0]],[[0,1,3]]);
 STBauw("CO2",[["C",0,0],["O",-1.15,0],["O",1.15,0]],[[0,1,2],[0,2,2]]);
 STBauw("NH3",[["N",0,0]],[],{0:Hs(180,0,90)});
@@ -1520,29 +1658,57 @@ STion("PbO",["Pb²⁺","O²⁻"]);
 STion("PbCl2",["Pb²⁺","Cl⁻","Cl⁻"]);
 STion("NaAc",["Na⁺","CH₃COO⁻"]);
 STion("FeS",["Fe²⁺","S²⁻"]);
+STion("LiF",["Li⁺","F⁻"]);
+STion("LiCl",["Li⁺","Cl⁻"]);
+STion("LiOH",["Li⁺","OH⁻"]);
+STion("NaF",["Na⁺","F⁻"]);
+STion("NaBr",["Na⁺","Br⁻"]);
+STion("NaI",["Na⁺","I⁻"]);
+STion("KF",["K⁺","F⁻"]);
+STion("BeO",["Be²⁺","O²⁻"]);
+STion("SrO",["Sr²⁺","O²⁻"]);
+STion("BaO",["Ba²⁺","O²⁻"]);
+STion("B2O3",["B³⁺","B³⁺","O²⁻","O²⁻","O²⁻"]);
+STion("RbCl",["Rb⁺","Cl⁻"]);
+STion("CsCl",["Cs⁺","Cl⁻"]);
+STion("RbOH",["Rb⁺","OH⁻"]);
+STion("CsOH",["Cs⁺","OH⁻"]);
 
-const TEKEN_MET_DE_HAND=new Set(["H2","O2","N2","Cl2","H2O","CO2","NH3","CH4","CO","HCl","OH","CH2","CH3"]);
+const TEKEN_MET_DE_HAND=new Set(["H2","O2","N2","Cl2","F2","Br2","I2","H2O","CO2","NH3","CH4","CO","HCl","HF","HBr","HI","OH","CH","CH2","CH3","NH","NH2","H2S","PH3","N2H4"]);
 function moldrawUrl(smiles){
   return "https://www.moldraw.com/?smiles="+encodeURIComponent(smiles);
 }
 function tekenSmiles(smiles,unit){
   if (!window.SmilesDrawer||!SmilesDrawer.SmiDrawer) return "";
-  unit=unit||36;
-  const w=Math.max(90,Math.round(unit*5.2)), h=Math.max(70,Math.round(unit*3.8));
+  unit=unit||28;
+  const w=120, h=72;
   let svg=null;
   try{
-    const drawer=new SmilesDrawer.SmiDrawer({width:w,height:h,bondThickness:Math.max(1,unit*0.045),padding:6});
+    const drawer=new SmilesDrawer.SmiDrawer({
+      width:w, height:h,
+      bondThickness:1.6,
+      padding:8,
+      themes:{
+        light:{
+          C:ELKLEUR.C, N:ELKLEUR.N, O:ELKLEUR.O, H:ELKLEUR.H,
+          F:ELKLEUR.F, Cl:ELKLEUR.Cl, Br:ELKLEUR.Br, I:ELKLEUR.I,
+          S:ELKLEUR.S, P:ELKLEUR.P, Si:ELKLEUR.Si, B:ELKLEUR.B,
+          BACKGROUND:"#ffffff"
+        }
+      }
+    });
     drawer.draw(smiles,"svg","light",el=>{svg=el;},()=>{});
   }catch(e){ return ""; }
   if (!svg) return "";
   svg.setAttribute("role","img");
-  svg.style.maxWidth="100%";
-  svg.style.height="auto";
-  svg.style.background="#fff";
+  svg.setAttribute("preserveAspectRatio","xMidYMid meet");
+  svg.removeAttribute("width"); svg.removeAttribute("height");
+  svg.style.width="100%"; svg.style.height="100%"; svg.style.maxWidth="100%"; svg.style.maxHeight="100%";
+  svg.style.background="transparent";
   return svg.outerHTML;
 }
 function tekenStruct(id,unit){
-  unit=unit||36;
+  unit=unit||28;
   const def=STRUCT[id], it=ITEMS[id];
   if (def&&def.ion) return tekenIonen(def.ion,unit);
   if (it&&it.smiles&&!TEKEN_MET_DE_HAND.has(id)){
@@ -1554,7 +1720,7 @@ function tekenStruct(id,unit){
   return "";
 }
 function tekenIonen(ionen,unit){
-  const fs=Math.max(16,Math.round(unit*0.55));
+  const fs=Math.max(10,Math.min(13,Math.round((unit||28)*0.36)));
   return `<div class="ionen" style="font-size:${fs}px">${ionen.map(x=>`<span class="ion">${x}</span>`).join("")}</div>`;
 }
 function tekenStreepjes(m,unit,id){
@@ -1566,7 +1732,7 @@ function tekenStreepjes(m,unit,id){
   const pad=skeletal?.45:.7, x0=Math.min(...xs)-pad, x1=Math.max(...xs)+pad, y0=Math.min(...ys)-pad, y1=Math.max(...ys)+pad;
   const W=Math.max(24,(x1-x0)*unit), H=Math.max(24,(y1-y0)*unit);
   const P=(x,y)=>[(x-x0)*unit,(y-y0)*unit];
-  let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${W.toFixed(1)}" height="${H.toFixed(1)}" viewBox="0 0 ${W} ${H}" role="img" aria-label="structuurformule">`;
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="structuurformule">`;
   for (const [i,j,o] of (m.bonds||[])){
     const a=m.atoms[i],b=m.atoms[j], dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
     const ra=skeletal?0:.28, rb=skeletal?0:.28;
@@ -1628,10 +1794,16 @@ function tekenPT(){
       if (!z){ cel.className="pt-cel pt-leeg"; grid.appendChild(cel); continue; }
       const it=ITEMS[ELEM[z]]; if(!it){ cel.className="pt-cel pt-leeg"; grid.appendChild(cel); continue; }
       const aan=state.ontdekt.includes(it.id);
-      cel.className="pt-cel"+(aan?" aan":"");
+      const kiesbaar=!!uitdagingActief;
+      cel.className="pt-cel"+(aan?" aan":"")+(kiesbaar?" pt-kiesbaar":"")+(uitdagingSelectie.has(it.id)?" pt-gekozen":"");
       cel.dataset.id=it.id;
-      cel.innerHTML=nuclideVan(it)?formuleHTML(it):`<span class="z">${z}</span><span class="s">${it.formule}</span>`;
-      if (aan){ cel.addEventListener("click",()=>kies(it.id)); if(hoortHover()){ cel.addEventListener("mouseenter",()=>toonTip(it.id)); cel.addEventListener("mouseleave",verbergTip); } }
+      cel.innerHTML=`<span class="z">${z}</span><span class="s">${esc(it.formule||it.id)}</span>`;
+      if (kiesbaar){
+        cel.addEventListener("click",()=>toggleUitdagingCel(it.id));
+      } else if (aan){
+        cel.addEventListener("click",()=>kies(it.id));
+        if(hoortHover()){ cel.addEventListener("mouseenter",()=>toonTip(it.id)); cel.addEventListener("mouseleave",verbergTip); }
+      }
       grid.appendChild(cel);
     }
   }
@@ -1740,10 +1912,14 @@ function itemEl(id, opt){
   d.draggable=false;
   d.dataset.id=id;
   const tekening=tekenStruct(id,26);
-  d.innerHTML=(tekening?`<div class="struct">${tekening}</div>`:"")+`<span class="f">${formuleHTML(it)}</span><span class="n">${esc(it.naam)}</span>`;
+  const badge=isAfwijkendeIsotoop(it)?`<span class="isotoop-badge">${t("ui.isotoop")}</span>`:"";
+  const structHtml=tekening?`<div class="struct">${tekening}</div>`:`<div class="struct"></div>`;
+  d.innerHTML=badge+structHtml+`<span class="f">${formuleHTML(it,"kaart")}</span><span class="n">${esc(it.naam)}</span>`;
   if (opt&&opt.lijst&&heeft3d(it)){
     const b=document.createElement("button");
     b.type="button"; b.className="btn-3d"; b.textContent=t("ui.knop_3d");
+    b.setAttribute("aria-label", t("ui.bekijk_3d"));
+    b.title=t("ui.bekijk_3d");
     b.addEventListener("click",ev=>{ ev.preventDefault(); ev.stopPropagation(); openMol3d(id); });
     d.appendChild(b);
   }
@@ -2035,7 +2211,12 @@ function reageer(){
   if (!r){
     state.fouten++;
     u.className="niets";
-    if (ids.length>=3){
+    const iso=isotoopHintVoor(ids);
+    if (iso){
+      const geen=ids.length>=3?t("ui.drie_niets"):undefined;
+      vulReactie(u,ids,null,{geen:geen, uitleg:iso});
+      toonSpeelTip(true, {tekst:iso, bewaarUitslag:true});
+    } else if (ids.length>=3){
       const tip=hintTekst(ids);
       vulReactie(u,ids,null,{geen:t("ui.drie_niets"), uitleg:tip||""});
       toonSpeelTip(true, {tekst:tip, bewaarUitslag:true});
@@ -2066,6 +2247,7 @@ function reageer(){
   else if(!nieuwOntdekt) klapUitlegIn();
   if (r && typeof pts==="number" && pts>0) vliegPunten(pts, u);
   if(typeof vierNieuweFase==="function") vierNieuweFase();
+  if (r && typeof flitsIds!=="undefined" && flitsIds.length) checkUitdagingen(flitsIds, "reactie");
   const n1=niveau();
   if (n1>n0) toonLevelUp(n1);
 }
@@ -2139,6 +2321,238 @@ function receptIsElementGrond(r){
   const ins=receptIngangen(r);
   return ins.some(id=>id==="p"||id==="He"||id==="n"||id==="D") && ins.some(id=>ITEMS[id]&&ITEMS[id].cat==="atoom");
 }
+
+// ---- Isotopen en atoomkleuren (v7.6) ----
+function isAfwijkendeIsotoop(it){
+  if(!it||it.cat!=="atoom") return false;
+  if(it.id==="D"||it.id==="He3") return true;
+  const n=nuclideVan(it); if(!n) return false;
+  const std=STANDAARD_A[n.Z];
+  return !!(std && n.A!==std);
+}
+function standaardElementId(it){
+  const n=nuclideVan(it); if(!n) return null;
+  return ELEM[n.Z]||null;
+}
+function neutronVerschil(it){
+  const n=nuclideVan(it); if(!n) return 0;
+  const stdA=STANDAARD_A[n.Z]||n.Z;
+  const stdN=stdA-n.Z, dezeN=n.A-n.Z;
+  return dezeN-stdN;
+}
+function isotoopMisluktTekst(it){
+  const elId=standaardElementId(it);
+  const el=elId&&ITEMS[elId];
+  const d=neutronVerschil(it);
+  const n=Math.abs(d)||0;
+  return t("ui.isotoop_mislukt",{
+    naam:it.naam||it.id,
+    n:String(n),
+    neutronwoord:n===1?t("ui.neutron"):t("ui.neutronen"),
+    richting:d<0?t("ui.neutron_minder"):t("ui.neutron_meer"),
+    element:(el&&el.naam)||(elId||"")
+  });
+}
+function vervangIsotoopIn(ids, van, naar){
+  return ids.map(id=>id===van?naar:id);
+}
+function isotoopHintVoor(ids){
+  for(const id of ids){
+    const it=ITEMS[id];
+    if(!isAfwijkendeIsotoop(it)) continue;
+    const std=standaardElementId(it);
+    if(!std||std===id) continue;
+    const alt=vervangIsotoopIn(ids,id,std);
+    if(zoekRecept(alt)) return isotoopMisluktTekst(it);
+  }
+  const first=ids.map(id=>ITEMS[id]).find(isAfwijkendeIsotoop);
+  if(first) return isotoopMisluktTekst(first);
+  return null;
+}
+
+// ---- Groep-aanwijsuitdaging ----
+const UITDAGING_BONUS=15;
+const GROEP_UITDAGINGEN=[
+  {id:"honclbrif", triggerIds:["H2","N2","O2","F2","Cl2","Br2","I2"], leden:["H","N","O","F","Cl","Br","I"], optioneel:[], moleculen:{H:"H2",N:"N2",O:"O2",F:"F2",Cl:"Cl2",Br:"Br2",I:"I2"}, bonus:15},
+  {id:"halogenen", triggerIds:["F2","Cl2","Br2","I2"], leden:["F","Cl","Br","I"], optioneel:["At"], moleculen:{F:"F2",Cl:"Cl2",Br:"Br2",I:"I2"}, bonus:15},
+  {id:"alkalimetalen", triggerIds:["Li","Na"], leden:["Li","Na","K","Rb","Cs","Fr"], optioneel:[], moleculen:{}, bonus:15},
+  {id:"aardalkalimetalen", triggerIds:["Be","Mg","Ca"], leden:["Be","Mg","Ca","Sr","Ba","Ra"], optioneel:[], moleculen:{}, bonus:15},
+  {id:"edelgassen", triggerIds:["Ne","Ar","Kr","Xe","Rn"], leden:["He","Ne","Ar","Kr","Xe","Rn"], optioneel:["Og"], moleculen:{}, bonus:20}
+];
+let uitdagingActief=null;
+const uitdagingSelectie=new Set();
+let uitdagingSluitStil=false;
+
+function uitdagingDef(id){ return GROEP_UITDAGINGEN.find(u=>u.id===id)||null; }
+function openstaandeUitdagingen(){
+  const st=state.uitdagingen||{};
+  return GROEP_UITDAGINGEN.filter(u=>st[u.id]==="open");
+}
+function tekenUitdagingKnoppen(){
+  const n=openstaandeUitdagingen().length;
+  const tekst=n?t("ui.uitdaging_open_n",{n:n}):t("ui.uitdaging_open");
+  ["knop-uitdagingen","pt-knop-uitdaging"].forEach(id=>{
+    const kn=$(id); if(!kn) return;
+    kn.hidden=n===0;
+    kn.textContent=tekst;
+    kn.classList.toggle("wacht", n>0);
+  });
+}
+function startUitdaging(id){
+  const u=uitdagingDef(id);
+  if(!u || (state.uitdagingen[id]==="gedaan")) return;
+  state.uitdagingen[id]=state.uitdagingen[id]||"open";
+  uitdagingActief=id;
+  uitdagingSelectie.clear();
+  const sl=$("sluier"); if(sl) sl.hidden=false;
+  document.body.classList.add("pt-aanwijs");
+  openPT(true);
+  tekenUitdagingBanner();
+  tekenPT();
+  tekenUitdagingKnoppen();
+}
+function tekenUitdagingBanner(){
+  const vak=$("uitdaging-banner"); if(!vak) return;
+  const u=uitdagingDef(uitdagingActief);
+  if(!u){ vak.hidden=true; vak.classList.remove("aan"); return; }
+  vak.hidden=false; vak.classList.add("aan");
+  const titel=$("uitdaging-titel"), les=$("uitdaging-les"), taak=$("uitdaging-taak"), vo=$("uitdaging-voortgang");
+  if(titel) titel.textContent=t("uitdaging."+u.id+".titel");
+  if(les) les.textContent=t("uitdaging."+u.id+".les");
+  if(taak) taak.textContent=t("ui.uitdaging_selecteer");
+  const klaarBtn=$("uitdaging-klaar"); if(klaarBtn) klaarBtn.hidden=false;
+  const nodig=u.leden.length, heb=u.leden.filter(id=>uitdagingSelectie.has(id)).length;
+  if(vo) vo.textContent=t("ui.uitdaging_voortgang",{n:heb,totaal:nodig});
+}
+function toggleUitdagingCel(id){
+  if(!uitdagingActief) return;
+  if(uitdagingSelectie.has(id)) uitdagingSelectie.delete(id);
+  else uitdagingSelectie.add(id);
+  tekenPT();
+  tekenUitdagingBanner();
+  const u=uitdagingDef(uitdagingActief);
+  if(u && uitdagingSetKlopt(u,true)) slaagUitdaging(u);
+}
+function uitdagingSetKlopt(u, exact){
+  if(!u.leden.every(id=>uitdagingSelectie.has(id))) return false;
+  if(!exact) return true;
+  const toegestaan=new Set([...u.leden,...(u.optioneel||[])]);
+  for(const id of uitdagingSelectie){ if(!toegestaan.has(id)) return false; }
+  return true;
+}
+function bevestigUitdaging(){
+  const u=uitdagingDef(uitdagingActief);
+  if(!u) return;
+  if(uitdagingSetKlopt(u,true)){ slaagUitdaging(u); return; }
+  toonUitdagingLater(t("uitdaging."+u.id+".hint"));
+}
+function slaagUitdaging(u){
+  const nieuw=[];
+  let pts=0;
+  const kiesIds=[...u.leden, ...(u.optioneel||[]).filter(id=>uitdagingSelectie.has(id))];
+  for(const id of kiesIds){
+    if(ITEMS[id]&&!state.ontdekt.includes(id)){ state.ontdekt.push(id); nieuw.push(id); pts+=punten(id); }
+    const mol=u.moleculen&&u.moleculen[id];
+    if(mol&&ITEMS[mol]&&!state.ontdekt.includes(mol)){ state.ontdekt.push(mol); nieuw.push(mol); pts+=punten(mol); }
+  }
+  const bonus=u.bonus||UITDAGING_BONUS;
+  pts+=bonus;
+  state.score+=pts;
+  state.uitdagingen[u.id]="gedaan";
+  flitsIds=nieuw.slice();
+  const uits=$("uitslag");
+  if(uits){
+    uits.className="nieuw";
+    uits.innerHTML=t("ui.uitdaging_gelukt")+" "+t("ui.uitdaging_bonus",{n:bonus});
+    if(typeof zetMeerVak==="function") zetMeerVak(uits,{open:true});
+    if(typeof vliegPunten==="function" && pts>0) vliegPunten(pts, uits);
+  }
+  const tip=$("speel-tip"); if(tip) tip.hidden=true;
+  const taak=$("uitdaging-taak"); if(taak) taak.textContent="";
+  const klaar=$("uitdaging-klaar"); if(klaar) klaar.hidden=true;
+  const vo=$("uitdaging-voortgang");
+  if(vo) vo.textContent=t("ui.uitdaging_gelukt")+" "+t("ui.uitdaging_bonus",{n:bonus});
+  const juistIds=[...uitdagingSelectie];
+  uitdagingSluitStil=true;
+  const sl=$("sluier"); if(sl) sl.hidden=true;
+  uitdagingActief=null;
+  uitdagingSelectie.clear();
+  document.body.classList.remove("pt-aanwijs");
+  const vak=$("uitdaging-banner");
+  if(vak){ vak.hidden=false; vak.classList.add("aan"); }
+  tekenPT();
+  juistIds.forEach(id=>{
+    const el=document.querySelector('#ptabel .pt-cel[data-id="'+id+'"]');
+    if(el) el.classList.add("pt-juist");
+  });
+  setTimeout(()=>{ if(!uitdagingActief){ if(vak){ vak.hidden=true; vak.classList.remove("aan"); } if(klaar) klaar.hidden=false; tekenPT(); } }, 4000);
+  bewaar(); tekenLijst(); tekenStat(); tekenUitdagingKnoppen();
+  if(typeof vierNieuweFase==="function") vierNieuweFase();
+  uitdagingSluitStil=false;
+}
+function toonUitdagingLater(extra){
+  const tekst=t("ui.uitdaging_later")+(extra?(" "+extra):"");
+  const tip=$("speel-tip"), vak=$("speel-tip-tekst");
+  if(tip&&vak){
+    vak.textContent=tekst;
+    tip.hidden=false;
+    clearTimeout(speelTipTimer);
+    speelTipTimer=setTimeout(()=>{ tip.hidden=true; }, 6000);
+  }
+  const uits=$("uitslag");
+  if(uits){ uits.className="start"; uits.textContent=tekst; if(typeof zetMeerVak==="function") zetMeerVak(uits,{open:true}); }
+}
+function parkeerUitdaging(){
+  if(!uitdagingActief) return;
+  const id=uitdagingActief;
+  if(state.uitdagingen[id]!=="gedaan") state.uitdagingen[id]="open";
+  uitdagingActief=null;
+  uitdagingSelectie.clear();
+  document.body.classList.remove("pt-aanwijs");
+  const sl=$("sluier"); if(sl) sl.hidden=true;
+  const vak=$("uitdaging-banner"); if(vak){ vak.hidden=true; vak.classList.remove("aan"); }
+  toonUitdagingLater();
+  bewaar(); tekenUitdagingKnoppen();
+}
+function checkUitdagingen(nieuwIds, bron){
+  if(bron==="uitdaging" || !nieuwIds || !nieuwIds.length) return;
+  if(!state.uitdagingen) state.uitdagingen={};
+  const nieuw=new Set(nieuwIds);
+  let start=null;
+  for(const u of GROEP_UITDAGINGEN){
+    if(state.uitdagingen[u.id]) continue;
+    if(u.triggerIds.some(id=>nieuw.has(id))){
+      state.uitdagingen[u.id]="open";
+      if(!start) start=u.id;
+    }
+  }
+  tekenUitdagingKnoppen();
+  bewaar();
+  if(start && !uitdagingActief) startUitdaging(start);
+}
+function openUitdagingen(){
+  sluitMenu();
+  const open=openstaandeUitdagingen();
+  if(!open.length){ openPT(true); return; }
+  if(uitdagingActief && open.some(u=>u.id===uitdagingActief)){ startUitdaging(uitdagingActief); return; }
+  startUitdaging(open[0].id);
+}
+function receptIsKern(r){
+  if(r&&r.uitlegSleutel&&String(r.uitlegSleutel).indexOf("recept_plus_")==0) return true;
+  const ins=receptIngangen(r);
+  return ins.some(id=>id==="p"||id==="n"||id==="He"||id==="D") && ins.some(id=>ITEMS[id]&&ITEMS[id].cat==="atoom");
+}
+function auditRecepten(){
+  const recepten=Object.values(RECIPES);
+  const mol=recepten.filter(r=>!receptIsKern(r));
+  const molIn=new Set(); mol.forEach(r=>receptIngangen(r).forEach(id=>molIn.add(id)));
+  const alleIn=new Set(); recepten.forEach(r=>receptIngangen(r).forEach(id=>alleIn.add(id)));
+  const geenInput=Object.keys(ITEMS).filter(id=>!alleIn.has(id)).sort();
+  const geenMolInput=Object.keys(ITEMS).filter(id=>!molIn.has(id)).sort();
+  const elementZonderMol=ELEM.filter((e,z)=>z&&ITEMS[e]&&!molIn.has(e));
+  return {geenInput, geenMolInput, elementZonderMol, molRecepten:mol.length};
+}
+
 function receptPastIn(ins, bag){
   const rest=bag.slice();
   for (const id of ins){
@@ -2154,10 +2568,30 @@ function receptHeeftNieuw(r){
 function haalbareRecepten(){
   return Object.values(RECIPES).filter(r=>receptIngangen(r).every(id=>state.ontdekt.includes(id)));
 }
+function zelfdeElementDiatomisch(voorkeur){
+  const ids=(voorkeur||[]).filter(id=>ITEMS[id]&&ITEMS[id].cat==="atoom");
+  const gezien=new Set();
+  for(const id of ids){
+    if(gezien.has(id)) continue;
+    gezien.add(id);
+    const r=zoekRecept([id,id]);
+    if(r && !receptIsKern(r) && !receptIsElementGrond(r)) return r;
+  }
+  return null;
+}
 function kiesTipKeuze(voorkeurIds){
   const voorkeur=(voorkeurIds||[]).filter(Boolean);
   const alle=haalbareRecepten();
   const nAt=aantalAtomen();
+  const zelf=zelfdeElementDiatomisch(voorkeur);
+  if (zelf){
+    const zelfIds=receptIngangen(zelf);
+    const zelfdeTwee=zelfIds.length===2 && zelfIds[0]===zelfIds[1] && voorkeur.filter(id=>id===zelfIds[0]).length>=2;
+    const eenAanwezig=zelfIds.some(id=>voorkeur.includes(id));
+    if (zelfdeTwee || (eenAanwezig && receptHeeftNieuw(zelf))){
+      return {r:zelf, gafAl:!receptHeeftNieuw(zelf)};
+    }
+  }
   const extra=r=>{
     let s=0;
     const ins=receptIngangen(r);
@@ -2166,6 +2600,8 @@ function kiesTipKeuze(voorkeurIds){
     const uit=ITEMS[r.uit[0]];
     if (uit && uit.cat!=="atoom" && uit.cat!=="deeltje") s+=2;
     if (nAt>=8 && receptIsElementGrond(r)) s-=5;
+    if (zelf && r===zelf) s+=20;
+    if (zelf && (receptIsKern(r)||receptIsElementGrond(r))) s-=25;
     return s;
   };
   const beste=lijst=>lijst.slice().sort((a,b)=>extra(b)-extra(a))[0]||null;
@@ -2362,6 +2798,9 @@ function koop(id){
   zetMeerVak(u,{open:true});
   bewaar(); tekenLijst(); tekenPT(); tekenStat(); tekenWinkel();
   if (typeof vierNieuweFase==="function") vierNieuweFase();
+  const ovenIds=ovenNieuw.slice();
+  if (id && ITEMS[id] && !ovenIds.includes(id)) ovenIds.push(id);
+  if (ovenIds.length) checkUitdagingen(ovenIds, "winkel");
 }
 
 // Infovak in het rechterpaneel (nooit over de mengbak of de uitleg)
@@ -2382,8 +2821,9 @@ function toonTip(id){
   vak.className="stofinfo aan";
   const tekening=tekenStruct(id,48);
   const n=nuclideVan(it);
-  const kern=n?`${formuleHTML(it)} · ${t("ui.massagetal")} = ${n.A}, ${t("ui.atoomnummer")} = ${n.Z}`:`${t("ui.formule")} <b>${fmt(esc(it.formule))}</b>${it.Z?` (${it.Z} ${it.Z===1?t("ui.proton"):t("ui.protonen")})`:""}`;
-  vak.innerHTML=`<b>${esc(it.naam)}</b> · ${kern}`+
+  const kern=n?`${formuleHTML(it,"info")} · ${t("ui.massagetal")} = ${n.A}, ${t("ui.atoomnummer")} = ${n.Z}`:`${t("ui.formule")} <b>${fmt(esc(it.formule))}</b>${it.Z?` (${it.Z} ${it.Z===1?t("ui.proton"):t("ui.protonen")})`:""}`;
+  const iso=isAfwijkendeIsotoop(it)?`<span class="isotoop-badge">${t("ui.isotoop")}</span> `:"";
+  vak.innerHTML=`${iso}<b>${esc(it.naam)}</b> · ${kern}`+
     (n?`<br><span class="klein">${esc(t("ui.nuclide_uitleg"))}</span>`:"")+
     (tekening?`<div class="struct-grote">${tekening}</div>`:"")+
     `<br>${esc(it.gebruik)}<br><span class="klein">${t("ui.punten_ontdekken",{n:punten(id)})}</span>`+
@@ -2466,7 +2906,7 @@ document.addEventListener("click",()=>sluitMenu());
 
 $("hintknop").addEventListener("click",()=>toonSpeelTip(true));
 const knTip=$("knop-tip"); if(knTip) knTip.addEventListener("click",()=>toonSpeelTip(true));
-$("reset").addEventListener("click",()=>{ sluitMenu(); if (confirm(t("ui.reset_vraag"))){ state={ontdekt:[...START],score:0,besteed:0,log:[],fouten:0}; flitsIds=[]; gekochtFlits=null; bewaar(); tekenSlots(); tekenLijst(); $("uitslag").className="start"; $("uitslag").innerHTML=t("ui.start_hint"); zetMeerVak($("uitslag")); const lu=$("levelup"); if(lu) lu.className=""; sluitPanelen(); openLog(false); }});
+$("reset").addEventListener("click",()=>{ sluitMenu(); if (confirm(t("ui.reset_vraag"))){ state=legeState(); flitsIds=[]; gekochtFlits=null; uitdagingActief=null; uitdagingSelectie.clear(); document.body.classList.remove("pt-aanwijs"); bewaar(); tekenSlots(); tekenLijst(); tekenPT(); tekenUitdagingKnoppen(); $("uitslag").className="start"; $("uitslag").innerHTML=t("ui.start_hint"); zetMeerVak($("uitslag")); const lu=$("levelup"); if(lu) lu.className=""; sluitPanelen(); openLog(false); }});
 
 function sluitPanelen(){
   if (document.body.classList.contains("winkel-open")) openWinkel(false);
@@ -2543,15 +2983,20 @@ function zetPTBreedte(px){
 function openPT(aan){
   sluitMenu();
   const open = aan===undefined ? !document.body.classList.contains("pt-open") : !!aan;
+  const wasOpen=document.body.classList.contains("pt-open");
   document.body.classList.toggle("pt-open", open);
   const ov=$("pt-overlay"), greep=$("pt-greep"), lade=$("pt-lade");
   if(ov) ov.setAttribute("aria-hidden", open?"false":"true");
   if(greep) greep.setAttribute("aria-expanded", open?"true":"false");
   if(lade) lade.setAttribute("aria-hidden", open?"false":"true");
-  if (open) tekenPT();
+  if (open){ tekenPT(); if(uitdagingActief) tekenUitdagingBanner(); }
+  else if (wasOpen && uitdagingActief && !uitdagingSluitStil) parkeerUitdaging();
 }
 $("knop-winkel").addEventListener("click",()=>openWinkel());
 $("knop-pt").addEventListener("click",()=>openPT());
+if($("knop-uitdagingen")) $("knop-uitdagingen").addEventListener("click", openUitdagingen);
+if($("pt-knop-uitdaging")) $("pt-knop-uitdaging").addEventListener("click", ev=>{ ev.preventDefault(); ev.stopPropagation(); openUitdagingen(); });
+if($("uitdaging-klaar")) $("uitdaging-klaar").addEventListener("click", bevestigUitdaging);
 function sluitWinkelAanraking(ev){ ev.preventDefault(); ev.stopPropagation(); openWinkel(false); }
 $("sluit-winkel").addEventListener("pointerup", sluitWinkelAanraking);
 $("sluit-winkel").addEventListener("click", sluitWinkelAanraking);
@@ -2793,7 +3238,7 @@ function startMetProfiel(prof, voortgang){
   state=normaliseerState(voortgang||legeState());
   sluitToestemming();
   bewaar();
-  tekenSlots(); tekenLijst();
+  tekenSlots(); tekenLijst(); tekenUitdagingKnoppen();
 }
 function maakProfiel(toestemming, naam){
   return {id:nieuweCode(), toestemming, naam:toestemming==="ja"?String(naam||"").trim():"", aangemaakt:new Date().toISOString()};
@@ -2936,10 +3381,10 @@ function startSessie(){
     return;
   }
   openToestemming(false);
-  tekenSlots(); tekenLijst();
+  tekenSlots(); tekenLijst(); tekenUitdagingKnoppen();
 }
 
-window.ALCHEMIE={ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap};
+window.ALCHEMIE={ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,GROEP_UITDAGINGEN};
 function startTaal(){ zetTaal(leesOpgeslagenTaal(), false); }
 startTaal();
 vulItemTeksten();

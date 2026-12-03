@@ -147,7 +147,21 @@
     "drie_niets": "Deze drie leveren (nog) niets op.",
     "tik_in_vak": "Tik om in een vakje te zetten",
     "tip_probeer_geeft": "Probeer eens {keten} (geeft {product}).",
-    "tip_gaf_al": "{keten} gaf al {product}."
+    "tip_gaf_al": "{keten} gaf al {product}.",
+    "uitdaging_open": "Open uitdagingen",
+    "uitdaging_open_n": "Open uitdagingen ({n})",
+    "uitdaging_selecteer": "Selecteer de hele groep",
+    "uitdaging_klaar": "Klaar",
+    "uitdaging_voortgang": "{n} van {totaal} gekozen",
+    "uitdaging_later": "Geen probleem! Je kunt later terugkomen om deze atomen en de extra punten te halen.",
+    "uitdaging_gelukt": "Gelukt! Je hebt de hele groep.",
+    "uitdaging_bonus": "Bonus: +{n} punten.",
+    "isotoop": "isotoop",
+    "isotoop_mislukt": "{naam} is een isotoop: het heeft {n} {neutronwoord} {richting} dan gewoon {element}. Daarom werkt dit niet. Probeer het met gewoon {element}.",
+    "neutron": "neutron",
+    "neutronen": "neutronen",
+    "neutron_meer": "meer",
+    "neutron_minder": "minder"
   },
   "cat": {
     "deeltje": "Deeltjes en energie",
@@ -1139,6 +1153,114 @@
     "supernova": {
       "naam": "supernova",
       "gebruik": "Een ster ontploft: je krijgt de rest van het periodiek systeem in één keer."
+    },
+    "F2": {
+      "naam": "fluorgas",
+      "gebruik": "Bleekgeel, zeer reactief gas; het molecuul bestaat uit twee atomen fluor."
+    },
+    "Br2": {
+      "naam": "broom",
+      "gebruik": "Roodbruine, prikkelende vloeistof; het molecuul bestaat uit twee atomen broom."
+    },
+    "I2": {
+      "naam": "jood",
+      "gebruik": "Grijze kristallen met paarse damp; het molecuul bestaat uit twee atomen jood. Gebruikt als desinfectiemiddel."
+    },
+    "HF": {
+      "naam": "waterstoffluoride",
+      "gebruik": "Zeer bijtend; verdund gebruikt om glas te etsen."
+    },
+    "HBr": {
+      "naam": "waterstofbromide",
+      "gebruik": "Scherp, zuur gas; lijkt op zoutzuur."
+    },
+    "HI": {
+      "naam": "waterstofjodide",
+      "gebruik": "Scherp, zuur gas; gebruikt in het lab."
+    },
+    "LiF": {
+      "naam": "lithiumfluoride",
+      "gebruik": "Zout van lithium en fluor; gebruikt in optica."
+    },
+    "LiCl": {
+      "naam": "lithiumchloride",
+      "gebruik": "Zout van lithium; trekt water aan."
+    },
+    "LiOH": {
+      "naam": "lithiumhydroxide",
+      "gebruik": "Base van lithium; bindt CO₂ en zit in sommige batterijen."
+    },
+    "NaF": {
+      "naam": "natriumfluoride",
+      "gebruik": "In tandpasta en om tanden te fluorideren."
+    },
+    "NaBr": {
+      "naam": "natriumbromide",
+      "gebruik": "Zout van natrium en broom."
+    },
+    "NaI": {
+      "naam": "natriumjodide",
+      "gebruik": "Zout van natrium en jood; in het lab en in sommige jodiumpreparaten."
+    },
+    "KF": {
+      "naam": "kaliumfluoride",
+      "gebruik": "Zout van kalium en fluor; fluoridebron in het lab."
+    },
+    "BeO": {
+      "naam": "berylliumoxide",
+      "gebruik": "Keramiek dat warmte goed geleidt; het stof is giftig."
+    },
+    "SrO": {
+      "naam": "strontiumoxide",
+      "gebruik": "Wit poeder; in keramiek en speciale glazen."
+    },
+    "BaO": {
+      "naam": "bariumoxide",
+      "gebruik": "Wit poeder; in glas en keramiek."
+    },
+    "B2O3": {
+      "naam": "boortrioxide",
+      "gebruik": "Oxide van boor; zit in borosilicaatglas (Pyrex)."
+    },
+    "BN": {
+      "naam": "boornitride",
+      "gebruik": "Hard en hittebestendig; lijkt in vorm op grafiet of diamant."
+    },
+    "H2S": {
+      "naam": "waterstofsulfide",
+      "gebruik": "Gas naar rotte eieren; giftig; ontstaat bij rotting."
+    },
+    "PH3": {
+      "naam": "fosfine",
+      "gebruik": "Giftig gas; ontstaat bij sommige reacties van fosfor."
+    },
+    "P4O10": {
+      "naam": "fosforpentoxide",
+      "gebruik": "Witte stof die water stevig bindt; droogmiddel, maakt fosforzuur."
+    },
+    "SiC": {
+      "naam": "siliciumcarbide (carborundum)",
+      "gebruik": "Zeer hard; gebruikt in schuurpapier en slijpstenen."
+    },
+    "SeO2": {
+      "naam": "seleendioxide",
+      "gebruik": "Oxide van seleen; in het lab en in glas."
+    },
+    "RbCl": {
+      "naam": "rubidiumchloride",
+      "gebruik": "Zout van rubidium; vooral in onderzoek."
+    },
+    "CsCl": {
+      "naam": "cesiumchloride",
+      "gebruik": "Zout van cesium; in het lab, onder andere bij scheidingen."
+    },
+    "RbOH": {
+      "naam": "rubidiumhydroxide",
+      "gebruik": "Sterke base van rubidium."
+    },
+    "CsOH": {
+      "naam": "cesiumhydroxide",
+      "gebruik": "Sterke base van cesium."
     }
   },
   "winkel": {
@@ -1727,10 +1849,130 @@
     },
     "NH2|NH2": {
       "uitleg": "Twee aminogroepen worden hydrazine, een reactieve brandstof."
+    },
+    "F|F": {
+      "uitleg": "Twee fluoratomen delen een elektronenpaar: fluorgas."
+    },
+    "Br|Br": {
+      "uitleg": "Twee broomatomen delen een elektronenpaar: broom."
+    },
+    "I|I": {
+      "uitleg": "Twee joodatomen delen een elektronenpaar: jood."
+    },
+    "F|H": {
+      "uitleg": "Waterstof en fluor vormen waterstoffluoride."
+    },
+    "Br|H": {
+      "uitleg": "Waterstof en broom vormen waterstofbromide."
+    },
+    "H|I": {
+      "uitleg": "Waterstof en jood vormen waterstofjodide."
+    },
+    "H|Cl": {
+      "uitleg": "Waterstof en chloor vormen waterstofchloride."
+    },
+    "F2|H2": {
+      "uitleg": "Waterstof en fluorgas reageren tot waterstoffluoride (in het echt ontstaan er 2 HF)."
+    },
+    "Br2|H2": {
+      "uitleg": "Waterstof en broom reageren tot waterstofbromide (in het echt ontstaan er 2 HBr)."
+    },
+    "H2|I2": {
+      "uitleg": "Waterstof en jood reageren tot waterstofjodide (in het echt ontstaan er 2 HI)."
+    },
+    "F|Na": {
+      "uitleg": "Natrium geeft een elektron aan fluor: de ionen vormen natriumfluoride."
+    },
+    "Br|Na": {
+      "uitleg": "Natrium geeft een elektron aan broom: de ionen vormen natriumbromide."
+    },
+    "I|Na": {
+      "uitleg": "Natrium geeft een elektron aan jood: de ionen vormen natriumjodide."
+    },
+    "F|Li": {
+      "uitleg": "Lithium geeft een elektron aan fluor: de ionen vormen lithiumfluoride."
+    },
+    "Cl|Li": {
+      "uitleg": "Lithium geeft een elektron aan chloor: de ionen vormen lithiumchloride."
+    },
+    "H2O|Li": {
+      "uitleg": "Lithium reageert met water: lithiumhydroxide en waterstofgas (in het echt 2 Li + 2 H₂O)."
+    },
+    "F|K": {
+      "uitleg": "Kalium geeft een elektron aan fluor: de ionen vormen kaliumfluoride."
+    },
+    "Cl|Rb": {
+      "uitleg": "Rubidium geeft een elektron aan chloor: de ionen vormen rubidiumchloride."
+    },
+    "Cl|Cs": {
+      "uitleg": "Cesium geeft een elektron aan chloor: de ionen vormen cesiumchloride."
+    },
+    "H2O|Rb": {
+      "uitleg": "Rubidium reageert heftig met water: rubidiumhydroxide en waterstofgas."
+    },
+    "H2O|Cs": {
+      "uitleg": "Cesium reageert heftig met water: cesiumhydroxide en waterstofgas."
+    },
+    "Be|O": {
+      "uitleg": "Beryllium en zuurstof vormen berylliumoxide."
+    },
+    "O|Sr": {
+      "uitleg": "Strontium en zuurstof vormen strontiumoxide."
+    },
+    "Ba|O": {
+      "uitleg": "Barium en zuurstof vormen bariumoxide."
+    },
+    "B|O2": {
+      "uitleg": "Boor verbrandt tot boortrioxide."
+    },
+    "B|N": {
+      "uitleg": "Boor en stikstof vormen boornitride."
+    },
+    "H2|S": {
+      "uitleg": "Waterstof en zwavel vormen waterstofsulfide."
+    },
+    "H2|P": {
+      "uitleg": "Fosfor en waterstof vormen fosfine."
+    },
+    "O2|P": {
+      "uitleg": "Fosfor verbrandt tot fosforpentoxide."
+    },
+    "C|Si": {
+      "uitleg": "Silicium en koolstof vormen siliciumcarbide (carborundum)."
+    },
+    "O2|Se": {
+      "uitleg": "Seleen verbrandt tot seleendioxide."
     }
   },
   "recept_plus_proton": "De kern krijgt er een proton bij: {van} → {naar} protonen, dus {naam}. (Het extra elektron en de neutronen tellen we niet.)",
   "recept_plus_helium": "Een heliumkern (2 protonen) smelt in een ster met de kern samen: {van} + 2 = {naar} protonen, dus {naam}.",
   "recept_plus_deuterium": "Een deuteriumkern (1 proton en 1 neutron) smelt samen: {van} + 1 = {naar} protonen, dus {naam}.",
-  "recept_plus_neutron": "De kern vangt een neutron: een zwaarder isotoop. In dit spel blijft het {naam}."
+  "recept_plus_neutron": "De kern vangt een neutron: een zwaarder isotoop. In dit spel blijft het {naam}.",
+  "uitdaging": {
+    "honclbrif": {
+      "titel": "Twee-atomige elementen",
+      "les": "Sommige elementen bestaan als molecuul van twee atomen: H₂, O₂, N₂, F₂, Cl₂, Br₂ en I₂ (HONClBrIF).",
+      "hint": "Kijk naar waterstof, stikstof, zuurstof en de halogenen: H, N, O, F, Cl, Br en I."
+    },
+    "halogenen": {
+      "titel": "De halogenen",
+      "les": "Alle halogenen bestaan uit 2 atomen (F₂, Cl₂, Br₂, I₂).",
+      "hint": "Kijk in dezelfde kolom als F."
+    },
+    "alkalimetalen": {
+      "titel": "De alkalimetalen",
+      "les": "De alkalimetalen staan in de eerste kolom, zonder waterstof: Li, Na, K, Rb, Cs en Fr.",
+      "hint": "Kijk in dezelfde kolom als Li en Na, niet bij waterstof."
+    },
+    "aardalkalimetalen": {
+      "titel": "De aardalkalimetalen",
+      "les": "De aardalkalimetalen staan in de tweede kolom: Be, Mg, Ca, Sr, Ba en Ra.",
+      "hint": "Kijk in dezelfde kolom als Mg, de tweede kolom van het periodiek systeem."
+    },
+    "edelgassen": {
+      "titel": "De edelgassen",
+      "les": "De edelgassen staan in de laatste kolom: He, Ne, Ar, Kr, Xe en Rn. Ze reageren bijna nooit.",
+      "hint": "Kijk in dezelfde kolom als He en Ne, de laatste kolom."
+    }
+  }
 }
