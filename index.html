@@ -97,7 +97,11 @@
   .zoek{width:100%;font:inherit;padding:7px 10px;border:1.5px solid var(--rand);border-radius:6px;margin-bottom:8px}
   .groep{margin:8px 0 4px;font-weight:bold;color:var(--kop);font-size:15px}
   .lijst{display:flex;flex-wrap:wrap;gap:6px}
-  .item{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;padding:5px 8px;border-radius:8px;border:2px solid;cursor:grab;user-select:none;background:#fff;font-size:14px;text-align:center}
+  .item{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;padding:5px 8px;border-radius:8px;border:2px solid;cursor:grab;user-select:none;-webkit-user-select:none;background:#fff;font-size:14px;text-align:center;touch-action:manipulation}
+  .item.sleept,body.slepen-stof .item{touch-action:none;cursor:grabbing}
+  #sleep-geest{position:fixed;left:0;top:0;transform:translate(-50%,-60%);z-index:90;pointer-events:none;margin:0;opacity:.95;box-shadow:0 8px 20px rgba(0,0,0,.25);display:block}
+  #sleep-geest[hidden]{display:none !important}
+  body.slepen-stof{cursor:grabbing;user-select:none;-webkit-user-select:none}
   .item .f{font-weight:bold;font-size:16px}
   .item .n{font-size:12px}
   .item:hover{outline:3px solid var(--accent)}
@@ -153,8 +157,8 @@
     background:#FFF8D6;color:#111;border:1.5px solid #8A6D00;border-radius:8px;padding:6px 8px;
     font-size:12px;font-weight:normal;line-height:1.3;width:max-content;max-width:200px;z-index:6;text-align:left;box-shadow:0 4px 12px rgba(0,0,0,.15)
   }
-  .stofinfo{display:none;margin:0 0 10px;padding:10px 12px;background:#FFF8D6;border:1.5px solid #8A6D00;border-radius:10px;font-size:14px}
-  .stofinfo.aan{display:block}
+  .stofinfo{display:block;height:6.8em;overflow:auto;margin:0 0 10px;padding:8px 12px;background:#FFF8D6;border:1.5px solid #8A6D00;border-radius:10px;font-size:14px;color:#4B5563}
+  .stofinfo.aan{color:var(--ink)}
   #levelup{position:fixed;left:50%;top:18%;transform:translateX(-50%) scale(.9);background:var(--kop);color:#fff;border-radius:14px;padding:16px 28px;font-size:26px;font-weight:bold;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none;text-align:center}
   #levelup.aan{display:block;animation:pop .5s ease}
   #uitslag.nieuw{animation:pop .4s ease}
@@ -280,6 +284,10 @@
       max-height:calc(100dvh - var(--header-h,64px) - 12px);
     }
     .pt-grid{min-width:520px}
+    body{--pt-tab:0px}
+    #pt-greep{display:none !important}
+    #pt-lade{width:calc(6px + var(--pt-w))}
+    #stoffen .stoffen-binnen,#meng-dock{padding-right:10px}
   }
 </style>
 </head>
@@ -1374,7 +1382,7 @@ function tekenPT(){
       cel.className="pt-cel"+(aan?" aan":"");
       cel.dataset.id=it.id;
       cel.innerHTML=`<span class="z">${z}</span><span class="s">${it.formule}</span>`;
-      if (aan){ cel.addEventListener("click",()=>kies(it.id)); cel.addEventListener("mouseenter",()=>toonTip(it.id)); cel.addEventListener("mouseleave",verbergTip); }
+      if (aan){ cel.addEventListener("click",()=>kies(it.id)); if(hoortHover()){ cel.addEventListener("mouseenter",()=>toonTip(it.id)); cel.addEventListener("mouseleave",verbergTip); } }
       grid.appendChild(cel);
     }
   }
@@ -1383,11 +1391,99 @@ function tekenPT(){
   const cap=$("ptabel-cap"); if(cap) cap.textContent=`Periodiek systeem: ${nHeb} / ${nAt} elementen ontdekt`;
 }
 
+function puntInSlot(x,y){
+  const onder=document.elementFromPoint(x,y);
+  const slot=onder && onder.closest ? onder.closest(".slot") : null;
+  if(slot===$("slotA")) return 0;
+  if(slot===$("slotB")) return 1;
+  return -1;
+}
+function zetSlotOver(i){
+  [$("slotA"),$("slotB")].forEach((el,n)=>{ if(el) el.classList.toggle("over", n===i); });
+}
+function startSleepGeest(bron,x,y){
+  let g=$("sleep-geest");
+  if(!g){
+    g=document.createElement("div");
+    g.id="sleep-geest";
+    document.body.appendChild(g);
+  }
+  g.className="item sleep-geest "+[...bron.classList].filter(c=>c.indexOf("cat-")===0).join(" ");
+  g.innerHTML=bron.innerHTML;
+  g.style.left=x+"px";
+  g.style.top=y+"px";
+  g.hidden=false;
+  g.style.display="block";
+  return g;
+}
+function wisSleepGeest(){
+  const g=$("sleep-geest");
+  if(g){ g.hidden=true; g.style.display="none"; }
+  zetSlotOver(-1);
+  document.body.classList.remove("slepen-stof");
+}
+function bindItemSlepen(el, id, modus){
+  el.addEventListener("pointerdown", ev=>{
+    if(ev.button!=null && ev.button!==0) return;
+    if(ev.target.closest && ev.target.closest("button")) return;
+    const act={id, el, x:ev.clientX, y:ev.clientY, dragged:false, long:false, pointerId:ev.pointerId, modus};
+    act.longTimer=setTimeout(()=>{
+      if(!act.dragged){ act.long=true; toonTip(id); }
+    }, 420);
+    const move=ev2=>{
+      if(ev2.pointerId!==act.pointerId) return;
+      const dx=ev2.clientX-act.x, dy=ev2.clientY-act.y;
+      if(!act.dragged){
+        if(Math.hypot(dx,dy)<8) return;
+        act.dragged=true;
+        clearTimeout(act.longTimer);
+        try{ el.setPointerCapture(act.pointerId); }catch(e){}
+        el.classList.add("sleept");
+        document.body.classList.add("slepen-stof");
+        startSleepGeest(el, ev2.clientX, ev2.clientY);
+      }
+      ev2.preventDefault();
+      const g=$("sleep-geest");
+      if(g){ g.style.left=ev2.clientX+"px"; g.style.top=ev2.clientY+"px"; }
+      zetSlotOver(puntInSlot(ev2.clientX, ev2.clientY));
+    };
+    const einde=(ev2, geannuleerd)=>{
+      if(ev2.pointerId!==act.pointerId) return;
+      clearTimeout(act.longTimer);
+      document.removeEventListener("pointermove", move, true);
+      document.removeEventListener("pointerup", up, true);
+      document.removeEventListener("pointercancel", cancel, true);
+      el.classList.remove("sleept");
+      try{ el.releasePointerCapture(act.pointerId); }catch(e){}
+      const x=ev2.clientX, y=ev2.clientY;
+      wisSleepGeest();
+      if(geannuleerd) return;
+      if(act.dragged){
+        const i=puntInSlot(x,y);
+        if(i>=0){ toonTip(id); kies(id,i); }
+        return;
+      }
+      if(act.long){ toonTip(id); return; }
+      toonTip(id);
+      if(modus==="lijst" || modus==="chip") kies(id);
+    };
+    const up=ev2=>einde(ev2,false);
+    const cancel=ev2=>einde(ev2,true);
+    document.addEventListener("pointermove", move, true);
+    document.addEventListener("pointerup", up, true);
+    document.addEventListener("pointercancel", cancel, true);
+  });
+  el.addEventListener("click", ev=>{
+    if(ev.target.closest && ev.target.closest("button")) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+  }, true);
+}
 function itemEl(id, opt){
   const it=ITEMS[id];
   const d=document.createElement("div");
   d.className="item cat-"+it.cat;
-  d.draggable=true;
+  d.draggable=false;
   d.dataset.id=id;
   const tekening=tekenStruct(id,26);
   d.innerHTML=(tekening?`<div class="struct">${tekening}</div>`:"")+`<span class="f">${fmt(esc(it.formule))}</span><span class="n">${esc(it.naam)}</span>`;
@@ -1397,9 +1493,14 @@ function itemEl(id, opt){
     b.addEventListener("click",ev=>{ ev.preventDefault(); ev.stopPropagation(); openMol3d(id); });
     d.appendChild(b);
   }
-  d.addEventListener("dragstart",ev=>{ ev.dataTransfer.setData("text/plain",id); verbergTip(true); });
-  d.addEventListener("mouseenter",()=>toonTip(id));
-  d.addEventListener("mouseleave",()=>verbergTip());
+  const modus=(opt&&opt.slot)?"slot":(opt&&opt.chip)?"chip":(opt&&opt.lijst)?"lijst":"lijst";
+  d.addEventListener("mouseenter",()=>{ if(hoortHover()) toonTip(id); });
+  d.addEventListener("mouseleave",()=>{ if(hoortHover()) verbergTip(); });
+  if(modus==="slot"){
+    /* klik om het vakje te legen blijft bij de aanroeper */
+  } else {
+    bindItemSlepen(d, id, modus);
+  }
   return d;
 }
 
@@ -1411,7 +1512,7 @@ function tekenLijst(){
     if (!ids.length) continue;
     const h=document.createElement("div"); h.className="groep"; h.textContent=CATNAAM[cat]; doel.appendChild(h);
     const l=document.createElement("div"); l.className="lijst";
-    for (const id of ids){ const e=itemEl(id,{lijst:true}); e.addEventListener("click",()=>kies(id)); l.appendChild(e); }
+    for (const id of ids){ l.appendChild(itemEl(id,{lijst:true})); }
     doel.appendChild(l);
   }
   for (const id of flitsIds){ const e=doel.querySelector('.item[data-id="'+id+'"]'); if(e) e.classList.add("flits"); }
@@ -1426,7 +1527,7 @@ function tekenLijst(){
 function tekenSlots(){
   [$("slotA"),$("slotB")].forEach((el,i)=>{
     el.innerHTML="";
-    if (slots[i]){ const e=itemEl(slots[i]); e.addEventListener("click",()=>{slots[i]=null; tekenSlots();}); el.appendChild(e); el.classList.add("vol"); }
+    if (slots[i]){ const e=itemEl(slots[i],{slot:true}); e.addEventListener("click",()=>{slots[i]=null; tekenSlots();}); el.appendChild(e); el.classList.add("vol"); }
     else { el.innerHTML='<span class="slot-leeg">Sleep of klik hier</span>'; el.classList.remove("vol"); }
   });
 }
@@ -1440,10 +1541,7 @@ function kies(id, slotNr){
 }
 
 function chipEl(id){
-  const e=itemEl(id);
-  e.draggable=false;
-  e.addEventListener("click",()=>kies(id));
-  return e;
+  return itemEl(id,{chip:true});
 }
 function vulReactie(u,a,b,producten,opt){
   u.innerHTML="";
@@ -1605,8 +1703,20 @@ function koop(id){
 
 // Infovak in het rechterpaneel (nooit over de mengbak of de uitleg)
 let tipTimer=null;
+let laatstePointer="mouse";
+document.addEventListener("pointerdown",ev=>{ if(ev.pointerType) laatstePointer=ev.pointerType; }, true);
+function hoortHover(){
+  if(laatstePointer==="touch") return false;
+  try{ return window.matchMedia("(hover:hover) and (pointer:fine)").matches && !(window.matchMedia("(pointer:coarse)").matches); }
+  catch(e){ return true; }
+}
+function stofinfoLeegTekst(){
+  return hoortHover()
+    ? "Beweeg over een stof voor naam, formule, structuur en gebruik."
+    : "Tik op een stof voor naam, formule, structuur en gebruik.";
+}
 function toonTip(id){
-  const it=ITEMS[id], t=$("stofinfo"); if(!t) return;
+  const it=ITEMS[id], t=$("stofinfo"); if(!t||!it) return;
   clearTimeout(tipTimer);
   t.className="stofinfo aan";
   const tekening=tekenStruct(id,48);
@@ -1620,7 +1730,7 @@ function toonTip(id){
 function verbergTip(meteen){
   const t=$("stofinfo"); if(!t) return;
   clearTimeout(tipTimer);
-  const wis=()=>{ t.className="stofinfo"; t.innerHTML=""; };
+  const wis=()=>{ t.className="stofinfo"; t.innerHTML=stofinfoLeegTekst(); };
   if (meteen) wis(); else tipTimer=setTimeout(wis, 250);
 }
 function openMol3d(id){
@@ -1726,7 +1836,7 @@ function leesPTBreedte(){
 }
 function zetPTBreedte(px){
   if(typeof isSmalScherm==="function" && isSmalScherm()){
-    const w=Math.max(160, innerWidth-34-6);
+    const w=Math.max(160, innerWidth-6);
     document.body.style.setProperty("--pt-w", w+"px");
     return w;
   }
@@ -1879,6 +1989,7 @@ function zetMengBreedte(px){
 }
 zetMengBreedte(leesMengBreedte());
 zetPTBreedte(leesPTBreedte());
+verbergTip(true);
 window.addEventListener("resize",()=>{ zetMengBreedte(leesMengBreedte()); zetPTBreedte(leesPTBreedte()); zetKopHoogte(); });
 
 (function(){
