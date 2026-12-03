@@ -8,6 +8,6 @@ nl = (root/"lang"/"nl.js").read_text(encoding="utf-8")
 en = (root/"lang"/"en.js").read_text(encoding="utf-8")
 html = html.replace('<script src="lang/nl.js"></script>', "<script>\n"+nl+"</script>")
 html = html.replace('<script src="lang/en.js"></script>', "<script>\n"+en+"</script>")
-out = root/"Alleschemie prototype v7.4.html"
+out = root/"Alleschemie prototype v7.5.html"
 out.write_text(html, encoding="utf-8")
 print("geschreven", out, out.stat().st_size)
