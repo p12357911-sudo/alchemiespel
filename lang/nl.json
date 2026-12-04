@@ -219,7 +219,30 @@
     "nudge_probeer": "Wat als je {keten} probeert?",
     "kaart_tip": "Tik op een kaartje.",
     "zelf_gebouwd": "Zelf gebouwd: {n} / {totaal}",
-    "combo": "+{n} combo"
+    "combo": "+{n} combo",
+    "recent": "Recent",
+    "tik_meer": "tik voor meer",
+    "toast_nieuw": "Nieuw: {naam}",
+    "toast_atoommodel": "Atoommodel bekijken",
+    "toast_ionen": "Ionen bekijken",
+    "route_tik": "tik om af te spelen",
+    "zelf_pil": "zelf {n}",
+    "bord": "Scorebord",
+    "bord_jij": "Jij",
+    "bord_punten": "{n} punten",
+    "bord_stoffen": "{n} stoffen",
+    "bord_offline": "Scorebord niet bereikbaar",
+    "bord_laatst": "Laatst bekende stand",
+    "bord_opnieuw": "Opnieuw proberen",
+    "bord_laden": "Laden…",
+    "bord_alleen_naam": "Speel met naam om op het scorebord te staan",
+    "bord_route": "Route afspelen",
+    "bord_terug": "Terug",
+    "bord_leeg": "Nog niemand op het scorebord",
+    "bord_zichtbaar": "Je naam, land en score staan op het scorebord.",
+    "land_veld": "Land (mag leeg)",
+    "privacy_bord": "<b>Scorebord</b> — alleen als je “ja” kiest: je naam, land (mag leeg), punten, aantal stoffen en je route zijn zichtbaar voor andere spelers.",
+    "land": "Land"
   },
   "cat": {
     "deeltje": "Deeltjes en energie",
@@ -1331,6 +1354,162 @@
     "stoom": {
       "naam": "stoom (waterdamp)",
       "gebruik": "Water in gasvorm. Met koude condenseert stoom tot water. Met nog meer energie kan stoom splijten."
+    },
+    "C2H": {
+      "naam": "ethynylgroep",
+      "gebruik": "Bouwsteen met een drievoudige binding. Los bestaat hij maar heel kort."
+    },
+    "C2H3": {
+      "naam": "vinylgroep",
+      "gebruik": "Bouwsteen van etheen en PVC. Los bestaat hij maar heel kort."
+    },
+    "C2H5": {
+      "naam": "ethylgroep",
+      "gebruik": "Bouwsteen: ethylgroep, een ethaan zonder één waterstof."
+    },
+    "C3H7": {
+      "naam": "propylgroep",
+      "gebruik": "Bouwsteen van propaan en propanol."
+    },
+    "C4H9": {
+      "naam": "butylgroep",
+      "gebruik": "Bouwsteen van butaan en butanol."
+    },
+    "C5H11": {
+      "naam": "pentylgroep",
+      "gebruik": "Bouwsteen van pentaan en pentanol."
+    },
+    "C6H13": {
+      "naam": "hexylgroep",
+      "gebruik": "Bouwsteen van hexaan en hexanol."
+    },
+    "C6H5": {
+      "naam": "fenylgroep",
+      "gebruik": "Benzeenring met één plek vrij. Bouwsteen van fenol en tolueen."
+    },
+    "C5H12": {
+      "naam": "pentaan",
+      "gebruik": "Lichte brandstof, zit in benzine."
+    },
+    "C6H14": {
+      "naam": "hexaan",
+      "gebruik": "Oplosmiddel en deel van benzine."
+    },
+    "C7H16": {
+      "naam": "heptaan",
+      "gebruik": "Testbrandstof voor motoren."
+    },
+    "C9H20": {
+      "naam": "nonaan",
+      "gebruik": "Zit in benzine en kerosine."
+    },
+    "C10H22": {
+      "naam": "decaan",
+      "gebruik": "Zit in kerosine en diesel."
+    },
+    "C3H4": {
+      "naam": "propyn",
+      "gebruik": "Gas met een drievoudige binding."
+    },
+    "C4H8": {
+      "naam": "buteen",
+      "gebruik": "Gas voor plastic en rubber."
+    },
+    "C5H10": {
+      "naam": "penteen",
+      "gebruik": "Vloeistof met een dubbele binding."
+    },
+    "C6H12": {
+      "naam": "hexeen",
+      "gebruik": "Vloeistof met een dubbele binding."
+    },
+    "C7H8": {
+      "naam": "tolueen",
+      "gebruik": "Oplosmiddel in verf en lijm."
+    },
+    "C5H11OH": {
+      "naam": "pentanol",
+      "gebruik": "Alcohol met 5 koolstofatomen."
+    },
+    "C6H13OH": {
+      "naam": "hexanol",
+      "gebruik": "Alcohol met 6 koolstofatomen; geurstof."
+    },
+    "C2H4O": {
+      "naam": "ethanal",
+      "gebruik": "Aldehyde uit alcohol; stinkt naar rotte appel."
+    },
+    "C3H6O": {
+      "naam": "propanal",
+      "gebruik": "Aldehyde met 3 koolstofatomen."
+    },
+    "aceton": {
+      "naam": "aceton",
+      "gebruik": "Nagellakremover en oplosmiddel."
+    },
+    "DME": {
+      "naam": "dimethylether",
+      "gebruik": "Gas voor spuitbussen; isomeer van ethanol."
+    },
+    "Et2O": {
+      "naam": "diethylether",
+      "gebruik": "Oud narcosemiddel en oplosmiddel."
+    },
+    "MeAc": {
+      "naam": "methylacetaat",
+      "gebruik": "Geurstof en oplosmiddel."
+    },
+    "CH3F": {
+      "naam": "fluormethaan",
+      "gebruik": "Gas; eenvoudige organische fluorverbinding."
+    },
+    "CH3Cl": {
+      "naam": "chloormethaan",
+      "gebruik": "Gas dat vroeger als koelmiddel werd gebruikt."
+    },
+    "CH3Br": {
+      "naam": "broommethaan",
+      "gebruik": "Gas dat vroeger als grondontsmetter diende."
+    },
+    "C2H5Cl": {
+      "naam": "chloorethaan",
+      "gebruik": "Gas dat als plaatselijke verdoving werd gebruikt."
+    },
+    "C2H5Br": {
+      "naam": "broomethaan",
+      "gebruik": "Vloeistof om ethylgroepen in te bouwen."
+    },
+    "CH2Cl2": {
+      "naam": "dichloormethaan",
+      "gebruik": "Verfafbijt en oplosmiddel."
+    },
+    "CHCl3": {
+      "naam": "chloroform",
+      "gebruik": "Vroeger narcosemiddel."
+    },
+    "CCl4": {
+      "naam": "tetrachloormethaan",
+      "gebruik": "Vroeger brandblusser; nu verboden."
+    },
+    "C2H3Cl": {
+      "naam": "chlooretheen",
+      "gebruik": "Grondstof voor PVC."
+    },
+    "C6H5Cl": {
+      "naam": "chloorbenzeen",
+      "gebruik": "Oplosmiddel en beginstof voor kleurstoffen."
+    },
+    "CH3NH2": {
+      "naam": "methylamine",
+      "gebruik": "Stinkend gas; beginstof voor medicijnen."
+    },
+    "C2H5NH2": {
+      "naam": "ethylamine",
+      "gebruik": "Vissige geur; beginstof voor kleurstoffen."
+    },
+    "PVC": {
+      "naam": "PVC",
+      "gebruik": "Buizen, kozijnen en vloerbedekking: veel chlooretheen aan elkaar."
     }
   },
   "winkel": {
@@ -2030,6 +2209,123 @@
     },
     "C|stoom": {
       "uitleg": "Watergas: gloeiende koolstof haalt zuurstof uit stoom. Er ontstaan koolstofmonoxide en waterstofgas (C + H₂O → CO + H₂)."
+    },
+    "CH4|Cl2": {
+      "uitleg": "Chloor neemt een waterstof over: chloormethaan en zoutzuurgas."
+    },
+    "CH3Cl|Cl2": {
+      "uitleg": "Nog een chlooratoom erbij: dichloormethaan."
+    },
+    "CH2Cl2|Cl2": {
+      "uitleg": "Nog een chlooratoom erbij: chloroform."
+    },
+    "CHCl3|Cl2": {
+      "uitleg": "Alle waterstoffen vervangen: tetrachloormethaan."
+    },
+    "C2H6|Cl2": {
+      "uitleg": "Chloor neemt een waterstof over: chloorethaan."
+    },
+    "Br2|CH4": {
+      "uitleg": "Broom neemt een waterstof over: broommethaan."
+    },
+    "Br2|C2H6": {
+      "uitleg": "Broom neemt een waterstof over: broomethaan."
+    },
+    "CH4|F2": {
+      "uitleg": "Fluor neemt een waterstof over: fluormethaan."
+    },
+    "Cl2|benzeen": {
+      "uitleg": "Chloor vervangt een waterstof van benzeen."
+    },
+    "C2H4|HCl": {
+      "uitleg": "HCl voegt zich bij de dubbele binding: chloorethaan."
+    },
+    "C2H2|HCl": {
+      "uitleg": "HCl voegt zich bij de drievoudige binding: chlooretheen."
+    },
+    "C2H3Cl|C2H3Cl": {
+      "uitleg": "Veel chlooretheen aan elkaar: PVC."
+    },
+    "C4H10|energie": {
+      "uitleg": "Met energie verdwijnt H₂: buteen."
+    },
+    "C5H12|energie": {
+      "uitleg": "Met energie verdwijnt H₂: penteen."
+    },
+    "C6H14|energie": {
+      "uitleg": "Met energie verdwijnt H₂: hexeen."
+    },
+    "C3H6|energie": {
+      "uitleg": "Met energie verdwijnt H₂: propyn."
+    },
+    "benzeen|energie": {
+      "uitleg": "Met energie breekt een C–H-binding: fenylgroep."
+    },
+    "CH3|benzeen": {
+      "uitleg": "Een methylgroep vervangt een waterstof: tolueen."
+    },
+    "C6H5|CH3": {
+      "uitleg": "Fenyl en methyl koppelen: tolueen."
+    },
+    "C6H5|OH": {
+      "uitleg": "Fenyl en OH koppelen: fenol."
+    },
+    "C6H5|H": {
+      "uitleg": "Waterstof erbij: benzeen."
+    },
+    "C6H5|Cl": {
+      "uitleg": "Fenyl en chloor koppelen: chloorbenzeen."
+    },
+    "CH3OH|CH3OH": {
+      "uitleg": "Twee methanolmoleculen verliezen water: dimethylether."
+    },
+    "C2H5OH|C2H5OH": {
+      "uitleg": "Twee ethanolmoleculen verliezen water: diethylether."
+    },
+    "CH3COOH|CH3OH": {
+      "uitleg": "Zuur en alcohol maken een ester: methylacetaat."
+    },
+    "C2H5OH|O": {
+      "uitleg": "Oxidatie van ethanol: ethanal."
+    },
+    "C3H7OH|O": {
+      "uitleg": "Oxidatie van propanol: propanal."
+    },
+    "IPA|O": {
+      "uitleg": "Oxidatie van isopropanol: aceton."
+    },
+    "C2H4O|O": {
+      "uitleg": "Oxidatie van ethanal: azijnzuur."
+    },
+    "CH3OH|NH3": {
+      "uitleg": "Methanol en ammoniak: methylamine en water."
+    },
+    "C2H5OH|NH3": {
+      "uitleg": "Ethanol en ammoniak: ethylamine en water."
+    },
+    "C2H6|O2|energie": {
+      "uitleg": "Ethaan verbrandt met zuurstof: CO₂ en water."
+    },
+    "C3H8|O2|energie": {
+      "uitleg": "Propaan verbrandt met zuurstof: CO₂ en water."
+    },
+    "C4H10|O2|energie": {
+      "uitleg": "Butaan verbrandt met zuurstof: CO₂ en water."
+    },
+    "C5H12|O2|energie": {
+      "uitleg": "Pentaan verbrandt met zuurstof: CO₂ en water."
+    },
+    "C6H14|O2|energie": {
+      "uitleg": "Hexaan verbrandt met zuurstof: CO₂ en water."
+    },
+    "CH3OH|O2|energie": {
+      "uitleg": "Methanol verbrandt met zuurstof: CO₂ en water."
+    },
+    "C2H2|O2|energie": {
+      "uitleg": "Ethyn verbrandt met zuurstof: CO₂ en water."
+    },
+    "C2H4|O2|energie": {
+      "uitleg": "Etheen verbrandt met zuurstof: CO₂ en water."
     }
   },
   "recept_plus_proton": "De kern krijgt er een proton bij: {van} → {naar} protonen, dus {naam}. (Het extra elektron en de neutronen tellen we niet.)",
@@ -2062,5 +2358,13 @@
       "les": "De edelgassen staan in de laatste kolom: He, Ne, Ar, Kr, Xe en Rn. Ze reageren bijna nooit.",
       "hint": "Kijk in dezelfde kolom als He en Ne, de laatste kolom."
     }
-  }
+  },
+  "recept_koppel": "Twee bouwstenen koppelen: {naam}.",
+  "recept_h_erbij": "Waterstof erbij: {naam}.",
+  "recept_h2_erbij": "H₂ erbij: {naam}.",
+  "recept_oh_erbij": "OH erbij: {naam}.",
+  "recept_o_erbij": "Zuurstof erbij: {naam}.",
+  "recept_nh2_erbij": "NH₂ erbij: {naam}.",
+  "recept_hal_erbij": "Halogeen erbij: {naam}.",
+  "recept_c_erbij": "Eén C-atoom (CH₂) erbij: {naam}."
 }

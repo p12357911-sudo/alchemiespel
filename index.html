@@ -661,6 +661,65 @@
     #cat-tabblad{padding-bottom:env(safe-area-inset-bottom)}
     #cat-tabblad button.cat-tab{font-size:12px;padding:6px 10px 7px;min-height:30px}
   }
+
+  /* v8.6: kleine toasts, spookkaartjes, recent-rij */
+  #fase-toast,#speel-tip,#route-aanbod{display:none !important}
+  .mini-toast{position:fixed;left:8px;bottom:calc(54px + env(safe-area-inset-bottom));z-index:90;max-width:min(250px,62vw);background:#fff;color:#111;border:2px solid var(--kop,#003D6B);border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.2);padding:5px 10px;font-size:13px;line-height:1.25;cursor:pointer;display:flex;flex-direction:column;gap:1px}
+  .mini-toast[hidden]{display:none !important}
+  .mini-toast small{font-size:11px;color:#4B5563}
+  .mini-toast.nieuw{border-color:#2E7D32;background:#F0FAEF}
+  .mini-toast.tip{border-color:#C65A00;background:#FFF8E1}
+  .mini-toast.fase{border-color:var(--fase-accent,#2E7D32)}
+  .mini-toast.in{animation:toast-in .35s cubic-bezier(.2,1.3,.4,1)}
+  @keyframes toast-in{0%{transform:translateY(14px) scale(.85);opacity:0}100%{transform:none;opacity:1}}
+  #levelup{font-size:18px;padding:8px 16px;top:12%;border-radius:12px}
+  .spook-rij{display:grid;grid-template-columns:repeat(auto-fill,minmax(28px,1fr));gap:4px;margin:6px 0 2px}
+  .spook{height:26px;border:1.5px dashed #C3CBD4;border-radius:6px;background:#F1F3F5;color:#B5BEC9;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center;user-select:none}
+  .recent-sectie .groep{position:static;border-bottom-color:#9AA3AE;margin-top:0}
+  .zelf-pil{display:inline-block;margin-left:8px;padding:0 7px;border-radius:999px;background:#FFF8E1;border:1.5px solid #8A6D00;color:#6B4F00;font-size:11px;font-weight:bold;vertical-align:middle}
+  body.smal .ontdekt-titel,body.smal .zelf-bouw{display:none}
+  body.smal header{padding:2px 6px !important;gap:4px !important}
+  body.smal #knop-menu,body.smal #knop-winkel-snel,body.smal #knop-gereedschap,body.smal #knop-tip{min-width:38px !important;min-height:38px !important;padding:2px 6px !important}
+  body.smal .punt-groot{font-size:15px !important;padding:1px 6px !important}
+  body.smal .punt-groot .munt{font-size:16px}
+  body.smal .punt-groot .punt-getal{font-size:19px}
+  body.smal .niveau-badge{font-size:12px !important;padding:2px 7px !important}
+  body.smal #meng-dock .slot{width:46px !important;min-height:46px !important;height:46px !important}
+  body.smal #meng-dock h2.fase-label{font-size:12px !important}
+  body.smal #uitslag,body.smal #meng-dock #uitslag{font-size:11.5px !important;line-height:1.2}
+  body.smal #cat-tabblad button.cat-tab{font-size:11px !important;padding:4px 8px 5px !important;min-height:26px !important}
+  body.smal .reactie{gap:3px;margin-bottom:1px;flex-wrap:nowrap}
+  body.smal .reactie .item{width:44px;min-width:44px;max-width:44px;height:48px;min-height:48px;max-height:48px;--kaart-struct:0px;padding:1px 2px}
+  body.smal .reactie .item .struct{display:none}
+  body.smal .reactie .item .f{font-size:12px}
+  body.smal .reactie .item .n{font-size:8.5px}
+  body.smal .reactie .item .btn-atoom,body.smal .reactie .item .btn-ionen,body.smal .reactie .item .btn-3d{display:none !important}
+  body.smal .reactie-plus,body.smal .reactie-pijl{font-size:15px !important}
+  body.smal .reactie .geen{font-size:12.5px}
+  body.smal #uitslag.niets,body.smal #uitslag.bekend{border-width:1.5px;padding:2px 6px !important}
+  body.smal .mini-toast{bottom:calc(46px + env(safe-area-inset-bottom));max-width:min(230px,60vw);font-size:12.5px}
+
+  /* v8.6 scorebord */
+  #bord{display:none;position:fixed;inset:0;z-index:92;background:rgba(17,17,17,.35);align-items:center;justify-content:center;padding:8px}
+  body.bord-open #bord{display:flex}
+  .bord-kaart{background:#fff;color:#111;border:2px solid var(--kop,#003D6B);border-radius:12px;width:min(440px,100%);max-height:calc(100dvh - 20px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.22)}
+  .bord-kaart .float-kop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#E1EDF6;border-bottom:1.5px solid var(--kop,#003D6B);flex-shrink:0}
+  .bord-kaart .float-kop h2{margin:0;font-size:17px;color:var(--kop,#003D6B)}
+  #bord-body{overflow:auto;padding:8px 10px 12px;display:flex;flex-direction:column;gap:6px}
+  .bord-mij{background:#FFF8E1;border:1.5px solid #8A6D00;border-radius:8px;padding:6px 8px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+  .bord-rij{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 8px;border:1.5px solid #9AA3AE;border-radius:8px;background:#fff;color:#111;font-size:15px;min-height:40px;cursor:pointer}
+  .bord-rij.ik{border-color:#8A6D00;background:#FFF8E1}
+  .bord-rij .r{width:1.6em;font-weight:bold;color:#4B5563;text-align:right}
+  .bord-rij .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bord-rij .nm small{color:#4B5563;margin-left:4px}
+  .bord-rij .pt{font-weight:bold;color:var(--kop,#003D6B)}
+  .bord-stat{font-size:13px;color:#4B5563;margin:0}
+  .bord-melding{font-size:13px;margin:0;padding:6px 8px;border-radius:8px;background:#FBEBDD;border:1.5px solid #C65A00;color:#5A2A00}
+  .bord-acties{display:flex;gap:6px;flex-wrap:wrap}
+  .bord-acties button,.bord-mij button{font-size:14px;padding:6px 10px;min-height:36px}
+  #bord-land{width:100%;font:inherit;font-size:14px;padding:5px 8px;border:1.5px solid #9AA3AE;border-radius:8px}
+  .bord-detail h3{margin:0;font-size:18px;color:var(--kop,#003D6B)}
+  #route.route-extern .route-keuze{display:none}
 </style>
 </head>
 <body class="fase-1 niv-1">
@@ -694,6 +753,7 @@
         <button type="button" role="menuitem" id="hintknop" data-i18n="ui.tip">Tip</button>
         <button type="button" role="menuitem" id="knop-log" data-i18n="ui.logboek">Logboek</button>
         <button type="button" role="menuitem" id="knop-route" data-i18n="ui.route_afspelen">Mijn route afspelen</button>
+        <button type="button" role="menuitem" id="knop-bord" data-i18n="ui.bord">Scorebord</button>
         <button type="button" role="menuitem" id="knop-uitleg" data-i18n="ui.uitleg">Uitleg</button>
         <button type="button" role="menuitem" id="knop-feedback" data-i18n="ui.feedback">Tip / verbetering</button>
         <button type="button" role="menuitem" id="knop-wissel" data-i18n="ui.wissel">Wisselen van speler</button>
@@ -725,6 +785,7 @@
           <li data-i18n-html="ui.privacy_code"><b>Anonieme code</b> — als je “nee” kiest, bewaren we een willekeurige code in plaats van je naam. Geen IP bij je voortgang.</li>
           <li data-i18n-html="ui.privacy_ip"><b>Internetadres (IP)</b> — niet in het spel zelf en niet bij je voortgang. Als het spel later op een server staat, kan het IP kort in een apart beveiligingslog (maximaal 30 dagen) worden gezet, alleen om misbruik te herkennen.</li>
         </ul>
+        <p data-i18n-html="ui.privacy_bord"><b>Scorebord</b> — alleen als je “ja” kiest.</p>
         <p data-i18n="ui.privacy_wissen">Je kunt je gegevens wissen via Menu → Mijn gegevens wissen.</p>
       </div>
       <div class="toest-acties">
@@ -737,6 +798,9 @@
       <h2 data-i18n="ui.je_naam">Je naam</h2>
       <label for="toest-naamveld" data-i18n="ui.naam">Naam</label>
       <input id="toest-naamveld" maxlength="40" autocomplete="nickname">
+      <label for="toest-landveld" data-i18n="ui.land_veld">Land (mag leeg)</label>
+      <input id="toest-landveld" maxlength="30" autocomplete="country-name">
+      <p class="klein" data-i18n="ui.bord_zichtbaar">Je naam, land en score staan op het scorebord.</p>
       <p id="toest-naam-fout" class="toest-fout" hidden></p>
       <div class="toest-acties">
         <button type="button" id="toest-naam-ok" data-i18n="ui.opslaan_starten">Opslaan en starten</button>
@@ -804,6 +868,15 @@
       <button type="button" id="bohr-overslaan" hidden data-i18n="ui.overslaan">Overslaan</button>
     </div>
     <p class="klein" id="bohr-legenda" data-i18n="ui.atoommodel_legenda">Protonen rood, neutronen grijs, elektronen blauw. Maximaal per schil: K 2, L 8, M 18, N 32. De M-schil vult eerst tot 8; vanaf scandium tot 18.</p>
+  </div>
+</div>
+<div id="bord" aria-hidden="true">
+  <div class="bord-kaart" role="dialog" aria-modal="true" aria-labelledby="bord-titel">
+    <div class="float-kop">
+      <h2 id="bord-titel" data-i18n="ui.bord">Scorebord</h2>
+      <button type="button" id="sluit-bord" data-i18n="ui.sluiten">Sluiten</button>
+    </div>
+    <div id="bord-body"></div>
   </div>
 </div>
 <div id="route" aria-hidden="true">
@@ -900,6 +973,7 @@
   </div>
   <div class="float-body" id="gereedschap-lijst"></div>
 </aside>
+<div id="mini-toast" class="mini-toast" hidden role="status"><span id="mini-toast-tekst"></span><small id="mini-toast-meer" hidden></small></div>
 <div id="fase-toast" hidden role="status">
   <strong id="fase-toast-kop"></strong>
   <p id="fase-toast-doel"></p>
@@ -986,7 +1060,7 @@
     </div>
   </div>
 </div>
-<script src="lang/nl.js?v=8.5"></script>
+<script src="lang/nl.js?v=8.6"></script>
 <script src="lang/en.js?v=8.5"></script>
 <script>
 "use strict";
@@ -1626,6 +1700,200 @@ R("salicylzuur","CH3OH",["wintergroen","H2O"]);
 R("fenol","NH3",["aminofenol","H2"],true);
 R("aminofenol","CH3COOH",["paracetamol","H2O"],true);
 
+
+// ---------- v8.6: extra stoffen en combinaties ----------
+I("C2H","C2H","groep",{smiles:"[C]#C"});
+I("C2H3","C2H3","groep",{smiles:"[CH]=C"});
+I("C2H5","C2H5","groep",{smiles:"[CH2]C"});
+I("C3H7","C3H7","groep",{smiles:"[CH2]CC"});
+I("C4H9","C4H9","groep",{smiles:"[CH2]CCC"});
+I("C5H11","C5H11","groep",{smiles:"[CH2]CCCC"});
+I("C6H13","C6H13","groep",{smiles:"[CH2]CCCCC"});
+I("C6H5","C6H5","groep",{smiles:"[c]1ccccc1"});
+I("C5H12","C5H12","koolwaterstof",{cid:8003,smiles:"CCCCC"});
+I("C6H14","C6H14","koolwaterstof",{cid:8058,smiles:"CCCCCC"});
+I("C7H16","C7H16","koolwaterstof",{cid:8900,smiles:"CCCCCCC"});
+I("C9H20","C9H20","koolwaterstof",{cid:8141,smiles:"CCCCCCCCC"});
+I("C10H22","C10H22","koolwaterstof",{cid:15600,smiles:"CCCCCCCCCC"});
+I("C3H4","C3H4","koolwaterstof",{cid:6335,smiles:"C#CC"});
+I("C4H8","C4H8","koolwaterstof",{cid:7844,smiles:"C=CCC"});
+I("C5H10","C5H10","koolwaterstof",{cid:8004,smiles:"C=CCCC"});
+I("C6H12","C6H12","koolwaterstof",{cid:11597,smiles:"C=CCCCC"});
+I("C7H8","C7H8","koolwaterstof",{dag:1,cid:1140,smiles:"Cc1ccccc1"});
+I("C5H11OH","C5H11OH","zuurstoforganisch",{cid:6276,smiles:"CCCCCO"});
+I("C6H13OH","C6H13OH","zuurstoforganisch",{cid:8103,smiles:"CCCCCCO"});
+I("C2H4O","C2H4O","zuurstoforganisch",{cid:177,smiles:"CC=O"});
+I("C3H6O","C3H6O","zuurstoforganisch",{cid:527,smiles:"CCC=O"});
+I("aceton","C3H6O","zuurstoforganisch",{dag:1,cid:180,smiles:"CC(C)=O"});
+I("DME","CH3OCH3","zuurstoforganisch",{dag:1,cid:8254,smiles:"COC"});
+I("Et2O","(C2H5)2O","zuurstoforganisch",{cid:3283,smiles:"CCOCC"});
+I("MeAc","CH3COOCH3","zuurstoforganisch",{cid:6584,smiles:"COC(C)=O"});
+I("CH3F","CH3F","koolwaterstof",{cid:11638,smiles:"CF"});
+I("CH3Cl","CH3Cl","koolwaterstof",{cid:6327,smiles:"CCl"});
+I("CH3Br","CH3Br","koolwaterstof",{cid:6323,smiles:"CBr"});
+I("C2H5Cl","C2H5Cl","koolwaterstof",{cid:6337,smiles:"CCCl"});
+I("C2H5Br","C2H5Br","koolwaterstof",{cid:6332,smiles:"CCBr"});
+I("CH2Cl2","CH2Cl2","koolwaterstof",{cid:6344,smiles:"ClCCl"});
+I("CHCl3","CHCl3","koolwaterstof",{dag:1,cid:6212,smiles:"ClC(Cl)Cl"});
+I("CCl4","CCl4","koolwaterstof",{cid:5943,smiles:"ClC(Cl)(Cl)Cl"});
+I("C2H3Cl","C2H3Cl","koolwaterstof",{cid:6338,smiles:"C=CCl"});
+I("C6H5Cl","C6H5Cl","koolwaterstof",{cid:7964,smiles:"Clc1ccccc1"});
+I("CH3NH2","CH3NH2","koolwaterstof",{cid:6329,smiles:"CN"});
+I("C2H5NH2","C2H5NH2","koolwaterstof",{cid:6341,smiles:"CCN"});
+I("PVC","(C2H3Cl)n","koolwaterstof",{smiles:"ClC(C)CC(Cl)CC(Cl)C",dag:1,pts:25});
+(function(){
+  R("Br","C2H5",["C2H5Br"],"recept_hal_erbij",{naam_id:"C2H5Br"});
+  R("Br","CH3",["CH3Br"],"recept_hal_erbij",{naam_id:"CH3Br"});
+  R("C","C2H4",["C3H4"],"recept_koppel",{naam_id:"C3H4"});
+  R("C","CH",["C2H"],"recept_koppel",{naam_id:"C2H"});
+  R("C","CH2",["C2H2"],"recept_koppel",{naam_id:"C2H2"});
+  R("C","CH3",["C2H3"],"recept_koppel",{naam_id:"C2H3"});
+  R("C2H","CH3",["C3H4"],"recept_koppel",{naam_id:"C3H4"});
+  R("C2H","H",["C2H2"],"recept_h_erbij",{naam_id:"C2H2"});
+  R("C2H","H2",["C2H3"],"recept_h2_erbij",{naam_id:"C2H3"});
+  R("C2H2","CH2",["C3H4"],"recept_koppel",{naam_id:"C3H4"});
+  R("C2H2","H",["C2H3"],"recept_h_erbij",{naam_id:"C2H3"});
+  R("C2H3","C2H5",["C4H8"],"recept_koppel",{naam_id:"C4H8"});
+  R("C2H3","C3H7",["C5H10"],"recept_koppel",{naam_id:"C5H10"});
+  R("C2H3","C4H9",["C6H12"],"recept_koppel",{naam_id:"C6H12"});
+  R("C2H3","CH",["C3H4"],"recept_koppel",{naam_id:"C3H4"});
+  R("C2H3","CH3",["C3H6"],"recept_koppel",{naam_id:"C3H6"});
+  R("C2H3","H",["C2H4"],"recept_h_erbij",{naam_id:"C2H4"});
+  R("C2H3","H2",["C2H5"],"recept_h2_erbij",{naam_id:"C2H5"});
+  R("C2H3","OH",["C2H4O"],"recept_oh_erbij",{naam_id:"C2H4O"});
+  R("C2H4","C2H5",["C4H9"],"recept_koppel",{naam_id:"C4H9"});
+  R("C2H4","C3H6",["C5H10"],"recept_koppel",{naam_id:"C5H10"});
+  R("C2H4","C3H7",["C5H11"],"recept_koppel",{naam_id:"C5H11"});
+  R("C2H4","C4H8",["C6H12"],"recept_koppel",{naam_id:"C6H12"});
+  R("C2H4","C4H9",["C6H13"],"recept_koppel",{naam_id:"C6H13"});
+  R("C2H4","CH2",["C3H6"],"recept_koppel",{naam_id:"C3H6"});
+  R("C2H4","CH2O",["C3H6O"],"recept_koppel",{naam_id:"C3H6O"});
+  R("C2H4","CH3",["C3H7"],"recept_koppel",{naam_id:"C3H7"});
+  R("C2H4","H",["C2H5"],"recept_h_erbij",{naam_id:"C2H5"});
+  R("C2H4","O",["C2H4O"],"recept_o_erbij",{naam_id:"C2H4O"});
+  R("C2H4O","CH2",["C3H6O"],"recept_koppel",{naam_id:"C3H6O"});
+  R("C2H4O","CH2O",["MeAc"],"recept_koppel",{naam_id:"MeAc"});
+  R("C2H4O","H2",["C2H5OH"],"recept_h2_erbij",{naam_id:"C2H5OH"});
+  R("C2H5","C2H5",["C4H10"],"recept_koppel",{naam_id:"C4H10"});
+  R("C2H5","C3H6",["C5H11"],"recept_koppel",{naam_id:"C5H11"});
+  R("C2H5","C3H7",["C5H12"],"recept_koppel",{naam_id:"C5H12"});
+  R("C2H5","C4H8",["C6H13"],"recept_koppel",{naam_id:"C6H13"});
+  R("C2H5","C4H9",["C6H14"],"recept_koppel",{naam_id:"C6H14"});
+  R("C2H5","C5H11",["C7H16"],"recept_koppel",{naam_id:"C7H16"});
+  R("C2H5","C6H13",["C8H18"],"recept_koppel",{naam_id:"C8H18"});
+  R("C2H5","CH",["C3H6"],"recept_koppel",{naam_id:"C3H6"});
+  R("C2H5","CH2",["C3H7"],"recept_koppel",{naam_id:"C3H7"});
+  R("C2H5","CH3",["C3H8"],"recept_koppel",{naam_id:"C3H8"});
+  R("C2H5","Cl",["C2H5Cl"],"recept_hal_erbij",{naam_id:"C2H5Cl"});
+  R("C2H5","H",["C2H6"],"recept_h_erbij",{naam_id:"C2H6"});
+  R("C2H5","NH2",["C2H5NH2"],"recept_nh2_erbij",{naam_id:"C2H5NH2"});
+  R("C2H5","OH",["C2H5OH"],"recept_oh_erbij",{naam_id:"C2H5OH"});
+  R("C3H4","H2",["C3H6"],"recept_h2_erbij",{naam_id:"C3H6"});
+  R("C3H6","C3H6",["C6H12"],"recept_koppel",{naam_id:"C6H12"});
+  R("C3H6","C3H7",["C6H13"],"recept_koppel",{naam_id:"C6H13"});
+  R("C3H6","CH2",["C4H8"],"recept_koppel",{naam_id:"C4H8"});
+  R("C3H6","CH3",["C4H9"],"recept_koppel",{naam_id:"C4H9"});
+  R("C3H6","H",["C3H7"],"recept_h_erbij",{naam_id:"C3H7"});
+  R("C3H6","H2",["C3H8"],"recept_h2_erbij",{naam_id:"C3H8"});
+  R("C3H6","O",["C3H6O"],"recept_o_erbij",{naam_id:"C3H6O"});
+  R("C3H6O","H2",["C3H7OH"],"recept_h2_erbij",{naam_id:"C3H7OH"});
+  R("C3H6O","O",["MeAc"],"recept_o_erbij",{naam_id:"MeAc"});
+  R("C3H7","C3H7",["C6H14"],"recept_koppel",{naam_id:"C6H14"});
+  R("C3H7","C4H9",["C7H16"],"recept_koppel",{naam_id:"C7H16"});
+  R("C3H7","C5H11",["C8H18"],"recept_koppel",{naam_id:"C8H18"});
+  R("C3H7","C6H13",["C9H20"],"recept_koppel",{naam_id:"C9H20"});
+  R("C3H7","CH",["C4H8"],"recept_koppel",{naam_id:"C4H8"});
+  R("C3H7","CH2",["C4H9"],"recept_koppel",{naam_id:"C4H9"});
+  R("C3H7","CH3",["C4H10"],"recept_koppel",{naam_id:"C4H10"});
+  R("C3H7","H",["C3H8"],"recept_h_erbij",{naam_id:"C3H8"});
+  R("C3H7","OH",["C3H7OH"],"recept_oh_erbij",{naam_id:"C3H7OH"});
+  R("C4H8","CH2",["C5H10"],"recept_koppel",{naam_id:"C5H10"});
+  R("C4H8","CH3",["C5H11"],"recept_koppel",{naam_id:"C5H11"});
+  R("C4H8","H",["C4H9"],"recept_h_erbij",{naam_id:"C4H9"});
+  R("C4H8","H2",["C4H10"],"recept_h2_erbij",{naam_id:"C4H10"});
+  R("C4H9","C4H9",["C8H18"],"recept_koppel",{naam_id:"C8H18"});
+  R("C4H9","C5H11",["C9H20"],"recept_koppel",{naam_id:"C9H20"});
+  R("C4H9","C6H13",["C10H22"],"recept_koppel",{naam_id:"C10H22"});
+  R("C4H9","CH",["C5H10"],"recept_koppel",{naam_id:"C5H10"});
+  R("C4H9","CH2",["C5H11"],"recept_koppel",{naam_id:"C5H11"});
+  R("C4H9","CH3",["C5H12"],"recept_koppel",{naam_id:"C5H12"});
+  R("C4H9","H",["C4H10"],"recept_h_erbij",{naam_id:"C4H10"});
+  R("C4H9","OH",["C4H9OH"],"recept_oh_erbij",{naam_id:"C4H9OH"});
+  R("C5H10","CH2",["C6H12"],"recept_koppel",{naam_id:"C6H12"});
+  R("C5H10","CH3",["C6H13"],"recept_koppel",{naam_id:"C6H13"});
+  R("C5H10","H",["C5H11"],"recept_h_erbij",{naam_id:"C5H11"});
+  R("C5H10","H2",["C5H12"],"recept_h2_erbij",{naam_id:"C5H12"});
+  R("C5H11","C5H11",["C10H22"],"recept_koppel",{naam_id:"C10H22"});
+  R("C5H11","CH",["C6H12"],"recept_koppel",{naam_id:"C6H12"});
+  R("C5H11","CH2",["C6H13"],"recept_koppel",{naam_id:"C6H13"});
+  R("C5H11","CH3",["C6H14"],"recept_koppel",{naam_id:"C6H14"});
+  R("C5H11","H",["C5H12"],"recept_h_erbij",{naam_id:"C5H12"});
+  R("C5H11","OH",["C5H11OH"],"recept_oh_erbij",{naam_id:"C5H11OH"});
+  R("C6H12","H",["C6H13"],"recept_h_erbij",{naam_id:"C6H13"});
+  R("C6H12","H2",["C6H14"],"recept_h2_erbij",{naam_id:"C6H14"});
+  R("C6H13","CH3",["C7H16"],"recept_koppel",{naam_id:"C7H16"});
+  R("C6H13","H",["C6H14"],"recept_h_erbij",{naam_id:"C6H14"});
+  R("C6H13","OH",["C6H13OH"],"recept_oh_erbij",{naam_id:"C6H13OH"});
+  R("CH","CH2",["C2H3"],"recept_koppel",{naam_id:"C2H3"});
+  R("CH","H2",["CH3"],"recept_h2_erbij",{naam_id:"CH3"});
+  R("CH","OH",["CH2O"],"recept_oh_erbij",{naam_id:"CH2O"});
+  R("CH2","CH2O",["C2H4O"],"recept_koppel",{naam_id:"C2H4O"});
+  R("CH2","CH3",["C2H5"],"recept_koppel",{naam_id:"C2H5"});
+  R("CH2","O",["CH2O"],"recept_o_erbij",{naam_id:"CH2O"});
+  R("CH2O","H2",["CH3OH"],"recept_h2_erbij",{naam_id:"CH3OH"});
+  R("CH3","Cl",["CH3Cl"],"recept_hal_erbij",{naam_id:"CH3Cl"});
+  R("CH3","F",["CH3F"],"recept_hal_erbij",{naam_id:"CH3F"});
+  R("CH3","NH2",["CH3NH2"],"recept_nh2_erbij",{naam_id:"CH3NH2"});
+  R("CH3","OH",["CH3OH"],"recept_oh_erbij",{naam_id:"CH3OH"});
+  R("H2","aceton",["C3H7OH"],"recept_h2_erbij",{naam_id:"C3H7OH"});
+  R("O","aceton",["MeAc"],"recept_o_erbij",{naam_id:"MeAc"});
+  R("C4H10","CH2",["C5H12"],"recept_c_erbij",{naam_id:"C5H12"});
+  R("C5H12","CH2",["C6H14"],"recept_c_erbij",{naam_id:"C6H14"});
+  R("C6H14","CH2",["C7H16"],"recept_c_erbij",{naam_id:"C7H16"});
+  R("C7H16","CH2",["C8H18"],"recept_c_erbij",{naam_id:"C8H18"});
+  R("C8H18","CH2",["C9H20"],"recept_c_erbij",{naam_id:"C9H20"});
+  R("C9H20","CH2",["C10H22"],"recept_c_erbij",{naam_id:"C10H22"});
+  R("CH4","Cl2",["CH3Cl","HCl"],true);
+  R("CH3Cl","Cl2",["CH2Cl2","HCl"],true);
+  R("CH2Cl2","Cl2",["CHCl3","HCl"],true);
+  R("CHCl3","Cl2",["CCl4","HCl"],true);
+  R("C2H6","Cl2",["C2H5Cl","HCl"],true);
+  R("CH4","Br2",["CH3Br","HBr"],true);
+  R("C2H6","Br2",["C2H5Br","HBr"],true);
+  R("CH4","F2",["CH3F","HF"],true);
+  R("benzeen","Cl2",["C6H5Cl","HCl"],true);
+  R("C2H4","HCl",["C2H5Cl"],false);
+  R("C2H2","HCl",["C2H3Cl"],false);
+  R("C2H3Cl","C2H3Cl",["PVC"],true);
+  R("C4H10","energie",["C4H8","H2"],false);
+  R("C5H12","energie",["C5H10","H2"],false);
+  R("C6H14","energie",["C6H12","H2"],false);
+  R("C3H6","energie",["C3H4","H2"],false);
+  R("benzeen","energie",["C6H5","H"],true);
+  R("benzeen","CH3",["C7H8","H"],false);
+  R("C6H5","CH3",["C7H8"],false);
+  R("C6H5","OH",["fenol"],false);
+  R("C6H5","H",["benzeen"],false);
+  R("C6H5","Cl",["C6H5Cl"],false);
+  R("CH3OH","CH3OH",["DME","H2O"],false);
+  R("C2H5OH","C2H5OH",["Et2O","H2O"],false);
+  R("CH3COOH","CH3OH",["MeAc","H2O"],false);
+  R("C2H5OH","O",["C2H4O","H2O"],false);
+  R("C3H7OH","O",["C3H6O","H2O"],false);
+  R("IPA","O",["aceton","H2O"],false);
+  R("C2H4O","O",["CH3COOH"],false);
+  R("CH3OH","NH3",["CH3NH2","H2O"],true);
+  R("C2H5OH","NH3",["C2H5NH2","H2O"],true);
+  R("C2H6","O2","energie",["CO2","H2O"],true);
+  R("C3H8","O2","energie",["CO2","H2O"],true);
+  R("C4H10","O2","energie",["CO2","H2O"],true);
+  R("C5H12","O2","energie",["CO2","H2O"],true);
+  R("C6H14","O2","energie",["CO2","H2O"],true);
+  R("CH3OH","O2","energie",["CO2","H2O"],true);
+  R("C2H2","O2","energie",["CO2","H2O"],true);
+  R("C2H4","O2","energie",["CO2","H2O"],true);
+})();
+
 // ---------- Punten ----------
 function atoomtal(f){
   // telt atomen in formules als C2H5OH, Ca(OH)2; geeft 0 voor polymeer-notatie
@@ -1705,7 +1973,7 @@ const CATNAAM={deeltje:"",atoom:"",groep:"",anorganisch:"",metaal:"",hulpmiddel:
 function fmt(f){ return f.replace(/([A-Za-z\)])(\d+)/g,(m,a,d)=>a+"<sub>"+d+"</sub>"); }
 function esc(s){ return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
 
-function legeState(){ return {ontdekt:[...START], score:0, besteed:0, log:[], fouten:0, faseGetoond:1, uitdagingen:{}, bohrGetoond:false, ionAnimGetoond:{}, koudeGetoond:false, kaartTipGetoond:false, zelfGebouwd:[], zelfCombo:0, route:[], routeAanbod:{}}; }
+function legeState(){ return {ontdekt:[...START], score:0, besteed:0, log:[], fouten:0, faseGetoond:1, uitdagingen:{}, bohrGetoond:false, ionAnimGetoond:{}, koudeGetoond:false, kaartTipGetoond:false, zelfGebouwd:[], zelfCombo:0, recent:[], route:[], routeAanbod:{}}; }
 function normaliseerState(s){
   const st=Object.assign(legeState(), s||{});
   if ((st.ontdekt||[]).includes("dkern") && !(st.ontdekt||[]).includes("D")) st.ontdekt.push("D");
@@ -1731,6 +1999,8 @@ function normaliseerState(s){
     st.zelfGebouwd=st.zelfGebouwd.filter(id=>ITEMS[id]);
   }
   if (typeof st.zelfCombo!=="number") st.zelfCombo=0;
+  if (!Array.isArray(st.recent)) st.recent=[];
+  st.recent=st.recent.filter(id=>ITEMS[id]).slice(0,12);
   if (!st.ionAnimGetoond || typeof st.ionAnimGetoond!=="object") st.ionAnimGetoond={};
   (st.ontdekt||[]).forEach(id=>{ if(typeof ionAnimMogelijk==="function" && ionAnimMogelijk(id) && st.ionAnimGetoond[id]==null) st.ionAnimGetoond[id]=true; });
   if (!Array.isArray(st.route)) st.route=[];
@@ -1767,24 +2037,49 @@ const Opslag={
   remoteAan(){ return !!(OPSLAG_CONFIG.eindpunt && OPSLAG_CONFIG.modus!=="lokaal"); },
   stuur(payload){
     if (!this.remoteAan()) return Promise.resolve({ok:false, via:"lokaal"});
+    const ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+    const tm=ctl?setTimeout(()=>ctl.abort(),10000):null;
     return fetch(OPSLAG_CONFIG.eindpunt, {
       method:"POST",
       headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body:JSON.stringify(payload)
-    }).then(r=>r.json()).catch(()=>({ok:false, via:"lokaal-fallback"}));
+      body:JSON.stringify(payload),
+      signal:ctl?ctl.signal:undefined
+    }).then(r=>r.json()).catch(()=>({ok:false, via:"lokaal-fallback"})).then(r=>{ if(tm) clearTimeout(tm); return r; });
   },
+  _saveTimer:null,
+  planSave(id){
+    if (this._saveTimer) return;
+    this._saveTimer=setTimeout(()=>{ this._saveTimer=null; this.stuurSave(id); }, 6000);
+  },
+  flushSave(){
+    if (!this._saveTimer) return Promise.resolve(null);
+    clearTimeout(this._saveTimer); this._saveTimer=null;
+    return actiefProfiel?this.stuurSave(actiefProfiel.id):Promise.resolve(null);
+  },
+  stuurSave(id){
+    const voortgang=this.leesJSON(OPSLAG_SLEUTELS.voortgang, {})[id];
+    if (!voortgang || !actiefProfiel || actiefProfiel.id!==id || !this.remoteAan()) return Promise.resolve(null);
+    return this.stuur({
+      actie:"save",
+      id:id,
+      naam:actiefProfiel.toestemming==="ja"?(actiefProfiel.naam||""):"",
+      land:actiefProfiel.toestemming==="ja"?String(actiefProfiel.land||"").slice(0,30):"",
+      toestemming:actiefProfiel.toestemming,
+      voortgang
+    });
+  },
+  bord(id){
+    const b={actie:"bord"}; if (id) b.id=id;
+    return this.stuur(b);
+  },
+  speler(pid){ return this.stuur({actie:"speler", pid}); },
   saveProgress(gebruikerId, voortgang){
     const alle=this.leesJSON(OPSLAG_SLEUTELS.voortgang, {});
     alle[gebruikerId]=voortgang;
     this.schrijf(OPSLAG_SLEUTELS.voortgang, JSON.stringify(alle));
     if (!this.remoteAan() || !actiefProfiel) return Promise.resolve({ok:true, via:"lokaal"});
-    return this.stuur({
-      actie:"save",
-      id:gebruikerId,
-      naam:actiefProfiel.toestemming==="ja"?(actiefProfiel.naam||""):"",
-      toestemming:actiefProfiel.toestemming,
-      voortgang
-    }).then(r=>({ok:true, via:(r&&r.ok)?"server":"lokaal"}));
+    this.planSave(gebruikerId);
+    return Promise.resolve({ok:true, via:"gepland"});
   },
   loadProgress(gebruikerId, naam){
     const alle=this.leesJSON(OPSLAG_SLEUTELS.voortgang, {});
@@ -2556,6 +2851,20 @@ function zetCatLijstEinde(){
   pad.style.height=Math.max(80, vak.clientHeight-48)+"px";
 }
 
+let maakbaarCache=null;
+function maakbaarSet(){
+  if(maakbaarCache) return maakbaarCache;
+  const s=new Set(START);
+  Object.values(RECIPES).forEach(r=>(r.uit||[]).forEach(x=>s.add(x)));
+  (WINKEL||[]).forEach(w=>s.add(w.id));
+  ELEM.forEach(e=>{ if(e) s.add(e); });
+  maakbaarCache=s; return s;
+}
+function spookIds(cat){
+  if(cat==="hulpmiddel") return [];
+  const winkel=new Set((WINKEL||[]).map(w=>w.id));
+  return [...maakbaarSet()].filter(id=>ITEMS[id] && ITEMS[id].cat===cat && !winkel.has(id) && !state.ontdekt.includes(id) && (cat!=="atoom" || isStandaardAtoom(id)));
+}
 function tekenLijst(opt){
   const zoekEl=$("zoek");
   const z=zoekEl?zoekEl.value.trim().toLowerCase():"";
@@ -2576,6 +2885,17 @@ function tekenLijst(opt){
     if(it && zichtbare.includes(it.cat)) actieveCat=it.cat;
   }
   tekenCatTabs(zichtbare);
+  if(!z){
+    const nRec=(typeof isSmalScherm==="function" && isSmalScherm())?6:9;
+    const rec=(state.recent||[]).filter(id=>state.ontdekt.includes(id)&&ITEMS[id]).slice(0,nRec);
+    if(rec.length>=3 && state.ontdekt.length>6){
+      const rs=document.createElement("section"); rs.className="recent-sectie"; rs.id="recent-sectie";
+      const rh=document.createElement("div"); rh.className="groep"; rh.textContent=zin("ui.recent",null,"Recent"); rs.appendChild(rh);
+      const rl=document.createElement("div"); rl.className="lijst";
+      rec.forEach(id=>rl.appendChild(itemEl(id,{lijst:true})));
+      rs.appendChild(rl); doel.appendChild(rs);
+    }
+  }
   for (const cat of zichtbare){
     const ids=inCat(cat,true);
     if(cat==="deeltje"){
@@ -2589,7 +2909,14 @@ function tekenLijst(opt){
     sect.dataset.cat=cat;
     const kort=typeof isSmalScherm==="function" && isSmalScherm();
     const naam=(kort && typeof catKort==="function") ? catKort(cat) : (CATNAAM[cat]||cat);
-    const h=document.createElement("div"); h.className="groep"; h.textContent=naam+" ("+ids.length+")"; sect.appendChild(h);
+    const spoken=z?[]:spookIds(cat);
+    const gevonden=cat==="atoom"?inCat(cat,false).filter(isStandaardAtoom).length:inCat(cat,false).length;
+    const h=document.createElement("div"); h.className="groep"; h.textContent=naam+" ("+gevonden+"/"+(gevonden+spoken.length)+")";
+    if(cat==="atoom"){
+      const zn=(state.zelfGebouwd||[]).filter(isStandaardAtoom).length;
+      if(zn){ const pil=document.createElement("span"); pil.className="zelf-pil"; pil.textContent=zin("ui.zelf_pil",{n:zn},"zelf {n}"); h.appendChild(pil); }
+    }
+    sect.appendChild(h);
     if (!ids.length){
       const leeg=document.createElement("p"); leeg.className="geen-zoek-tab"; leeg.textContent=t("ui.geen_zoek_tab"); sect.appendChild(leeg);
       doel.appendChild(sect);
@@ -2598,6 +2925,11 @@ function tekenLijst(opt){
     const l=document.createElement("div"); l.className="lijst";
     for (const id of ids){ l.appendChild(itemEl(id,{lijst:true})); }
     sect.appendChild(l);
+    if(spoken.length){
+      const sr=document.createElement("div"); sr.className="spook-rij"; sr.setAttribute("aria-hidden","true");
+      spoken.forEach(()=>{ const s=document.createElement("span"); s.className="spook"; s.textContent="?"; sr.appendChild(s); });
+      sect.appendChild(sr);
+    }
     doel.appendChild(sect);
   }
   const pad=document.createElement("div");
@@ -2651,7 +2983,24 @@ function tekenSlots(){
   verversWachtHint();
 }
 
+let slotResetTimer=null;
+function planSlotReset(){
+  clearTimeout(slotResetTimer);
+  slotResetTimer=setTimeout(()=>{ slotResetTimer=null; for(let i=0;i<slots.length;i++) slots[i]=null; tekenSlots(); }, 1100);
+}
+function slotResetNu(){
+  if(slotResetTimer===null) return;
+  clearTimeout(slotResetTimer); slotResetTimer=null;
+  for(let i=0;i<slots.length;i++) slots[i]=null;
+}
+function noteerRecent(id){
+  if(!state || !ITEMS[id]) return;
+  if(!Array.isArray(state.recent)) state.recent=[];
+  state.recent=[id].concat(state.recent.filter(x=>x!==id)).slice(0,12);
+}
 function kies(id, slotNr, opt){
+  slotResetNu();
+  noteerRecent(id);
   if (slotNr===undefined){
     slotNr = slots.findIndex(s=>s===null);
     if (slotNr<0){
@@ -2752,7 +3101,7 @@ function reageer(){
     let zelfNieuw=0;
     if(!Array.isArray(state.zelfGebouwd)) state.zelfGebouwd=[];
     for (const x of r.uit) if (!state.ontdekt.includes(x)){
-      state.ontdekt.push(x); nieuw.push(x);
+      state.ontdekt.push(x); nieuw.push(x); noteerRecent(x);
       if (ITEMS[x]&&ITEMS[x].cat==="atoom" && isZelfBouwRecept(r)){
         pts+=puntenZelfAtoom(x);
         if(isStandaardAtoom(x) && !state.zelfGebouwd.includes(x)){ state.zelfGebouwd.push(x); zelfNieuw++; }
@@ -2787,9 +3136,14 @@ function reageer(){
   if(typeof ontgrendelKoude==="function") ontgrendelKoude();
   bewaar(); tekenSlots(); tekenLijst();
   const nieuwOntdekt=!!(r && typeof flitsIds!=="undefined" && flitsIds.length);
-  zetMeerVak(u, {open:nieuwOntdekt});
-  if(nieuwOntdekt && r.uit && r.uit[0]) toonTip(r.uit[0]);
-  else if(!nieuwOntdekt) klapUitlegIn();
+  zetMeerVak(u, {open:false});
+  if(nieuwOntdekt && r.uit){
+    const nw=r.uit.filter(x=>flitsIds.includes(x));
+    if(nw.length){
+      const namen=nw.slice(0,2).map(x=>esc(kaartNaam(ITEMS[x]))).join(", ")+(nw.length>2?" +"+(nw.length-2):"");
+      toonMiniToast({tekst:"✨ "+zin("ui.toast_nieuw",{naam:namen},"Nieuw: {naam}"), meer:zin("ui.tik_meer",null,"tik voor meer"), soort:"nieuw", klik:()=>toonTip(nw[0])});
+    }
+  } else if(!nieuwOntdekt) klapUitlegIn();
   if (r && typeof pts==="number" && pts>0) vliegPunten(pts, u);
   if(typeof vierNieuweFase==="function") vierNieuweFase();
   if (r && typeof flitsIds!=="undefined" && flitsIds.length){
@@ -2800,6 +3154,7 @@ function reageer(){
   if(typeof tekenRouteKnop==="function") tekenRouteKnop();
   const n1=niveau();
   if (n1>n0) toonLevelUp(n1);
+  planSlotReset();
 }
 
 function mogelijkeTips(){
@@ -3052,15 +3407,9 @@ function slaagUitdaging(u){
 }
 function toonUitdagingLater(extra){
   const tekst=t("ui.uitdaging_later")+(extra?(" "+extra):"");
-  const tip=$("speel-tip"), vak=$("speel-tip-tekst");
-  if(tip&&vak){
-    vak.textContent=tekst;
-    tip.hidden=false;
-    clearTimeout(speelTipTimer);
-    speelTipTimer=setTimeout(()=>{ tip.hidden=true; }, 6000);
-  }
+  toonMiniToast({tekst:"🎯 "+esc(tekst), soort:"tip", ms:4500});
   const uits=$("uitslag");
-  if(uits){ uits.className="start"; uits.textContent=tekst; if(typeof zetMeerVak==="function") zetMeerVak(uits,{open:true}); }
+  if(uits){ uits.className="start"; uits.textContent=tekst; if(typeof zetMeerVak==="function") zetMeerVak(uits,{open:false}); }
 }
 function parkeerUitdaging(){
   if(!uitdagingActief) return;
@@ -3249,18 +3598,48 @@ function toonKaartTipEens(){
   tip.style.top=Math.max(8, kr.top-vr.top+vak.scrollTop-36)+"px";
   setTimeout(()=>{ if(tip) tip.hidden=true; }, 4200);
 }
+const miniWachtrij=[];
+let miniToastTimer=null, miniToastBezig=false;
+let miniStart=0;
+function toonMiniToast(o){
+  if(!$("mini-toast")) return;
+  if(miniToastBezig && o.soort==="nieuw"){ miniWachtrij.length=0; miniWachtrij.push(o); clearTimeout(miniToastTimer); volgendeMiniToast(); return; }
+  if(miniToastBezig && Date.now()-miniStart>1200 && miniWachtrij.length===0){
+    miniWachtrij.push(o); clearTimeout(miniToastTimer); volgendeMiniToast(); return;
+  }
+  if(miniWachtrij.length>=2) miniWachtrij.shift();
+  miniWachtrij.push(o);
+  if(!miniToastBezig) volgendeMiniToast();
+}
+function volgendeMiniToast(){
+  const el=$("mini-toast"); const o=miniWachtrij.shift();
+  if(!el || !o){ miniToastBezig=false; if(el) el.hidden=true; return; }
+  miniToastBezig=true; miniStart=Date.now();
+  el.className="mini-toast "+(o.soort||"");
+  $("mini-toast-tekst").innerHTML=o.tekst||"";
+  const m=$("mini-toast-meer"); m.textContent=o.meer||""; m.hidden=!o.meer;
+  el.hidden=false;
+  el.onclick=()=>{ clearTimeout(miniToastTimer); const k=o.klik; miniWachtrij.length=0; sluitMiniToast(); if(k) k(); };
+  void el.offsetWidth; el.classList.add("in");
+  clearTimeout(miniToastTimer);
+  miniToastTimer=setTimeout(volgendeMiniToast, o.ms||(miniWachtrij.length?2200:3400));
+}
+function sluitMiniToast(){
+  clearTimeout(miniToastTimer); miniToastBezig=false;
+  const el=$("mini-toast"); if(el){ el.hidden=true; el.onclick=null; }
+}
 function toonSpeelTip(alsToast, opt){
   sluitMenu();
   const voorkeur=(opt && Object.prototype.hasOwnProperty.call(opt,"voorkeur")) ? opt.voorkeur : slotInhoud();
   const tekst=(opt&&opt.tekst)||hintTekst(voorkeur);
   const u=$("uitslag");
-  if (u && !(opt&&opt.bewaarUitslag)){ u.className="start"; u.innerHTML=tekst; zetMeerVak(u,{open:true}); }
-  const tip=$("speel-tip"), vak=$("speel-tip-tekst");
-  if (alsToast && tip && vak && tekst){
-    vak.innerHTML=tekst;
-    tip.hidden=false;
-    clearTimeout(speelTipTimer);
-    speelTipTimer=setTimeout(()=>{ tip.hidden=true; }, 5000);
+  if (u && !(opt&&opt.bewaarUitslag)){ u.className="start"; u.innerHTML=tekst; zetMeerVak(u,{open:false}); }
+  if (alsToast && tekst){
+    const plat=String(tekst).replace(/<[^>]+>/g,"").replace(/&nbsp;/g," ").trim();
+    let eerste=plat.split(/(?<=[.!?])\s/)[0];
+    const kort=eerste.length<plat.length || eerste.length>80;
+    if(eerste.length>80) eerste=eerste.slice(0,77)+"…";
+    toonMiniToast({tekst:"💡 "+(kort?esc(eerste):tekst), meer:kort?zin("ui.tik_meer",null,"tik voor meer"):"", soort:"tip", ms:4500, klik:kort?(()=>{ const uu=$("uitslag"); if(uu){ if(!(opt&&opt.bewaarUitslag)){ uu.className="start"; uu.innerHTML=tekst; } zetMeerVak(uu,{open:true}); } }):null});
   }
 }
 const ZOUT_OF_METAAL=new Set(["NaCl","NaOH","NH4Cl","CaO","CaOH2","CaCO3","MgO","CuSO4","ZnCl2","MgCl2","FeS","FeSO4","CaCl2","NaAc","KCl","KOH","NaHCO3","AgCl","PbCl2","FeCl2","AlCl3","CuCl2","zoutwater","diamant"]);
@@ -3309,12 +3688,7 @@ function tekenFase(){
 }
 let faseToastTimer=null;
 function toonFaseToast(f){
-  const el=$("fase-toast"); if(!el) return;
-  $("fase-toast-kop").textContent=t("ui.fase_toast_"+f);
-  $("fase-toast-doel").textContent=t("ui.fase_doel_"+f);
-  el.hidden=false;
-  clearTimeout(faseToastTimer);
-  faseToastTimer=setTimeout(()=>{ el.hidden=true; }, 4200);
+  toonMiniToast({tekst:"🎉 "+esc(t("ui.fase_toast_"+f)), meer:zin("ui.tik_meer",null,"tik voor meer"), soort:"fase", ms:4200, klik:()=>{ const u=$("uitslag"); if(u){ u.className="start"; u.textContent=t("ui.fase_doel_"+f); zetMeerVak(u,{open:false}); } }});
 }
 function vierNieuweFase(){
   const f=tekenFase();
@@ -3424,7 +3798,7 @@ function koop(id){
   } else {
     u.innerHTML=t("ui.gekocht_uitslag",{naam:esc(it.naam),gebruik:esc(it.gebruik)});
   }
-  zetMeerVak(u,{open:true});
+  zetMeerVak(u,{open:false});
   if (ovenPts) vliegPunten(ovenPts, u);
   if(typeof ontgrendelKoude==="function") ontgrendelKoude();
   bewaar(); tekenLijst(); tekenPT(); tekenStat(); tekenWinkel();
@@ -3915,8 +4289,8 @@ function startMetProfiel(prof, voortgang){
   tekenSlots(); tekenLijst(); tekenUitdagingKnoppen();
   if(typeof zetMengNudge==="function") zetMengNudge(true);
 }
-function maakProfiel(toestemming, naam){
-  return {id:nieuweCode(), toestemming, naam:toestemming==="ja"?String(naam||"").trim():"", aangemaakt:new Date().toISOString()};
+function maakProfiel(toestemming, naam, land){
+  return {id:nieuweCode(), toestemming, naam:toestemming==="ja"?String(naam||"").trim():"", land:toestemming==="ja"?String(land||"").trim().slice(0,30):"", aangemaakt:new Date().toISOString()};
 }
 $("toest-privacy-link").addEventListener("click",ev=>{
   ev.preventDefault();
@@ -3939,7 +4313,7 @@ $("toest-naam-ok").addEventListener("click",()=>{
   fout.hidden=true;
   const bestaand=zoekProfiel(naam);
   if (bestaand){ startMetProfiel(bestaand, Opslag.leesJSON(OPSLAG_SLEUTELS.voortgang, {})[bestaand.id]); return; }
-  startMetProfiel(maakProfiel("ja", naam), legeState());
+  startMetProfiel(maakProfiel("ja", naam, $("toest-landveld").value), legeState());
 });
 function tekenProfielkeuze(){
   const box=$("toest-profielkeuze"); box.innerHTML="";
@@ -4420,13 +4794,13 @@ function checkBohrEnIonen(nieuwIds){
   if(eersteAtoom && !state.bohrGetoond){
     state.bohrGetoond=true;
     bewaar();
-    setTimeout(()=>openBohr(eersteAtoom,{intro:true}), 650);
+    toonMiniToast({tekst:"⚛ "+zin("ui.toast_atoommodel",null,"Atoommodel bekijken"), meer:zin("ui.tik_meer",null,"tik voor meer"), soort:"fase", ms:5000, klik:()=>openBohr(eersteAtoom,{intro:true})});
     return;
   }
   if(eersteIon && !state.ionAnimGetoond[eersteIon]){
     state.ionAnimGetoond[eersteIon]=true;
     bewaar();
-    setTimeout(()=>openIonAnim(eersteIon), 700);
+    toonMiniToast({tekst:"⚡ "+zin("ui.toast_ionen",null,"Ionen bekijken"), meer:zin("ui.tik_meer",null,"tik voor meer"), soort:"fase", ms:5000, klik:()=>openIonAnim(eersteIon)});
   }
 }
 
@@ -4619,14 +4993,8 @@ function sluitRouteAanbod(){
 function toonRouteAanbod(titel, tekst, stappen){
   if(!stappen || !stappen.length) return;
   sluitMenu();
-  const el=$("route-aanbod"); if(!el) return;
-  const ti=$("route-aanbod-titel"), te=$("route-aanbod-tekst");
-  if(ti) ti.textContent=titel;
-  if(te) te.textContent=tekst;
   routeAanbodStappen=stappen;
-  el.hidden=false; el.classList.add("aan");
-  clearTimeout(routeAanbodTimer);
-  routeAanbodTimer=setTimeout(sluitRouteAanbod, 9000);
+  toonMiniToast({tekst:"🎬 "+esc(titel), meer:zin("ui.route_tik",null,"tik om af te spelen"), soort:"fase", ms:6000, klik:()=>openMijnRoute()});
 }
 function checkRouteAanbod(nieuwIds){
   const nieuw=(nieuwIds||[]).filter(Boolean);
@@ -4839,9 +5207,11 @@ function openRoute(stappen, titel, opt){
   if(typeof sluitBohr==="function") sluitBohr();
   if(typeof sluitMol3d==="function") sluitMol3d();
   const el=$("route"); if(!el) return;
-  const alle=heleRoute();
-  const modus=opt.modus==="naar"?"naar":"heel";
-  const doel=opt.doel||null;
+  const extern=!!opt.extern;
+  const alle=extern?(Array.isArray(stappen)?stappen:[]):heleRoute();
+  const modus=(!extern && opt.modus==="naar")?"naar":"heel";
+  const doel=extern?null:(opt.doel||null);
+  el.classList.toggle("route-extern", extern);
   let lijst;
   if(modus==="naar" && doel) lijst=routeNaar(doel);
   else lijst=alle.slice();
@@ -4872,7 +5242,7 @@ function sluitRoute(){
   stopRouteTimer();
   routeSpel=null;
   document.body.classList.remove("route-open");
-  const el=$("route"); if(el) el.setAttribute("aria-hidden","true");
+  const el=$("route"); if(el){ el.setAttribute("aria-hidden","true"); el.classList.remove("route-extern"); }
 }
 function routePauzeOm(){
   if(!routeSpel) return;
@@ -4952,7 +5322,161 @@ function werkLiggendScherm(){
   }
 }
 window.addEventListener("orientationchange", werkLiggendScherm);
-window.ALCHEMIE={ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,zin,mengNudgeHTML,zetMengNudge,puntenZelfAtoom,puntenOvenAtoom,isStandaardAtoom,isZelfBouwRecept,tekenZelfBouw,vliegCombo,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN,openBohr,sluitBohr,openIonAnim,schillenVan,schillenVanZ,ionAnimMogelijk,ionAnimData,atoomKernGegevens,checkBohrEnIonen,tekenCatTabs,catKort,springNaarCat,volgCatInBeeld,isSmalScherm,actieveCat:()=>actieveCat,ontgrendelKoude,energiePijlVoorItem,openRoute,openMijnRoute,openRouteNaar,sluitRoute,routeNaar,voegRouteStap,routeStappen,heleRoute,zorgRouteAangevuld,tekenRouteKnop,routeStapTijden,isTelefoonLiggend,werkLiggendScherm};
+
+// ---- v8.6 scorebord ----
+const BORD_CACHE="alchemie-bord";
+const bordStaat={laden:false, lijst:null, ik:"", fout:false, detail:null, laatsteLijst:false};
+function eigenSamenvatting(){
+  const ja=!!(actiefProfiel && actiefProfiel.toestemming==="ja");
+  return {
+    naam:ja?(actiefProfiel.naam||""):"",
+    land:ja?(actiefProfiel.land||""):"",
+    punten:(state&&state.score)||0,
+    items:(state&&state.ontdekt?state.ontdekt.length:0),
+    zelf:(state&&state.zelfGebouwd?state.zelfGebouwd.length:0)
+  };
+}
+function bordRouteStappen(tekst){
+  const soorten={r:"reactie", k:"koop", o:"oven"};
+  const ids=s=>String(s||"").split(",").filter(id=>ITEMS[id]);
+  return String(tekst||"").split(";").map(rij=>{
+    const d=rij.split("|"); const soort=soorten[d[0]];
+    if(!soort) return null;
+    const ins=ids(d[1]), uit=ids(d[2]); let nieuw=ids(d[3]);
+    if(!uit.length) return null;
+    if(!nieuw.length) nieuw=uit.slice();
+    return {t:0, soort, ins, uit, nieuw};
+  }).filter(Boolean);
+}
+function bEl(tag, cls, tekst){
+  const e=document.createElement(tag);
+  if(cls) e.className=cls;
+  if(tekst!==undefined) e.textContent=tekst;
+  return e;
+}
+function bordKnop(tekst, klik, cls){
+  const b=bEl("button", cls||"", tekst); b.type="button"; b.addEventListener("click", klik); return b;
+}
+function bordStatTekst(s){
+  return t("ui.bord_punten",{n:s.punten})+" · "+t("ui.bord_stoffen",{n:s.items})+" · "+t("ui.zelf_pil",{n:s.zelf});
+}
+function tekenBord(){
+  const b=$("bord-body"); if(!b) return;
+  b.replaceChildren();
+  if(bordStaat.detail){ tekenBordDetail(b); return; }
+  const e=eigenSamenvatting();
+  const mij=bEl("div","bord-mij");
+  mij.appendChild(bEl("span","",t("ui.bord_jij")+(e.naam?" ("+e.naam+")":"")+": "+bordStatTekst(e)));
+  if(routeStappen().length) mij.appendChild(bordKnop("▶ "+t("ui.bord_route"), ()=>openMijnRoute()));
+  b.appendChild(mij);
+  if(actiefProfiel && actiefProfiel.toestemming==="ja"){
+    const inp=document.createElement("input");
+    inp.id="bord-land"; inp.maxLength=30; inp.value=actiefProfiel.land||"";
+    inp.placeholder=t("ui.land_veld");
+    const lw=bEl("label","bord-stat",t("ui.land")+" "); lw.style.display="flex"; lw.style.alignItems="center"; lw.style.gap="6px"; lw.appendChild(inp);
+    inp.setAttribute("aria-label", t("ui.land_veld"));
+    inp.addEventListener("change",()=>{
+      actiefProfiel.land=inp.value.trim().slice(0,30);
+      const lijst=leesProfielen(); const i=lijst.findIndex(p=>p.id===actiefProfiel.id);
+      if(i>=0){ lijst[i].land=actiefProfiel.land; bewaarProfielen(lijst); }
+      bewaar(); Opslag.flushSave();
+    });
+    b.appendChild(lw);
+  } else {
+    b.appendChild(bEl("p","bord-stat",t("ui.bord_alleen_naam")));
+  }
+  if(bordStaat.laden && !bordStaat.lijst) b.appendChild(bEl("p","bord-stat",t("ui.bord_laden")));
+  if(bordStaat.fout || !Opslag.remoteAan()){
+    b.appendChild(bEl("p","bord-melding",t("ui.bord_offline")));
+    if(Opslag.remoteAan()) b.appendChild(bordKnop(t("ui.bord_opnieuw"), ()=>laadBord()));
+  }
+  const lijst=bordStaat.lijst;
+  if(lijst){
+    if(bordStaat.laatsteLijst) b.appendChild(bEl("p","bord-stat",t("ui.bord_laatst")));
+    if(!lijst.length) b.appendChild(bEl("p","bord-stat",t("ui.bord_leeg")));
+    lijst.forEach((s,i)=>{
+      const r=bEl("button","bord-rij"+(s.pid&&s.pid===bordStaat.ik?" ik":"")); r.type="button";
+      r.appendChild(bEl("span","r",String(i+1)));
+      const nm=bEl("span","nm",s.naam||"?");
+      if(s.land) nm.appendChild(bEl("small","",s.land));
+      r.appendChild(nm);
+      r.appendChild(bEl("span","pt",String(s.punten)));
+      r.title=bordStatTekst(s);
+      r.addEventListener("click",()=>openBordSpeler(s));
+      b.appendChild(r);
+    });
+  }
+}
+function tekenBordDetail(b){
+  const d=bordStaat.detail;
+  const kop=bEl("div","bord-detail");
+  kop.appendChild(bEl("h3","",(d.naam||"?")+(d.land?" · "+d.land:"")));
+  b.appendChild(kop);
+  b.appendChild(bEl("p","bord-stat",bordStatTekst(d)));
+  b.appendChild(bEl("p","bord-stat",t("ui.zelf_gebouwd",{n:d.zelf,totaal:118})));
+  if(d.laden) b.appendChild(bEl("p","bord-stat",t("ui.bord_laden")));
+  if(d.fout) b.appendChild(bEl("p","bord-melding",t("ui.bord_offline")));
+  const act=bEl("div","bord-acties");
+  const rb=bordKnop("▶ "+t("ui.bord_route"), ()=>{ if(d.stappen&&d.stappen.length) openRoute(d.stappen, d.naam||t("ui.route_titel"), {extern:true}); });
+  rb.disabled=!(d.stappen&&d.stappen.length);
+  act.appendChild(rb);
+  act.appendChild(bordKnop(t("ui.bord_terug"), ()=>{ bordStaat.detail=null; tekenBord(); }));
+  b.appendChild(act);
+}
+function openBordSpeler(s){
+  const eigen=s.pid&&s.pid===bordStaat.ik;
+  const d={naam:s.naam, land:s.land, punten:s.punten, items:s.items, zelf:s.zelf, stappen:null, laden:!eigen, fout:false};
+  bordStaat.detail=d;
+  if(eigen){ d.stappen=routeStappen().slice(); tekenBord(); return; }
+  tekenBord();
+  Opslag.speler(s.pid).then(r=>{
+    if(bordStaat.detail!==d) return;
+    d.laden=false;
+    if(r && r.ok){ d.stappen=bordRouteStappen(r.route); d.punten=r.punten; d.items=r.items; d.zelf=r.zelf; }
+    else d.fout=true;
+    tekenBord();
+  });
+}
+function laadBord(){
+  if(!Opslag.remoteAan()){
+    bordStaat.fout=true; tekenBord(); return;
+  }
+  bordStaat.laden=true; bordStaat.fout=false;
+  if(!bordStaat.lijst){
+    const c=Opslag.leesJSON(BORD_CACHE, null);
+    if(c && Array.isArray(c.spelers)){ bordStaat.lijst=c.spelers; bordStaat.ik=c.ik||""; bordStaat.laatsteLijst=true; }
+  }
+  tekenBord();
+  Opslag.flushSave();
+  Opslag.bord(actiefProfiel&&actiefProfiel.id).then(r=>{
+    bordStaat.laden=false;
+    if(r && r.ok && Array.isArray(r.spelers)){
+      bordStaat.lijst=r.spelers; bordStaat.ik=r.ik||""; bordStaat.fout=false; bordStaat.laatsteLijst=false;
+      bordBewaar(r);
+    } else { bordStaat.fout=true; if(bordStaat.lijst) bordStaat.laatsteLijst=true; }
+    if(document.body.classList.contains("bord-open")) tekenBord();
+  });
+}
+function bordBewaar(r){ Opslag.schrijf(BORD_CACHE, JSON.stringify({ik:r.ik||"", spelers:r.spelers})); }
+function openBord(){
+  sluitMenu();
+  bordStaat.detail=null;
+  document.body.classList.add("bord-open");
+  const el=$("bord"); if(el) el.setAttribute("aria-hidden","false");
+  tekenBord();
+  laadBord();
+}
+function sluitBord(){
+  document.body.classList.remove("bord-open");
+  const el=$("bord"); if(el) el.setAttribute("aria-hidden","true");
+}
+$("knop-bord").addEventListener("click",ev=>{ ev.stopPropagation(); openBord(); });
+$("sluit-bord").addEventListener("click",sluitBord);
+$("bord").addEventListener("click",ev=>{ if(ev.target.id==="bord") sluitBord(); });
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") Opslag.flushSave(); });
+window.addEventListener("pagehide",()=>{ Opslag.flushSave(); });
+
+window.ALCHEMIE={ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,zin,toonMiniToast,spookIds,maakbaarSet,planSlotReset,slotResetNu,noteerRecent,mengNudgeHTML,zetMengNudge,puntenZelfAtoom,puntenOvenAtoom,isStandaardAtoom,isZelfBouwRecept,tekenZelfBouw,vliegCombo,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN,openBohr,sluitBohr,openIonAnim,schillenVan,schillenVanZ,ionAnimMogelijk,ionAnimData,atoomKernGegevens,checkBohrEnIonen,tekenCatTabs,catKort,springNaarCat,volgCatInBeeld,isSmalScherm,actieveCat:()=>actieveCat,ontgrendelKoude,energiePijlVoorItem,openRoute,openMijnRoute,openBord,sluitBord,bordRouteStappen,eigenSamenvatting,tekenBord,openRouteNaar,sluitRoute,routeNaar,voegRouteStap,routeStappen,heleRoute,zorgRouteAangevuld,tekenRouteKnop,routeStapTijden,isTelefoonLiggend,werkLiggendScherm};
 
 function startTaal(){ zetTaal(leesOpgeslagenTaal(), false); }
 startTaal();
