@@ -210,7 +210,8 @@
     "route_schuif": "Stap kiezen",
     "route_vanaf_v80": "Route vanaf versie 8.0 opgenomen.",
     "route_hersteld": "Eerdere stappen zijn aangevuld uit je voortgang.",
-    "atoommodel_schilmax": "Maximaal per schil: K 2, L 8, M 18, N 32. De M-schil vult eerst tot 8; vanaf scandium tot 18."
+    "atoommodel_schilmax": "Maximaal per schil: K 2, L 8, M 18, N 32. De M-schil vult eerst tot 8; vanaf scandium tot 18.",
+    "isotoop_kort": "iso"
   },
   "cat": {
     "deeltje": "Deeltjes en energie",
