@@ -7,6 +7,7 @@
     "periodiek": "Periodiek systeem",
     "periodiek_open": "Periodiek systeem openen of sluiten",
     "periodiek_cap": "Periodiek systeem: {n} / {totaal} elementen ontdekt",
+    "periodiek_cap_kort": "{n} / {totaal} elementen",
     "tip": "Tip",
     "logboek": "Logboek",
     "uitleg": "Uitleg",
@@ -34,6 +35,7 @@
     "pt_breedte": "Breedte aanpassen",
     "ontdekte_stoffen": "Ontdekte stoffen",
     "zoek": "Zoek op naam of formule…",
+    "geen_zoek_tab": "Geen stoffen in dit tabblad voor deze zoekopdracht.",
     "stofinfo_hover": "Beweeg over een stof voor naam, formule, structuur en gebruik.",
     "stofinfo_tik": "Tik op een stof voor naam, formule, structuur en gebruik.",
     "formule": "Formule:",
@@ -119,6 +121,7 @@
     "gereedschap_schakel": "Hulpmiddelen openen of sluiten",
     "gereedschap_leeg": "Nog geen hulpmiddelen. Koop ze in de winkel.",
     "periodiek_kort": "Pt",
+    "pt_veeg": "Veeg naar links of rechts om meer elementen te zien.",
     "fase_label": "Fase {n}: {naam}",
     "fase_elementen": "maak elementen",
     "fase_moleculen": "maak moleculen",
@@ -150,6 +153,8 @@
     "tip_gaf_al": "{keten} gaf al {product}.",
     "uitdaging_open": "Open uitdagingen",
     "uitdaging_open_n": "Open uitdagingen ({n})",
+    "uitdaging_open_kort": "Uitdagingen",
+    "uitdaging_open_n_kort": "Uitdagingen ({n})",
     "uitdaging_selecteer": "Selecteer de hele groep",
     "uitdaging_klaar": "Klaar",
     "uitdaging_voortgang": "{n} van {totaal} gekozen",
@@ -195,15 +200,15 @@
   "cat_kort": {
     "deeltje": "Deeltjes",
     "atoom": "Atomen",
-    "groep": "Groepen",
+    "groep": "Bouwgroepen",
     "anorganisch": "Anorganisch",
     "metaal": "Metalen",
     "hulpmiddel": "Hulpmiddelen",
     "koolwaterstof": "Koolwaterstoffen",
-    "zuurstoforganisch": "Organisch",
+    "zuurstoforganisch": "Alcoholen",
     "suiker": "Suikers",
     "medicijn": "Medicijnen",
-    "bio": "Eiwitten"
+    "bio": "Biologie"
   },
   "item": {
     "p": {

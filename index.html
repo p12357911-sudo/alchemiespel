@@ -72,8 +72,13 @@
   .bohr-acties{display:flex;gap:8px;flex-wrap:wrap}
   #bohr-overslaan{font-weight:bold}
   .item .btn-atoom,.item .btn-ionen{position:absolute;top:2px;right:2px;z-index:2;margin:0;width:22px;height:22px;padding:0;border-radius:5px;border:1.5px solid var(--kop);background:#fff;color:var(--kop);display:flex;align-items:center;justify-content:center}
-  .reactie .item .btn-atoom,.slot .item .btn-atoom,.reactie .item .btn-ionen,.slot .item .btn-ionen{display:none}
-  body.smal .item .btn-atoom,body.smal .item .btn-ionen{width:20px;height:20px}
+  .slot .item .btn-atoom,.slot .item .btn-ionen,.slot .item .btn-3d,
+  .reactie .item:not(.resultaat-chip) .btn-atoom,
+  .reactie .item:not(.resultaat-chip) .btn-ionen,
+  .reactie .item:not(.resultaat-chip) .btn-3d{display:none}
+  .reactie .item.resultaat-chip .btn-atoom,
+  .reactie .item.resultaat-chip .btn-ionen,
+  .reactie .item.resultaat-chip .btn-3d{display:flex}
   .stofinfo .btn-atoom,.stofinfo .btn-ionen,.stofinfo .btn-3d{position:static;width:auto;height:auto;padding:2px 8px;font-size:12px;line-height:1.2;margin:6px 6px 0 0;display:inline-flex;gap:4px}
   #mol3d-link{font-weight:bold;color:var(--accent)}
   .feedback-kaart{background:#fff;color:var(--ink);border:2px solid var(--kop);border-radius:12px;max-width:440px;width:100%;padding:18px 20px;box-shadow:0 10px 28px rgba(0,0,0,.22)}
@@ -225,6 +230,9 @@
   .item .btn-3d{position:absolute;top:2px;right:2px;z-index:2;margin:0;width:22px;height:22px;padding:0;font-size:9px;font-weight:bold;line-height:20px;border-radius:5px;border:1.5px solid var(--kop);background:#fff;color:var(--kop)}
   .isotoop-badge{display:inline-block;font-size:8px;font-weight:bold;letter-spacing:.02em;line-height:1;padding:2px 4px;border-radius:4px;background:#5E35B1;color:#fff;vertical-align:middle}
   .item .isotoop-badge{position:absolute;top:2px;left:2px;z-index:2}
+  .item.zonder-struct{justify-content:center;padding-top:18px}
+  .item.zonder-struct .f{font-size:22px;line-height:1.1}
+  .item.zonder-struct .n{font-size:11px}
   #sleep-geest.item{width:var(--kaart-w);height:var(--kaart-h)}
   .reactie .item{width:72px;min-width:72px;max-width:72px;height:88px;min-height:88px;max-height:88px;--kaart-struct:40px;padding:3px 4px}
   .reactie .item .f{font-size:12px}
@@ -232,10 +240,15 @@
   .reactie .item .btn-3d,.slot .item .btn-3d,.slot .item .isotoop-badge{display:none}
   .slot .item{width:auto;min-width:0;max-width:100%;height:auto;min-height:0;max-height:none;padding:4px 6px;justify-content:center}
   #meng-dock .slot .item{width:auto;height:auto;min-width:0;max-width:100%;padding:1px 2px}
-  body.smal{--kaart-w:80px;--kaart-h:100px;--kaart-struct:44px}
-  body.smal .item .f{font-size:13px}
-  body.smal .item .n{font-size:10px}
-  body.smal .item .btn-3d{width:20px;height:20px;line-height:18px;font-size:8px}
+  body.smal{--kaart-w:56px;--kaart-h:66px;--kaart-struct:24px}
+  body.smal .item{padding:3px 3px 2px;border-radius:6px}
+  body.smal .item .f{font-size:12px;margin:0}
+  body.smal .item .n{font-size:8px;line-height:1.15;max-height:1.2em;-webkit-line-clamp:1}
+  body.smal .item.zonder-struct{justify-content:center;padding:10px 3px 4px}
+  body.smal .item.zonder-struct .f{font-size:16px;line-height:1.1}
+  body.smal .item.zonder-struct .n{font-size:8px}
+  body.smal .item .btn-3d{width:22px;height:22px;line-height:20px;font-size:8px}
+  body.smal .item .btn-atoom,body.smal .item .btn-ionen{width:22px;height:22px}
   #uitdaging-banner{display:none;margin:0 0 8px;padding:10px 12px;background:#FFF8E1;border:2.5px solid #C65A00;border-radius:10px;color:#111}
   body.pt-aanwijs #uitdaging-banner, #uitdaging-banner.aan{display:block}
   #uitdaging-banner strong{display:block;font-size:16px;color:#6B3A00;margin:0 0 4px}
@@ -315,6 +328,8 @@
   .stofinfo .ionen{display:flex;gap:10px;align-items:center;justify-content:center;font-weight:bold;color:var(--kop);margin:6px 0}
   .stofinfo .ion{border:2px solid var(--kop);border-radius:8px;padding:4px 10px;background:#fff}
   .stofinfo .struct-tekst{text-align:center;margin:6px 0;color:var(--ink)}
+  #pt-veeg{display:none;margin:0 0 6px;font-size:12px;line-height:1.3;color:#374151}
+  #ptabel-scroll-vak{position:relative;min-width:0}
   #ptabel-wrap{margin:10px 0 12px}
   #ptabel-cap{font-size:14px;font-weight:bold;color:var(--kop);margin:0;flex:1;min-width:0;line-height:1.3;overflow-wrap:break-word}
   .pt-grid{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:2px}
@@ -428,7 +443,14 @@
   #score.flits,#score.flits .punt-getal,.punt-groot.flits{animation:pop .45s ease}
   .item.flits{animation:pop .45s ease, gloed 1.1s ease 2}
   .meer-knop{display:none}
-  #cat-tabblad{display:none}
+  #cat-tabblad{display:none;flex-shrink:0;align-items:flex-end;gap:2px;padding:0 8px 0;background:#D6DEE6;border-top:1px solid #9AA3AE;overflow-x:auto;-webkit-overflow-scrolling:touch;min-height:0}
+  body.met-tabs #cat-tabblad{display:flex}
+  #cat-tabblad[hidden]{display:none !important}
+  #cat-tabblad button.cat-tab{flex:0 0 auto;margin:4px 0 0;padding:5px 11px 6px;border:1px solid #9AA3AE;border-bottom:none;border-radius:7px 7px 0 0;background:#E8ECF0;color:#1F2933;font-size:13px;font-weight:bold;line-height:1.2;white-space:nowrap;min-height:28px;box-shadow:none}
+  #cat-tabblad button.cat-tab.aan{background:#fff;color:var(--kop);border-color:var(--fase-accent);border-top:3px solid var(--fase-accent);padding-top:3px;margin-bottom:-1px;position:relative;z-index:1}
+  #cat-tabblad button.cat-tab:hover{background:#F7F9FB}
+  body.met-tabs #ontdekt .groep{display:none}
+  body.fase-2 #stoffen-kolom,body.fase-3 #stoffen-kolom{border-top:none}
   @media (max-width:1100px){
     header{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title actions" "stat stat";align-items:center}
     h1{grid-area:title;flex:none}
@@ -484,23 +506,54 @@
     #leegknop .leeg-tekst{display:none}
     #leegknop .leeg-icoon{display:inline;font-size:18px}
     #uitslag,#meng-dock #uitslag{grid-area:result;min-height:0;margin-top:0;padding:3px 6px;font-size:12px;position:relative}
-    .stofinfo{height:auto;max-height:none;min-height:0;padding:4px 8px;margin:0 0 4px;font-size:13px;position:relative}
-    #stoffen .stofinfo.is-kort .kort-in{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+    .stofinfo{height:auto;max-height:120px;min-height:0;padding:4px 8px;margin:0 0 4px;font-size:13px;position:relative;overflow:auto}
+    #stofinfo.is-kort{max-height:3.6em;overflow:hidden}
+    #stofinfo.is-lang{max-height:120px;overflow:auto}
+    #stoffen .stofinfo.is-kort .kort-in{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    #stofinfo.is-kort .struct-grote{display:none}
+    #stofinfo .struct-grote{margin:4px 0;max-height:64px}
+    #stofinfo .struct-grote svg{max-width:100%;max-height:64px;width:auto;height:auto}
     .is-kort .meer-knop,.is-lang .meer-knop{display:inline-block;margin-left:6px;padding:0 4px;border:none;background:none;color:var(--kop);font-weight:bold;font-size:13px;cursor:pointer;text-decoration:underline}
+    #stofinfo.is-kort .btn-atoom,#stofinfo.is-kort .btn-ionen,#stofinfo.is-kort .btn-3d{display:inline-flex;margin:0 0 0 6px;padding:2px 6px;font-size:11px;vertical-align:middle}
     #stoffen h2{font-size:15px;margin:0 0 4px}
+    body.met-tabs #stoffen h2{font-size:13px;margin:0 0 2px}
     #zoek{padding:5px 8px;font-size:14px;margin-bottom:4px}
     #ontdekt .groep{font-size:12px;margin:8px 0 3px;color:var(--kop)}
+    body.met-tabs #ontdekt .groep{display:none}
+    #ontdekt .lijst{gap:4px}
+    #stoffen{padding:4px 6px 6px;padding-right:calc(var(--pt-tab) + 6px)}
+    #stoffen .stoffen-binnen{padding:0}
     #winkel-paneel, #log-venster{
       max-width:calc(100vw - 12px);
       max-height:calc(100dvh - var(--header-h,64px) - 12px);
     }
-    .pt-grid{min-width:0;width:100%}
+    #pt-veeg{display:block}
+    #pt-overlay{overflow:hidden;padding:6px 8px 8px}
+    #ptabel-scroll-vak{flex:1;min-height:0;display:flex;flex-direction:column}
+    #ptabel-wrap{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+    .pt-grid{width:max-content;min-width:calc(18 * 44px + 17 * 2px);grid-template-columns:repeat(18,44px);gap:2px}
+    .pt-cel,body.pt-aanwijs .pt-cel{min-width:44px;min-height:44px;padding:0}
+    .pt-cel .z,body.pt-aanwijs .pt-cel .z{font-size:9px}
+    .pt-cel .s,body.pt-aanwijs .pt-cel .s{font-size:13px;font-weight:bold}
+    .pt-cel.pt-fblok-label{font-size:11px;padding:2px 6px}
+    #ptabel-cap{font-size:13px}
+    .paneel-kop{gap:6px;margin-bottom:4px}
+    .paneel-kop button,#uitdaging-klaar{font-size:13px;padding:4px 8px}
+    #uitdaging-banner{margin:0 0 6px;padding:6px 8px;border-width:2px;border-radius:8px}
+    #uitdaging-banner strong{font-size:13px;margin:0 0 2px}
+    #uitdaging-banner p{font-size:12px;margin:0 0 2px;line-height:1.3}
+    #uitdaging-banner .uitdaging-acties{margin-top:4px;gap:6px}
+    #ptabel-scroll-vak.pt-meer-rechts::after,
+    #ptabel-scroll-vak.pt-meer-links::before{content:"";position:absolute;top:0;bottom:0;width:22px;pointer-events:none;z-index:1}
+    #ptabel-scroll-vak.pt-meer-rechts::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+    #ptabel-scroll-vak.pt-meer-links::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
     body{--pt-tab:22px}
     #pt-lade{width:calc(var(--pt-tab) + 6px + var(--pt-w));bottom:0;z-index:29}
     #pt-greep{display:flex !important;align-self:center;flex:0 0 var(--pt-tab);height:7.2em;padding:8px 2px;font-size:12px;opacity:.78;background:rgba(225,237,246,.92);box-shadow:-2px 0 8px rgba(0,0,0,.14)}
     body.pt-open #pt-greep{opacity:1}
-    #stoffen .stoffen-binnen{padding:6px 10px 10px;padding-right:calc(var(--pt-tab) + 10px)}
     #meng-dock{padding-right:calc(var(--pt-tab) + 8px)}
+    body.fase-1:not(.met-tabs) #meng-dock{max-height:32vh}
+    body.met-tabs #meng-dock,body.fase-2 #meng-dock,body.fase-3 #meng-dock{max-height:22vh}
     #winkel-paneel,#gereedschap-paneel{
       left:8px !important;right:8px;width:calc(100vw - 16px) !important;min-width:0;min-height:0;
       top:var(--header-h,54px) !important;max-height:calc(100dvh - var(--header-h,54px) - 8px);
@@ -508,10 +561,8 @@
     }
     #winkel-paneel{height:calc(100dvh - var(--header-h,54px) - 8px) !important}
     #gereedschap-paneel{height:auto;max-height:min(50vh, calc(100dvh - var(--header-h,54px) - 8px));left:auto !important;width:min(340px, calc(100vw - 16px)) !important;right:8px}
-    #cat-tabblad{display:none !important}
-    #cat-tabblad{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#E1EDF6;border-top:2px solid var(--kop);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch}
-    #cat-tabblad button.cat-tab{flex:0 0 auto;padding:8px 12px;border:2px solid var(--kop);border-radius:16px;background:#fff;color:var(--kop);font-weight:bold;font-size:13px;white-space:nowrap}
-    #cat-tabblad button.cat-tab.aan{background:var(--kop);color:#fff}
+    #cat-tabblad{padding-bottom:env(safe-area-inset-bottom)}
+    #cat-tabblad button.cat-tab{font-size:12px;padding:6px 10px 7px;min-height:30px}
   }
 </style>
 </head>
@@ -755,9 +806,9 @@
         <div id="ontdekt"></div>
       </div>
     </div>
+    <nav id="cat-tabblad" hidden></nav>
     </div>
   </div>
-<nav id="cat-tabblad" hidden></nav>
 </main>
 <div id="pt-lade">
   <button type="button" id="pt-greep" aria-expanded="false" aria-controls="pt-overlay" title="Periodiek systeem openen of sluiten" data-i18n-title="ui.periodiek_open" data-i18n="ui.periodiek">Periodiek systeem</button>
@@ -778,8 +829,11 @@
           <button type="button" id="uitdaging-klaar" data-i18n="ui.uitdaging_klaar">Klaar</button>
         </div>
       </div>
+      <p id="pt-veeg" data-i18n="ui.pt_veeg">Veeg naar links of rechts om meer elementen te zien.</p>
+      <div id="ptabel-scroll-vak">
       <div id="ptabel-wrap">
         <div id="ptabel"></div>
+      </div>
       </div>
     </div>
   </div>
@@ -1867,7 +1921,12 @@ function tekenPT(){
   }
   box.appendChild(grid);
   const nAt=ELEM.filter(Boolean).length, nHeb=ELEM.filter((e,z)=>z&&state.ontdekt.includes(e)).length;
-  const cap=$("ptabel-cap"); if(cap) cap.textContent=t("ui.periodiek_cap",{n:nHeb,totaal:nAt});
+  const cap=$("ptabel-cap");
+  if(cap){
+    const kort=typeof isSmalScherm==="function" && isSmalScherm();
+    cap.textContent=t(kort?"ui.periodiek_cap_kort":"ui.periodiek_cap",{n:nHeb,totaal:nAt});
+  }
+  if(typeof werkPtScrollHint==="function") requestAnimationFrame(werkPtScrollHint);
   const greep=$("pt-greep");
   if(greep) greep.textContent=(typeof isSmalScherm==="function" && isSmalScherm())?t("ui.periodiek_kort"):t("ui.periodiek");
 }
@@ -1969,16 +2028,19 @@ function itemEl(id, opt){
   d.className="item cat-"+it.cat;
   d.draggable=false;
   d.dataset.id=id;
-  const tekening=tekenStruct(id,26);
+  const smal=typeof isSmalScherm==="function" && isSmalScherm();
+  const tekening=tekenStruct(id,smal?16:26);
   const badge=isAfwijkendeIsotoop(it)?`<span class="isotoop-badge">${t("ui.isotoop")}</span>`:"";
-  const structHtml=tekening?`<div class="struct">${tekening}</div>`:`<div class="struct"></div>`;
+  const structHtml=tekening?`<div class="struct">${tekening}</div>`:"";
+  if(!tekening) d.classList.add("zonder-struct");
   d.innerHTML=badge+structHtml+`<span class="f">${formuleHTML(it,"kaart")}</span><span class="n">${esc(it.naam)}</span>`;
-  if (opt&&opt.lijst&&it.cat==="atoom"){
+  const toonKnoppen=opt&&(opt.lijst||opt.resultaat);
+  if (toonKnoppen&&it.cat==="atoom"){
     d.appendChild(knopAtoommodel(id));
-  } else if (opt&&opt.lijst&&ionAnimMogelijk(id)){
+  } else if (toonKnoppen&&ionAnimMogelijk(id)){
     d.appendChild(knopIonen(id));
   }
-  if (opt&&opt.lijst&&heeft3d(it)){
+  if (toonKnoppen&&heeft3d(it)){
     const b=document.createElement("button");
     b.type="button"; b.className="btn-3d"; b.textContent=t("ui.knop_3d");
     b.setAttribute("aria-label", t("ui.bekijk_3d"));
@@ -2135,25 +2197,73 @@ function zetMeerVak(el, opt){
   el.appendChild(kn);
   requestAnimationFrame(()=>pasReactieSchaal(el));
 }
+function catKort(cat){
+  const kort=t("cat_kort."+cat);
+  if(kort && kort.indexOf("cat_kort.")!==0) return kort;
+  return CATNAAM[cat]||cat;
+}
+function kiesActieveCat(zichtbare){
+  if(actieveCat && zichtbare.includes(actieveCat)) return actieveCat;
+  for(let i=(state.ontdekt||[]).length-1;i>=0;i--){
+    const it=ITEMS[state.ontdekt[i]];
+    if(it && zichtbare.includes(it.cat)) return it.cat;
+  }
+  return zichtbare[0]||null;
+}
 function tekenCatTabs(zichtbare){
   const bar=$("cat-tabblad"); if(!bar) return;
-  bar.hidden=true;
+  const metTabs=zichtbare.length>=2;
+  document.body.classList.toggle("met-tabs", metTabs);
+  bar.hidden=!metTabs;
   bar.innerHTML="";
+  if(!metTabs){ actieveCat=zichtbare[0]||null; return; }
+  actieveCat=kiesActieveCat(zichtbare);
+  bar.setAttribute("role","tablist");
+  bar.setAttribute("aria-label", t("ui.categorieen"));
+  zichtbare.forEach(cat=>{
+    const kn=document.createElement("button");
+    kn.type="button";
+    kn.className="cat-tab"+(cat===actieveCat?" aan":"");
+    kn.setAttribute("role","tab");
+    kn.setAttribute("aria-selected", cat===actieveCat?"true":"false");
+    kn.dataset.cat=cat;
+    kn.textContent=catKort(cat);
+    kn.title=CATNAAM[cat]||cat;
+    kn.addEventListener("click",()=>{ actieveCat=cat; tekenLijst(); });
+    bar.appendChild(kn);
+  });
 }
 
 function tekenLijst(){
-  const z=$("zoek").value.trim().toLowerCase();
+  const zoekEl=$("zoek");
+  const z=zoekEl?zoekEl.value.trim().toLowerCase():"";
   const doel=$("ontdekt"); doel.innerHTML="";
+  const inCat=(cat, metZoek)=>{
+    return state.ontdekt.filter(id=>{
+      const it=ITEMS[id]; if(!it||it.cat!==cat) return false;
+      if(!metZoek || !z) return true;
+      return (it.naam||"").toLowerCase().includes(z) || (it.formule||"").toLowerCase().includes(z);
+    });
+  };
   const zichtbare=[];
   for (const cat of Object.keys(CATNAAM)){
-    const ids=state.ontdekt.filter(id=>ITEMS[id]&&ITEMS[id].cat===cat && (!z || (ITEMS[id].naam||"").toLowerCase().includes(z) || ITEMS[id].formule.toLowerCase().includes(z)));
-    if (ids.length) zichtbare.push(cat);
+    if (inCat(cat,false).length) zichtbare.push(cat);
+  }
+  if(flitsIds.length){
+    const it=ITEMS[flitsIds[0]];
+    if(it && zichtbare.includes(it.cat)) actieveCat=it.cat;
   }
   tekenCatTabs(zichtbare);
-  for (const cat of Object.keys(CATNAAM)){
-    const ids=state.ontdekt.filter(id=>ITEMS[id]&&ITEMS[id].cat===cat && (!z || (ITEMS[id].naam||"").toLowerCase().includes(z) || ITEMS[id].formule.toLowerCase().includes(z)));
-    if (!ids.length) continue;
+  const teTonen=document.body.classList.contains("met-tabs")
+    ? (actieveCat && zichtbare.includes(actieveCat) ? [actieveCat] : zichtbare.slice(0,1))
+    : zichtbare;
+  for (const cat of teTonen){
+    const ids=inCat(cat,true);
     const h=document.createElement("div"); h.className="groep"; h.textContent=CATNAAM[cat]; doel.appendChild(h);
+    if (!ids.length){
+      const leeg=document.createElement("p"); leeg.className="geen-zoek-tab"; leeg.textContent=t("ui.geen_zoek_tab"); doel.appendChild(leeg);
+      continue;
+    }
     const l=document.createElement("div"); l.className="lijst";
     for (const id of ids){ l.appendChild(itemEl(id,{lijst:true})); }
     doel.appendChild(l);
@@ -2217,7 +2327,7 @@ function kies(id, slotNr, opt){
 }
 
 function chipEl(id, alsProduct){
-  const e=itemEl(id,{chip:true});
+  const e=itemEl(id,{chip:true, resultaat:!!alsProduct});
   if (alsProduct){
     e.title=t("ui.tik_in_vak");
     e.setAttribute("aria-label",(ITEMS[id]&&ITEMS[id].naam?ITEMS[id].naam:id)+". "+t("ui.tik_in_vak"));
@@ -2456,8 +2566,10 @@ function openstaandeUitdagingen(){
 }
 function tekenUitdagingKnoppen(){
   const n=openstaandeUitdagingen().length;
-  const tekst=n?t("ui.uitdaging_open_n",{n:n}):t("ui.uitdaging_open");
-  ["knop-uitdagingen","pt-knop-uitdaging"].forEach(id=>{
+  const smal=typeof isSmalScherm==="function" && isSmalScherm();
+  const lang=n?t("ui.uitdaging_open_n",{n:n}):t("ui.uitdaging_open");
+  const kort=n?t("ui.uitdaging_open_n_kort",{n:n}):t("ui.uitdaging_open_kort");
+  [["knop-uitdagingen", lang],["pt-knop-uitdaging", smal?kort:lang]].forEach(([id,tekst])=>{
     const kn=$(id); if(!kn) return;
     kn.hidden=n===0;
     kn.textContent=tekst;
@@ -2892,17 +3004,18 @@ function toonTip(id){
   const it=ITEMS[id], vak=$("stofinfo"); if(!vak||!it) return;
   clearTimeout(tipTimer);
   vak.className="stofinfo aan";
-  const tekening=tekenStruct(id,48);
+  const smal=typeof isSmalScherm==="function" && isSmalScherm();
+  const tekening=tekenStruct(id,smal?26:48);
   const n=nuclideVan(it);
   const kern=n?`${formuleHTML(it,"info")} · ${t("ui.massagetal")} = ${n.A}, ${t("ui.atoomnummer")} = ${n.Z}`:`${t("ui.formule")} <b>${fmt(esc(it.formule))}</b>${it.Z?` (${it.Z} ${it.Z===1?t("ui.proton"):t("ui.protonen")})`:""}`;
   const iso=isAfwijkendeIsotoop(it)?`<span class="isotoop-badge">${t("ui.isotoop")}</span> `:"";
-  vak.innerHTML=`${iso}<b>${esc(it.naam)}</b> · ${kern}`+
+  const knopAtoom=it.cat==="atoom"?` <button type="button" class="btn-atoom" id="knop-bekijk-atoom">${t("ui.atoommodel")}</button>`:"";
+  const knopIonenBtn=ionAnimMogelijk(id)?` <button type="button" class="btn-ionen" id="knop-bekijk-ionen">${t("ui.bekijk_ionen")}</button>`:"";
+  const knop3d=heeft3d(it)?` <button type="button" class="btn-3d" id="knop-bekijk-3d">${t("ui.bekijk_3d")}</button>`:"";
+  vak.innerHTML=`${iso}<b>${esc(it.naam)}</b> · ${kern}${knopAtoom}${knopIonenBtn}${knop3d}`+
     (n?`<br><span class="klein">${esc(t("ui.nuclide_uitleg"))}</span>`:"")+
     (tekening?`<div class="struct-grote">${tekening}</div>`:"")+
-    `<br>${esc(it.gebruik)}<br><span class="klein">${t("ui.punten_ontdekken",{n:punten(id)})}</span>`+
-    (it.cat==="atoom"?` <button type="button" class="btn-atoom" id="knop-bekijk-atoom">${t("ui.bekijk_atoommodel")}</button>`:"")+
-    (ionAnimMogelijk(id)?` <button type="button" class="btn-ionen" id="knop-bekijk-ionen">${t("ui.bekijk_ionen")}</button>`:"")+
-    (heeft3d(it)?` <button type="button" class="btn-3d" id="knop-bekijk-3d">${t("ui.bekijk_3d")}</button>`:"");
+    `<br>${esc(it.gebruik)}<br><span class="klein">${t("ui.punten_ontdekken",{n:punten(id)})}</span>`;
   const knA=$("knop-bekijk-atoom");
   if (knA) knA.addEventListener("click",()=>openBohr(id));
   const knI=$("knop-bekijk-ionen");
@@ -3197,6 +3310,13 @@ function leesMengBreedte(){
   return 320;
 }
 function isSmalScherm(){ return window.innerWidth < 700; }
+function werkPtScrollHint(){
+  const vak=$("ptabel-scroll-vak"), wrap=$("ptabel-wrap");
+  if(!vak||!wrap) return;
+  const max=wrap.scrollWidth-wrap.clientWidth;
+  vak.classList.toggle("pt-meer-rechts", max>8 && wrap.scrollLeft<max-4);
+  vak.classList.toggle("pt-meer-links", wrap.scrollLeft>4);
+}
 function zetMengBreedte(px){
   const dock=$("meng-dock");
   if(isSmalScherm()){
@@ -3215,7 +3335,24 @@ function zetMengBreedte(px){
 zetMengBreedte(leesMengBreedte());
 zetPTBreedte(leesPTBreedte());
 verbergTip(true);
-window.addEventListener("resize",()=>{ zetMengBreedte(leesMengBreedte()); zetPTBreedte(leesPTBreedte()); zetKopHoogte(); });
+let wasSmalScherm=isSmalScherm();
+window.addEventListener("resize",()=>{
+  zetMengBreedte(leesMengBreedte());
+  zetPTBreedte(leesPTBreedte());
+  zetKopHoogte();
+  const wrapPT=$("ptabel-wrap");
+  const sx=wrapPT?wrapPT.scrollLeft:0, sy=wrapPT?wrapPT.scrollTop:0;
+  tekenPT();
+  if(wrapPT){ wrapPT.scrollLeft=sx; wrapPT.scrollTop=sy; }
+  tekenUitdagingKnoppen();
+  werkPtScrollHint();
+  const nu=isSmalScherm();
+  if(nu!==wasSmalScherm){ wasSmalScherm=nu; tekenLijst(); tekenFase(); zetMeerVak($("stofinfo")); zetMeerVak($("uitslag")); }
+});
+(function(){
+  const wrap=$("ptabel-wrap");
+  if(wrap) wrap.addEventListener("scroll", werkPtScrollHint, {passive:true});
+})();
 
 (function(){
   const s=$("meng-scheid"); if(!s) return;
@@ -3805,7 +3942,7 @@ function checkBohrEnIonen(nieuwIds){
   }
 }
 
-window.ALCHEMIE={ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN,openBohr,sluitBohr,openIonAnim,schillenVan,ionAnimMogelijk,ionAnimData,atoomKernGegevens,checkBohrEnIonen};
+window.ALCHEMIE={ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN,openBohr,sluitBohr,openIonAnim,schillenVan,ionAnimMogelijk,ionAnimData,atoomKernGegevens,checkBohrEnIonen,tekenCatTabs,catKort,isSmalScherm,actieveCat:()=>actieveCat};
 function startTaal(){ zetTaal(leesOpgeslagenTaal(), false); }
 startTaal();
 vulItemTeksten();
