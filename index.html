@@ -1060,7 +1060,7 @@
     </div>
   </div>
 </div>
-<script src="lang/nl.js?v=8.6"></script>
+<script src="lang/nl.js?v=8.6.1"></script>
 <script src="lang/en.js?v=8.5"></script>
 <script>
 "use strict";
@@ -2019,7 +2019,7 @@ try{
 
 // Pluggable opslag. modus "lokaal" (standaard), "apps-script" of "rest".
 // Eindpunt leeg = alleen localStorage. Geen IP in de client.
-const OPSLAG_CONFIG={ modus:"lokaal", eindpunt:"" };
+const OPSLAG_CONFIG={ modus:"apps-script", eindpunt:"https://script.google.com/macros/s/AKfycbzjyxHwNwZ0q0Xc7OAzJtoyUeXTf6Vv8uphtC_b5MQqyDIZnwAYxt2ZJpyMQGx76ZaO/exec" };
 const OPSLAG_SLEUTELS={
   profielen:"alchemie-profielen",
   actief:"alchemie-actief",
@@ -2097,6 +2097,7 @@ const Opslag={
     });
   },
   wisProgress(gebruikerId){
+    if (this._saveTimer){ clearTimeout(this._saveTimer); this._saveTimer=null; }
     const alle=this.leesJSON(OPSLAG_SLEUTELS.voortgang, {});
     delete alle[gebruikerId];
     this.schrijf(OPSLAG_SLEUTELS.voortgang, JSON.stringify(alle));
