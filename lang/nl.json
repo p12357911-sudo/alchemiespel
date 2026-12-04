@@ -182,7 +182,10 @@
     "edelgasconfiguratie": "Edelgasconfiguratie",
     "overslaan": "Overslaan",
     "elektron": "elektron",
-    "elektronen": "elektronen"
+    "elektronen": "elektronen",
+    "endo": "Energie erin (endotherm)",
+    "exo": "Energie eruit (exotherm)",
+    "tip_koude": "Nieuw: je hebt koude. Koude haalt energie weg. Probeer eens water + koude: dan ontstaat ijs."
   },
   "cat": {
     "deeltje": "Deeltjes en energie",
@@ -1282,6 +1285,18 @@
     "CsOH": {
       "naam": "cesiumhydroxide",
       "gebruik": "Sterke base van cesium."
+    },
+    "koude": {
+      "naam": "koude",
+      "gebruik": "Haalt energie weg: stoffen koelen af. Met koude kun je stoom tot water laten condenseren, of water tot ijs laten bevriezen."
+    },
+    "ijs": {
+      "naam": "ijs",
+      "gebruik": "Vast water. Met energie (warmte) smelt ijs weer tot water."
+    },
+    "stoom": {
+      "naam": "stoom (waterdamp)",
+      "gebruik": "Water in gasvorm. Met koude condenseert stoom tot water. Met nog meer energie kan stoom splijten."
     }
   },
   "winkel": {
@@ -1323,6 +1338,9 @@
     },
     "supernova": {
       "kort": "De rest van de tabel. Vanaf 26 elementen en niveau 4."
+    },
+    "koude": {
+      "kort": "Haalt energie weg; laat stoffen afkoelen."
     }
   },
   "doel": {
@@ -1413,7 +1431,7 @@
       "uitleg": "Ontleding: waterstofperoxide valt uiteen in water en zuurstof (in het echt vaak met een katalysator, zoals MnO₂)."
     },
     "H2O|energie": {
-      "uitleg": "Ontleding van water: met veel energie splijt water in waterstofgas en zuurstofgas (in het echt 2 H₂O → 2 H₂ + O₂)."
+      "uitleg": "Koken: met energie (warmte) wordt water tot stoom (waterdamp)."
     },
     "C|O": {
       "uitleg": "Koolstof met te weinig zuurstof: koolstofmonoxide."
@@ -1963,6 +1981,21 @@
     },
     "O2|Se": {
       "uitleg": "Seleen verbrandt tot seleendioxide."
+    },
+    "H2O|koude": {
+      "uitleg": "Bevriezen: koude haalt energie uit water, en water wordt ijs."
+    },
+    "energie|ijs": {
+      "uitleg": "Smelten: met energie (warmte) wordt ijs weer vloeibaar water."
+    },
+    "koude|stoom": {
+      "uitleg": "Kondenseren: koude haalt energie uit stoom, en stoom wordt weer water."
+    },
+    "energie|stoom": {
+      "uitleg": "Met nog meer energie splijt stoom in waterstofgas en zuurstofgas (ontleding; in het echt bij zeer hoge temperatuur)."
+    },
+    "C|stoom": {
+      "uitleg": "Watergas: gloeiende koolstof haalt zuurstof uit stoom. Er ontstaan koolstofmonoxide en waterstofgas (C + H₂O → CO + H₂)."
     }
   },
   "recept_plus_proton": "De kern krijgt er een proton bij: {van} → {naar} protonen, dus {naam}. (Het extra elektron en de neutronen tellen we niet.)",

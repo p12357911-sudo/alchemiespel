@@ -230,6 +230,14 @@
   .item .btn-3d{position:absolute;top:2px;right:2px;z-index:2;margin:0;width:22px;height:22px;padding:0;font-size:9px;font-weight:bold;line-height:20px;border-radius:5px;border:1.5px solid var(--kop);background:#fff;color:var(--kop)}
   .isotoop-badge{display:inline-block;font-size:8px;font-weight:bold;letter-spacing:.02em;line-height:1;padding:2px 4px;border-radius:4px;background:#5E35B1;color:#fff;vertical-align:middle}
   .item .isotoop-badge{position:absolute;top:2px;left:2px;z-index:2}
+  .pijl-endo,.pijl-exo{display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;line-height:1;width:16px;height:16px;border-radius:3px;background:#fff}
+  .pijl-endo{color:#C1121F}
+  .pijl-exo{color:#0072B2}
+  .item .pijl-endo,.item .pijl-exo{position:absolute;top:2px;left:2px;z-index:2;border:1px solid currentColor}
+  .item .isotoop-badge + .pijl-endo,.item .isotoop-badge + .pijl-exo{left:28px}
+  .reactie .pijl-endo,.reactie .pijl-exo{width:20px;height:20px;font-size:16px;margin-left:4px;border:1.5px solid currentColor}
+  body.smal .item .pijl-endo,body.smal .item .pijl-exo{width:14px;height:14px;font-size:11px}
+  .slot .item .pijl-endo,.slot .item .pijl-exo,.reactie .item .pijl-endo,.reactie .item .pijl-exo{display:none}
   .item.zonder-struct{justify-content:center;padding-top:18px}
   .item.zonder-struct .f{font-size:22px;line-height:1.1}
   .item.zonder-struct .n{font-size:11px}
@@ -982,6 +990,7 @@ I("n","n","deeltje");
 I("e","e⁻","deeltje");
 I("D","²H","atoom",{Z:1,A:2});
 I("energie","⚡","deeltje");
+I("koude","❄️","deeltje");
 I("licht","hν","deeltje");
 I("He3","³He","atoom",{Z:2,A:3});
 
@@ -1008,6 +1017,8 @@ I("O3","O3","anorganisch",{dag:1,cid:24823,smiles:"O=[O+][O-]"});
 I("N2","N2","anorganisch",{dag:1,cid:947,smiles:"N#N"});
 I("Cl2","Cl2","anorganisch",{cid:24526,smiles:"ClCl"});
 I("H2O","H2O","anorganisch",{dag:1,cid:962,smiles:"O"});
+I("ijs","H2O(s)","anorganisch",{cid:962,smiles:"O"});
+I("stoom","H2O(g)","anorganisch",{cid:962,smiles:"O"});
 I("CO","CO","anorganisch",{dag:1,cid:281,smiles:"[C-]#[O+]"});
 I("CO2","CO2","anorganisch",{dag:1,cid:280,smiles:"O=C=O"});
 I("H2CO3","H2CO3","anorganisch",{dag:1,cid:767,smiles:"O=C(O)O"});
@@ -1170,22 +1181,24 @@ function R(){
   if (uitIdx<2) throw new Error("Recept zonder uitkomst");
   const ins=args.slice(0,uitIdx);
   const uit=args[uitIdx];
-  let ster=false, knal=false, uitlegSleutel, uitlegVars;
+  let ster=false, knal=false, endo=false, exo=false, uitlegSleutel, uitlegVars;
   for (const x of args.slice(uitIdx+1)){
     if (typeof x==="boolean") ster=x;
     else if (typeof x==="string") uitlegSleutel=x;
     else if (x && typeof x==="object"){
       if ("knal" in x) knal=!!x.knal;
       if ("ster" in x) ster=!!x.ster;
+      if ("endo" in x) endo=!!x.endo;
+      if ("exo" in x) exo=!!x.exo;
       if (x.uitlegSleutel) uitlegSleutel=x.uitlegSleutel;
       if (x.uitlegVars) uitlegVars=x.uitlegVars;
-      if (!("knal" in x) && !("ster" in x) && !x.uitlegSleutel && !x.uitlegVars) uitlegVars=x;
+      if (!("knal" in x) && !("ster" in x) && !("endo" in x) && !("exo" in x) && !x.uitlegSleutel && !x.uitlegVars) uitlegVars=x;
     }
   }
   const k=key(...ins);
   if (RECIPES[k]) throw new Error("Dubbel recept: "+k);
   for (const x of [...ins,...uit]) if (!ITEMS[x]) throw new Error("Onbekend item: "+x+" in "+k);
-  RECIPES[k] = {ins,a:ins[0],b:ins[1],c:ins[2]||null,uit,ster:!!ster,knal:!!knal,uitlegSleutel,uitlegVars};
+  RECIPES[k] = {ins,a:ins[0],b:ins[1],c:ins[2]||null,uit,ster:!!ster,knal:!!knal,endo:!!endo,exo:!!exo,uitlegSleutel,uitlegVars};
 }
 function receptUitleg(r){
   if (r.uitlegSleutel){
@@ -1194,6 +1207,32 @@ function receptUitleg(r){
     return t(r.uitlegSleutel, vars);
   }
   return t("recept."+key(...receptIngangen(r))+".uitleg");
+}
+function energiePijl(soort){
+  if(soort==="endo") return `<span class="pijl-endo" title="${t("ui.endo")}" aria-label="${t("ui.endo")}">▲</span>`;
+  if(soort==="exo") return `<span class="pijl-exo" title="${t("ui.exo")}" aria-label="${t("ui.exo")}">▼</span>`;
+  return "";
+}
+function energiePijlVoorItem(id){
+  if(id==="stoom") return energiePijl("endo");
+  if(id==="ijs") return energiePijl("exo");
+  return "";
+}
+function magKoudeOntgrendelen(){
+  if((state.ontdekt||[]).includes("koude")) return false;
+  return (state.ontdekt||[]).includes("H2O") || (state.ontdekt||[]).includes("ijs") || (state.ontdekt||[]).includes("stoom");
+}
+function ontgrendelKoude(opt){
+  if(!magKoudeOntgrendelen()) return false;
+  state.ontdekt.push("koude");
+  if(!state.koudeGetoond){
+    state.koudeGetoond=true;
+    if(!(opt&&opt.stil)){
+      if(typeof flitsIds!=="undefined") flitsIds=(flitsIds||[]).concat(["koude"]);
+      setTimeout(()=>{ if(typeof toonSpeelTip==="function") toonSpeelTip(true,{tekst:t("ui.tip_koude")}); }, 500);
+    }
+  }
+  return true;
 }
 
 // Kernen en atomen
@@ -1252,7 +1291,12 @@ R("H2","O",["H2O"]);
 R("H2","O2","energie",["H2O"],true,{knal:true});
 R("H2","O2","katalysator",["H2O2"],true);
 R("H2O2","energie",["H2O","O2"],true);
-R("H2O","energie",["H2","O2"],true);
+R("H2O","energie",["stoom"],false,{endo:true});
+R("H2O","koude",["ijs"],false,{exo:true});
+R("ijs","energie",["H2O"],false,{endo:true});
+R("stoom","koude",["H2O"],false,{exo:true});
+R("stoom","energie",["H2","O2"],true,{endo:true});
+R("stoom","C",["CO","H2"],true,{endo:true});
 R("C","O",["CO"]);
 R("CO","O",["CO2"]);
 R("C","O2","energie",["CO2"]);
@@ -1474,7 +1518,7 @@ const CATNAAM={deeltje:"",atoom:"",groep:"",anorganisch:"",metaal:"",hulpmiddel:
 function fmt(f){ return f.replace(/([A-Za-z\)])(\d+)/g,(m,a,d)=>a+"<sub>"+d+"</sub>"); }
 function esc(s){ return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
 
-function legeState(){ return {ontdekt:[...START], score:0, besteed:0, log:[], fouten:0, faseGetoond:1, uitdagingen:{}, bohrGetoond:false, ionAnimGetoond:{}}; }
+function legeState(){ return {ontdekt:[...START], score:0, besteed:0, log:[], fouten:0, faseGetoond:1, uitdagingen:{}, bohrGetoond:false, ionAnimGetoond:{}, koudeGetoond:false}; }
 function normaliseerState(s){
   const st=Object.assign(legeState(), s||{});
   if ((st.ontdekt||[]).includes("dkern") && !(st.ontdekt||[]).includes("D")) st.ontdekt.push("D");
@@ -1628,6 +1672,8 @@ STBauw("O2",[["O",0,0],["O",1,0]],[[0,1,2]]);
 STBauw("N2",[["N",0,0],["N",1,0]],[[0,1,3]]);
 STBauw("Cl2",[["Cl",0,0],["Cl",1.2,0]],[[0,1,1]]);
 STBauw("H2O",[["O",0,0]],[],{0:Hs(52,128)});
+STBauw("ijs",[["O",0,0]],[],{0:Hs(52,128)});
+STBauw("stoom",[["O",0,0]],[],{0:Hs(52,128)});
 STBauw("H2O2",[["O",0,0],["O",1,0.15]],[[0,1,1]],{0:[[130,"H"]],1:[[50,"H"]]});
 STBauw("O3",[["O",0,0],["O",0.95,0.2],["O",1.9,0]],[[0,1,1],[1,2,2]]);
 STBauw("OH",[["O",0,0]],[],{0:[[128,"H"],[52,"*"]]});
@@ -2033,7 +2079,8 @@ function itemEl(id, opt){
   const badge=isAfwijkendeIsotoop(it)?`<span class="isotoop-badge">${t("ui.isotoop")}</span>`:"";
   const structHtml=tekening?`<div class="struct">${tekening}</div>`:"";
   if(!tekening) d.classList.add("zonder-struct");
-  d.innerHTML=badge+structHtml+`<span class="f">${formuleHTML(it,"kaart")}</span><span class="n">${esc(it.naam)}</span>`;
+  const pijl=energiePijlVoorItem(id);
+  d.innerHTML=badge+(pijl||"")+structHtml+`<span class="f">${formuleHTML(it,"kaart")}</span><span class="n">${esc(it.naam)}</span>`;
   const toonKnoppen=opt&&(opt.lijst||opt.resultaat);
   if (toonKnoppen&&it.cat==="atoom"){
     d.appendChild(knopAtoommodel(id));
@@ -2066,6 +2113,10 @@ function winkelVrij(s){
   if (state.ontdekt.includes(s.id)) return false;
   if (niveau()<(s.niveau||1)) return false;
   if ((s.minAtomen||0)>aantalAtomen()) return false;
+  if ((s.minFase||1)> (typeof huidigeFase==="function"?huidigeFase():1)
+      && !(state.ontdekt||[]).includes("H2O")
+      && !(state.ontdekt||[]).includes("ijs")
+      && !(state.ontdekt||[]).includes("stoom")) return false;
   return true;
 }
 function tekenWinkelBadge(){
@@ -2229,12 +2280,12 @@ function tekenCatTabs(zichtbare){
     kn.dataset.cat=cat;
     kn.textContent=catKort(cat);
     kn.title=CATNAAM[cat]||cat;
-    kn.addEventListener("click",()=>{ actieveCat=cat; tekenLijst(); });
+    kn.addEventListener("click",()=>{ actieveCat=cat; tekenLijst({houdTab:true}); });
     bar.appendChild(kn);
   });
 }
 
-function tekenLijst(){
+function tekenLijst(opt){
   const zoekEl=$("zoek");
   const z=zoekEl?zoekEl.value.trim().toLowerCase():"";
   const doel=$("ontdekt"); doel.innerHTML="";
@@ -2249,7 +2300,7 @@ function tekenLijst(){
   for (const cat of Object.keys(CATNAAM)){
     if (inCat(cat,false).length) zichtbare.push(cat);
   }
-  if(flitsIds.length){
+  if(flitsIds.length && !(opt&&opt.houdTab)){
     const it=ITEMS[flitsIds[0]];
     if(it && zichtbare.includes(it.cat)) actieveCat=it.cat;
   }
@@ -2259,6 +2310,10 @@ function tekenLijst(){
     : zichtbare;
   for (const cat of teTonen){
     const ids=inCat(cat,true);
+    if(cat==="deeltje"){
+      const volg=["p","n","e","energie","koude","licht"];
+      ids.sort((a,b)=>((volg.indexOf(a)+1)||99)-((volg.indexOf(b)+1)||99));
+    }
     const h=document.createElement("div"); h.className="groep"; h.textContent=CATNAAM[cat]; doel.appendChild(h);
     if (!ids.length){
       const leeg=document.createElement("p"); leeg.className="geen-zoek-tab"; leeg.textContent=t("ui.geen_zoek_tab"); doel.appendChild(leeg);
@@ -2351,6 +2406,15 @@ function vulReactie(u,ingang,producten,opt){
   } else {
     const g=document.createElement("span"); g.className="geen"; g.textContent=(opt&&opt.geen)||t("ui.geen_reactie"); rij.appendChild(g);
   }
+  if (opt && (opt.endo||opt.exo)){
+    const soort=opt.endo?"endo":"exo";
+    const mer=document.createElement("span");
+    mer.className="pijl-"+soort;
+    mer.title=t(soort==="endo"?"ui.endo":"ui.exo");
+    mer.setAttribute("aria-label", mer.title);
+    mer.textContent=soort==="endo"?"▲":"▼";
+    rij.appendChild(mer);
+  }
   if (opt && opt.badge){ const bdg=document.createElement("span"); bdg.className=opt.badgeClass; bdg.textContent=opt.badge; rij.appendChild(bdg); }
   u.appendChild(rij);
   const uitleg=document.createElement("div"); uitleg.className="uitleg"; uitleg.innerHTML=(opt&&opt.uitleg)||""; u.appendChild(uitleg);
@@ -2407,12 +2471,13 @@ function reageer(){
     u.className=nieuw.length?"nieuw":"bekend";
     const ster=r.ster?" <span class=klein>*</span>":"";
     const kop=nieuw.length
-      ? {badge:t("ui.nieuw_punten",{n:pts}), badgeClass:"badge-nieuw", uitleg:esc(receptUitleg(r))+ster}
-      : {badge:t("ui.al_gehad"), badgeClass:"badge-bekend", uitleg:esc(receptUitleg(r))+ster};
+      ? {badge:t("ui.nieuw_punten",{n:pts}), badgeClass:"badge-nieuw", uitleg:esc(receptUitleg(r))+ster, endo:!!r.endo, exo:!!r.exo}
+      : {badge:t("ui.al_gehad"), badgeClass:"badge-bekend", uitleg:esc(receptUitleg(r))+ster, endo:!!r.endo, exo:!!r.exo};
     vulReactie(u,ids,r.uit,kop);
     if (nieuw.length) state.log.push(ids.map(id=>fmt(esc(ITEMS[id].formule))).join(" + ")+" → "+r.uit.map(x=>fmt(esc(ITEMS[x].formule))).join(" + ")+(r.ster?" *":"")+" (+"+pts+")");
     if (r.knal) speelKnal();
   }
+  if(typeof ontgrendelKoude==="function") ontgrendelKoude();
   bewaar(); tekenSlots(); tekenLijst();
   const nieuwOntdekt=!!(r && typeof flitsIds!=="undefined" && flitsIds.length);
   zetMeerVak(u, {open:nieuwOntdekt});
@@ -2438,6 +2503,7 @@ function mogelijkeTips(){
 const PER_NIVEAU=150;
 const WINKEL=[
   {id:"energie",prijs:10,niveau:1,icoon:"🔥"},
+  {id:"koude",prijs:10,niveau:1,icoon:"❄️",minFase:2},
   {id:"licht",prijs:15,niveau:1,icoon:"☀️"},
   {id:"H2O",prijs:10,niveau:1,icoon:"💧"},
   {id:"elektriciteit",prijs:20,niveau:2,icoon:"⚡"},
@@ -2476,7 +2542,7 @@ function aantalAtomen(){
 }
 function tipDeel(id){
   const it=ITEMS[id]; if(!it) return esc(id);
-  if (it.cat==="hulpmiddel"||id==="energie"||id==="licht"){
+  if (it.cat==="hulpmiddel"||id==="energie"||id==="koude"||id==="licht"){
     return esc((it.naam||id).replace(/ \(.*\)$/,""));
   }
   return fmt(esc(it.formule||it.naam||id));
@@ -2981,6 +3047,7 @@ function koop(id){
     u.innerHTML=t("ui.gekocht_uitslag",{naam:esc(it.naam),gebruik:esc(it.gebruik)});
   }
   zetMeerVak(u,{open:true});
+  if(typeof ontgrendelKoude==="function") ontgrendelKoude();
   bewaar(); tekenLijst(); tekenPT(); tekenStat(); tekenWinkel();
   if (typeof vierNieuweFase==="function") vierNieuweFase();
   const ovenIds=ovenNieuw.slice();
@@ -3456,6 +3523,7 @@ function startMetProfiel(prof, voortgang){
   }
   state=normaliseerState(voortgang||legeState());
   sluitToestemming();
+  if(typeof ontgrendelKoude==="function") ontgrendelKoude();
   bewaar();
   tekenSlots(); tekenLijst(); tekenUitdagingKnoppen();
 }
@@ -3600,6 +3668,7 @@ function startSessie(){
     return;
   }
   openToestemming(false);
+  if(typeof ontgrendelKoude==="function") ontgrendelKoude();
   tekenSlots(); tekenLijst(); tekenUitdagingKnoppen();
 }
 
@@ -3942,7 +4011,7 @@ function checkBohrEnIonen(nieuwIds){
   }
 }
 
-window.ALCHEMIE={ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN,openBohr,sluitBohr,openIonAnim,schillenVan,ionAnimMogelijk,ionAnimData,atoomKernGegevens,checkBohrEnIonen,tekenCatTabs,catKort,isSmalScherm,actieveCat:()=>actieveCat};
+window.ALCHEMIE={ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN,openBohr,sluitBohr,openIonAnim,schillenVan,ionAnimMogelijk,ionAnimData,atoomKernGegevens,checkBohrEnIonen,tekenCatTabs,catKort,isSmalScherm,actieveCat:()=>actieveCat,ontgrendelKoude,energiePijlVoorItem};
 function startTaal(){ zetTaal(leesOpgeslagenTaal(), false); }
 startTaal();
 vulItemTeksten();
