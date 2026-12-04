@@ -217,7 +217,9 @@
     "nudge_fase2": "Tijd voor moleculen: combineer atomen die je al hebt.",
     "nudge_fase3": "Een metaal en een niet-metaal… wat zou daar uitkomen?",
     "nudge_probeer": "Wat als je {keten} probeert?",
-    "kaart_tip": "Tik op een kaartje."
+    "kaart_tip": "Tik op een kaartje.",
+    "zelf_gebouwd": "Zelf gebouwd: {n} / {totaal}",
+    "combo": "+{n} combo"
   },
   "cat": {
     "deeltje": "Deeltjes en energie",
