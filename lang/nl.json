@@ -211,7 +211,13 @@
     "route_vanaf_v80": "Route vanaf versie 8.0 opgenomen.",
     "route_hersteld": "Eerdere stappen zijn aangevuld uit je voortgang.",
     "atoommodel_schilmax": "Maximaal per schil: K 2, L 8, M 18, N 32. De M-schil vult eerst tot 8; vanaf scandium tot 18.",
-    "isotoop_kort": "iso"
+    "isotoop_kort": "iso",
+    "nudge_start": "Wat als je <b>proton + elektron</b> samenvoegt?",
+    "nudge_fase1": "Twee dezelfde atomen? Probeer ze eens samen te voegen.",
+    "nudge_fase2": "Tijd voor moleculen: combineer atomen die je al hebt.",
+    "nudge_fase3": "Een metaal en een niet-metaal… wat zou daar uitkomen?",
+    "nudge_probeer": "Wat als je {keten} probeert?",
+    "kaart_tip": "Tik op een kaartje."
   },
   "cat": {
     "deeltje": "Deeltjes en energie",
