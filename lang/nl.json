@@ -173,7 +173,7 @@
     "atoommodel_van": "Atoommodel van {naam}",
     "atoommodel_intro": "Dit is het atoommodel van Bohr. In de kern zitten protonen (rood) en neutronen (grijs). Daaromheen bewegen de elektronen (blauw) in schillen.",
     "atoommodel_schillen": "{naam} heeft {p} {protonwoord} en {n} {neutronwoord}. De elektronen zitten in de schillen {schillen}.",
-    "atoommodel_legenda": "Protonen rood, neutronen grijs, elektronen blauw. Schillen: K (max. 2), L (8), M (8), N (18).",
+    "atoommodel_legenda": "Protonen rood, neutronen grijs, elektronen blauw. Maximaal per schil: K 2, L 8, M 18, N 32. De M-schil vult eerst tot 8; vanaf scandium tot 18.",
     "bekijk_atoommodel": "Atoommodel",
     "ionenvorming": "Ionenvorming",
     "bekijk_ionen": "Bekijk ionenvorming",
@@ -201,7 +201,16 @@
     "route_aanbod_titel": "Mooi! Je hebt {naam}.",
     "route_aanbod_tekst": "Wil je terugzien hoe je hier gekomen bent?",
     "route_aanbod_level": "Niveau {n}! Wil je jouw route tot nu toe terugzien?",
-    "route_nu_niet": "Nu niet"
+    "route_nu_niet": "Nu niet",
+    "liggend_draai": "Draai je telefoon rechtop om verder te spelen.",
+    "route_hele": "Hele route",
+    "route_alleen": "Alleen route naar {naam}",
+    "route_begin_eind": "Van begin naar eind",
+    "route_eind_begin": "Van eind naar begin",
+    "route_schuif": "Stap kiezen",
+    "route_vanaf_v80": "Route vanaf versie 8.0 opgenomen.",
+    "route_hersteld": "Eerdere stappen zijn aangevuld uit je voortgang.",
+    "atoommodel_schilmax": "Maximaal per schil: K 2, L 8, M 18, N 32. De M-schil vult eerst tot 8; vanaf scandium tot 18."
   },
   "cat": {
     "deeltje": "Deeltjes en energie",
