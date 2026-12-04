@@ -67,9 +67,9 @@
   #route-fase{padding:4px 12px;background:var(--fase-bg);color:var(--fase-ink);font-weight:bold;font-size:13px;border-bottom:2px solid var(--fase-accent);flex-shrink:0}
   #route-podium{min-height:150px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:16px 12px;background:#fff;position:relative;flex:1}
   #route-podium .item{pointer-events:none;cursor:default}
-  .route-in{transition:transform .45s ease,opacity .45s ease}
+  .route-in{transition:transform var(--route-smelt,.6s) ease,opacity var(--route-smelt,.6s) ease}
   .route-in.smelt{transform:translate(var(--dx,0),var(--dy,0)) scale(.35);opacity:0}
-  .route-uit{animation:route-pop .4s ease}
+  .route-uit{animation:route-pop var(--route-pop,.4s) ease both}
   @keyframes route-pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
   #route-uitleg{padding:6px 12px;font-size:14px;line-height:1.35;min-height:2.6em;color:#111;flex-shrink:0}
   .route-voortgang{display:flex;align-items:center;gap:8px;padding:4px 12px 8px;flex-shrink:0}
@@ -800,6 +800,7 @@
       <button type="button" id="route-volgende" data-i18n="ui.route_volgende">Volgende</button>
       <button type="button" id="route-einde" data-i18n="ui.route_einde">Naar het einde</button>
       <span class="route-tempo" role="group" aria-label="Tempo">
+        <button type="button" data-tempo="0.5">×½</button>
         <button type="button" data-tempo="1" class="aan">×1</button>
         <button type="button" data-tempo="2">×2</button>
         <button type="button" data-tempo="4">×4</button>
@@ -4507,18 +4508,24 @@ async function toonRouteStap(index, anim){
   zetRouteFase(routeFaseVan(routeOntdektTot(index)));
   const uitleg=$("route-uitleg"); if(uitleg) uitleg.textContent=routeUitleg(stap);
   const pod=$("route-podium"); if(!pod) return;
-  pod.innerHTML="";
   const ins=(stap.ins&&stap.ins.length)?stap.ins:(stap.soort==="koop"||stap.soort==="oven"?[]:[]);
+  const invoerFrag=document.createDocumentFragment();
   const invoerEls=[];
   ins.forEach((id,i)=>{
-    if(i){ const plus=document.createElement("span"); plus.className="reactie-plus route-in"; plus.textContent="+"; pod.appendChild(plus); }
-    const k=routeKaart(id); k.classList.add("route-in"); pod.appendChild(k); invoerEls.push(k);
+    if(i){ const plus=document.createElement("span"); plus.className="reactie-plus route-in"; plus.textContent="+"; invoerFrag.appendChild(plus); }
+    const k=routeKaart(id); k.classList.add("route-in"); invoerFrag.appendChild(k); invoerEls.push(k);
   });
   if(!ins.length && (stap.soort==="koop"||stap.soort==="oven")){
-    const mer=document.createElement("span"); mer.className="klein route-in"; mer.textContent=routeUitleg(stap); pod.appendChild(mer);
+    const mer=document.createElement("span"); mer.className="klein route-in"; mer.textContent=routeUitleg(stap); invoerFrag.appendChild(mer);
   }
-  const duur=anim && !routeVerminderd() ? Math.round(1000/(routeSpel.snelheid||1)) : 0;
-  const t1=Math.round(duur*0.22), t2=Math.round(duur*0.45);
+  pod.replaceChildren(invoerFrag);
+  const tijden=routeStapTijden();
+  const duur=anim && !routeVerminderd() ? tijden.totaalMs : 0;
+  const t1=tijden.inMs, t2=tijden.smeltMs, t3=tijden.uitMs;
+  if(duur){
+    pod.style.setProperty("--route-smelt", (t2/1000)+"s");
+    pod.style.setProperty("--route-pop", (Math.min(400, Math.max(120, Math.round(t3*0.3)))/1000)+"s");
+  }
   if(duur && invoerEls.length){
     if(!await routeWacht(t1, gen)) return;
     const mid=pod.getBoundingClientRect();
@@ -4535,12 +4542,17 @@ async function toonRouteStap(index, anim){
     if(!await routeWacht(t1+t2, gen)) return;
   }
   if(gen!==routeGen) return;
-  pod.innerHTML="";
+  const uitFrag=document.createDocumentFragment();
   (stap.uit||[]).forEach((id,i)=>{
-    if(i){ const plus=document.createElement("span"); plus.className="reactie-plus"; plus.textContent="+"; pod.appendChild(plus); }
-    const k=routeKaart(id); k.classList.add("route-uit"); pod.appendChild(k);
+    if(i){ const plus=document.createElement("span"); plus.className="reactie-plus"; plus.textContent="+"; uitFrag.appendChild(plus); }
+    const k=routeKaart(id); k.classList.add("route-uit"); uitFrag.appendChild(k);
   });
-  if(duur){ if(!await routeWacht(Math.max(80, duur-t1-t2), gen)) return; }
+  pod.replaceChildren(uitFrag);
+  if(duur){ if(!await routeWacht(t3, gen)) return; }
+}
+function routeStapTijden(snelheid){
+  const v=Math.max(0.25, Number(snelheid!=null?snelheid:(routeSpel&&routeSpel.snelheid))||1);
+  return {snelheid:v, inMs:Math.round(1200/v), smeltMs:Math.round(600/v), uitMs:Math.round(1200/v), totaalMs:Math.round(3000/v)};
 }
 function routeIsEinde(){
   if(!routeSpel || !routeSpel.stappen.length) return true;
@@ -4676,7 +4688,7 @@ function werkLiggendScherm(){
   }
 }
 window.addEventListener("orientationchange", werkLiggendScherm);
-window.ALCHEMIE={ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN,openBohr,sluitBohr,openIonAnim,schillenVan,schillenVanZ,ionAnimMogelijk,ionAnimData,atoomKernGegevens,checkBohrEnIonen,tekenCatTabs,catKort,isSmalScherm,actieveCat:()=>actieveCat,ontgrendelKoude,energiePijlVoorItem,openRoute,openMijnRoute,openRouteNaar,sluitRoute,routeNaar,voegRouteStap,routeStappen,heleRoute,zorgRouteAangevuld,tekenRouteKnop,isTelefoonLiggend,werkLiggendScherm};
+window.ALCHEMIE={ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN,openBohr,sluitBohr,openIonAnim,schillenVan,schillenVanZ,ionAnimMogelijk,ionAnimData,atoomKernGegevens,checkBohrEnIonen,tekenCatTabs,catKort,isSmalScherm,actieveCat:()=>actieveCat,ontgrendelKoude,energiePijlVoorItem,openRoute,openMijnRoute,openRouteNaar,sluitRoute,routeNaar,voegRouteStap,routeStappen,heleRoute,zorgRouteAangevuld,tekenRouteKnop,routeStapTijden,isTelefoonLiggend,werkLiggendScherm};
 
 function startTaal(){ zetTaal(leesOpgeslagenTaal(), false); }
 startTaal();
