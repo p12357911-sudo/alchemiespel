@@ -18,8 +18,8 @@
   body.niv-4{--niveau-accent:#8A3E7A}
   body.niv-5,body.niv-6,body.niv-7,body.niv-8{--niveau-accent:#A14A4A}
   *{box-sizing:border-box}
-  html,body{height:100%}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Atkinson Hyperlegible",sans-serif;font-size:16px;line-height:1.35;display:flex;flex-direction:column;overflow:hidden}
+  html,body{height:100%;overflow:hidden;scrollbar-gutter:stable}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Atkinson Hyperlegible",sans-serif;font-size:16px;line-height:1.35;display:flex;flex-direction:column}
   header{flex-shrink:0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 12px;background:var(--header-bg);border-bottom:2px solid var(--meng-rand);z-index:40;overflow:visible;transition:background-color .45s ease,border-color .45s ease}
   h1{font-size:clamp(16px,2vw,20px);margin:0;color:var(--kop);flex:1 1 180px;min-width:0;line-height:1.25;overflow-wrap:break-word}
   .menu-wrap{position:relative;flex:0 0 auto;margin-left:auto}
@@ -464,7 +464,7 @@
 
   /* v6-indeling: compacte mengbak links, stoffenlijst over de volle restbreedte */
   #speel{flex:1;min-height:0;width:100%;display:flex;flex-direction:row;align-items:stretch}
-  #meng-dock{flex:0 0 var(--meng-w,320px);width:var(--meng-w,320px);min-width:260px;z-index:10;background:var(--bg);padding:10px 10px 16px;overflow:auto;display:flex;flex-direction:column;gap:8px;container-type:inline-size;container-name:meng}
+  #meng-dock{flex:0 0 var(--meng-w,320px);width:var(--meng-w,320px);min-width:260px;z-index:10;background:var(--bg);padding:10px 10px 16px;overflow:auto;scrollbar-gutter:stable;display:flex;flex-direction:column;gap:8px;container-type:inline-size;container-name:meng}
   #meng-scheid{flex:0 0 8px;width:8px;cursor:col-resize;background:#E1EDF6;border-left:1.5px solid var(--kop);border-right:1.5px solid var(--kop);z-index:12;position:relative;touch-action:none}
   #meng-scheid:hover,#meng-scheid.aan{background:#B7D0E3}
   #meng-scheid::before{content:"";position:absolute;inset:-4px  -6px; }
@@ -490,7 +490,7 @@
   body.uitleg-open #knop-uitleg{background:var(--kop);color:#fff}
   #uitleg-paneel .opdracht{margin:8px 0 0;padding:8px 10px}
   #stoffen-kolom{flex:1;min-width:0;min-height:0;position:relative;display:flex;flex-direction:column;background:var(--card)}
-  #stoffen{flex:1;min-height:0;overflow:auto;padding:10px 16px 24px}
+  #stoffen{flex:1;min-height:0;overflow:auto;scrollbar-gutter:stable;padding:10px 16px 24px}
   #stoffen .stoffen-binnen{max-width:none;margin:0;width:100%}
   #log-venster{display:none;position:fixed;z-index:50;left:360px;top:110px;width:380px;height:320px;min-width:260px;min-height:180px;background:#fff;border:2px solid var(--kop);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.25);flex-direction:column;overflow:hidden;resize:both}
   body.log-open #log-venster{display:flex}
@@ -515,7 +515,6 @@
   .paneel-kop h2{margin:0}
   /* Periodiek systeem: schuiflade vanaf de rechterrand */
   :root{--pt-tab:34px;--pt-w:520px}
-  html{overflow-x:hidden}
   #pt-lade{position:fixed;top:var(--header-h,64px);right:0;bottom:0;z-index:28;display:flex;flex-direction:row;width:calc(var(--pt-tab) + 6px + var(--pt-w));max-width:100vw;transform:translateX(calc(100% - var(--pt-tab)));transition:transform .28s ease;background:transparent;pointer-events:none}
   @media (min-width:700px){
     body.pt-open #speel{padding-right:calc(var(--pt-tab) + 6px + var(--pt-w));box-sizing:border-box}
@@ -4365,6 +4364,11 @@ function stofinfoLeegTekst(){
 }
 let bladOpenT=0;
 function toonTip(id){
+  const desk=(typeof hoortHover==="function" && hoortHover()) || (typeof isSmalScherm==="function" && !isSmalScherm());
+  if(desk){
+    if(typeof langDruk==="function") langDruk(id);
+    return;
+  }
   const it=ITEMS[id], vak=$("stof-blad-inhoud"), blad=$("stof-blad");
   if(!it) return;
   sluitAndereVensters("blad");
