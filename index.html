@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="nl" data-versie="8.10">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="versie" content="8.10">
 <script src="https://cdn.jsdelivr.net/npm/smiles-drawer@2.4.2/dist/smiles-drawer.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/3dmol@3.0.0/build/3Dmol-min.js"></script>
 <title>Alleschemie – boom van complexiteit (prototype)</title>
@@ -526,6 +527,8 @@
   body.pt-aanwijs .pt-grid{min-width:0;width:100%}
 
   .kop-acties{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto}
+  .app-versie{font-size:11px;font-weight:700;color:#3A5568;letter-spacing:.03em;line-height:1;padding:2px 0;white-space:nowrap}
+  body.smal .app-versie{font-size:10px}
   header{position:relative;z-index:60}
   #knop-winkel-snel,#knop-gereedschap,#knop-tip{position:relative;min-width:2.6em;padding:6px 10px;font-size:18px;line-height:1}
   body.winkel-open #knop-winkel-snel,body.gereedschap-open #knop-gereedschap{background:var(--kop);color:#fff}
@@ -887,6 +890,7 @@
     <div id="speler-kop"></div>
   </div>
   <div class="kop-acties">
+    <span id="app-versie" class="app-versie" aria-hidden="true">v8.10</span>
     <button type="button" id="knop-tip" class="kop-icoon" data-i18n-aria="ui.tip_schakel" data-i18n-title="ui.tip" aria-label="Tip vragen" title="Tip">💡</button>
     <button type="button" id="knop-winkel-snel" class="kop-icoon" data-i18n-aria="ui.winkel_schakel" data-i18n-title="ui.winkel" aria-label="Winkel openen of sluiten" title="Winkel" aria-pressed="false" aria-expanded="false">🛒<span class="winkel-badge" id="winkel-badge" hidden></span></button>
     <button type="button" id="knop-gereedschap" class="kop-icoon" data-i18n-aria="ui.gereedschap_schakel" data-i18n-title="ui.gereedschap" aria-label="Hulpmiddelen openen of sluiten" title="Hulpmiddelen" aria-pressed="false" aria-expanded="false">🔧<span class="tool-badge" id="gereedschap-badge" hidden></span></button>
@@ -908,6 +912,7 @@
         <button type="button" role="menuitem" id="knop-wissel" data-i18n="ui.wissel">Wisselen van speler</button>
         <button type="button" role="menuitem" id="knop-wissen" data-i18n="ui.wissen">Mijn gegevens wissen</button>
         <button type="button" role="menuitem" id="reset" data-i18n="ui.opnieuw">Opnieuw beginnen</button>
+        <div class="app-versie" aria-hidden="true">v8.10</div>
         <div id="taal-keuze" class="taal-keuze">
           <span data-i18n="ui.taal">Taal</span>
           <button type="button" data-taal="nl">NL</button>
@@ -1235,8 +1240,8 @@
     </div>
   </div>
 </div>
-<script src="lang/nl.js?v=8.9"></script>
-<script src="lang/en.js?v=8.9"></script>
+<script src="lang/nl.js?v=8.10"></script>
+<script src="lang/en.js?v=8.10"></script>
 <script>
 "use strict";
 // ---------- Taal ----------
@@ -2742,18 +2747,27 @@ function wisSleepGeest(){
   zetSlotOver(-1);
   document.body.classList.remove("slepen-stof");
 }
-// v8.9: lang indrukken opent direct het atoommodel (atoom/isotoop) of 3D (molecuul); anders het infoblad.
+// v8.10: lang indrukken opent alleen een echt model (atoom/isotoop → Bohr, molecuul → 3D).
+// Deeltjes zonder model (proton, neutron, elektron) openen geen blad.
+const SPEL_VERSIE="8.10";
 let langDrukT=0, langDrukTouchT=0, langDrukScroll=null;
+function langDrukInhoud(id){
+  const it=ITEMS[id]; if(!it) return null;
+  const g=typeof atoomKernGegevens==="function" && atoomKernGegevens(id);
+  if(g && g.schillen && g.schillen.length) return "bohr";
+  if(typeof heeft3d==="function" && heeft3d(it)) return "mol3d";
+  if(typeof ionAnimMogelijk==="function" && ionAnimMogelijk(id)) return "ion";
+  return null;
+}
 function langDruk(id){
-  const it=ITEMS[id]; if(!it) return;
+  const wat=langDrukInhoud(id); if(!wat) return;
   const s=$("stoffen"), ps=document.querySelector("#ontdekt .ps-wrap");
   langDrukScroll={top:s?s.scrollTop:0, ps:ps?ps.scrollLeft:0, win:window.scrollY};
   langDrukT=Date.now();
   try{ const sel=window.getSelection&&window.getSelection(); if(sel) sel.removeAllRanges(); }catch(e){}
-  if(it.cat==="atoom" && typeof atoomKernGegevens==="function" && atoomKernGegevens(id)){ openBohr(id); return; }
-  if(heeft3d(it)){ openMol3d(id); return; }
-  if(typeof ionAnimMogelijk==="function" && ionAnimMogelijk(id)){ openIonAnim(id); return; }
-  langDrukScroll=null; toonTip(id);
+  if(wat==="bohr") openBohr(id);
+  else if(wat==="mol3d") openMol3d(id);
+  else openIonAnim(id);
 }
 function herstelLangDrukScroll(){
   const w=langDrukScroll; langDrukScroll=null; if(!w) return;
@@ -2764,30 +2778,52 @@ function herstelLangDrukScroll(){
 }
 // de klik bij het loslaten na lang indrukken mag niets in het geopende venster raken
 document.addEventListener("click",ev=>{
-  if(Date.now()-langDrukT<600 && ev.target.closest && ev.target.closest("#bohr,#mol3d,#stof-blad")){ ev.stopPropagation(); ev.preventDefault(); }
+  // alleen de nagekomen klik van het loslaten blokkeren, en alleen op de kaart zelf;
+  // een tik op de dimming mag het venster sluiten en een tegel in de mengbak zetten
+  if(Date.now()-langDrukT<350 && ev.target.closest && ev.target.closest(".bohr-kaart,.mol3d-kaart,.stof-blad-kaart")){ ev.stopPropagation(); ev.preventDefault(); }
 },true);
-// v8.9: op touch begint slepen pas na even stilhouden; een snelle veeg blijft scrollen.
-// Zodra slepen klaarstaat of bezig is, blokkeren we het scrollen van pagina en PS.
-const SLEEP_HOUD_MS=160;
+// v8.10 gebaren (alleen touch; muis blijft: klik = mengbak, slepen vanaf 8 px).
+// Omhoog of schuin van een tegel = meteen slepen naar de mengbak.
+// Omlaag (en opzij in het periodiek systeem) = scrollen.
+// Lang indrukken: pas bij loslaten, na 600 ms stil; elke beweging van een paar px annuleert het.
+const SLEEP_HOUD_MS=90;
+const LANG_DRUK_MS=600;
+const LANG_DRUK_MAX_PX=8;
+const SLEEP_START_PX=10;
 let sleepScrollSlot=false;
-document.addEventListener("touchmove", ev=>{ if(sleepScrollSlot && ev.cancelable) ev.preventDefault(); }, {passive:false, capture:true});
+let tegelGebaar=null;
+function gebaarKant(dx, dy, inPs){
+  const dist=Math.hypot(dx,dy);
+  if(dist<SLEEP_START_PX) return "klein";
+  if(dy<=-8 && -dy>=Math.abs(dx)*0.65) return "sleep";
+  if(dy>=8 && dy>=Math.abs(dx)*0.85) return "scroll";
+  if(Math.abs(dx)>=Math.abs(dy) && inPs) return "scroll";
+  return "sleep";
+}
+document.addEventListener("touchmove", ev=>{
+  if(sleepScrollSlot && ev.cancelable) ev.preventDefault();
+  else if(tegelGebaar && ev.cancelable && ev.touches && ev.touches[0]){
+    const tou=ev.touches[0];
+    const kant=gebaarKant(tou.clientX-tegelGebaar.x, tou.clientY-tegelGebaar.y, tegelGebaar.inPs);
+    if(kant==="sleep"){ sleepScrollSlot=true; ev.preventDefault(); }
+  }
+}, {passive:false, capture:true});
 function bindItemSlepen(el, id, modus){
   el.addEventListener("pointerdown", ev=>{
     if(ev.button!=null && ev.button!==0) return;
     if(ev.target.closest && ev.target.closest("button")) return;
-    if(el._isoRaak && el._isoRaak(ev)) return;
     if(typeof klapUitlegIn==="function") klapUitlegIn();
-    const act={id, el, x:ev.clientX, y:ev.clientY, dragged:false, long:false, pointerId:ev.pointerId, modus, aanraking:(ev.pointerType==='touch'||ev.pointerType==='pen')};
+    const act={id, el, x:ev.clientX, y:ev.clientY, dragged:false, long:false, beweegt:false, pointerId:ev.pointerId, modus, aanraking:(ev.pointerType==='touch'||ev.pointerType==='pen')};
+    if(el._isoRaak && el._isoRaak(ev)) act.isoTap=true;
     act.t0=Date.now();
-    if(act.aanraking) act.longTimer=setTimeout(()=>{
-      if(!act.dragged){ act.long=true; langDrukTouchT=Date.now(); sleepScrollSlot=false; el.classList.remove("sleep-klaar"); langDruk(id); }
-    }, 420);
+    act.inPs=!!el.closest(".ps-wrap");
     if(act.aanraking){
-      act.klaarTimer=setTimeout(()=>{ if(!act.weg){ act.klaar=true; sleepScrollSlot=true; el.classList.add("sleep-klaar"); } }, SLEEP_HOUD_MS);
+      tegelGebaar={x:act.x, y:act.y, inPs:act.inPs};
+      act.klaarTimer=setTimeout(()=>{ if(!act.weg && !act.beweegt){ act.klaar=true; sleepScrollSlot=true; el.classList.add("sleep-klaar"); } }, SLEEP_HOUD_MS);
     }
     const loslaten=()=>{
-      act.weg=true; clearTimeout(act.longTimer); clearTimeout(act.klaarTimer);
-      sleepScrollSlot=false; el.classList.remove("sleep-klaar");
+      act.weg=true; clearTimeout(act.klaarTimer);
+      sleepScrollSlot=false; tegelGebaar=null; el.classList.remove("sleep-klaar");
       document.removeEventListener("pointermove", move, true);
       document.removeEventListener("pointerup", up, true);
       document.removeEventListener("pointercancel", cancel, true);
@@ -2795,12 +2831,18 @@ function bindItemSlepen(el, id, modus){
     const move=ev2=>{
       if(ev2.pointerId!==act.pointerId) return;
       const dx=ev2.clientX-act.x, dy=ev2.clientY-act.y;
+      const dist=Math.hypot(dx,dy);
+      if(dist>=LANG_DRUK_MAX_PX) act.beweegt=true;
       if(!act.dragged){
-        if(Math.hypot(dx,dy)<8) return;
-        if(act.aanraking && !act.klaar){ loslaten(); return; }  // snelle veeg = scrollen
+        if(!act.aanraking){
+          if(dist<8) return;
+        } else if(!act.klaar){
+          const kant=gebaarKant(dx,dy,act.inPs);
+          if(kant==="klein") return;
+          if(kant==="scroll"){ loslaten(); return; }
+        } else if(dist<SLEEP_START_PX) return;
         if(act.long) return;
-        act.dragged=true;
-        clearTimeout(act.longTimer);
+        act.dragged=true; act.beweegt=true; sleepScrollSlot=true;
         try{ el.setPointerCapture(act.pointerId); }catch(e){}
         el.classList.add("sleept");
         document.body.classList.add("slepen-stof");
@@ -2813,8 +2855,8 @@ function bindItemSlepen(el, id, modus){
     };
     const einde=(ev2, geannuleerd)=>{
       if(ev2.pointerId!==act.pointerId) return;
-      clearTimeout(act.longTimer); clearTimeout(act.klaarTimer);
-      act.weg=true; sleepScrollSlot=false; el.classList.remove("sleep-klaar");
+      clearTimeout(act.klaarTimer);
+      act.weg=true; sleepScrollSlot=false; tegelGebaar=null; el.classList.remove("sleep-klaar");
       document.removeEventListener("pointermove", move, true);
       document.removeEventListener("pointerup", up, true);
       document.removeEventListener("pointercancel", cancel, true);
@@ -2828,7 +2870,12 @@ function bindItemSlepen(el, id, modus){
         if(i>=0){ kies(id,i); }
         return;
       }
-      if(act.long){ return; }
+      if(act.aanraking && !act.beweegt && (Date.now()-act.t0)>=LANG_DRUK_MS){
+        langDrukTouchT=Date.now();
+        langDruk(id);
+        return;
+      }
+      if(act.isoTap && !act.beweegt){ openIsoPop(id, el); return; }
       if(modus==="chip") kies(id, undefined, {vervang:true});
       else if(modus==="lijst") kies(id);
     };
@@ -3193,6 +3240,22 @@ function sluitAndereVensters(behalve){
   if(behalve!=="mol3d" && document.body.classList.contains("mol3d-open")) sluitMol3d();
   if(behalve!=="iso") sluitIsoPop();
 }
+function sluitAlleExtraVensters(){ sluitAndereVensters(); }
+function tegelOnderPunt(x,y){
+  const lijst=(document.elementsFromPoint&&document.elementsFromPoint(x,y))||[];
+  for(const el of lijst){
+    if(!el||!el.closest) continue;
+    if(el.closest(".stof-blad-kaart,.bohr-kaart,.mol3d-kaart,#iso-pop")) continue;
+    const tegel=el.closest("#ontdekt .item[data-id], #ontdekt .ps-cel[data-id]");
+    if(tegel && tegel.dataset.id && ITEMS[tegel.dataset.id] && !tegel.classList.contains("ghost")) return tegel;
+  }
+  return null;
+}
+function sluitExtraOfKies(ev){
+  const tegel=tegelOnderPunt(ev.clientX, ev.clientY);
+  sluitAlleExtraVensters();
+  if(tegel && tegel.dataset.id){ ev.preventDefault(); ev.stopPropagation(); kies(tegel.dataset.id); }
+}
 function sluitIsoPop(){
   const p=$("iso-pop"); if(!p) return;
   p.hidden=true; p.replaceChildren(); p.dataset.el="";
@@ -3302,8 +3365,7 @@ function maakPS(){
       b.setAttribute("aria-hidden","true");
       cel._isoRaak=ev=>{
         const r=b.getBoundingClientRect();
-        if(ev.clientX>=r.left-2 && ev.clientX<=r.right+3 && ev.clientY>=r.top-2 && ev.clientY<=r.bottom+3){ openIsoPop(id,cel); return true; }
-        return false;
+        return ev.clientX>=r.left-2 && ev.clientX<=r.right+3 && ev.clientY>=r.top-2 && ev.clientY<=r.bottom+3;
       };
       cel.appendChild(b);
     }
@@ -3464,6 +3526,7 @@ function noteerRecent(id){
   state.recent=[id].concat(state.recent.filter(x=>x!==id)).slice(0,12);
 }
 function kies(id, slotNr, opt){
+  if(typeof sluitAlleExtraVensters==="function") sluitAlleExtraVensters();
   slotResetNu();
   noteerRecent(id);
   if (slotNr===undefined){
@@ -4737,7 +4800,7 @@ if ($("stofinfo")){
   $("stofinfo").addEventListener("mouseleave",()=>verbergTip());
 }
 $("sluit-mol3d").addEventListener("click",sluitMol3d);
-$("mol3d").addEventListener("click",ev=>{ if(ev.target.id==="mol3d") sluitMol3d(); });
+$("mol3d").addEventListener("click",ev=>{ if(ev.target.id==="mol3d") sluitExtraOfKies(ev); });
 if($("sluit-bohr")) $("sluit-bohr").addEventListener("click",sluitBohr);
 if($("bohr-iso")) $("bohr-iso").addEventListener("click",()=>{
   const id=bohrId; if(!id) return; langDrukScroll=null; sluitBohr();
@@ -4746,7 +4809,7 @@ if($("bohr-iso")) $("bohr-iso").addEventListener("click",()=>{
   requestAnimationFrame(()=>requestAnimationFrame(()=>openIsoPop(id, tegel||null)));
 });
 if($("bohr-route")) $("bohr-route").addEventListener("click",()=>{ const id=bohrId; if(!id) return; sluitBohr(); openRouteNaar(id); });
-if($("bohr")) $("bohr").addEventListener("click",ev=>{ if(ev.target.id==="bohr") sluitBohr(); });
+if($("bohr")) $("bohr").addEventListener("click",ev=>{ if(ev.target.id==="bohr") sluitExtraOfKies(ev); });
 
 function toonToestScherm(id){
   ["toest-start","toest-naam","toest-code","toest-terugkeer"].forEach(x=>{ const el=$(x); if(el) el.hidden=(x!==id); });
@@ -6330,7 +6393,7 @@ function sluitMissieBlad(){ const b=$("missie-blad"); if(b) b.hidden=true; }
   $("missie-blad-sluit").addEventListener("click",sluitMissieBlad);
   document.addEventListener("keydown",ev=>{ if(ev.key==="Escape" && !b.hidden) sluitMissieBlad(); });
 })();
-window.ALCHEMIE={TIJDPERKEN,startMissie,stopMissie,openMissieBlad,missieHint,missiesKlaarN,tekenMissieStrip,vulMissieStap,mState,openZij,zijOpen,tekenZijTips,noteerTip,werkRang,bordVerversStil,zetZijPositie,ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,zin,toonMiniToast,spookIds,maakbaarSet,planSlotReset,slotResetNu,noteerRecent,mengNudgeHTML,zetMengNudge,puntenZelfAtoom,puntenOvenAtoom,isStandaardAtoom,isZelfBouwRecept,tekenZelfBouw,vliegCombo,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN,openBohr,sluitBohr,openIonAnim,schillenVan,schillenVanZ,ionAnimMogelijk,ionAnimData,atoomKernGegevens,checkBohrEnIonen,tekenCatTabs,catKort,springNaarCat,volgCatInBeeld,isSmalScherm,actieveCat:()=>actieveCat,ontgrendelKoude,energiePijlVoorItem,openRoute,openMijnRoute,maakPS,openIsoPop,sluitIsoPop,isotopenVan,psKlasse,openBord,sluitBord,bordRouteStappen,eigenSamenvatting,tekenBord,openRouteNaar,sluitRoute,routeNaar,voegRouteStap,routeStappen,heleRoute,zorgRouteAangevuld,tekenRouteKnop,routeStapTijden,isTelefoonLiggend,werkLiggendScherm};
+window.ALCHEMIE={SPEL_VERSIE,langDruk,langDrukInhoud,TIJDPERKEN,startMissie,stopMissie,openMissieBlad,missieHint,missiesKlaarN,tekenMissieStrip,vulMissieStap,mState,openZij,zijOpen,tekenZijTips,noteerTip,werkRang,bordVerversStil,zetZijPositie,ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,zin,toonMiniToast,spookIds,maakbaarSet,planSlotReset,slotResetNu,noteerRecent,mengNudgeHTML,zetMengNudge,puntenZelfAtoom,puntenOvenAtoom,isStandaardAtoom,isZelfBouwRecept,tekenZelfBouw,vliegCombo,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN,openBohr,sluitBohr,openIonAnim,schillenVan,schillenVanZ,ionAnimMogelijk,ionAnimData,atoomKernGegevens,checkBohrEnIonen,tekenCatTabs,catKort,springNaarCat,volgCatInBeeld,isSmalScherm,actieveCat:()=>actieveCat,ontgrendelKoude,energiePijlVoorItem,openRoute,openMijnRoute,maakPS,openIsoPop,sluitIsoPop,isotopenVan,psKlasse,openBord,sluitBord,bordRouteStappen,eigenSamenvatting,tekenBord,openRouteNaar,sluitRoute,routeNaar,voegRouteStap,routeStappen,heleRoute,zorgRouteAangevuld,tekenRouteKnop,routeStapTijden,isTelefoonLiggend,werkLiggendScherm};
 
 function startTaal(){ zetTaal(leesOpgeslagenTaal(), false); }
 startTaal();
@@ -6353,7 +6416,7 @@ function sluitStofBlad(){ if(typeof verbergTip==="function") verbergTip(true); }
   if(b) b.addEventListener("click",ev=>{ if(Date.now()-bladOpenT<450){ ev.stopPropagation(); ev.preventDefault(); } },true);
 })();
 const bladAchter=$("stof-blad-achter"), bladSluit=$("stof-blad-sluit");
-if(bladAchter) bladAchter.addEventListener("click", sluitStofBlad);
+if(bladAchter) bladAchter.addEventListener("click", sluitExtraOfKies);
 if(bladSluit) bladSluit.addEventListener("click", sluitStofBlad);
 document.addEventListener("keydown", ev=>{ if(ev.key==="Escape" && document.body.classList.contains("stof-blad-open")) sluitStofBlad(); });
 document.querySelectorAll("[data-taal]").forEach(kn=>{
