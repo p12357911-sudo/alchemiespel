@@ -242,7 +242,11 @@
     "bord_zichtbaar": "Je naam, land en score staan op het scorebord.",
     "land_veld": "Land (mag leeg)",
     "privacy_bord": "<b>Scorebord</b> — alleen als je “ja” kiest: je naam, land (mag leeg), punten, aantal stoffen en je route zijn zichtbaar voor andere spelers.",
-    "land": "Land"
+    "land": "Land",
+    "isotopen_van": "Isotopen van {naam}",
+    "ps_alles": "Alle perioden",
+    "ps_minder": "Minder",
+    "isotopen": "Isotopen"
   },
   "cat": {
     "deeltje": "Deeltjes en energie",
