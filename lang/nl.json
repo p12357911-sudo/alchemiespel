@@ -64,8 +64,8 @@
     "koop": "Koop",
     "te_weinig": "Te weinig",
     "in_bezit": "✓ In bezit",
-    "vanaf_niveau": "vanaf niv. {n}",
-    "winkel_uitleg": "Koop hulpmiddelen met punten. Scheidingsmethoden vanaf niveau 3.",
+    "vanaf_niveau": "vanaf niveau {n}",
+    "winkel_uitleg": "Koop hulpmiddelen als ze vrijkomen bij een nieuw niveau of een nieuwe fase.",
     "gekocht_log": "Gekocht: {naam} (−{prijs})",
     "gekocht_uitslag": "Gekocht: <b>{naam}</b>. {gebruik}",
     "niveau_up": "Niveau {n}!",
@@ -136,6 +136,8 @@
     "nuclide_uitleg": "massagetal A = protonen + neutronen, atoomnummer Z = protonen",
     "massagetal": "massagetal A",
     "atoomnummer": "atoomnummer Z",
+    "hulpmiddel_vak": "TOOL",
+    "nog_hulpmiddel": "tool nodig",
     "stof3": "Stof 3",
     "nog_iets_bij": "er moet nog iets bij",
     "fase_icoon_1": "⚛",
@@ -266,8 +268,9 @@
     "missie_log": "🏆 Uitdaging {naam} (+{n})",
     "bord_missies": "🏆 {n}",
     "bord_missies_detail": "Uitdagingsmoleculen: {n} / {totaal}",
-    "hulpmiddel_vak": "TOOL",
-    "nog_hulpmiddel": "tool nodig"
+    "vanaf_fase": "vanaf fase {n}",
+    "gekocht_probeer": "Gekocht: <b>{naam}</b>. Probeer: {probeer}.",
+    "winkel_nieuw": "Nieuw in de winkel: {naam}"
   },
   "cat": {
     "deeltje": "Basis",
@@ -1632,46 +1635,70 @@
   },
   "winkel": {
     "energie": {
-      "kort": "Breekt bindingen; nodig bij kraken."
+      "kort": "Breekt bindingen; nodig bij kraken.",
+      "hiermee": "Hiermee: H₂ + O₂ → water",
+      "probeer": "H₂ + O₂ + energie"
     },
     "licht": {
-      "kort": "Voor fotosynthese en vitamine D."
+      "kort": "Voor fotosynthese en vitamine D.",
+      "hiermee": "Hiermee: CO₂ + water → suiker",
+      "probeer": "H₂CO₃ + licht"
     },
     "H2O": {
-      "kort": "Oplosmiddel; basis voor veel reacties."
+      "kort": "Oplosmiddel; basis voor veel reacties.",
+      "hiermee": "Hiermee: CO₂ + water → koolzuur",
+      "probeer": "CO₂ + water"
     },
     "elektriciteit": {
-      "kort": "Ontleedt stoffen (elektrolyse)."
+      "kort": "Ontleedt stoffen (elektrolyse).",
+      "hiermee": "Hiermee: water → H₂ + O₂",
+      "probeer": "water + elektriciteit"
     },
     "druk": {
-      "kort": "Duwt deeltjes dicht op elkaar."
+      "kort": "Duwt deeltjes dicht op elkaar.",
+      "hiermee": "Hiermee: koolstof → diamant",
+      "probeer": "koolstof + druk"
     },
     "katalysator": {
-      "kort": "Versnelt een reactie, raakt zelf niet op."
+      "kort": "Versnelt een reactie, raakt zelf niet op.",
+      "hiermee": "Hiermee: N₂ + H₂ → ammoniak",
+      "probeer": "N₂ + H₂ + katalysator"
     },
     "filtreren": {
-      "kort": "Vast en vloeibaar scheiden."
+      "kort": "Vast en vloeibaar scheiden.",
+      "hiermee": "Hiermee: zandwater → zand",
+      "probeer": "zandwater + filtreren"
     },
     "indampen": {
-      "kort": "Oplosmiddel verdampt, de stof blijft."
+      "kort": "Oplosmiddel verdampt, de stof blijft.",
+      "hiermee": "Hiermee: zout water → zout",
+      "probeer": "zoutwater + indampen"
     },
     "destilleren": {
-      "kort": "Scheiden op kookpunt, zoals aardolie."
+      "kort": "Scheiden op kookpunt, zoals aardolie.",
+      "hiermee": "Hiermee: aardolie → benzine",
+      "probeer": "aardolie + destilleren"
     },
     "sterrenoven": {
-      "kort": "Alle elementen tot en met neon, als je minstens 8 elementen hebt."
+      "kort": "Alle elementen tot en met neon, als je minstens 8 elementen hebt.",
+      "hiermee": "Hiermee: elementen tot neon"
     },
     "sterrenoven_ar": {
-      "kort": "Alle elementen tot en met argon. Vanaf 10 elementen en niveau 2."
+      "kort": "Alle elementen tot en met argon. Vanaf 10 elementen en niveau 2.",
+      "hiermee": "Hiermee: elementen tot argon"
     },
     "ijzerkern": {
-      "kort": "Alle elementen tot en met ijzer. Vanaf 16 elementen en niveau 3."
+      "kort": "Alle elementen tot en met ijzer. Vanaf 16 elementen en niveau 3.",
+      "hiermee": "Hiermee: elementen tot ijzer"
     },
     "supernova": {
-      "kort": "De rest van de tabel. Vanaf 26 elementen en niveau 4."
+      "kort": "De rest van de tabel. Vanaf 26 elementen en niveau 4.",
+      "hiermee": "Hiermee: de rest van de tabel"
     },
     "koude": {
-      "kort": "Haalt energie weg; laat stoffen afkoelen."
+      "kort": "Haalt energie weg; laat stoffen afkoelen.",
+      "hiermee": "Hiermee: water → ijs",
+      "probeer": "water + koude"
     }
   },
   "doel": {

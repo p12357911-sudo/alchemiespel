@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="nl" data-versie="8.14">
+<html lang="nl" data-versie="8.15">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="versie" content="8.14">
+<meta name="versie" content="8.15">
 <script src="https://cdn.jsdelivr.net/npm/smiles-drawer@2.4.2/dist/smiles-drawer.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/3dmol@3.0.0/build/3Dmol-min.js"></script>
 <title>Alleschemie – boom van complexiteit (prototype)</title>
@@ -400,7 +400,7 @@
   .winkel-blok .niveau-badge{font-size:18px;padding:7px 16px}
   .winkel-blok .voortgang-balk{width:160px;height:18px}
   .winkel-uitleg{margin:0 0 10px;font-size:14px}
-  #winkel{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+  #winkel{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
   .wk-kaart{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;background:#fff;border:1.5px solid var(--rand);border-radius:8px;padding:8px 6px 8px}
   .wk-kaart.bezit{border-color:#2E7D32;background:#E8F5E9}
   .wk-kaart.vergrendeld{background:#F1F2F4;border-color:#9AA3AE;color:#4B5563}
@@ -410,6 +410,11 @@
   .wk-naam{font-weight:bold;font-size:12px;color:var(--kop);line-height:1.2}
   .wk-kaart.vergrendeld .wk-naam{color:#4B5563}
   .wk-kort{display:none}
+  .wk-hiermee{font-size:10px;line-height:1.2;color:#374151;margin:3px 0 0;max-width:100%;font-weight:normal}
+  .wk-kaart.vergrendeld .wk-hiermee{color:#6B7280}
+  .item .item-hiermee{font-size:8px;line-height:1.15;color:#4B5563;max-width:100%;margin-top:1px;font-weight:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  body.smal .wk-hiermee{font-size:9px}
+  body.smal .item .item-hiermee{font-size:7.5px}
   .wk-prijs{background:#FFF8E1;border:1.5px solid #8A6D00;border-radius:999px;padding:1px 6px;font-size:11px;font-weight:bold;color:#111;margin-bottom:2px}
   .wk-kaart.vergrendeld .wk-prijs{background:#E5E7EB;border-color:#9AA3AE;color:#4B5563}
   .wk-actie{margin-top:4px;width:100%}
@@ -420,11 +425,6 @@
   .wk-slot{font-size:14px;margin:0}
   .wk-vanaf{font-weight:bold;font-size:11px}
   .wk-bezit{font-weight:bold;color:#2E7D32;font-size:11px}
-  .wk-kaart[data-tip]:hover::after,.wk-kaart[data-tip]:focus-within::after{
-    content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);
-    background:#FFF8D6;color:#111;border:1.5px solid #8A6D00;border-radius:8px;padding:6px 8px;
-    font-size:12px;font-weight:normal;line-height:1.3;width:max-content;max-width:200px;z-index:6;text-align:left;box-shadow:0 4px 12px rgba(0,0,0,.15)
-  }
   .stofinfo{display:none !important}
   .zelf-bouw{margin:0 0 6px;font-size:13px;font-weight:bold;color:var(--kop);letter-spacing:.01em}
   .combo-vlieg{position:fixed;z-index:121;font-weight:bold;font-size:26px;color:#A15C00;text-shadow:0 1px 0 #fff,0 0 10px #FFE08A;pointer-events:none;transform:translate(-50%,-50%) scale(1);transition:transform .85s cubic-bezier(.15,.8,.2,1),opacity .85s ease;white-space:nowrap}
@@ -912,7 +912,7 @@
     <div id="speler-kop"></div>
   </div>
   <div class="kop-acties">
-    <span id="app-versie" class="app-versie" aria-hidden="true">v8.14</span>
+    <span id="app-versie" class="app-versie" aria-hidden="true">v8.15</span>
     <button type="button" id="knop-tip" class="kop-icoon" data-i18n-aria="ui.tip_schakel" data-i18n-title="ui.tip" aria-label="Tip vragen" title="Tip">💡</button>
     <button type="button" id="knop-winkel-snel" class="kop-icoon" data-i18n-aria="ui.winkel_schakel" data-i18n-title="ui.winkel" aria-label="Winkel openen of sluiten" title="Winkel" aria-pressed="false" aria-expanded="false">🛒<span class="winkel-badge" id="winkel-badge" hidden></span></button>
     <button type="button" id="knop-gereedschap" class="kop-icoon" data-i18n-aria="ui.gereedschap_schakel" data-i18n-title="ui.gereedschap" aria-label="Hulpmiddelen openen of sluiten" title="Hulpmiddelen" aria-pressed="false" aria-expanded="false">🔧<span class="tool-badge" id="gereedschap-badge" hidden></span></button>
@@ -934,7 +934,7 @@
         <button type="button" role="menuitem" id="knop-wissel" data-i18n="ui.wissel">Wisselen van speler</button>
         <button type="button" role="menuitem" id="knop-wissen" data-i18n="ui.wissen">Mijn gegevens wissen</button>
         <button type="button" role="menuitem" id="reset" data-i18n="ui.opnieuw">Opnieuw beginnen</button>
-        <div class="app-versie" aria-hidden="true">v8.14</div>
+        <div class="app-versie" aria-hidden="true">v8.15</div>
         <div id="taal-keuze" class="taal-keuze">
           <span data-i18n="ui.taal">Taal</span>
           <button type="button" data-taal="nl">NL</button>
@@ -1149,7 +1149,7 @@
         <span class="voortgang-tekst" id="voortgang-tekst">0 / 150</span>
       </div>
     </div>
-    <p class="winkel-uitleg" id="winkel-uitleg" data-i18n="ui.winkel_uitleg">Koop hulpmiddelen met punten. Scheidingsmethoden vanaf niveau 3.</p>
+    <p class="winkel-uitleg" id="winkel-uitleg" data-i18n="ui.winkel_uitleg">Koop hulpmiddelen als ze vrijkomen bij een nieuw niveau of een nieuwe fase.</p>
     <div id="winkel"></div>
   </div>
 </aside>
@@ -1262,8 +1262,8 @@
     </div>
   </div>
 </div>
-<script src="lang/nl.js?v=8.14"></script>
-<script src="lang/en.js?v=8.14"></script>
+<script src="lang/nl.js?v=8.15"></script>
+<script src="lang/en.js?v=8.15"></script>
 <script>
 "use strict";
 // ---------- Taal ----------
@@ -2790,7 +2790,7 @@ function wisSleepGeest(){
 }
 // v8.10: lang indrukken opent alleen een echt model (atoom/isotoop → Bohr, molecuul → 3D).
 // Deeltjes zonder model (proton, neutron, elektron) openen geen blad.
-const SPEL_VERSIE="8.14";
+const SPEL_VERSIE="8.15";
 let langDrukT=0, langDrukTouchT=0, langDrukScroll=null;
 function langDrukInhoud(id){
   const it=ITEMS[id]; if(!it) return null;
@@ -2950,6 +2950,10 @@ function itemEl(id, opt){
   if(!tekening) d.classList.add("zonder-struct");
   const pijl=energiePijlVoorItem(id);
   d.innerHTML=badge+(pijl||"")+structHtml+`<span class="f">${formuleHTML(it,"kaart")}</span><span class="n">${esc(kaartNaam(it))}</span>`;
+  if(!(opt&&(opt.slot||opt.chip)) && typeof winkelHiermee==="function"){
+    const hm=typeof winkelTegel==="function"?winkelTegel(id):winkelHiermee(id);
+    if(hm) d.insertAdjacentHTML("beforeend", `<span class="item-hiermee">${esc(hm)}</span>`);
+  }
   if(!(opt&&opt.slot)){
     const kn=typeof knopModel==="function"?knopModel(id):null;
     if(kn) d.appendChild(kn);
@@ -2967,18 +2971,41 @@ function itemEl(id, opt){
 
 
 let actieveCat=null;
+let winkelBekend=null;
+function winkelPrijs(s){
+  if(!s) return 0;
+  if(s.geeftTot) return 25*Math.max(1,s.niveau||1)+5*Math.max(0,(s.minAtomen||0)-8);
+  return 10*((s.niveau||1)+Math.max(1,s.minFase||1)-1);
+}
+function winkelHiermee(id){
+  const tekst=t("winkel."+id+".hiermee");
+  if(tekst && tekst.indexOf("winkel.")!==0) return tekst;
+  return "";
+}
+function winkelTegel(id){
+  const kort=t("winkel."+id+".tegel");
+  if(kort && kort.indexOf("winkel.")!==0) return kort;
+  return winkelHiermee(id).replace(/^(Hiermee:|Makes:)\s*/,"");
+}
+function winkelProbeer(id){
+  const tekst=t("winkel."+id+".probeer");
+  if(tekst && tekst.indexOf("winkel.")!==0) return tekst;
+  return winkelHiermee(id);
+}
+function winkelSlotReden(s){
+  if(!s || (state.ontdekt||[]).includes(s.id)) return "";
+  if(niveau()<(s.niveau||1)) return t("ui.vanaf_niveau",{n:s.niveau});
+  if((s.minFase||1)>(typeof huidigeFase==="function"?huidigeFase():1)) return t("ui.vanaf_fase",{n:s.minFase});
+  if((s.minAtomen||0)>aantalAtomen()) return t("ui.vanaf_elementen",{n:s.minAtomen});
+  return "";
+}
 function winkelVrij(s){
   if (!s) return false;
-  if (state.ontdekt.includes(s.id)) return false;
-  if (niveau()<(s.niveau||1)) return false;
-  if ((s.minAtomen||0)>aantalAtomen()) return false;
-  if ((s.minFase||1)> (typeof huidigeFase==="function"?huidigeFase():1)
-      && !(state.ontdekt||[]).includes("H2O")
-      && !(state.ontdekt||[]).includes("ijs")
-      && !(state.ontdekt||[]).includes("stoom")) return false;
-  return true;
+  if ((state.ontdekt||[]).includes(s.id)) return false;
+  return !winkelSlotReden(s);
 }
 function tekenWinkelBadge(){
+  if(winkelBekend===null && typeof meldNieuweWinkel==="function") meldNieuweWinkel();
   const b=$("winkel-badge"); if(!b) return;
   const n=WINKEL.filter(s=>winkelVrij(s)&&saldo()>=s.prijs).length;
   b.hidden=n===0;
@@ -3763,21 +3790,22 @@ function mogelijkeTips(){
 // ---------- Winkel, punten en eerste opdrachten ----------
 const PER_NIVEAU=150;
 const WINKEL=[
-  {id:"energie",prijs:10,niveau:1,icoon:"🔥"},
-  {id:"koude",prijs:10,niveau:1,icoon:"❄️",minFase:2},
-  {id:"licht",prijs:15,niveau:1,icoon:"☀️"},
-  {id:"H2O",prijs:10,niveau:1,icoon:"💧"},
-  {id:"elektriciteit",prijs:20,niveau:2,icoon:"⚡"},
-  {id:"druk",prijs:20,niveau:2,icoon:"⬇️"},
-  {id:"katalysator",prijs:30,niveau:2,icoon:"🧪"},
-  {id:"filtreren",prijs:25,niveau:3,icoon:"🫗"},
-  {id:"indampen",prijs:25,niveau:3,icoon:"♨️"},
-  {id:"destilleren",prijs:40,niveau:3,icoon:"⚗️"},
-  {id:"sterrenoven",prijs:45,niveau:1,icoon:"⭐",minAtomen:8,geeftTot:10},
-  {id:"sterrenoven_ar",prijs:70,niveau:2,icoon:"🌟",minAtomen:10,geeftTot:18},
-  {id:"ijzerkern",prijs:100,niveau:3,icoon:"🔶",minAtomen:16,geeftTot:26},
-  {id:"supernova",prijs:180,niveau:4,icoon:"💥",minAtomen:26,geeftTot:118}
+  {id:"energie",niveau:1,minFase:2,icoon:"🔥"},
+  {id:"koude",niveau:1,minFase:2,icoon:"❄️"},
+  {id:"licht",niveau:1,minFase:2,icoon:"☀️"},
+  {id:"H2O",niveau:1,minFase:2,icoon:"💧"},
+  {id:"elektriciteit",niveau:2,minFase:2,icoon:"⚡"},
+  {id:"druk",niveau:2,minFase:1,icoon:"⬇️"},
+  {id:"katalysator",niveau:2,minFase:2,icoon:"🧪"},
+  {id:"filtreren",niveau:3,minFase:2,icoon:"🫗"},
+  {id:"indampen",niveau:3,minFase:3,icoon:"♨️"},
+  {id:"destilleren",niveau:3,minFase:2,icoon:"⚗️"},
+  {id:"sterrenoven",niveau:2,minFase:1,icoon:"⭐",minAtomen:8,geeftTot:10},
+  {id:"sterrenoven_ar",niveau:3,minFase:1,icoon:"🌟",minAtomen:10,geeftTot:18},
+  {id:"ijzerkern",niveau:3,minFase:1,icoon:"🔶",minAtomen:16,geeftTot:26},
+  {id:"supernova",niveau:4,minFase:1,icoon:"💥",minAtomen:26,geeftTot:118}
 ];
+WINKEL.forEach(s=>{ s.prijs=winkelPrijs(s); });
 const niveau=()=>1+Math.floor(state.score/PER_NIVEAU);
 const saldo=()=>state.score-(state.besteed||0);
 const inNiveau=()=>state.score % PER_NIVEAU;
@@ -4289,7 +4317,7 @@ function toonFaseToast(f){
 function vierNieuweFase(){
   const f=tekenFase();
   const gezien=state.faseGetoond||1;
-  if(f>gezien){ toonFaseToast(f); state.faseGetoond=f; if(typeof saveProgress==="function") saveProgress(); }
+  if(f>gezien){ toonFaseToast(f); state.faseGetoond=f; if(typeof saveProgress==="function") saveProgress(); if(typeof meldNieuweWinkel==="function") meldNieuweWinkel(); }
   else state.faseGetoond=Math.max(gezien,f);
 }
 function tekenStat(){
@@ -4322,12 +4350,22 @@ function tekenStat(){
   if (typeof werkRang==="function") werkRang();
   if (typeof zetZijPositie==="function") zetZijPositie();
 }
+function meldNieuweWinkel(){
+  const vrij=WINKEL.filter(s=>winkelVrij(s)).map(s=>s.id);
+  if(winkelBekend===null){ winkelBekend=new Set(vrij); return; }
+  const nieuw=vrij.filter(id=>!winkelBekend.has(id));
+  vrij.forEach(id=>winkelBekend.add(id));
+  if(!nieuw.length) return;
+  const namen=nieuw.map(id=>ITEMS[id]&&ITEMS[id].naam?ITEMS[id].naam:id);
+  if(typeof toonMiniToast==="function") toonMiniToast({tekst:t("ui.winkel_nieuw",{naam:namen.join(", ")}), soort:"fase", ms:4200, klik:()=>openWinkel(true)});
+}
 function toonLevelUp(n){
   const el=$("levelup"); if(!el) return;
   el.textContent=t("ui.niveau_up",{n:n});
   el.className="aan";
   clearTimeout(toonLevelUp.t);
   toonLevelUp.t=setTimeout(()=>{ el.className=""; }, 1800);
+  if(typeof meldNieuweWinkel==="function") meldNieuweWinkel();
   if(typeof toonRouteAanbod==="function" && typeof routeStappen==="function" && routeStappen().length){
     setTimeout(()=>{
       toonRouteAanbod(t("ui.niveau_up",{n:n}), t("ui.route_aanbod_level",{n:n}), routeStappen());
@@ -4336,25 +4374,25 @@ function toonLevelUp(n){
 }
 function tekenWinkel(){
   const w=$("winkel"); if(!w) return; w.innerHTML="";
-  const sld=saldo(), niv=niveau();
+  const sld=saldo();
   for (const s of WINKEL){
     const it=ITEMS[s.id], heb=state.ontdekt.includes(s.id);
-    const teWeinigAt=(s.minAtomen||0)>aantalAtomen();
-    const op=niv<s.niveau || teWeinigAt;
-    const kan=!heb&&!op&&sld>=s.prijs;
+    const prijs=winkelPrijs(s); s.prijs=prijs;
+    const reden=winkelSlotReden(s);
+    const op=!heb && !!reden;
+    const kan=!heb&&!op&&sld>=prijs;
     const kaart=document.createElement("div");
     kaart.className="wk-kaart"+(heb?" bezit":"")+(op?" vergrendeld":"")+(gekochtFlits===s.id?" gekocht":"");
     kaart.dataset.id=s.id;
-    kaart.dataset.tip=s.kort;
-    kaart.title=s.kort;
+    const hiermee=winkelHiermee(s.id);
     let actie;
     if (heb) actie=`<div class="wk-bezit">${t("ui.in_bezit")}</div>`;
     else if (op){
-      const reden=niv<s.niveau?t("ui.vanaf_niveau",{n:s.niveau}):t("ui.vanaf_elementen",{n:s.minAtomen});
       actie=`<div class="wk-slot" aria-hidden="true">🔒</div><div class="wk-vanaf">${reden}</div>`;
     }
     else actie=`<button type="button" class="wk-koop ${kan?"klaar":"teweinig"}" data-id="${s.id}" ${kan?"":"disabled"}>${kan?t("ui.koop"):t("ui.te_weinig")}</button>`;
-    kaart.innerHTML=`<div class="wk-prijs">🪙 ${s.prijs}</div><div class="wk-icoon">${s.icoon}</div><div class="wk-naam">${esc(it.naam)}</div><div class="wk-actie">${actie}</div>`;
+    const lijn=hiermee?`<div class="wk-hiermee">${esc(hiermee)}</div>`:"";
+    kaart.innerHTML=`<div class="wk-prijs">🪙 ${prijs}</div><div class="wk-icoon">${s.icoon}</div><div class="wk-naam">${esc(it.naam)}</div>${lijn}<div class="wk-actie">${actie}</div>`;
     const knop=kaart.querySelector(".wk-koop");
     if (knop && kan) knop.addEventListener("click",()=>koop(s.id));
     w.appendChild(kaart);
@@ -4394,7 +4432,10 @@ function koop(id){
     const basis=ovenNieuw.length?t("ui.oven_uitslag",{naam:esc(it.naam),n:ovenNieuw.length}):t("ui.oven_uitslag_leeg",{naam:esc(it.naam)});
     u.innerHTML=ovenPts?basis+" (+"+ovenPts+")":basis;
   } else {
-    u.innerHTML=t("ui.gekocht_uitslag",{naam:esc(it.naam),gebruik:esc(it.gebruik)});
+    const probeer=winkelProbeer(id);
+    u.innerHTML=probeer
+      ? t("ui.gekocht_probeer",{naam:esc(it.naam),probeer:esc(probeer)})
+      : t("ui.gekocht_uitslag",{naam:esc(it.naam),gebruik:esc(it.gebruik)});
   }
   zetMeerVak(u,{open:false});
   if (ovenPts) vliegPunten(ovenPts, u);
@@ -6646,7 +6687,7 @@ function sluitMissieBlad(){ const b=$("missie-blad"); if(b) b.hidden=true; }
   $("missie-blad-sluit").addEventListener("click",sluitMissieBlad);
   document.addEventListener("keydown",ev=>{ if(ev.key==="Escape" && !b.hidden) sluitMissieBlad(); });
 })();
-window.ALCHEMIE={SPEL_VERSIE,langDruk,langDrukInhoud,slotInhoud,zoekRecept,wisUitslag,verversUitslag,schuifSlotsOp,isHulpmiddel,ontbrekendDerde,TIJDPERKEN,startMissie,stopMissie,openMissieBlad,missieHint,missiesKlaarN,tekenMissieStrip,vulMissieStap,mState,openZij,zijOpen,tekenZijTips,noteerTip,werkRang,bordVerversStil,zetZijPositie,ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,zin,toonMiniToast,spookIds,maakbaarSet,planSlotReset,slotResetNu,noteerRecent,mengNudgeHTML,zetMengNudge,puntenZelfAtoom,puntenOvenAtoom,isStandaardAtoom,isZelfBouwRecept,tekenZelfBouw,vliegCombo,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN,openBohr,sluitBohr,openIonAnim,schillenVan,schillenVanZ,ionAnimMogelijk,ionAnimData,atoomKernGegevens,checkBohrEnIonen,tekenCatTabs,catKort,springNaarCat,volgCatInBeeld,isSmalScherm,actieveCat:()=>actieveCat,ontgrendelKoude,energiePijlVoorItem,openRoute,openMijnRoute,toonRouteStap,pasRouteVglIn,bouwRouteVgl,routeMeeneem,wisRouteAnim,pasReactieSchaal,maakPS,openIsoPop,sluitIsoPop,isotopenVan,psKlasse,openBord,sluitBord,bordRouteStappen,eigenSamenvatting,tekenBord,openRouteNaar,sluitRoute,routeNaar,voegRouteStap,routeStappen,heleRoute,zorgRouteAangevuld,tekenRouteKnop,routeStapTijden,isTelefoonLiggend,werkLiggendScherm};
+window.ALCHEMIE={SPEL_VERSIE,langDruk,langDrukInhoud,slotInhoud,zoekRecept,wisUitslag,verversUitslag,schuifSlotsOp,isHulpmiddel,ontbrekendDerde,TIJDPERKEN,startMissie,stopMissie,openMissieBlad,missieHint,missiesKlaarN,tekenMissieStrip,vulMissieStap,mState,openZij,zijOpen,tekenZijTips,noteerTip,werkRang,bordVerversStil,zetZijPositie,ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,winkelPrijs,winkelVrij,winkelSlotReden,winkelHiermee,huidigeFase,faseVanStof,aantalAtomen,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,zin,toonMiniToast,spookIds,maakbaarSet,planSlotReset,slotResetNu,noteerRecent,mengNudgeHTML,zetMengNudge,puntenZelfAtoom,puntenOvenAtoom,isStandaardAtoom,isZelfBouwRecept,tekenZelfBouw,vliegCombo,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN,openBohr,sluitBohr,openIonAnim,schillenVan,schillenVanZ,ionAnimMogelijk,ionAnimData,atoomKernGegevens,checkBohrEnIonen,tekenCatTabs,catKort,springNaarCat,volgCatInBeeld,isSmalScherm,actieveCat:()=>actieveCat,ontgrendelKoude,energiePijlVoorItem,openRoute,openMijnRoute,toonRouteStap,pasRouteVglIn,bouwRouteVgl,routeMeeneem,wisRouteAnim,pasReactieSchaal,maakPS,openIsoPop,sluitIsoPop,isotopenVan,psKlasse,openBord,sluitBord,bordRouteStappen,eigenSamenvatting,tekenBord,openRouteNaar,sluitRoute,routeNaar,voegRouteStap,routeStappen,heleRoute,zorgRouteAangevuld,tekenRouteKnop,routeStapTijden,isTelefoonLiggend,werkLiggendScherm};
 
 function startTaal(){ zetTaal(leesOpgeslagenTaal(), false); }
 startTaal();

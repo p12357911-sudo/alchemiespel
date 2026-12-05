@@ -64,8 +64,8 @@
     "koop": "Buy",
     "te_weinig": "Not enough",
     "in_bezit": "✓ Owned",
-    "vanaf_niveau": "from lv. {n}",
-    "winkel_uitleg": "Buy tools with points. Separation methods from level 3.",
+    "vanaf_niveau": "from level {n}",
+    "winkel_uitleg": "Buy tools when they unlock at a new level or phase.",
     "gekocht_log": "Bought: {naam} (−{prijs})",
     "gekocht_uitslag": "Bought: <b>{naam}</b>. {gebruik}",
     "niveau_up": "Level {n}!",
@@ -136,6 +136,8 @@
     "nuclide_uitleg": "mass number A = protons + neutrons, atomic number Z = protons",
     "massagetal": "mass number A",
     "atoomnummer": "atomic number Z",
+    "hulpmiddel_vak": "TOOL",
+    "nog_hulpmiddel": "tool needed",
     "stof3": "Substance 3",
     "nog_iets_bij": "something else is needed",
     "fase_icoon_1": "⚛",
@@ -266,8 +268,9 @@
     "missie_log": "🏆 Challenge {naam} (+{n})",
     "bord_missies": "🏆 {n}",
     "bord_missies_detail": "Challenge molecules: {n} / {totaal}",
-    "hulpmiddel_vak": "TOOL",
-    "nog_hulpmiddel": "tool needed"
+    "vanaf_fase": "from phase {n}",
+    "gekocht_probeer": "Bought: <b>{naam}</b>. Try: {probeer}.",
+    "winkel_nieuw": "New in the shop: {naam}"
   },
   "cat": {
     "deeltje": "Origin",
@@ -1632,46 +1635,70 @@
   },
   "winkel": {
     "energie": {
-      "kort": "Breaks bonds; needed for cracking."
+      "kort": "Breaks bonds; needed for cracking.",
+      "hiermee": "Makes: H₂ + O₂ → water",
+      "probeer": "H₂ + O₂ + energy"
     },
     "licht": {
-      "kort": "For photosynthesis and vitamin D."
+      "kort": "For photosynthesis and vitamin D.",
+      "hiermee": "Makes: CO₂ + water → sugar",
+      "probeer": "H₂CO₃ + light"
     },
     "H2O": {
-      "kort": "Solvent; basis for many reactions."
+      "kort": "Solvent; basis for many reactions.",
+      "hiermee": "Makes: CO₂ + water → carbonic acid",
+      "probeer": "CO₂ + water"
     },
     "elektriciteit": {
-      "kort": "Splits substances (electrolysis)."
+      "kort": "Splits substances (electrolysis).",
+      "hiermee": "Makes: water → H₂ + O₂",
+      "probeer": "water + electricity"
     },
     "druk": {
-      "kort": "Pushes particles close together."
+      "kort": "Pushes particles close together.",
+      "hiermee": "Makes: carbon → diamond",
+      "probeer": "carbon + high pressure"
     },
     "katalysator": {
-      "kort": "Speeds up a reaction without being used up."
+      "kort": "Speeds up a reaction without being used up.",
+      "hiermee": "Makes: N₂ + H₂ → ammonia",
+      "probeer": "N₂ + H₂ + catalyst"
     },
     "filtreren": {
-      "kort": "Separate solid from liquid."
+      "kort": "Separate solid from liquid.",
+      "hiermee": "Makes: sandy water → sand",
+      "probeer": "sandy water + filtration"
     },
     "indampen": {
-      "kort": "The solvent evaporates, the substance stays."
+      "kort": "The solvent evaporates, the substance stays.",
+      "hiermee": "Makes: salt water → salt",
+      "probeer": "salt water + evaporation"
     },
     "destilleren": {
-      "kort": "Separate by boiling point, like crude oil."
+      "kort": "Separate by boiling point, like crude oil.",
+      "hiermee": "Makes: crude oil → petrol",
+      "probeer": "crude oil + distillation"
     },
     "sterrenoven": {
-      "kort": "All elements up to and including neon, once you have at least 8 elements."
+      "kort": "All elements up to and including neon, once you have at least 8 elements.",
+      "hiermee": "Makes: elements up to neon"
     },
     "sterrenoven_ar": {
-      "kort": "All elements up to and including argon. From 10 elements and level 2."
+      "kort": "All elements up to and including argon. From 10 elements and level 2.",
+      "hiermee": "Makes: elements up to argon"
     },
     "ijzerkern": {
-      "kort": "All elements up to and including iron. From 16 elements and level 3."
+      "kort": "All elements up to and including iron. From 16 elements and level 3.",
+      "hiermee": "Makes: elements up to iron"
     },
     "supernova": {
-      "kort": "The rest of the table. From 26 elements and level 4."
+      "kort": "The rest of the table. From 26 elements and level 4.",
+      "hiermee": "Makes: the rest of the table"
     },
     "koude": {
-      "kort": "Takes energy away; lets substances cool down."
+      "kort": "Takes energy away; lets substances cool down.",
+      "hiermee": "Makes: water → ice",
+      "probeer": "water + cold"
     }
   },
   "doel": {
