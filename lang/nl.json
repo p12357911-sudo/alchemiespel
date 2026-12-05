@@ -251,10 +251,24 @@
     "zij_bord": "Bord",
     "zij_nieuwe_tip": "Nieuwe tip",
     "zij_tips_leeg": "Nog geen tips. Tik op 💡 voor een tip.",
-    "rang_titel": "Jouw plaats op het scorebord"
+    "rang_titel": "Jouw plaats op het scorebord",
+    "missie_start": "Start",
+    "missie_verder": "Verder",
+    "missie_opnieuw": "Nog een keer",
+    "missie_gelukt": "✓ Gelukt",
+    "missie_bouwpakket": "🎁 Bouwpakket: {lijst}",
+    "missie_hint": "Hint",
+    "missie_klaar_toast": "🏆 Gelukt: {naam} +{n}",
+    "missie_tijdperk_toast": "🔓 Nieuw tijdperk: {naam}",
+    "missie_tijdperk_klaar": "⭐ Alles gelukt: {naam}",
+    "missie_slot": "nog {n} uitdagingen",
+    "missie_stop": "Stoppen",
+    "missie_log": "🏆 Uitdaging {naam} (+{n})",
+    "bord_missies": "🏆 {n}",
+    "bord_missies_detail": "Uitdagingsmoleculen: {n} / {totaal}"
   },
   "cat": {
-    "deeltje": "Deeltjes en energie",
+    "deeltje": "Basis",
     "atoom": "Atomen",
     "groep": "Bouwgroepen",
     "anorganisch": "Anorganisch: gassen, zouten, zuren en basen",
@@ -264,10 +278,13 @@
     "zuurstoforganisch": "Alcoholen, zuren en geurstoffen",
     "suiker": "Suikers en vitamine",
     "medicijn": "Medicijnen",
-    "bio": "Biologische tak: aminozuren en eiwitten"
+    "bio": "Biologische tak: aminozuren en eiwitten",
+    "geur": "Smaak- en geurstoffen",
+    "kleur": "Kleurstoffen",
+    "missie": "Uitdagingen"
   },
   "cat_kort": {
-    "deeltje": "Deeltjes",
+    "deeltje": "Basis",
     "atoom": "Atomen",
     "groep": "Bouwgroepen",
     "anorganisch": "Anorganisch",
@@ -277,7 +294,10 @@
     "zuurstoforganisch": "Alcoholen",
     "suiker": "Suikers",
     "medicijn": "Medicijnen",
-    "bio": "Biologie"
+    "bio": "Biologie",
+    "geur": "Geur",
+    "kleur": "Kleur",
+    "missie": "Uitdagingen"
   },
   "item": {
     "p": {
@@ -1522,6 +1542,90 @@
     "PVC": {
       "naam": "PVC",
       "gebruik": "Buizen, kozijnen en vloerbedekking: veel chlooretheen aan elkaar."
+    },
+    "Ac2O": {
+      "naam": "azijnzuuranhydride",
+      "gebruik": "Zet een acetylgroep op andere moleculen; nodig voor aspirine en paracetamol."
+    },
+    "guaiacol": {
+      "naam": "guaiacol",
+      "gebruik": "Rokerige geur; zit in houtrook en koffie."
+    },
+    "vanilline": {
+      "naam": "vanilline",
+      "gebruik": "De smaak van vanille in ijs en koekjes."
+    },
+    "kresol": {
+      "naam": "m-kresol",
+      "gebruik": "Ontsmettingsmiddel en grondstof voor thymol."
+    },
+    "thymol": {
+      "naam": "thymol",
+      "gebruik": "Geur van tijm; zit in mondwater."
+    },
+    "menthol": {
+      "naam": "menthol",
+      "gebruik": "Fris pepermuntgevoel in kauwgom en tandpasta."
+    },
+    "isopreen": {
+      "naam": "isopreen",
+      "gebruik": "Bouwsteen van rubber en van veel plantengeuren."
+    },
+    "limoneen": {
+      "naam": "limoneen",
+      "gebruik": "Geur van citroen- en sinaasappelschil."
+    },
+    "adenine": {
+      "naam": "adenine",
+      "gebruik": "Een letter (A) van het DNA."
+    },
+    "ribose": {
+      "naam": "ribose",
+      "gebruik": "Suiker in RNA en ATP."
+    },
+    "adenosine": {
+      "naam": "adenosine",
+      "gebruik": "Adenine + ribose: de kern van ATP."
+    },
+    "trifosfaat": {
+      "naam": "trifosfaatgroep",
+      "gebruik": "Drie fosfaatgroepen op een rij: daar zit de energie."
+    },
+    "ATP": {
+      "naam": "ATP (adenosinetrifosfaat)",
+      "gebruik": "De energiebatterij van elke cel."
+    },
+    "isobutylbenzeen": {
+      "naam": "isobutylbenzeen",
+      "gebruik": "Grondstof voor ibuprofen."
+    },
+    "ibuprofen": {
+      "naam": "ibuprofen",
+      "gebruik": "Pijnstiller die ook koorts en ontsteking remt."
+    },
+    "aniline": {
+      "naam": "aniline",
+      "gebruik": "Basis van veel kleurstoffen."
+    },
+    "indigo": {
+      "naam": "indigo",
+      "gebruik": "Het blauw van spijkerbroeken."
+    },
+    "ftaal": {
+      "naam": "ftaalzuuranhydride",
+      "gebruik": "Grondstof voor kleurstoffen en plastics."
+    },
+    "fenolftaleine": {
+      "naam": "fenolftaleïne",
+      "gebruik": "Indicator: kleurloos in zuur, roze in base."
+    },
+    "catechol": {
+      "naam": "catechol",
+      "gebruik": "Twee OH-groepen naast elkaar op een ring."
+    },
+    "alizarine": {
+      "naam": "alizarine",
+      "gebruik": "Rode kleurstof uit de meekrapwortel."
     }
   },
   "winkel": {
@@ -2338,6 +2442,63 @@
     },
     "C2H4|O2|energie": {
       "uitleg": "Etheen verbrandt met zuurstof: CO₂ en water."
+    },
+    "CH3COOH|CH3COOH": {
+      "uitleg": "Twee azijnzuurmoleculen geven samen water af: azijnzuuranhydride, een sterke acetyl-gever."
+    },
+    "Ac2O|salicylzuur": {
+      "uitleg": "Azijnzuuranhydride zet een acetylgroep op de OH van salicylzuur: aspirine. Zo maakt de fabriek het echt."
+    },
+    "Ac2O|aminofenol": {
+      "uitleg": "Azijnzuuranhydride zet een acetylgroep op de NH₂: paracetamol."
+    },
+    "C4H9|benzeen": {
+      "uitleg": "Een staart van 4 koolstofatomen aan de ring: isobutylbenzeen (eigenlijk een vertakte butylgroep)."
+    },
+    "Ac2O|CO|isobutylbenzeen": {
+      "uitleg": "Magische grote stap: een acetylgroep erop, CO erin en klaar is ibuprofen. In de fabriek zijn het 3 stappen."
+    },
+    "CH3OH|fenol": {
+      "uitleg": "Een methylgroep op de OH van fenol: guaiacol, ruikt rokerig."
+    },
+    "CH2O|guaiacol": {
+      "uitleg": "Een aldehydegroep op de ring: vanilline, de smaak van vanille (in het echt via glyoxylzuur)."
+    },
+    "CH3|fenol": {
+      "uitleg": "Een methylgroep op de ring van fenol: kresol."
+    },
+    "C3H6|kresol": {
+      "uitleg": "Propeen klikt als isopropylgroep op de ring: thymol, de geur van tijm."
+    },
+    "H2|thymol": {
+      "uitleg": "Waterstof maakt de ring verzadigd: menthol, fris als pepermunt (in het echt 3 H₂)."
+    },
+    "C5H10|energie": {
+      "uitleg": "Met energie verliest penteen waterstof: isopreen, bouwsteen van rubber en geuren."
+    },
+    "isopreen|isopreen": {
+      "uitleg": "Twee isopreen-moleculen sluiten samen een ring: limoneen, de geur van citroen."
+    },
+    "adenine|ribose": {
+      "uitleg": "Adenine koppelt aan de suiker ribose en geeft water af: adenosine."
+    },
+    "adenosine|trifosfaat": {
+      "uitleg": "Drie fosfaatgroepen erbij: ATP, de energiebatterij van je cel (in je cel stap voor stap)."
+    },
+    "NH2|benzeen": {
+      "uitleg": "Een aminogroep op de benzeenring: aniline, de basis van veel kleurstoffen."
+    },
+    "O2|aniline|aniline": {
+      "uitleg": "Twee helften koppelen met zuurstof uit de lucht: indigo, het blauw van spijkerbroeken (vereenvoudigd)."
+    },
+    "fenol|fenol|ftaal": {
+      "uitleg": "Twee fenolringen aan ftaalzuuranhydride: fenolftaleïne. Kleurloos in zuur, roze in base!"
+    },
+    "OH|fenol": {
+      "uitleg": "Een tweede OH-groep naast de eerste: catechol."
+    },
+    "catechol|ftaal": {
+      "uitleg": "Catechol en ftaalzuuranhydride sluiten een nieuwe ring: alizarine, het rood van meekrap."
     }
   },
   "recept_plus_proton": "De kern krijgt er een proton bij: {van} → {naar} protonen, dus {naam}. (Het extra elektron en de neutronen tellen we niet.)",
@@ -2392,5 +2553,66 @@
     "zoutwater": "mengsel: Na⁺ en Cl⁻ in water",
     "zandwater": "mengsel: zand in water"
   },
-  "recept_dipeptiden": "Twee dipeptiden koppelen: een korte keten, een peptide."
+  "recept_dipeptiden": "Twee dipeptiden koppelen: een korte keten, een peptide.",
+  "missie": {
+    "glucose": {
+      "wat": "Suiker die planten maken met zonlicht. Brandstof voor je cellen."
+    },
+    "alanine": {
+      "wat": "Een aminozuur: een bouwsteen van eiwitten."
+    },
+    "eiwit": {
+      "wat": "Een lange, gevouwen keten van aminozuren. Spieren en haar zijn eiwit."
+    },
+    "atp": {
+      "wat": "De energiebatterij van elke cel."
+    },
+    "peer": {
+      "wat": "Een ester die naar peer ruikt: zit in snoep."
+    },
+    "limoneen": {
+      "wat": "De geur van citroenschil."
+    },
+    "vanille": {
+      "wat": "De smaak van vanille."
+    },
+    "menthol": {
+      "wat": "Fris als pepermunt."
+    },
+    "aspirine": {
+      "wat": "Pijnstiller, al meer dan 100 jaar."
+    },
+    "paracetamol": {
+      "wat": "Tegen pijn en koorts."
+    },
+    "spierbalsem": {
+      "wat": "Wintergroenolie: de geur van spierbalsem."
+    },
+    "ibuprofen": {
+      "wat": "Pijnstiller die ook ontstekingen remt."
+    },
+    "indigo": {
+      "wat": "Het blauw van je spijkerbroek."
+    },
+    "fenolftaleine": {
+      "wat": "Kleurloos in zuur, roze in base."
+    },
+    "alizarine": {
+      "wat": "Rood uit de meekrapwortel."
+    }
+  },
+  "tijdperk": {
+    "cel": {
+      "naam": "Cel en stofwisseling"
+    },
+    "geur": {
+      "naam": "Smaak en geur"
+    },
+    "medicijn": {
+      "naam": "Medicijnen"
+    },
+    "kleur": {
+      "naam": "Kleurstoffen"
+    }
+  }
 }

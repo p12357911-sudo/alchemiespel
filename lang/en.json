@@ -251,10 +251,24 @@
     "zij_bord": "Board",
     "zij_nieuwe_tip": "New tip",
     "zij_tips_leeg": "No tips yet. Tap 💡 for a tip.",
-    "rang_titel": "Your rank on the leaderboard"
+    "rang_titel": "Your rank on the leaderboard",
+    "missie_start": "Start",
+    "missie_verder": "Continue",
+    "missie_opnieuw": "Play again",
+    "missie_gelukt": "✓ Done",
+    "missie_bouwpakket": "🎁 Starter kit: {lijst}",
+    "missie_hint": "Hint",
+    "missie_klaar_toast": "🏆 Done: {naam} +{n}",
+    "missie_tijdperk_toast": "🔓 New era: {naam}",
+    "missie_tijdperk_klaar": "⭐ All done: {naam}",
+    "missie_slot": "{n} more challenges",
+    "missie_stop": "Stop",
+    "missie_log": "🏆 Challenge {naam} (+{n})",
+    "bord_missies": "🏆 {n}",
+    "bord_missies_detail": "Challenge molecules: {n} / {totaal}"
   },
   "cat": {
-    "deeltje": "Particles and energy",
+    "deeltje": "Origin",
     "atoom": "Atoms",
     "groep": "Building groups",
     "anorganisch": "Inorganic: gases, salts, acids and bases",
@@ -264,10 +278,13 @@
     "zuurstoforganisch": "Alcohols, acids and fragrances",
     "suiker": "Sugars and vitamin",
     "medicijn": "Medicines",
-    "bio": "Biological branch: amino acids and proteins"
+    "bio": "Biological branch: amino acids and proteins",
+    "geur": "Flavours and scents",
+    "kleur": "Dyes",
+    "missie": "Challenges"
   },
   "cat_kort": {
-    "deeltje": "Particles",
+    "deeltje": "Origin",
     "atoom": "Atoms",
     "groep": "Building groups",
     "anorganisch": "Inorganic",
@@ -277,7 +294,10 @@
     "zuurstoforganisch": "Alcohols",
     "suiker": "Sugars",
     "medicijn": "Medicines",
-    "bio": "Biology"
+    "bio": "Biology",
+    "geur": "Scents",
+    "kleur": "Dyes",
+    "missie": "Challenges"
   },
   "item": {
     "p": {
@@ -1522,6 +1542,90 @@
     "PVC": {
       "naam": "PVC",
       "gebruik": "Pipes, window frames and flooring: lots of chloroethene joined together."
+    },
+    "Ac2O": {
+      "naam": "acetic anhydride",
+      "gebruik": "Puts an acetyl group onto other molecules; needed for aspirin and paracetamol."
+    },
+    "guaiacol": {
+      "naam": "guaiacol",
+      "gebruik": "Smoky smell; found in wood smoke and coffee."
+    },
+    "vanilline": {
+      "naam": "vanillin",
+      "gebruik": "The flavour of vanilla in ice cream and biscuits."
+    },
+    "kresol": {
+      "naam": "m-cresol",
+      "gebruik": "Disinfectant and starting material for thymol."
+    },
+    "thymol": {
+      "naam": "thymol",
+      "gebruik": "Smell of thyme; used in mouthwash."
+    },
+    "menthol": {
+      "naam": "menthol",
+      "gebruik": "Fresh peppermint feeling in chewing gum and toothpaste."
+    },
+    "isopreen": {
+      "naam": "isoprene",
+      "gebruik": "Building block of rubber and of many plant scents."
+    },
+    "limoneen": {
+      "naam": "limonene",
+      "gebruik": "Smell of lemon and orange peel."
+    },
+    "adenine": {
+      "naam": "adenine",
+      "gebruik": "One letter (A) of DNA."
+    },
+    "ribose": {
+      "naam": "ribose",
+      "gebruik": "Sugar in RNA and ATP."
+    },
+    "adenosine": {
+      "naam": "adenosine",
+      "gebruik": "Adenine + ribose: the core of ATP."
+    },
+    "trifosfaat": {
+      "naam": "triphosphate group",
+      "gebruik": "Three phosphate groups in a row: that is where the energy is."
+    },
+    "ATP": {
+      "naam": "ATP (adenosine triphosphate)",
+      "gebruik": "The energy battery of every cell."
+    },
+    "isobutylbenzeen": {
+      "naam": "isobutylbenzene",
+      "gebruik": "Starting material for ibuprofen."
+    },
+    "ibuprofen": {
+      "naam": "ibuprofen",
+      "gebruik": "Painkiller that also lowers fever and inflammation."
+    },
+    "aniline": {
+      "naam": "aniline",
+      "gebruik": "Starting point for many dyes."
+    },
+    "indigo": {
+      "naam": "indigo",
+      "gebruik": "The blue of jeans."
+    },
+    "ftaal": {
+      "naam": "phthalic anhydride",
+      "gebruik": "Raw material for dyes and plastics."
+    },
+    "fenolftaleine": {
+      "naam": "phenolphthalein",
+      "gebruik": "Indicator: colourless in acid, pink in base."
+    },
+    "catechol": {
+      "naam": "catechol",
+      "gebruik": "Two OH groups side by side on a ring."
+    },
+    "alizarine": {
+      "naam": "alizarin",
+      "gebruik": "Red dye from the madder root."
     }
   },
   "winkel": {
@@ -2338,6 +2442,63 @@
     },
     "C2H4|O2|energie": {
       "uitleg": "Ethene burns with oxygen: CO₂ and water."
+    },
+    "CH3COOH|CH3COOH": {
+      "uitleg": "Two acetic acid molecules give off water together: acetic anhydride, a strong acetyl donor."
+    },
+    "Ac2O|salicylzuur": {
+      "uitleg": "Acetic anhydride puts an acetyl group on the OH of salicylic acid: aspirin. This is how the factory really makes it."
+    },
+    "Ac2O|aminofenol": {
+      "uitleg": "Acetic anhydride puts an acetyl group on the NH₂: paracetamol."
+    },
+    "C4H9|benzeen": {
+      "uitleg": "A tail of 4 carbon atoms on the ring: isobutylbenzene (really a branched butyl group)."
+    },
+    "Ac2O|CO|isobutylbenzeen": {
+      "uitleg": "Big magic step: add an acetyl group, put CO in, and you have ibuprofen. In the factory it takes 3 steps."
+    },
+    "CH3OH|fenol": {
+      "uitleg": "A methyl group on the OH of phenol: guaiacol, it smells smoky."
+    },
+    "CH2O|guaiacol": {
+      "uitleg": "An aldehyde group on the ring: vanillin, the flavour of vanilla (in reality via glyoxylic acid)."
+    },
+    "CH3|fenol": {
+      "uitleg": "A methyl group on the ring of phenol: cresol."
+    },
+    "C3H6|kresol": {
+      "uitleg": "Propene clicks onto the ring as an isopropyl group: thymol, the smell of thyme."
+    },
+    "H2|thymol": {
+      "uitleg": "Hydrogen saturates the ring: menthol, fresh as peppermint (in reality 3 H₂)."
+    },
+    "C5H10|energie": {
+      "uitleg": "With energy, pentene loses hydrogen: isoprene, a building block of rubber and scents."
+    },
+    "isopreen|isopreen": {
+      "uitleg": "Two isoprene molecules close a ring together: limonene, the smell of lemon."
+    },
+    "adenine|ribose": {
+      "uitleg": "Adenine joins the sugar ribose and gives off water: adenosine."
+    },
+    "adenosine|trifosfaat": {
+      "uitleg": "Add three phosphate groups: ATP, the energy battery of your cell (in your cell step by step)."
+    },
+    "NH2|benzeen": {
+      "uitleg": "An amino group on the benzene ring: aniline, the starting point of many dyes."
+    },
+    "O2|aniline|aniline": {
+      "uitleg": "Two halves join with oxygen from the air: indigo, the blue of jeans (simplified)."
+    },
+    "fenol|fenol|ftaal": {
+      "uitleg": "Two phenol rings on phthalic anhydride: phenolphthalein. Colourless in acid, pink in base!"
+    },
+    "OH|fenol": {
+      "uitleg": "A second OH group next to the first: catechol."
+    },
+    "catechol|ftaal": {
+      "uitleg": "Catechol and phthalic anhydride close a new ring: alizarin, the red of madder."
     }
   },
   "uitdaging": {
@@ -2392,5 +2553,66 @@
     "zoutwater": "mixture: Na⁺ and Cl⁻ in water",
     "zandwater": "mixture: sand in water"
   },
-  "recept_dipeptiden": "Two dipeptides join: a short chain, a peptide."
+  "recept_dipeptiden": "Two dipeptides join: a short chain, a peptide.",
+  "missie": {
+    "glucose": {
+      "wat": "Sugar that plants make with sunlight. Fuel for your cells."
+    },
+    "alanine": {
+      "wat": "An amino acid: a building block of proteins."
+    },
+    "eiwit": {
+      "wat": "A long, folded chain of amino acids. Muscles and hair are protein."
+    },
+    "atp": {
+      "wat": "The energy battery of every cell."
+    },
+    "peer": {
+      "wat": "An ester that smells of pear: used in sweets."
+    },
+    "limoneen": {
+      "wat": "The smell of lemon peel."
+    },
+    "vanille": {
+      "wat": "The flavour of vanilla."
+    },
+    "menthol": {
+      "wat": "Fresh as peppermint."
+    },
+    "aspirine": {
+      "wat": "A painkiller for more than 100 years."
+    },
+    "paracetamol": {
+      "wat": "Against pain and fever."
+    },
+    "spierbalsem": {
+      "wat": "Oil of wintergreen: the smell of muscle rub."
+    },
+    "ibuprofen": {
+      "wat": "A painkiller that also calms inflammation."
+    },
+    "indigo": {
+      "wat": "The blue of your jeans."
+    },
+    "fenolftaleine": {
+      "wat": "Colourless in acid, pink in base."
+    },
+    "alizarine": {
+      "wat": "Red from the madder root."
+    }
+  },
+  "tijdperk": {
+    "cel": {
+      "naam": "Cell and metabolism"
+    },
+    "geur": {
+      "naam": "Flavour and scent"
+    },
+    "medicijn": {
+      "naam": "Medicines"
+    },
+    "kleur": {
+      "naam": "Dyes"
+    }
+  }
 }
