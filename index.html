@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="nl" data-versie="8.11">
+<html lang="nl" data-versie="8.12">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="versie" content="8.11">
+<meta name="versie" content="8.12">
 <script src="https://cdn.jsdelivr.net/npm/smiles-drawer@2.4.2/dist/smiles-drawer.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/3dmol@3.0.0/build/3Dmol-min.js"></script>
 <title>Alleschemie – boom van complexiteit (prototype)</title>
@@ -515,7 +515,11 @@
   .paneel-kop h2{margin:0}
   /* Periodiek systeem: schuiflade vanaf de rechterrand */
   :root{--pt-tab:34px;--pt-w:520px}
-  #pt-lade{position:fixed;top:var(--header-h,64px);right:0;bottom:0;z-index:28;display:flex;flex-direction:row;width:calc(var(--pt-tab) + 6px + var(--pt-w));transform:translateX(calc(100% - var(--pt-tab)));transition:transform .28s ease;background:transparent;pointer-events:none}
+  html{overflow-x:hidden}
+  #pt-lade{position:fixed;top:var(--header-h,64px);right:0;bottom:0;z-index:28;display:flex;flex-direction:row;width:calc(var(--pt-tab) + 6px + var(--pt-w));max-width:100vw;transform:translateX(calc(100% - var(--pt-tab)));transition:transform .28s ease;background:transparent;pointer-events:none}
+  @media (min-width:700px){
+    body.pt-open #speel{padding-right:calc(var(--pt-tab) + 6px + var(--pt-w));box-sizing:border-box}
+  }
   body.pt-open #pt-lade{transform:translateX(0);pointer-events:auto}
   #pt-lade.slepen{transition:none}
   #pt-greep{pointer-events:auto;flex:0 0 var(--pt-tab);width:var(--pt-tab);margin:0;border-radius:8px 0 0 8px;border:2px solid var(--kop);border-right:none;background:#E1EDF6;color:var(--kop);font-weight:bold;font-size:13px;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.04em;cursor:grab;padding:10px 4px;box-shadow:-2px 0 8px rgba(0,0,0,.12)}
@@ -892,7 +896,7 @@
     <div id="speler-kop"></div>
   </div>
   <div class="kop-acties">
-    <span id="app-versie" class="app-versie" aria-hidden="true">v8.11</span>
+    <span id="app-versie" class="app-versie" aria-hidden="true">v8.12</span>
     <button type="button" id="knop-tip" class="kop-icoon" data-i18n-aria="ui.tip_schakel" data-i18n-title="ui.tip" aria-label="Tip vragen" title="Tip">💡</button>
     <button type="button" id="knop-winkel-snel" class="kop-icoon" data-i18n-aria="ui.winkel_schakel" data-i18n-title="ui.winkel" aria-label="Winkel openen of sluiten" title="Winkel" aria-pressed="false" aria-expanded="false">🛒<span class="winkel-badge" id="winkel-badge" hidden></span></button>
     <button type="button" id="knop-gereedschap" class="kop-icoon" data-i18n-aria="ui.gereedschap_schakel" data-i18n-title="ui.gereedschap" aria-label="Hulpmiddelen openen of sluiten" title="Hulpmiddelen" aria-pressed="false" aria-expanded="false">🔧<span class="tool-badge" id="gereedschap-badge" hidden></span></button>
@@ -914,7 +918,7 @@
         <button type="button" role="menuitem" id="knop-wissel" data-i18n="ui.wissel">Wisselen van speler</button>
         <button type="button" role="menuitem" id="knop-wissen" data-i18n="ui.wissen">Mijn gegevens wissen</button>
         <button type="button" role="menuitem" id="reset" data-i18n="ui.opnieuw">Opnieuw beginnen</button>
-        <div class="app-versie" aria-hidden="true">v8.11</div>
+        <div class="app-versie" aria-hidden="true">v8.12</div>
         <div id="taal-keuze" class="taal-keuze">
           <span data-i18n="ui.taal">Taal</span>
           <button type="button" data-taal="nl">NL</button>
@@ -1242,8 +1246,8 @@
     </div>
   </div>
 </div>
-<script src="lang/nl.js?v=8.11"></script>
-<script src="lang/en.js?v=8.11"></script>
+<script src="lang/nl.js?v=8.12"></script>
+<script src="lang/en.js?v=8.12"></script>
 <script>
 "use strict";
 // ---------- Taal ----------
@@ -2700,7 +2704,11 @@ function tekenPT(){
         cel.addEventListener("click",()=>toggleUitdagingCel(it.id));
       } else if (aan && !uitdagingActief){
         cel.addEventListener("click",()=>kies(it.id));
-        if(hoortHover()){ cel.addEventListener("mouseenter",()=>toonTip(it.id)); cel.addEventListener("mouseleave",verbergTip); }
+        cel.addEventListener("contextmenu", ev=>{
+          ev.preventDefault();
+          if(ev.pointerType==="touch" || (window.matchMedia && !matchMedia("(hover:hover)").matches)) return;
+          if(typeof langDruk==="function") langDruk(it.id);
+        });
       }
       grid.appendChild(cel);
     }
@@ -2751,7 +2759,7 @@ function wisSleepGeest(){
 }
 // v8.10: lang indrukken opent alleen een echt model (atoom/isotoop → Bohr, molecuul → 3D).
 // Deeltjes zonder model (proton, neutron, elektron) openen geen blad.
-const SPEL_VERSIE="8.11";
+const SPEL_VERSIE="8.12";
 let langDrukT=0, langDrukTouchT=0, langDrukScroll=null;
 function langDrukInhoud(id){
   const it=ITEMS[id]; if(!it) return null;
@@ -4528,6 +4536,20 @@ function openWinkel(aan){
   else bewaarWinkelGeom();
 }
 function ptStandaardBreedte(){ return Math.max(320, Math.min(560, Math.round(innerWidth*0.45))); }
+function ptMaxBreedte(){
+  if(typeof isSmalScherm==="function" && isSmalScherm()) return Math.max(160, innerWidth-22-6);
+  const dock=$("meng-dock");
+  let meng=320;
+  if(dock){ const w=dock.getBoundingClientRect().width; if(w>=200) meng=w; }
+  else {
+    const css=parseFloat(getComputedStyle(document.body).getPropertyValue("--meng-w"));
+    if(css>=200) meng=css;
+  }
+  const tab=34, rand=6, lucht=8, scheid=8, lijstMin=160;
+  const zonderLijst=innerWidth - meng - tab - rand - lucht;
+  const metLijst=zonderLijst - scheid - lijstMin;
+  return Math.max(280, Math.round(metLijst>=280 ? metLijst : zonderLijst));
+}
 function leesPTBreedte(){
   try{ const n=Number(localStorage.getItem("alchemie-pt-breedte")); if(n>=280) return n; }catch(e){}
   return ptStandaardBreedte();
@@ -4539,7 +4561,7 @@ function zetPTBreedte(px){
     document.body.style.setProperty("--pt-tab", tab+"px");
     return w;
   }
-  const max=Math.max(280, innerWidth-48);
+  const max=ptMaxBreedte();
   const w=Math.round(Math.max(280, Math.min(max, px)));
   document.body.style.setProperty("--pt-w", w+"px");
   try{ localStorage.setItem("alchemie-pt-breedte", String(w)); }catch(e){}
@@ -4555,7 +4577,12 @@ function openPT(aan){
   if(ov) ov.setAttribute("aria-hidden", open?"false":"true");
   if(greep) greep.setAttribute("aria-expanded", open?"true":"false");
   if(lade) lade.setAttribute("aria-hidden", open?"false":"true");
-  if (open){ tekenPT(); if(uitdagingActief) tekenUitdagingBanner(); }
+  if (open){
+    try{ window.scrollTo(0,0); document.documentElement.scrollLeft=0; document.body.scrollLeft=0; }catch(e){}
+    zetPTBreedte(leesPTBreedte());
+    tekenPT();
+    if(uitdagingActief) tekenUitdagingBanner();
+  }
   else if (wasOpen && uitdagingActief && !uitdagingSluitStil) parkeerUitdaging();
 }
 $("knop-winkel").addEventListener("click",()=>openWinkel());
