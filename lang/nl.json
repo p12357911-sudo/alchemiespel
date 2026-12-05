@@ -246,7 +246,12 @@
     "isotopen_van": "Isotopen van {naam}",
     "ps_alles": "Alle perioden",
     "ps_minder": "Minder",
-    "isotopen": "Isotopen"
+    "isotopen": "Isotopen",
+    "zij_tips": "Tips",
+    "zij_bord": "Bord",
+    "zij_nieuwe_tip": "Nieuwe tip",
+    "zij_tips_leeg": "Nog geen tips. Tik op 💡 voor een tip.",
+    "rang_titel": "Jouw plaats op het scorebord"
   },
   "cat": {
     "deeltje": "Deeltjes en energie",
@@ -553,11 +558,13 @@
     },
     "peptide": {
       "naam": "peptide",
-      "gebruik": "Korte keten van aminozuren; sommige hormonen zijn peptiden."
+      "gebruik": "Korte keten van aminozuren; sommige hormonen zijn peptiden.",
+      "formule": "(aminozuren)n"
     },
     "eiwit": {
       "naam": "eiwit",
-      "gebruik": "Lange gevouwen keten: spieren, haar, enzymen. Begin van de biologische tak."
+      "gebruik": "Lange gevouwen keten: spieren, haar, enzymen. Begin van de biologische tak.",
+      "formule": "(aminozuren)n, gevouwen"
     },
     "Fe2O3": {
       "naam": "ijzer(III)oxide (roest, ijzererts)",
@@ -685,7 +692,8 @@
     },
     "aardolie": {
       "naam": "aardolie",
-      "gebruik": "Mengsel van heel veel koolwaterstoffen; grondstof voor brandstof en plastic."
+      "gebruik": "Mengsel van heel veel koolwaterstoffen; grondstof voor brandstof en plastic.",
+      "formule": "mengsel"
     },
     "diesel": {
       "naam": "diesel",
@@ -2166,7 +2174,7 @@
     "H2O|Rb": {
       "uitleg": "Rubidium reageert heftig met water: rubidiumhydroxide en waterstofgas."
     },
-    "H2O|Cs": {
+    "Cs|H2O": {
       "uitleg": "Cesium reageert heftig met water: cesiumhydroxide en waterstofgas."
     },
     "Be|O": {
@@ -2370,5 +2378,19 @@
   "recept_o_erbij": "Zuurstof erbij: {naam}.",
   "recept_nh2_erbij": "NH₂ erbij: {naam}.",
   "recept_hal_erbij": "Halogeen erbij: {naam}.",
-  "recept_c_erbij": "Eén C-atoom (CH₂) erbij: {naam}."
+  "recept_c_erbij": "Eén C-atoom (CH₂) erbij: {naam}.",
+  "struct": {
+    "aardolie": "mengsel van koolwaterstofketens",
+    "zetmeel": "keten van glucoseringschijven (n)",
+    "peptide": "korte keten van aminozuren",
+    "eiwit": "lange, gevouwen keten van aminozuren",
+    "staal": "legering: Fe met een beetje C",
+    "rvs": "legering: Fe, C en Cr",
+    "brons": "legering: Cu en Sn",
+    "messing": "legering: Cu en Zn",
+    "diamant": "netwerk van koolstofatomen",
+    "zoutwater": "mengsel: Na⁺ en Cl⁻ in water",
+    "zandwater": "mengsel: zand in water"
+  },
+  "recept_dipeptiden": "Twee dipeptiden koppelen: een korte keten, een peptide."
 }
