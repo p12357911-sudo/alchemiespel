@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="nl" data-versie="8.10">
+<html lang="nl" data-versie="8.11">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="versie" content="8.10">
+<meta name="versie" content="8.11">
 <script src="https://cdn.jsdelivr.net/npm/smiles-drawer@2.4.2/dist/smiles-drawer.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/3dmol@3.0.0/build/3Dmol-min.js"></script>
 <title>Alleschemie – boom van complexiteit (prototype)</title>
@@ -141,7 +141,7 @@
   .stofinfo .btn-atoom,.stofinfo .btn-ionen,.stofinfo .btn-3d{position:static;width:auto;height:auto;padding:2px 8px;font-size:12px;line-height:1.2;margin:6px 6px 0 0;display:inline-flex;gap:4px}
   #mol3d-link{font-weight:bold;color:var(--accent)}
   .feedback-kaart{background:#fff;color:var(--ink);border:2px solid var(--kop);border-radius:12px;max-width:440px;width:100%;padding:18px 20px;box-shadow:0 10px 28px rgba(0,0,0,.22)}
-  .item .btn-3d{margin-top:4px;font-size:12px;padding:2px 8px;font-weight:bold}
+  /* .item .btn-3d: hoekstijl staat bij de v8.11-regel */
   .stat{flex:1 1 280px;min-width:0}
   .stat{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:16px;font-weight:bold}
   .punt-groot{display:inline-flex;align-items:baseline;gap:6px;background:#FFF8E1;border:2px solid #8A6D00;border-radius:10px;padding:4px 12px 4px 8px;color:var(--kop)}
@@ -264,18 +264,20 @@
   .item.sleept,body.slepen-stof .item{touch-action:none;cursor:grabbing}
   .item,.ps-cel{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
   .stof-blad-achter,.stof-blad-achter:hover,.stof-blad-achter:focus,.stof-blad-achter:active,.stof-blad-achter:focus-visible{background:rgba(17,24,39,.18) !important;box-shadow:none !important;outline:none !important;transform:none !important}
-  /* v8.9 invoer strikt gescheiden:
-     MUIS (hover + fijne aanwijzer): hoekknopjes oogje = atoommodel, 3D = 3D-model; klik op tegel = mengbak.
-     TOUCH: geen hoekknopjes op tegels (ze mogen een tik nooit afvangen); lang indrukken = atoommodel/3D. */
-  .ps-cel .btn-atoom{display:none}
-  @media (hover:hover) and (pointer:fine){
-    .ps-cel .btn-atoom{display:flex;position:absolute;top:1px;right:1px;width:16px;height:16px;min-height:0;padding:0;border-radius:4px;border:1px solid var(--kop);background:#fff;color:var(--kop);align-items:center;justify-content:center;cursor:pointer;z-index:2;opacity:.85}
-    .ps-cel .btn-atoom svg{width:10px;height:10px}
-    .ps-cel .btn-atoom:hover{opacity:1}
+  /* v8.11: hoeklabel '3D' op atoom- en molecuultegels, ook in het periodiek systeem en op de telefoon.
+     Geen echte knop: Chrome zou een tik in het midden anders naar de hoek trekken.
+     De treffer is alleen de kleine hoek; de rest van de tegel gaat naar de mengbak. */
+  .item .btn-3d,.ps-cel .btn-3d{
+    display:flex;position:absolute;top:2px;right:2px;z-index:2;margin:0;
+    width:22px;height:22px;padding:0;box-sizing:border-box;border-radius:5px;
+    border:1.5px solid var(--kop);background:#fff;color:var(--kop);
+    align-items:center;justify-content:center;
+    font-size:8px;font-weight:800;line-height:1;letter-spacing:0;
+    pointer-events:none;user-select:none;
   }
-  @media (hover:none),(pointer:coarse){
-    .item .btn-atoom,.item .btn-ionen,.item .btn-3d,.ps-cel .btn-atoom{display:none !important}
-  }
+  .ps-cel .btn-3d{top:1px;right:1px;width:18px;height:15px;font-size:7px;border-width:1px;border-radius:4px}
+  body.smal .item .btn-3d{width:22px;height:20px;font-size:8px}
+  body.smal .ps-cel .btn-3d{width:18px;height:14px;font-size:7px}
   #bohr .bohr-acties{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
   .item.sleep-klaar,.ps-cel.sleep-klaar{transform:scale(1.06);box-shadow:0 4px 12px rgba(0,0,0,.22);transition:transform .12s ease}
   #sleep-geest{position:fixed;left:0;top:0;transform:translate(-50%,-60%);z-index:90;pointer-events:none;margin:0;opacity:.95;box-shadow:0 8px 20px rgba(0,0,0,.25);display:block}
@@ -890,7 +892,7 @@
     <div id="speler-kop"></div>
   </div>
   <div class="kop-acties">
-    <span id="app-versie" class="app-versie" aria-hidden="true">v8.10</span>
+    <span id="app-versie" class="app-versie" aria-hidden="true">v8.11</span>
     <button type="button" id="knop-tip" class="kop-icoon" data-i18n-aria="ui.tip_schakel" data-i18n-title="ui.tip" aria-label="Tip vragen" title="Tip">💡</button>
     <button type="button" id="knop-winkel-snel" class="kop-icoon" data-i18n-aria="ui.winkel_schakel" data-i18n-title="ui.winkel" aria-label="Winkel openen of sluiten" title="Winkel" aria-pressed="false" aria-expanded="false">🛒<span class="winkel-badge" id="winkel-badge" hidden></span></button>
     <button type="button" id="knop-gereedschap" class="kop-icoon" data-i18n-aria="ui.gereedschap_schakel" data-i18n-title="ui.gereedschap" aria-label="Hulpmiddelen openen of sluiten" title="Hulpmiddelen" aria-pressed="false" aria-expanded="false">🔧<span class="tool-badge" id="gereedschap-badge" hidden></span></button>
@@ -912,7 +914,7 @@
         <button type="button" role="menuitem" id="knop-wissel" data-i18n="ui.wissel">Wisselen van speler</button>
         <button type="button" role="menuitem" id="knop-wissen" data-i18n="ui.wissen">Mijn gegevens wissen</button>
         <button type="button" role="menuitem" id="reset" data-i18n="ui.opnieuw">Opnieuw beginnen</button>
-        <div class="app-versie" aria-hidden="true">v8.10</div>
+        <div class="app-versie" aria-hidden="true">v8.11</div>
         <div id="taal-keuze" class="taal-keuze">
           <span data-i18n="ui.taal">Taal</span>
           <button type="button" data-taal="nl">NL</button>
@@ -1240,8 +1242,8 @@
     </div>
   </div>
 </div>
-<script src="lang/nl.js?v=8.10"></script>
-<script src="lang/en.js?v=8.10"></script>
+<script src="lang/nl.js?v=8.11"></script>
+<script src="lang/en.js?v=8.11"></script>
 <script>
 "use strict";
 // ---------- Taal ----------
@@ -2749,7 +2751,7 @@ function wisSleepGeest(){
 }
 // v8.10: lang indrukken opent alleen een echt model (atoom/isotoop → Bohr, molecuul → 3D).
 // Deeltjes zonder model (proton, neutron, elektron) openen geen blad.
-const SPEL_VERSIE="8.10";
+const SPEL_VERSIE="8.11";
 let langDrukT=0, langDrukTouchT=0, langDrukScroll=null;
 function langDrukInhoud(id){
   const it=ITEMS[id]; if(!it) return null;
@@ -2815,6 +2817,7 @@ function bindItemSlepen(el, id, modus){
     if(typeof klapUitlegIn==="function") klapUitlegIn();
     const act={id, el, x:ev.clientX, y:ev.clientY, dragged:false, long:false, beweegt:false, pointerId:ev.pointerId, modus, aanraking:(ev.pointerType==='touch'||ev.pointerType==='pen')};
     if(el._isoRaak && el._isoRaak(ev)) act.isoTap=true;
+    if(typeof modelKnopRaak==="function" && modelKnopRaak(el, ev)) act.modelTap=true;
     act.t0=Date.now();
     act.inPs=!!el.closest(".ps-wrap");
     if(act.aanraking){
@@ -2870,11 +2873,7 @@ function bindItemSlepen(el, id, modus){
         if(i>=0){ kies(id,i); }
         return;
       }
-      if(act.aanraking && !act.beweegt && (Date.now()-act.t0)>=LANG_DRUK_MS){
-        langDrukTouchT=Date.now();
-        langDruk(id);
-        return;
-      }
+      if(act.modelTap && !act.beweegt){ langDruk(id); return; }
       if(act.isoTap && !act.beweegt){ openIsoPop(id, el); return; }
       if(modus==="chip") kies(id, undefined, {vervang:true});
       else if(modus==="lijst") kies(id);
@@ -2892,7 +2891,6 @@ function bindItemSlepen(el, id, modus){
   }, true);
   el.addEventListener("contextmenu", ev=>{
     ev.preventDefault();
-    if(Date.now()-langDrukTouchT<1500) return;   // touch: lang indrukken deed het al
     if(ev.pointerType==="touch" || (window.matchMedia && !matchMedia("(hover:hover)").matches)) return;
     langDruk(id);
   });
@@ -2913,19 +2911,9 @@ function itemEl(id, opt){
   if(!tekening) d.classList.add("zonder-struct");
   const pijl=energiePijlVoorItem(id);
   d.innerHTML=badge+(pijl||"")+structHtml+`<span class="f">${formuleHTML(it,"kaart")}</span><span class="n">${esc(kaartNaam(it))}</span>`;
-  const toonKnoppen=opt&&(opt.lijst||opt.resultaat);
-  if (toonKnoppen&&it.cat==="atoom"){
-    d.appendChild(knopAtoommodel(id));
-  } else if (toonKnoppen&&ionAnimMogelijk(id)){
-    d.appendChild(knopIonen(id));
-  }
-  if (toonKnoppen&&heeft3d(it)){
-    const b=document.createElement("button");
-    b.type="button"; b.className="btn-3d"; b.textContent=t("ui.knop_3d");
-    b.setAttribute("aria-label", t("ui.bekijk_3d"));
-    b.title=t("ui.bekijk_3d");
-    b.addEventListener("click",ev=>{ ev.preventDefault(); ev.stopPropagation(); openMol3d(id); });
-    d.appendChild(b);
+  if(!(opt&&opt.slot)){
+    const kn=typeof knopModel==="function"?knopModel(id):null;
+    if(kn) d.appendChild(kn);
   }
   const modus=(opt&&opt.slot)?"slot":(opt&&opt.chip)?"chip":(opt&&opt.lijst)?"lijst":"lijst";
   d.addEventListener("mouseenter",()=>{ /* structuur via tik of lang indrukken */ });
@@ -3350,7 +3338,7 @@ function maakPS(){
       cel.title=it.naam||id;
       cel.innerHTML=`<span class="z">${z}</span><span class="s">${esc(it.formule||id)}</span>`;
       bindItemSlepen(cel,id,"lijst");
-      cel.appendChild(knopAtoommodel(id));   // alleen zichtbaar met muis (CSS)
+      const kn=typeof knopModel==="function"?knopModel(id):null; if(kn) cel.appendChild(kn);
       cel.addEventListener("keydown",ev=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); kies(id); } });
     } else {
       cel.className="ps-cel ghost"+(isoGev?" heeft-iso":"");
@@ -3479,7 +3467,21 @@ function tekenLijst(opt){
 }
 
 function slotInhoud(){ return slots.filter(Boolean); }
-function zoekRecept(ids){ return RECIPES[key(...ids)]; }
+function zoekRecept(ids){ return RECIPES[key(...(ids||[]))]; }
+function schuifSlotsOp(){
+  const ids=slots.filter(Boolean);
+  for(let i=0;i<slots.length;i++) slots[i]=ids[i]||null;
+}
+function wisUitslag(){
+  const u=$("uitslag"); if(!u) return;
+  u.className="";
+  u.innerHTML="";
+  if(typeof zetMeerVak==="function") zetMeerVak(u,{open:false});
+}
+function verversUitslag(){
+  if(slotInhoud().length>=2) reageer();
+  else wisUitslag();
+}
 function heeftRuimteVoorDerde(ids){
   if (ids.length!==2) return false;
   return Object.values(RECIPES).some(r=>{
@@ -3504,7 +3506,7 @@ function tekenSlots(){
     if(!el) return;
     el.innerHTML="";
     el.classList.remove("vol","slot-wacht");
-    if (slots[i]){ const e=itemEl(slots[i],{slot:true}); e.addEventListener("click",()=>{slots[i]=null; tekenSlots();}); el.appendChild(e); el.classList.add("vol"); }
+    if (slots[i]){ const e=itemEl(slots[i],{slot:true}); e.addEventListener("click",()=>{ slots[i]=null; schuifSlotsOp(); tekenSlots(); verversUitslag(); }); el.appendChild(e); el.classList.add("vol"); }
     else { el.innerHTML='<span class="slot-leeg">'+t("ui.slot_leeg")+'</span>'; }
   });
   verversWachtHint();
@@ -3513,7 +3515,7 @@ function tekenSlots(){
 let slotResetTimer=null;
 function planSlotReset(){
   clearTimeout(slotResetTimer);
-  slotResetTimer=setTimeout(()=>{ slotResetTimer=null; for(let i=0;i<slots.length;i++) slots[i]=null; tekenSlots(); }, 1100);
+  slotResetTimer=setTimeout(()=>{ slotResetTimer=null; for(let i=0;i<slots.length;i++) slots[i]=null; tekenSlots(); wisUitslag(); }, 1100);
 }
 function slotResetNu(){
   if(slotResetTimer===null) return;
@@ -3538,7 +3540,8 @@ function kies(id, slotNr, opt){
   }
   slots[slotNr]=id;
   tekenSlots();
-  if (slotInhoud().length>=2) setTimeout(reageer, 250);
+  if (slotInhoud().length>=2){ wisUitslag(); setTimeout(reageer, 250); }
+  else wisUitslag();
 }
 
 function chipEl(id, alsProduct){
@@ -4448,7 +4451,7 @@ function sluitMol3d(){
   el.addEventListener("drop",ev=>{ev.preventDefault(); el.classList.remove("over"); const id=ev.dataTransfer.getData("text/plain"); if (ITEMS[id]) kies(id,i);});
 });
 $("zoek").addEventListener("input",tekenLijst);
-$("leegknop").addEventListener("click",()=>{ slots[0]=slots[1]=slots[2]=null; tekenSlots(); });
+$("leegknop").addEventListener("click",()=>{ slots[0]=slots[1]=slots[2]=null; tekenSlots(); wisUitslag(); });
 [$("slotA"),$("slotB"),$("slotC")].forEach(el=>{ if(el) el.addEventListener("pointerdown",()=>{ if(typeof klapUitlegIn==="function") klapUitlegIn(); }); });
 function sluitMenu(){
   document.body.classList.remove("menu-open");
@@ -5329,7 +5332,24 @@ function toonIonEind(data, uitleg, anim){
   const skip=$("bohr-overslaan"); if(skip) skip.hidden=true;
 }
 
+function knopModel(id){
+  const wat=typeof langDrukInhoud==="function"?langDrukInhoud(id):null;
+  if(!wat || wat==="ion") return null;
+  const b=document.createElement("span");
+  b.className="btn-3d";
+  b.textContent=t("ui.knop_3d");
+  b.title=wat==="bohr"?t("ui.bekijk_atoommodel"):t("ui.bekijk_3d");
+  b.setAttribute("aria-hidden","true");
+  return b;
+}
+function modelKnopRaak(el, ev){
+  const b=el.querySelector(":scope > .btn-3d"); if(!b) return false;
+  const r=b.getBoundingClientRect();
+  const pad=3;
+  return ev.clientX>=r.left-pad && ev.clientX<=r.right+pad && ev.clientY>=r.top-pad && ev.clientY<=r.bottom+pad;
+}
 function knopAtoommodel(id){
+  const k=knopModel(id); if(k) return k;
   const b=document.createElement("button");
   b.type="button"; b.className="btn-atoom";
   b.setAttribute("aria-label", t("ui.bekijk_atoommodel"));
@@ -6393,7 +6413,7 @@ function sluitMissieBlad(){ const b=$("missie-blad"); if(b) b.hidden=true; }
   $("missie-blad-sluit").addEventListener("click",sluitMissieBlad);
   document.addEventListener("keydown",ev=>{ if(ev.key==="Escape" && !b.hidden) sluitMissieBlad(); });
 })();
-window.ALCHEMIE={SPEL_VERSIE,langDruk,langDrukInhoud,TIJDPERKEN,startMissie,stopMissie,openMissieBlad,missieHint,missiesKlaarN,tekenMissieStrip,vulMissieStap,mState,openZij,zijOpen,tekenZijTips,noteerTip,werkRang,bordVerversStil,zetZijPositie,ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,zin,toonMiniToast,spookIds,maakbaarSet,planSlotReset,slotResetNu,noteerRecent,mengNudgeHTML,zetMengNudge,puntenZelfAtoom,puntenOvenAtoom,isStandaardAtoom,isZelfBouwRecept,tekenZelfBouw,vliegCombo,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN,openBohr,sluitBohr,openIonAnim,schillenVan,schillenVanZ,ionAnimMogelijk,ionAnimData,atoomKernGegevens,checkBohrEnIonen,tekenCatTabs,catKort,springNaarCat,volgCatInBeeld,isSmalScherm,actieveCat:()=>actieveCat,ontgrendelKoude,energiePijlVoorItem,openRoute,openMijnRoute,maakPS,openIsoPop,sluitIsoPop,isotopenVan,psKlasse,openBord,sluitBord,bordRouteStappen,eigenSamenvatting,tekenBord,openRouteNaar,sluitRoute,routeNaar,voegRouteStap,routeStappen,heleRoute,zorgRouteAangevuld,tekenRouteKnop,routeStapTijden,isTelefoonLiggend,werkLiggendScherm};
+window.ALCHEMIE={SPEL_VERSIE,langDruk,langDrukInhoud,slotInhoud,zoekRecept,wisUitslag,verversUitslag,schuifSlotsOp,TIJDPERKEN,startMissie,stopMissie,openMissieBlad,missieHint,missiesKlaarN,tekenMissieStrip,vulMissieStap,mState,openZij,zijOpen,tekenZijTips,noteerTip,werkRang,bordVerversStil,zetZijPositie,ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,zin,toonMiniToast,spookIds,maakbaarSet,planSlotReset,slotResetNu,noteerRecent,mengNudgeHTML,zetMengNudge,puntenZelfAtoom,puntenOvenAtoom,isStandaardAtoom,isZelfBouwRecept,tekenZelfBouw,vliegCombo,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN,openBohr,sluitBohr,openIonAnim,schillenVan,schillenVanZ,ionAnimMogelijk,ionAnimData,atoomKernGegevens,checkBohrEnIonen,tekenCatTabs,catKort,springNaarCat,volgCatInBeeld,isSmalScherm,actieveCat:()=>actieveCat,ontgrendelKoude,energiePijlVoorItem,openRoute,openMijnRoute,maakPS,openIsoPop,sluitIsoPop,isotopenVan,psKlasse,openBord,sluitBord,bordRouteStappen,eigenSamenvatting,tekenBord,openRouteNaar,sluitRoute,routeNaar,voegRouteStap,routeStappen,heleRoute,zorgRouteAangevuld,tekenRouteKnop,routeStapTijden,isTelefoonLiggend,werkLiggendScherm};
 
 function startTaal(){ zetTaal(leesOpgeslagenTaal(), false); }
 startTaal();
