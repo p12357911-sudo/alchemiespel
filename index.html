@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="nl" data-versie="8.12">
+<html lang="nl" data-versie="8.13">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="versie" content="8.12">
+<meta name="versie" content="8.13">
 <script src="https://cdn.jsdelivr.net/npm/smiles-drawer@2.4.2/dist/smiles-drawer.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/3dmol@3.0.0/build/3Dmol-min.js"></script>
 <title>Alleschemie – boom van complexiteit (prototype)</title>
@@ -66,11 +66,14 @@
   #route.route-fase-2{--fase-accent:#1B7A3A;--fase-bg:#E7F5EA;--fase-ink:#145A1A}
   #route.route-fase-3{--fase-accent:#C65A00;--fase-bg:#FBEFE4;--fase-ink:#6B3A00}
   #route-fase{padding:4px 12px;background:var(--fase-bg);color:var(--fase-ink);font-weight:bold;font-size:13px;border-bottom:2px solid var(--fase-accent);flex-shrink:0}
-  #route-podium{min-height:150px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:16px 12px;background:#fff;position:relative;flex:1}
-  #route-podium .item{pointer-events:none;cursor:default}
-  .route-in{transition:transform var(--route-smelt,.6s) ease,opacity var(--route-smelt,.6s) ease}
-  .route-in.smelt{transform:translate(var(--dx,0),var(--dy,0)) scale(.35);opacity:0}
-  .route-uit{animation:route-pop var(--route-pop,.4s) ease both}
+  #route-podium{min-height:150px;display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:8px;padding:16px 12px;background:#fff;position:relative;flex:1;overflow:hidden}
+  #route-podium .item{pointer-events:none;cursor:default;flex-shrink:0}
+  .route-vgl{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%;min-width:0}
+  .route-ins,.route-na,.route-uits{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+  .route-ins{transform:scale(var(--route-schaal,1));transform-origin:right center;transition:transform .35s ease,width .35s ease,height .35s ease}
+  .route-vgl .reactie-pijl{flex:0 0 auto}
+  .route-vgl.route-start .route-na{position:absolute;visibility:hidden;pointer-events:none}
+  .route-uit{animation:route-pop var(--route-pop,.45s) ease both}
   @keyframes route-pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
   #route-uitleg{padding:6px 12px;font-size:14px;line-height:1.35;min-height:2.6em;color:#111;flex-shrink:0}
   .route-voortgang{display:flex;align-items:center;gap:8px;padding:4px 12px 8px;flex-shrink:0}
@@ -95,8 +98,7 @@
     .route-acties button{font-size:13px;padding:5px 8px}
   }
   @media (prefers-reduced-motion:reduce){
-    .route-in,.route-uit,#route-balk-vul{transition:none;animation:none}
-    .route-in.smelt{transform:none;opacity:0}
+    .route-ins,.route-uit,#route-balk-vul{transition:none;animation:none}
   }
   .route-keuze{display:flex;flex-wrap:wrap;gap:6px;padding:6px 10px 0;align-items:center;flex-shrink:0}
   .route-keuze button,.route-keuze select{font-size:13px;padding:5px 8px;min-height:36px}
@@ -168,6 +170,14 @@
   .slot .slot-leeg{color:#4B5563;font-size:15px;line-height:1.3}
   .slot.over{border-color:var(--accent);background:#D6EAF8;box-shadow:0 0 0 3px rgba(0,114,178,.3)}
   .slot.vol{border-style:solid;border-color:var(--accent);background:#E6F1F9}
+  #slotA,#slotB{background:#F1F2F4;border-color:#8B949E}
+  #slotA.vol,#slotB.vol{background:#E4E7EB;border-color:#5F6B76;border-style:solid}
+  #slotA.over,#slotB.over{background:#E8ECF0;border-color:#4B5563;box-shadow:0 0 0 3px rgba(75,85,99,.25)}
+  #slotC{background:#FFF6C8;border-color:#C9A227}
+  #slotC.vol{background:#FDE68A;border-color:#A67C00;border-style:solid}
+  #slotC.over{background:#FBE7A0;border-color:#8A6A00;box-shadow:0 0 0 3px rgba(201,162,39,.35)}
+  #slotC.slot-wacht{border-color:#A67C00}
+  #slotC.slot-wacht .slot-wacht-tekst{color:#6B4E00}
   .slot .struct,.slot .struct-grote{display:none !important}
   .slot .item{min-width:88px;padding:8px 10px}
   .item .f{display:flex;justify-content:center;align-items:center}
@@ -710,7 +720,8 @@
     #meng-dock .slot .item{padding:1px 2px}
     #meng-dock .slot .item .f{font-size:13px}
     #meng-dock .slot .item .n{font-size:9px}
-    #meng-dock .slot-label{display:none}
+    #meng-dock .slot-wrap{gap:1px}
+    #meng-dock .slot-label{display:block;font-size:8px;letter-spacing:0;line-height:1.05;max-width:54px;text-align:center;margin:0;padding:0}
     #meng-dock .plus{font-size:14px;padding-bottom:0}
     #meng-dock .slot.slot-wacht .slot-wacht-tekst{font-size:9px;line-height:1.15}
     #meng-dock .meng-acties{grid-area:reset;margin:0}
@@ -895,7 +906,7 @@
     <div id="speler-kop"></div>
   </div>
   <div class="kop-acties">
-    <span id="app-versie" class="app-versie" aria-hidden="true">v8.12</span>
+    <span id="app-versie" class="app-versie" aria-hidden="true">v8.13</span>
     <button type="button" id="knop-tip" class="kop-icoon" data-i18n-aria="ui.tip_schakel" data-i18n-title="ui.tip" aria-label="Tip vragen" title="Tip">💡</button>
     <button type="button" id="knop-winkel-snel" class="kop-icoon" data-i18n-aria="ui.winkel_schakel" data-i18n-title="ui.winkel" aria-label="Winkel openen of sluiten" title="Winkel" aria-pressed="false" aria-expanded="false">🛒<span class="winkel-badge" id="winkel-badge" hidden></span></button>
     <button type="button" id="knop-gereedschap" class="kop-icoon" data-i18n-aria="ui.gereedschap_schakel" data-i18n-title="ui.gereedschap" aria-label="Hulpmiddelen openen of sluiten" title="Hulpmiddelen" aria-pressed="false" aria-expanded="false">🔧<span class="tool-badge" id="gereedschap-badge" hidden></span></button>
@@ -917,7 +928,7 @@
         <button type="button" role="menuitem" id="knop-wissel" data-i18n="ui.wissel">Wisselen van speler</button>
         <button type="button" role="menuitem" id="knop-wissen" data-i18n="ui.wissen">Mijn gegevens wissen</button>
         <button type="button" role="menuitem" id="reset" data-i18n="ui.opnieuw">Opnieuw beginnen</button>
-        <div class="app-versie" aria-hidden="true">v8.12</div>
+        <div class="app-versie" aria-hidden="true">v8.13</div>
         <div id="taal-keuze" class="taal-keuze">
           <span data-i18n="ui.taal">Taal</span>
           <button type="button" data-taal="nl">NL</button>
@@ -1161,17 +1172,17 @@
         <div class="mengbak">
           <div class="slot-wrap">
             <div class="slot-label" data-i18n="ui.stof1">Stof 1</div>
-            <div class="slot" id="slotA" data-slot="0"><span class="slot-leeg" data-i18n="ui.slot_leeg">Sleep of klik hier</span></div>
+            <div class="slot slot-stof" id="slotA" data-slot="0"><span class="slot-leeg" data-i18n="ui.slot_leeg">Sleep of klik hier</span></div>
           </div>
           <div class="plus" aria-hidden="true">+</div>
           <div class="slot-wrap">
             <div class="slot-label" data-i18n="ui.stof2">Stof 2</div>
-            <div class="slot" id="slotB" data-slot="1"><span class="slot-leeg" data-i18n="ui.slot_leeg">Sleep of klik hier</span></div>
+            <div class="slot slot-stof" id="slotB" data-slot="1"><span class="slot-leeg" data-i18n="ui.slot_leeg">Sleep of klik hier</span></div>
           </div>
           <div class="plus" aria-hidden="true">+</div>
           <div class="slot-wrap">
-            <div class="slot-label" data-i18n="ui.stof3">Stof 3</div>
-            <div class="slot" id="slotC" data-slot="2"><span class="slot-leeg" data-i18n="ui.slot_leeg">Sleep of klik hier</span></div>
+            <div class="slot-label" data-i18n="ui.hulpmiddel_vak">TOOL</div>
+            <div class="slot slot-tool" id="slotC" data-slot="2"><span class="slot-leeg" data-i18n="ui.slot_leeg">Sleep of klik hier</span></div>
           </div>
         </div>
         <div class="meng-acties">
@@ -1245,8 +1256,8 @@
     </div>
   </div>
 </div>
-<script src="lang/nl.js?v=8.12"></script>
-<script src="lang/en.js?v=8.12"></script>
+<script src="lang/nl.js?v=8.13"></script>
+<script src="lang/en.js?v=8.13"></script>
 <script>
 "use strict";
 // ---------- Taal ----------
@@ -1711,6 +1722,7 @@ R("CO","O",["CO2"]);
 R("C","O2","energie",["CO2"]);
 R("CO2","H2O",["H2CO3"],true);
 R("N2","H2",["NH3"],true);
+R("N2","H2","katalysator",["NH3"],true,"recept.H2|N2.uitleg");
 R("H2","Cl2",["HCl"],true);
 R("H","Cl",["HCl"]);
 R("H","F",["HF"]);
@@ -2116,7 +2128,7 @@ R("CH3COOH","CH3COOH",["Ac2O","H2O"],true);
 R("salicylzuur","Ac2O",["aspirine","CH3COOH"]);
 R("aminofenol","Ac2O",["paracetamol","CH3COOH"]);
 R("benzeen","C4H9",["isobutylbenzeen","H"],true);
-R("isobutylbenzeen","Ac2O","CO",["ibuprofen"],true);
+R("isobutylbenzeen","Ac2O",["ibuprofen"],true);
 R("fenol","CH3OH",["guaiacol","H2O"],true);
 R("guaiacol","CH2O",["vanilline","H2"],true);
 R("fenol","CH3",["kresol","H"],true);
@@ -2127,8 +2139,8 @@ R("isopreen","isopreen",["limoneen"]);
 R("adenine","ribose",["adenosine","H2O"]);
 R("adenosine","trifosfaat",["ATP"],true);
 R("benzeen","NH2",["aniline","H"],true);
-R("aniline","aniline","O2",["indigo"],true);
-R("fenol","fenol","ftaal",["fenolftaleine","H2O"]);
+R("aniline","O2",["indigo"],true);
+R("fenol","ftaal",["fenolftaleine","H2O"],true);
 R("fenol","OH",["catechol","H"],true);
 R("catechol","ftaal",["alizarine","H2O"]);
 } // einde UITDAGINGEN_AAN
@@ -2724,13 +2736,27 @@ function tekenPT(){
   if(greep) greep.textContent=(typeof isSmalScherm==="function" && isSmalScherm())?t("ui.periodiek_kort"):t("ui.periodiek");
 }
 
-function puntInSlot(x,y){
+function isHulpmiddel(id){
+  const it=ITEMS[id];
+  if(!it) return false;
+  if(it.cat==="hulpmiddel") return true;
+  return id==="energie"||id==="koude"||id==="licht";
+}
+function puntInSlot(x,y,id){
   const onder=document.elementFromPoint(x,y);
   const slot=onder && onder.closest ? onder.closest(".slot") : null;
-  if(slot===$("slotA")) return 0;
-  if(slot===$("slotB")) return 1;
-  if(slot===$("slotC")) return 2;
-  return -1;
+  let i=-1;
+  if(slot===$("slotA")) i=0;
+  else if(slot===$("slotB")) i=1;
+  else if(slot===$("slotC")) i=2;
+  if(i<0) return -1;
+  if(id && isHulpmiddel(id)) return 2;
+  if(id && !isHulpmiddel(id) && i===2){
+    if(!slots[0]) return 0;
+    if(!slots[1]) return 1;
+    return 1;
+  }
+  return i;
 }
 function zetSlotOver(i){
   [$("slotA"),$("slotB"),$("slotC")].forEach((el,n)=>{ if(el) el.classList.toggle("over", n===i); });
@@ -2758,7 +2784,7 @@ function wisSleepGeest(){
 }
 // v8.10: lang indrukken opent alleen een echt model (atoom/isotoop → Bohr, molecuul → 3D).
 // Deeltjes zonder model (proton, neutron, elektron) openen geen blad.
-const SPEL_VERSIE="8.12";
+const SPEL_VERSIE="8.13";
 let langDrukT=0, langDrukTouchT=0, langDrukScroll=null;
 function langDrukInhoud(id){
   const it=ITEMS[id]; if(!it) return null;
@@ -2861,7 +2887,7 @@ function bindItemSlepen(el, id, modus){
       ev2.preventDefault();
       const g=$("sleep-geest");
       if(g){ g.style.left=ev2.clientX+"px"; g.style.top=ev2.clientY+"px"; }
-      zetSlotOver(puntInSlot(ev2.clientX, ev2.clientY));
+      zetSlotOver(puntInSlot(ev2.clientX, ev2.clientY, id));
     };
     const einde=(ev2, geannuleerd)=>{
       if(ev2.pointerId!==act.pointerId) return;
@@ -2876,7 +2902,7 @@ function bindItemSlepen(el, id, modus){
       wisSleepGeest();
       if(geannuleerd) return;
       if(act.dragged){
-        const i=puntInSlot(x,y);
+        const i=puntInSlot(x,y,id);
         if(i>=0){ kies(id,i); }
         return;
       }
@@ -3476,8 +3502,9 @@ function tekenLijst(opt){
 function slotInhoud(){ return slots.filter(Boolean); }
 function zoekRecept(ids){ return RECIPES[key(...(ids||[]))]; }
 function schuifSlotsOp(){
-  const ids=slots.filter(Boolean);
-  for(let i=0;i<slots.length;i++) slots[i]=ids[i]||null;
+  const stoffen=[slots[0],slots[1]].filter(Boolean);
+  slots[0]=stoffen[0]||null;
+  slots[1]=stoffen[1]||null;
 }
 function wisUitslag(){
   const u=$("uitslag"); if(!u) return;
@@ -3489,23 +3516,34 @@ function verversUitslag(){
   if(slotInhoud().length>=2) reageer();
   else wisUitslag();
 }
-function heeftRuimteVoorDerde(ids){
-  if (ids.length!==2) return false;
-  return Object.values(RECIPES).some(r=>{
+function ontbrekendDerde(ids){
+  if(!ids || ids.length!==2) return null;
+  for(const r of Object.values(RECIPES)){
     const ins=receptIngangen(r);
-    return ins.length===3 && ids.every(id=>ins.includes(id));
-  });
+    if(ins.length!==3 || !ids.every(id=>ins.includes(id))) continue;
+    const rest=ins.filter(id=>!ids.includes(id));
+    if(rest.length) return rest[0];
+    const extra=ins.filter(id=>ids.filter(x=>x===id).length<ins.filter(x=>x===id).length);
+    if(extra.length) return extra[0];
+  }
+  return null;
+}
+function heeftRuimteVoorDerde(ids){
+  return !!ontbrekendDerde(ids);
 }
 function verversWachtHint(){
   document.querySelectorAll(".slot").forEach(el=>el.classList.remove("slot-wacht"));
   const ids=slotInhoud();
-  const leeg=slots.findIndex(s=>!s);
-  if (ids.length===2 && leeg>=0 && !zoekRecept(ids) && heeftRuimteVoorDerde(ids)){
-    const el=[$("slotA"),$("slotB"),$("slotC")][leeg];
-    if(el){
-      el.classList.add("slot-wacht");
-      el.innerHTML='<span class="slot-leeg slot-wacht-tekst">'+t("ui.nog_iets_bij")+'</span>';
-    }
+  if (ids.length!==2 || zoekRecept(ids)) return;
+  const miss=ontbrekendDerde(ids);
+  if(!miss) return;
+  const leeg=isHulpmiddel(miss)?2:(slots[0]?1:0);
+  if(slots[leeg]) return;
+  const el=[$("slotA"),$("slotB"),$("slotC")][leeg];
+  if(el){
+    el.classList.add("slot-wacht");
+    const tekst=isHulpmiddel(miss)?t("ui.nog_hulpmiddel"):t("ui.nog_iets_bij");
+    el.innerHTML='<span class="slot-leeg slot-wacht-tekst">'+tekst+'</span>';
   }
 }
 function tekenSlots(){
@@ -3513,7 +3551,8 @@ function tekenSlots(){
     if(!el) return;
     el.innerHTML="";
     el.classList.remove("vol","slot-wacht");
-    if (slots[i]){ const e=itemEl(slots[i],{slot:true}); e.addEventListener("click",()=>{ slots[i]=null; schuifSlotsOp(); tekenSlots(); verversUitslag(); }); el.appendChild(e); el.classList.add("vol"); }
+    if (slots[i] && ITEMS[slots[i]]){ const e=itemEl(slots[i],{slot:true}); e.addEventListener("click",()=>{ slots[i]=null; schuifSlotsOp(); tekenSlots(); verversUitslag(); }); el.appendChild(e); el.classList.add("vol"); }
+    else if (slots[i] && !ITEMS[slots[i]]){ slots[i]=null; el.innerHTML='<span class="slot-leeg">'+t("ui.slot_leeg")+'</span>'; }
     else { el.innerHTML='<span class="slot-leeg">'+t("ui.slot_leeg")+'</span>'; }
   });
   verversWachtHint();
@@ -3538,14 +3577,17 @@ function kies(id, slotNr, opt){
   if(typeof sluitAlleExtraVensters==="function") sluitAlleExtraVensters();
   slotResetNu();
   noteerRecent(id);
-  if (slotNr===undefined){
-    slotNr = slots.findIndex(s=>s===null);
-    if (slotNr<0){
-      // alle vakjes vol: vervang het laatste vakje
-      slotNr=(opt && opt.vervang)?0:slots.length-1;
+  if(isHulpmiddel(id)){
+    slots[2]=id;
+  } else {
+    if(slotNr===2) slotNr=undefined;
+    if(slotNr!==0 && slotNr!==1){
+      if(!slots[0]) slotNr=0;
+      else if(!slots[1]) slotNr=1;
+      else slotNr=(opt && opt.vervang)?0:1;
     }
+    slots[slotNr]=id;
   }
-  slots[slotNr]=id;
   tekenSlots();
   if (slotInhoud().length>=2){ wisUitslag(); setTimeout(reageer, 250); }
   else wisUitslag();
@@ -5745,6 +5787,73 @@ function springRouteStap(index){
   toonRouteStap(i, false);
   werkRouteVoortgang();
 }
+function bouwRouteVgl(stap, opt){
+  opt=opt||{};
+  const ins=(stap.ins&&stap.ins.length)?stap.ins:[];
+  const uit=stap.uit||[];
+  const vgl=document.createElement("div");
+  vgl.className="route-vgl"+(opt.start && ins.length?" route-start":"");
+  function plusEl(){ const s=document.createElement("span"); s.className="reactie-plus"; s.textContent="+"; return s; }
+  function kaarten(ids, host, pop){
+    ids.forEach((id,i)=>{
+      if(i) host.appendChild(plusEl());
+      const k=routeKaart(id);
+      if(pop) k.classList.add("route-uit");
+      host.appendChild(k);
+    });
+  }
+  if(ins.length){
+    const groep=document.createElement("div"); groep.className="route-ins";
+    kaarten(ins, groep, false);
+    vgl.appendChild(groep);
+    const na=document.createElement("div"); na.className="route-na";
+    const pijl=document.createElement("span"); pijl.className="reactie-pijl"; pijl.textContent="→"; na.appendChild(pijl);
+    const uits=document.createElement("div"); uits.className="route-uits";
+    kaarten(uit, uits, !!opt.pop);
+    na.appendChild(uits);
+    vgl.appendChild(na);
+  } else {
+    kaarten(uit, vgl, !!opt.pop);
+  }
+  return vgl;
+}
+function pasRouteVglIn(pod){
+  pod=pod||$("route-podium");
+  if(!pod) return;
+  const vgl=pod.querySelector(".route-vgl");
+  const ins=pod.querySelector(".route-ins");
+  if(!vgl) return;
+  vgl.style.transform="";
+  if(!ins || vgl.classList.contains("route-start")){
+    if(ins){ ins.style.transform="scale(1)"; ins.style.width=""; ins.style.height=""; }
+    return;
+  }
+  ins.style.transform="scale(1)";
+  ins.style.width="";
+  ins.style.height="";
+  const ruimte=pod.clientWidth;
+  const nodig=vgl.scrollWidth;
+  if(nodig<=ruimte) return;
+  const insW=ins.scrollWidth, insH=ins.scrollHeight;
+  const rest=Math.max(0, nodig-insW);
+  const voorIns=Math.max(36, ruimte-rest);
+  const s=Math.max(0.5, Math.min(1, voorIns/Math.max(1,insW)));
+  ins.style.transformOrigin="right center";
+  ins.style.transform="scale("+s+")";
+  ins.style.width=(insW*s)+"px";
+  ins.style.height=(insH*s)+"px";
+  if(vgl.scrollWidth>ruimte){
+    const s2=Math.max(0.45, ruimte/Math.max(1,vgl.scrollWidth));
+    vgl.style.transformOrigin="center center";
+    vgl.style.transform="scale("+s2+")";
+  }
+}
+let routeMaatAan=false;
+function koppelRouteMaat(){
+  if(routeMaatAan) return;
+  routeMaatAan=true;
+  window.addEventListener("resize", ()=>{ if(document.body.classList.contains("route-open")) pasRouteVglIn(); });
+}
 async function toonRouteStap(index, anim){
   if(!routeSpel || index<0 || index>=routeSpel.stappen.length) return;
   const gen=routeGen;
@@ -5754,51 +5863,30 @@ async function toonRouteStap(index, anim){
   zetRouteFase(routeFaseVan(routeOntdektTot(index)));
   const uitleg=$("route-uitleg"); if(uitleg) uitleg.textContent=routeUitleg(stap);
   const pod=$("route-podium"); if(!pod) return;
-  const ins=(stap.ins&&stap.ins.length)?stap.ins:(stap.soort==="koop"||stap.soort==="oven"?[]:[]);
-  const invoerFrag=document.createDocumentFragment();
-  const invoerEls=[];
-  ins.forEach((id,i)=>{
-    if(i){ const plus=document.createElement("span"); plus.className="reactie-plus route-in"; plus.textContent="+"; invoerFrag.appendChild(plus); }
-    const k=routeKaart(id); k.classList.add("route-in"); invoerFrag.appendChild(k); invoerEls.push(k);
-  });
-  if(!ins.length && (stap.soort==="koop"||stap.soort==="oven")){
-    const mer=document.createElement("span"); mer.className="klein route-in"; mer.textContent=routeUitleg(stap); invoerFrag.appendChild(mer);
-  }
-  pod.replaceChildren(invoerFrag);
+  koppelRouteMaat();
+  const ins=(stap.ins&&stap.ins.length)?stap.ins:[];
   const tijden=routeStapTijden();
-  const duur=anim && !routeVerminderd() ? tijden.totaalMs : 0;
-  const t1=tijden.inMs, t2=tijden.smeltMs, t3=tijden.uitMs;
-  if(duur){
-    pod.style.setProperty("--route-smelt", (t2/1000)+"s");
-    pod.style.setProperty("--route-pop", (Math.min(400, Math.max(120, Math.round(t3*0.3)))/1000)+"s");
+  const speel=!!(anim && !routeVerminderd());
+  pod.replaceChildren(bouwRouteVgl(stap, {start:speel && ins.length}));
+  pasRouteVglIn(pod);
+  if(!speel) return;
+  const popS=Math.min(450, Math.max(160, tijden.popMs))/1000;
+  pod.style.setProperty("--route-pop", popS+"s");
+  if(ins.length){
+    if(!await routeWacht(tijden.inMs, gen)) return;
+    const vgl=pod.querySelector(".route-vgl");
+    if(vgl) vgl.classList.remove("route-start");
+    pod.querySelectorAll(".route-uits .item").forEach(el=>el.classList.add("route-uit"));
+    pasRouteVglIn(pod);
+    if(!await routeWacht(tijden.popMs+tijden.uitMs, gen)) return;
+  } else {
+    pod.querySelectorAll(".route-vgl .item").forEach(el=>el.classList.add("route-uit"));
+    if(!await routeWacht(tijden.inMs+tijden.popMs+tijden.uitMs, gen)) return;
   }
-  if(duur && invoerEls.length){
-    if(!await routeWacht(t1, gen)) return;
-    const mid=pod.getBoundingClientRect();
-    const cx=mid.left+mid.width/2, cy=mid.top+mid.height/2;
-    invoerEls.forEach(el=>{
-      const r=el.getBoundingClientRect();
-      el.style.setProperty("--dx", (cx-(r.left+r.width/2))+"px");
-      el.style.setProperty("--dy", (cy-(r.top+r.height/2))+"px");
-      el.classList.add("smelt");
-    });
-    pod.querySelectorAll(".reactie-plus").forEach(el=>el.classList.add("smelt"));
-    if(!await routeWacht(t2, gen)) return;
-  } else if(duur){
-    if(!await routeWacht(t1+t2, gen)) return;
-  }
-  if(gen!==routeGen) return;
-  const uitFrag=document.createDocumentFragment();
-  (stap.uit||[]).forEach((id,i)=>{
-    if(i){ const plus=document.createElement("span"); plus.className="reactie-plus"; plus.textContent="+"; uitFrag.appendChild(plus); }
-    const k=routeKaart(id); k.classList.add("route-uit"); uitFrag.appendChild(k);
-  });
-  pod.replaceChildren(uitFrag);
-  if(duur){ if(!await routeWacht(t3, gen)) return; }
 }
 function routeStapTijden(snelheid){
   const v=Math.max(0.25, Number(snelheid!=null?snelheid:(routeSpel&&routeSpel.snelheid))||1);
-  return {snelheid:v, inMs:Math.round(1200/v), smeltMs:Math.round(600/v), uitMs:Math.round(1200/v), totaalMs:Math.round(3000/v)};
+  return {snelheid:v, inMs:Math.round(1200/v), popMs:Math.round(500/v), smeltMs:Math.round(500/v), uitMs:Math.round(1300/v), totaalMs:Math.round(3000/v)};
 }
 function routeIsEinde(){
   if(!routeSpel || !routeSpel.stappen.length) return true;
@@ -6237,10 +6325,10 @@ const TIJDPERKEN=[
     {id:"aspirine", doel:"aspirine", stappen:[["CH3COOH","CH3COOH"],["fenol","CO2"],["salicylzuur","Ac2O"]]},
     {id:"paracetamol", doel:"paracetamol", stappen:[["fenol","NH3"],["aminofenol","Ac2O"]]},
     {id:"spierbalsem", doel:"wintergroen", stappen:[["fenol","CO2"],["salicylzuur","CH3OH"]]},
-    {id:"ibuprofen", doel:"ibuprofen", stappen:[["benzeen","C4H9"],["isobutylbenzeen","Ac2O","CO"]]}]},
+    {id:"ibuprofen", doel:"ibuprofen", stappen:[["benzeen","C4H9"],["isobutylbenzeen","Ac2O"]]}]},
   {id:"kleur", icoon:"🎨", nodig:6, missies:[
-    {id:"indigo", doel:"indigo", stappen:[["benzeen","NH2"],["aniline","aniline","O2"]]},
-    {id:"fenolftaleine", doel:"fenolftaleine", stappen:[["fenol","fenol","ftaal"]]},
+    {id:"indigo", doel:"indigo", stappen:[["benzeen","NH2"],["aniline","O2"]]},
+    {id:"fenolftaleine", doel:"fenolftaleine", stappen:[["fenol","ftaal"]]},
     {id:"alizarine", doel:"alizarine", stappen:[["fenol","OH"],["catechol","ftaal"]]}]}
 ];
 const MISSIE_BONUS_BASIS=20, MISSIE_BONUS_STAP=5, TIJDPERK_BONUS=25;
@@ -6444,7 +6532,7 @@ function sluitMissieBlad(){ const b=$("missie-blad"); if(b) b.hidden=true; }
   $("missie-blad-sluit").addEventListener("click",sluitMissieBlad);
   document.addEventListener("keydown",ev=>{ if(ev.key==="Escape" && !b.hidden) sluitMissieBlad(); });
 })();
-window.ALCHEMIE={SPEL_VERSIE,langDruk,langDrukInhoud,slotInhoud,zoekRecept,wisUitslag,verversUitslag,schuifSlotsOp,TIJDPERKEN,startMissie,stopMissie,openMissieBlad,missieHint,missiesKlaarN,tekenMissieStrip,vulMissieStap,mState,openZij,zijOpen,tekenZijTips,noteerTip,werkRang,bordVerversStil,zetZijPositie,ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,zin,toonMiniToast,spookIds,maakbaarSet,planSlotReset,slotResetNu,noteerRecent,mengNudgeHTML,zetMengNudge,puntenZelfAtoom,puntenOvenAtoom,isStandaardAtoom,isZelfBouwRecept,tekenZelfBouw,vliegCombo,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN,openBohr,sluitBohr,openIonAnim,schillenVan,schillenVanZ,ionAnimMogelijk,ionAnimData,atoomKernGegevens,checkBohrEnIonen,tekenCatTabs,catKort,springNaarCat,volgCatInBeeld,isSmalScherm,actieveCat:()=>actieveCat,ontgrendelKoude,energiePijlVoorItem,openRoute,openMijnRoute,maakPS,openIsoPop,sluitIsoPop,isotopenVan,psKlasse,openBord,sluitBord,bordRouteStappen,eigenSamenvatting,tekenBord,openRouteNaar,sluitRoute,routeNaar,voegRouteStap,routeStappen,heleRoute,zorgRouteAangevuld,tekenRouteKnop,routeStapTijden,isTelefoonLiggend,werkLiggendScherm};
+window.ALCHEMIE={SPEL_VERSIE,langDruk,langDrukInhoud,slotInhoud,zoekRecept,wisUitslag,verversUitslag,schuifSlotsOp,isHulpmiddel,ontbrekendDerde,TIJDPERKEN,startMissie,stopMissie,openMissieBlad,missieHint,missiesKlaarN,tekenMissieStrip,vulMissieStap,mState,openZij,zijOpen,tekenZijTips,noteerTip,werkRang,bordVerversStil,zetZijPositie,ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,zin,toonMiniToast,spookIds,maakbaarSet,planSlotReset,slotResetNu,noteerRecent,mengNudgeHTML,zetMengNudge,puntenZelfAtoom,puntenOvenAtoom,isStandaardAtoom,isZelfBouwRecept,tekenZelfBouw,vliegCombo,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN,openBohr,sluitBohr,openIonAnim,schillenVan,schillenVanZ,ionAnimMogelijk,ionAnimData,atoomKernGegevens,checkBohrEnIonen,tekenCatTabs,catKort,springNaarCat,volgCatInBeeld,isSmalScherm,actieveCat:()=>actieveCat,ontgrendelKoude,energiePijlVoorItem,openRoute,openMijnRoute,toonRouteStap,pasRouteVglIn,bouwRouteVgl,maakPS,openIsoPop,sluitIsoPop,isotopenVan,psKlasse,openBord,sluitBord,bordRouteStappen,eigenSamenvatting,tekenBord,openRouteNaar,sluitRoute,routeNaar,voegRouteStap,routeStappen,heleRoute,zorgRouteAangevuld,tekenRouteKnop,routeStapTijden,isTelefoonLiggend,werkLiggendScherm};
 
 function startTaal(){ zetTaal(leesOpgeslagenTaal(), false); }
 startTaal();
