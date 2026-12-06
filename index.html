@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="nl" data-versie="8.15">
+<html lang="nl" data-versie="8.16">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="versie" content="8.15">
+<meta name="versie" content="8.16">
 <script src="https://cdn.jsdelivr.net/npm/smiles-drawer@2.4.2/dist/smiles-drawer.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/3dmol@3.0.0/build/3Dmol-min.js"></script>
 <title>Alleschemie – boom van complexiteit (prototype)</title>
@@ -912,7 +912,7 @@
     <div id="speler-kop"></div>
   </div>
   <div class="kop-acties">
-    <span id="app-versie" class="app-versie" aria-hidden="true">v8.15</span>
+    <span id="app-versie" class="app-versie" aria-hidden="true">v8.16</span>
     <button type="button" id="knop-tip" class="kop-icoon" data-i18n-aria="ui.tip_schakel" data-i18n-title="ui.tip" aria-label="Tip vragen" title="Tip">💡</button>
     <button type="button" id="knop-winkel-snel" class="kop-icoon" data-i18n-aria="ui.winkel_schakel" data-i18n-title="ui.winkel" aria-label="Winkel openen of sluiten" title="Winkel" aria-pressed="false" aria-expanded="false">🛒<span class="winkel-badge" id="winkel-badge" hidden></span></button>
     <button type="button" id="knop-gereedschap" class="kop-icoon" data-i18n-aria="ui.gereedschap_schakel" data-i18n-title="ui.gereedschap" aria-label="Hulpmiddelen openen of sluiten" title="Hulpmiddelen" aria-pressed="false" aria-expanded="false">🔧<span class="tool-badge" id="gereedschap-badge" hidden></span></button>
@@ -932,9 +932,10 @@
         <button type="button" role="menuitem" id="knop-uitleg" data-i18n="ui.uitleg">Uitleg</button>
         <button type="button" role="menuitem" id="knop-feedback" data-i18n="ui.feedback">Tip / verbetering</button>
         <button type="button" role="menuitem" id="knop-wissel" data-i18n="ui.wissel">Wisselen van speler</button>
+        <button type="button" role="menuitem" id="knop-naam-toevoegen" data-i18n="ui.naam_toevoegen" hidden>Naam toevoegen</button>
         <button type="button" role="menuitem" id="knop-wissen" data-i18n="ui.wissen">Mijn gegevens wissen</button>
         <button type="button" role="menuitem" id="reset" data-i18n="ui.opnieuw">Opnieuw beginnen</button>
-        <div class="app-versie" aria-hidden="true">v8.15</div>
+        <div class="app-versie" aria-hidden="true">v8.16</div>
         <div id="taal-keuze" class="taal-keuze">
           <span data-i18n="ui.taal">Taal</span>
           <button type="button" data-taal="nl">NL</button>
@@ -982,6 +983,7 @@
       <div class="toest-acties">
         <button type="button" id="toest-naam-ok" data-i18n="ui.opslaan_starten">Opslaan en starten</button>
         <button type="button" id="toest-terug" data-i18n="ui.terug">Terug</button>
+        <button type="button" id="toest-naam-annuleer" hidden data-i18n="ui.annuleren">Annuleren</button>
       </div>
     </div>
     <div id="toest-code" hidden>
@@ -1262,8 +1264,8 @@
     </div>
   </div>
 </div>
-<script src="lang/nl.js?v=8.15"></script>
-<script src="lang/en.js?v=8.15"></script>
+<script src="lang/nl.js?v=8.16"></script>
+<script src="lang/en.js?v=8.16"></script>
 <script>
 "use strict";
 // ---------- Taal ----------
@@ -1352,6 +1354,7 @@ function pasTekstenToe(){
     if(k) el.setAttribute("aria-label", t(k));
   });
   document.title=t("ui.document_titel");
+  if(typeof zetNaamSchermKnoppen==="function") zetNaamSchermKnoppen();
 }
 function nuclideVan(it){
   if(!it || it.cat!=="atoom") return null;
@@ -2393,6 +2396,18 @@ function zoekProfiel(sleutel){
   const alsNaam=lijst.filter(p=>p.toestemming==="ja" && String(p.naam||"").trim().toLowerCase()===s);
   return alsNaam.length===1?alsNaam[0]:null;
 }
+function profielHeeftNaam(p){
+  return !!(p && p.toestemming==="ja" && String(p.naam||"").trim());
+}
+function naamBijAnderProfiel(naam, behalveId){
+  const s=String(naam||"").trim().toLowerCase();
+  if(!s) return null;
+  return leesProfielen().find(p=>p.id!==behalveId && p.toestemming==="ja" && String(p.naam||"").trim().toLowerCase()===s)||null;
+}
+function tekenNaamKnop(){
+  const kn=$("knop-naam-toevoegen"); if(!kn) return;
+  kn.hidden=!(actiefProfiel && actiefProfiel.toestemming!=="ja");
+}
 
 const slots=[null,null,null];
 const $=id=>document.getElementById(id);
@@ -2790,7 +2805,7 @@ function wisSleepGeest(){
 }
 // v8.10: lang indrukken opent alleen een echt model (atoom/isotoop → Bohr, molecuul → 3D).
 // Deeltjes zonder model (proton, neutron, elektron) openen geen blad.
-const SPEL_VERSIE="8.15";
+const SPEL_VERSIE="8.16";
 let langDrukT=0, langDrukTouchT=0, langDrukScroll=null;
 function langDrukInhoud(id){
   const it=ITEMS[id]; if(!it) return null;
@@ -4334,6 +4349,7 @@ function tekenStat(){
     if (!actiefProfiel) sp.textContent="";
     else if (actiefProfiel.toestemming==="ja" && actiefProfiel.naam) sp.textContent=t("ui.speler",{naam:actiefProfiel.naam});
     else sp.textContent=t("ui.code",{id:actiefProfiel.id});
+    if(typeof tekenNaamKnop==="function") tekenNaamKnop();
   }
   const ws=$("winkel-saldo"); if(ws) ws.textContent=s;
   const wn=$("winkel-niveau"); if(wn) wn.textContent=t("ui.niveau",{n:n});
@@ -4573,6 +4589,7 @@ function openMenu(aan){
   document.body.classList.toggle("menu-open", open);
   $("knop-menu").setAttribute("aria-expanded", open?"true":"false");
   $("menu-lijst").hidden=!open;
+  if(open && typeof tekenNaamKnop==="function") tekenNaamKnop();
 }
 $("knop-menu").addEventListener("click",ev=>{ ev.stopPropagation(); openMenu(); });
 $("menu-lijst").addEventListener("click",ev=>ev.stopPropagation());
@@ -4946,15 +4963,65 @@ if($("bohr")) $("bohr").addEventListener("click",ev=>{ if(ev.target.id==="bohr")
 function toonToestScherm(id){
   ["toest-start","toest-naam","toest-code","toest-terugkeer"].forEach(x=>{ const el=$(x); if(el) el.hidden=(x!==id); });
 }
+let naamAanvullen=false;
+function zetNaamSchermKnoppen(){
+  const terug=$("toest-terug"), ann=$("toest-naam-annuleer"), ok=$("toest-naam-ok");
+  if(terug) terug.hidden=!!naamAanvullen;
+  if(ann) ann.hidden=!naamAanvullen;
+  if(ok) ok.textContent=t(naamAanvullen?"ui.opslaan":"ui.opslaan_starten");
+}
 function openToestemming(wissel){
+  naamAanvullen=false;
+  zetNaamSchermKnoppen();
   document.body.classList.add("toest-open");
   $("toest-annuleer").hidden=!wissel;
   $("toest-privacy").classList.remove("aan");
   toonToestScherm("toest-start");
 }
 function sluitToestemming(){
+  naamAanvullen=false;
+  zetNaamSchermKnoppen();
   document.body.classList.remove("toest-open");
   if(typeof werkLiggendScherm==="function") werkLiggendScherm();
+}
+function openNaamToevoegen(){
+  sluitMenu();
+  if(!actiefProfiel || profielHeeftNaam(actiefProfiel)) return;
+  naamAanvullen=true;
+  document.body.classList.add("toest-open");
+  const priv=$("toest-privacy"); if(priv) priv.classList.remove("aan");
+  const fout=$("toest-naam-fout"); if(fout){ fout.hidden=true; fout.textContent=""; }
+  const nv=$("toest-naamveld"), lv=$("toest-landveld");
+  if(nv) nv.value="";
+  if(lv) lv.value="";
+  zetNaamSchermKnoppen();
+  toonToestScherm("toest-naam");
+  if(nv) nv.focus();
+}
+function zetNaamOpHuidigProfiel(naam, land){
+  if(!actiefProfiel) return {ok:false, reden:"geen"};
+  const n=String(naam||"").trim();
+  if(!n) return {ok:false, reden:"leeg"};
+  if(naamBijAnderProfiel(n, actiefProfiel.id)) return {ok:false, reden:"bezet"};
+  actiefProfiel.toestemming="ja";
+  actiefProfiel.naam=n;
+  actiefProfiel.land=String(land||"").trim().slice(0,30);
+  const lijst=leesProfielen();
+  const i=lijst.findIndex(p=>p.id===actiefProfiel.id);
+  if(i>=0) lijst[i]=Object.assign({}, lijst[i], {toestemming:"ja", naam:actiefProfiel.naam, land:actiefProfiel.land});
+  else lijst.push(actiefProfiel);
+  bewaarProfielen(lijst);
+  Opslag.schrijf(OPSLAG_SLEUTELS.actief, actiefProfiel.id);
+  bewaar();
+  tekenStat();
+  tekenNaamKnop();
+  const klaar=()=>{ if(typeof bordVerversStil==="function") bordVerversStil(true); };
+  if(typeof Opslag.flushSave==="function"){
+    const p=Opslag.flushSave();
+    if(p && typeof p.then==="function") p.then(klaar).catch(klaar);
+    else klaar();
+  } else klaar();
+  return {ok:true};
 }
 function startMetProfiel(prof, voortgang){
   actiefProfiel=prof;
@@ -4988,13 +5055,25 @@ $("toest-nee").addEventListener("click",()=>{
   $("toest-code-ok").onclick=()=>startMetProfiel(prof, legeState());
   toonToestScherm("toest-code");
 });
-$("toest-terug").addEventListener("click",()=>toonToestScherm("toest-start"));
+$("toest-terug").addEventListener("click",()=>{ if(naamAanvullen) sluitToestemming(); else toonToestScherm("toest-start"); });
 $("toest-terug2").addEventListener("click",()=>toonToestScherm("toest-start"));
 $("toest-annuleer").addEventListener("click",()=>{ if(actiefProfiel) sluitToestemming(); });
+if($("toest-naam-annuleer")) $("toest-naam-annuleer").addEventListener("click",()=>{ if(actiefProfiel) sluitToestemming(); });
 $("toest-naam-ok").addEventListener("click",()=>{
   const naam=$("toest-naamveld").value.trim();
   const fout=$("toest-naam-fout");
-  if (!naam){ fout.hidden=false; fout.textContent=t("ui.naam_fout"); return; }
+  if (!naam){ fout.hidden=false; fout.textContent=t(naamAanvullen?"ui.naam_fout_kort":"ui.naam_fout"); return; }
+  if (naamAanvullen){
+    const uit=zetNaamOpHuidigProfiel(naam, $("toest-landveld").value);
+    if(!uit.ok){
+      fout.hidden=false;
+      fout.textContent=t(uit.reden==="bezet"?"ui.naam_bezet":"ui.naam_fout_kort");
+      return;
+    }
+    fout.hidden=true;
+    sluitToestemming();
+    return;
+  }
   fout.hidden=true;
   const bestaand=zoekProfiel(naam);
   if (bestaand){ startMetProfiel(bestaand, Opslag.leesJSON(OPSLAG_SLEUTELS.voortgang, {})[bestaand.id]); return; }
@@ -5090,6 +5169,7 @@ $("feedback-export").addEventListener("click",()=>{
 });
 
 $("knop-wissel").addEventListener("click",()=>{ sluitMenu(); openToestemming(true); tekenProfielkeuze(); });
+if($("knop-naam-toevoegen")) $("knop-naam-toevoegen").addEventListener("click",()=>openNaamToevoegen());
 $("knop-wissen").addEventListener("click",()=>{
   sluitMenu();
   if (!actiefProfiel) return;
@@ -6687,7 +6767,7 @@ function sluitMissieBlad(){ const b=$("missie-blad"); if(b) b.hidden=true; }
   $("missie-blad-sluit").addEventListener("click",sluitMissieBlad);
   document.addEventListener("keydown",ev=>{ if(ev.key==="Escape" && !b.hidden) sluitMissieBlad(); });
 })();
-window.ALCHEMIE={SPEL_VERSIE,langDruk,langDrukInhoud,slotInhoud,zoekRecept,wisUitslag,verversUitslag,schuifSlotsOp,isHulpmiddel,ontbrekendDerde,TIJDPERKEN,startMissie,stopMissie,openMissieBlad,missieHint,missiesKlaarN,tekenMissieStrip,vulMissieStap,mState,openZij,zijOpen,tekenZijTips,noteerTip,werkRang,bordVerversStil,zetZijPositie,ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,winkelPrijs,winkelVrij,winkelSlotReden,winkelHiermee,huidigeFase,faseVanStof,aantalAtomen,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,zin,toonMiniToast,spookIds,maakbaarSet,planSlotReset,slotResetNu,noteerRecent,mengNudgeHTML,zetMengNudge,puntenZelfAtoom,puntenOvenAtoom,isStandaardAtoom,isZelfBouwRecept,tekenZelfBouw,vliegCombo,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN,openBohr,sluitBohr,openIonAnim,schillenVan,schillenVanZ,ionAnimMogelijk,ionAnimData,atoomKernGegevens,checkBohrEnIonen,tekenCatTabs,catKort,springNaarCat,volgCatInBeeld,isSmalScherm,actieveCat:()=>actieveCat,ontgrendelKoude,energiePijlVoorItem,openRoute,openMijnRoute,toonRouteStap,pasRouteVglIn,bouwRouteVgl,routeMeeneem,wisRouteAnim,pasReactieSchaal,maakPS,openIsoPop,sluitIsoPop,isotopenVan,psKlasse,openBord,sluitBord,bordRouteStappen,eigenSamenvatting,tekenBord,openRouteNaar,sluitRoute,routeNaar,voegRouteStap,routeStappen,heleRoute,zorgRouteAangevuld,tekenRouteKnop,routeStapTijden,isTelefoonLiggend,werkLiggendScherm};
+window.ALCHEMIE={SPEL_VERSIE,langDruk,langDrukInhoud,slotInhoud,zoekRecept,wisUitslag,verversUitslag,schuifSlotsOp,isHulpmiddel,ontbrekendDerde,TIJDPERKEN,startMissie,stopMissie,openMissieBlad,missieHint,missiesKlaarN,tekenMissieStrip,vulMissieStap,mState,openZij,zijOpen,tekenZijTips,noteerTip,werkRang,bordVerversStil,zetZijPositie,ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,winkelPrijs,winkelVrij,winkelSlotReden,winkelHiermee,huidigeFase,faseVanStof,aantalAtomen,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,zin,toonMiniToast,spookIds,maakbaarSet,planSlotReset,slotResetNu,noteerRecent,mengNudgeHTML,zetMengNudge,puntenZelfAtoom,puntenOvenAtoom,isStandaardAtoom,isZelfBouwRecept,tekenZelfBouw,vliegCombo,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,openNaamToevoegen,zetNaamOpHuidigProfiel,profielHeeftNaam,tekenNaamKnop,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN,openBohr,sluitBohr,openIonAnim,schillenVan,schillenVanZ,ionAnimMogelijk,ionAnimData,atoomKernGegevens,checkBohrEnIonen,tekenCatTabs,catKort,springNaarCat,volgCatInBeeld,isSmalScherm,actieveCat:()=>actieveCat,ontgrendelKoude,energiePijlVoorItem,openRoute,openMijnRoute,toonRouteStap,pasRouteVglIn,bouwRouteVgl,routeMeeneem,wisRouteAnim,pasReactieSchaal,maakPS,openIsoPop,sluitIsoPop,isotopenVan,psKlasse,openBord,sluitBord,bordRouteStappen,eigenSamenvatting,tekenBord,openRouteNaar,sluitRoute,routeNaar,voegRouteStap,routeStappen,heleRoute,zorgRouteAangevuld,tekenRouteKnop,routeStapTijden,isTelefoonLiggend,werkLiggendScherm};
 
 function startTaal(){ zetTaal(leesOpgeslagenTaal(), false); }
 startTaal();

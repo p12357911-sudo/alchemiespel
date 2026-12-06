@@ -270,7 +270,11 @@
     "bord_missies_detail": "Uitdagingsmoleculen: {n} / {totaal}",
     "vanaf_fase": "vanaf fase {n}",
     "gekocht_probeer": "Gekocht: <b>{naam}</b>. Probeer: {probeer}.",
-    "winkel_nieuw": "Nieuw in de winkel: {naam}"
+    "winkel_nieuw": "Nieuw in de winkel: {naam}",
+    "naam_toevoegen": "Naam toevoegen",
+    "opslaan": "Opslaan",
+    "naam_bezet": "Die naam is al in gebruik bij een ander profiel.",
+    "naam_fout_kort": "Vul je naam in."
   },
   "cat": {
     "deeltje": "Basis",

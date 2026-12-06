@@ -270,7 +270,11 @@
     "bord_missies_detail": "Challenge molecules: {n} / {totaal}",
     "vanaf_fase": "from phase {n}",
     "gekocht_probeer": "Bought: <b>{naam}</b>. Try: {probeer}.",
-    "winkel_nieuw": "New in the shop: {naam}"
+    "winkel_nieuw": "New in the shop: {naam}",
+    "naam_toevoegen": "Add your name",
+    "opslaan": "Save",
+    "naam_bezet": "That name is already used by another profile.",
+    "naam_fout_kort": "Enter your name."
   },
   "cat": {
     "deeltje": "Origin",
