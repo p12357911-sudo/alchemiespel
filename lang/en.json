@@ -277,7 +277,34 @@
     "naam_fout_kort": "Enter your name.",
     "vanaf_zelf_elementen": "from {n} elements you made yourself",
     "resttabel_toast": "All remaining elements are now unlocked.",
-    "resttabel_uitslag": "The {naam} yields {n} new elements, with no extra points."
+    "resttabel_uitslag": "The {naam} yields {n} new elements, with no extra points.",
+    "knop_info": "i",
+    "info_menu": "More about this element",
+    "wikipedia": "Wikipedia",
+    "periodic_videos": "Periodic Videos",
+    "leertip_meer_lade": "more in the tip drawer"
+  },
+  "leertip": {
+    "alkalimetalen": {
+      "titel": "Alkali metals",
+      "tekst": "Reactivity increases from Li to Cs. They react vigorously with water."
+    },
+    "aardalkalimetalen": {
+      "titel": "Alkaline earth metals",
+      "tekst": "Reactivity increases from Be to Ba. They typically form 2+ ions."
+    },
+    "halogenen": {
+      "titel": "Halogens",
+      "tekst": "Reactivity decreases from F to I. Fluorine reacts most vigorously."
+    },
+    "edelgassen": {
+      "titel": "Noble gases",
+      "tekst": "Did you know? They barely react: their outer shell is full. Neon is used in signs, helium is lighter than air."
+    },
+    "periodiek": {
+      "titel": "Periodicity",
+      "tekst": "The periodic table is complete. Elements in the same group are alike: properties repeat periodically."
+    }
   },
   "cat": {
     "deeltje": "Origin",

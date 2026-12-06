@@ -277,7 +277,34 @@
     "naam_fout_kort": "Vul je naam in.",
     "vanaf_zelf_elementen": "vanaf {n} zelfgemaakte elementen",
     "resttabel_toast": "Alle nog ontbrekende elementen zijn nu ontgrendeld.",
-    "resttabel_uitslag": "De {naam} levert {n} nieuwe elementen, zonder extra punten."
+    "resttabel_uitslag": "De {naam} levert {n} nieuwe elementen, zonder extra punten.",
+    "knop_info": "i",
+    "info_menu": "Meer over dit element",
+    "wikipedia": "Wikipedia",
+    "periodic_videos": "Periodic Videos",
+    "leertip_meer_lade": "meer in de tipslade"
+  },
+  "leertip": {
+    "alkalimetalen": {
+      "titel": "Alkalimetalen",
+      "tekst": "De reactiviteit neemt toe van Li naar Cs. Ze reageren heftig met water."
+    },
+    "aardalkalimetalen": {
+      "titel": "Aardalkalimetalen",
+      "tekst": "De reactiviteit neemt toe van Be naar Ba. Ze vormen typisch ionen met lading 2+."
+    },
+    "halogenen": {
+      "titel": "Halogenen",
+      "tekst": "De reactiviteit neemt af van F naar I. Fluor reageert het felst."
+    },
+    "edelgassen": {
+      "titel": "Edelgassen",
+      "tekst": "Wist je dat? Ze reageren bijna niet: hun buitenschil is vol. Neon zit in reclameborden, helium is lichter dan lucht."
+    },
+    "periodiek": {
+      "titel": "Periodiciteit",
+      "tekst": "Het periodiek systeem is af. Elementen in dezelfde groep lijken op elkaar: eigenschappen herhalen zich periodiek."
+    }
   },
   "cat": {
     "deeltje": "Basis",
