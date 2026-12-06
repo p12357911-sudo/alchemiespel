@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="nl" data-versie="8.18">
+<html lang="nl" data-versie="8.19">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="versie" content="8.18">
+<meta name="versie" content="8.19">
 <script src="https://cdn.jsdelivr.net/npm/smiles-drawer@2.4.2/dist/smiles-drawer.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/3dmol@3.0.0/build/3Dmol-min.js"></script>
 <title>Alleschemie – boom van complexiteit (prototype)</title>
@@ -282,7 +282,7 @@
   /* v8.11: hoeklabel '3D' op atoom- en molecuultegels, ook in het periodiek systeem en op de telefoon.
      Geen echte knop: Chrome zou een tik in het midden anders naar de hoek trekken.
      De treffer is alleen de kleine hoek; de rest van de tegel gaat naar de mengbak. */
-  .item .btn-3d,.ps-cel .btn-3d,.ps-cel .btn-info{
+  .item .btn-3d,.ps-cel .btn-3d,.ps-cel .btn-info,.item .btn-info,.pt-cel .btn-info{
     display:flex;position:absolute;top:2px;right:2px;z-index:2;margin:0;
     width:22px;height:22px;padding:0;box-sizing:border-box;border-radius:5px;
     border:1.5px solid var(--kop);background:#fff;color:var(--kop);
@@ -291,14 +291,24 @@
     pointer-events:none;user-select:none;
   }
   .ps-cel .btn-3d,.ps-cel .btn-info{top:1px;right:1px;width:18px;height:15px;font-size:7px;border-width:1px;border-radius:4px}
-  .ps-cel .btn-info{font-size:9px;font-style:italic;font-weight:800}
-  body.smal .item .btn-3d{width:22px;height:20px;font-size:8px}
+  .pt-cel .btn-info{top:0;right:0;width:13px;height:11px;font-size:7px;border-width:1px;border-radius:3px}
+  .ps-cel .btn-info,.item .btn-info,.pt-cel .btn-info{font-size:9px;font-style:italic;font-weight:800}
+  body.smal .item .btn-3d,body.smal .item .btn-info{width:22px;height:20px;font-size:8px}
+  body.smal .item .btn-info{font-size:9px}
   body.smal .ps-cel .btn-3d,body.smal .ps-cel .btn-info{width:18px;height:14px;font-size:8px}
+  body.smal .pt-cel .btn-info{width:16px;height:13px;font-size:8px}
   #ps-info-menu{position:fixed;z-index:92;min-width:148px;max-width:min(230px,calc(100vw - 16px));background:#fff;color:#111;border:1.5px solid var(--kop,#003D6B);border-radius:9px;box-shadow:0 6px 18px rgba(0,0,0,.22);padding:4px;line-height:1.2}
   #ps-info-menu[hidden]{display:none !important}
   #ps-info-menu .ps-info-lijst{display:flex;flex-direction:column;gap:2px}
   #ps-info-menu a,#ps-info-menu button{display:block;width:100%;box-sizing:border-box;text-align:left;margin:0;padding:8px 10px;border:0;border-radius:6px;background:#fff;color:#111;font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}
   #ps-info-menu a:hover,#ps-info-menu button:hover,#ps-info-menu a:focus-visible,#ps-info-menu button:focus-visible{background:#E6F1F9;outline:none}
+  #pv-video{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}
+  #pv-video[hidden]{display:none !important}
+  #pv-video .pv-achter{position:absolute;inset:0;border:0;padding:0;margin:0;background:rgba(17,24,39,.18);cursor:pointer}
+  .pv-kaart{position:relative;z-index:1;background:#F7F9FB;color:#111;border:2px solid var(--kop,#003D6B);border-radius:12px;width:min(640px,96vw,calc((92vh - 80px)*16/9));max-height:92vh;padding:10px 12px 14px;box-shadow:0 10px 28px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:8px;overflow:hidden}
+  .pv-kaart h2{margin:0;color:var(--kop,#003D6B);font-size:17px;line-height:1.2}
+  .pv-frame-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#111;border-radius:8px;overflow:hidden;flex:0 0 auto}
+  .pv-frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .tip-kaart.leertip{background:#EEF4FA;border-color:#0072B2;color:#10324A;cursor:default;font-size:13.5px;line-height:1.35}
   .tip-kaart.leertip .leertip-kop{font-weight:800;margin:0 0 3px;font-size:13px;color:#003D6B}
   #bohr .bohr-acties{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
@@ -355,7 +365,7 @@
   .reactie .item{width:72px;min-width:72px;max-width:72px;height:88px;min-height:88px;max-height:88px;--kaart-struct:40px;padding:3px 4px}
   .reactie .item .f{font-size:12px}
   .reactie .item .n{font-size:10px}
-  .reactie .item .btn-3d,.slot .item .btn-3d,.slot .item .isotoop-badge{display:none}
+  .reactie .item .btn-3d,.reactie .item .btn-info,.slot .item .btn-3d,.slot .item .btn-info,.slot .item .isotoop-badge{display:none}
   .slot .item{width:auto;min-width:0;max-width:100%;height:auto;min-height:0;max-height:none;padding:4px 6px;justify-content:center}
   #meng-dock .slot .item{width:auto;height:auto;min-width:0;max-width:100%;padding:1px 2px}
   body.smal{--kaart-w:56px;--kaart-h:66px;--kaart-struct:24px}
@@ -470,7 +480,7 @@
   #ptabel-wrap{margin:10px 0 12px}
   #ptabel-cap{font-size:14px;font-weight:bold;color:var(--kop);margin:0;flex:1;min-width:0;line-height:1.3;overflow-wrap:break-word}
   .pt-grid{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:2px}
-  .pt-cel{min-height:28px;border:1px solid #9AA3AE;border-radius:3px;background:#F1F2F4;color:#9AA3AE;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1px 0;line-height:1.05;user-select:none}
+  .pt-cel{position:relative;min-height:28px;border:1px solid #9AA3AE;border-radius:3px;background:#F1F2F4;color:#9AA3AE;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1px 0;line-height:1.05;user-select:none;overflow:visible}
   .pt-cel .z{font-size:8px}
   .pt-cel .s{font-size:11px;font-weight:bold}
   .pt-cel .nuclide{font-size:11px}
@@ -920,7 +930,7 @@
     <div id="speler-kop"></div>
   </div>
   <div class="kop-acties">
-    <span id="app-versie" class="app-versie" aria-hidden="true">v8.18</span>
+    <span id="app-versie" class="app-versie" aria-hidden="true">v8.19</span>
     <button type="button" id="knop-tip" class="kop-icoon" data-i18n-aria="ui.tip_schakel" data-i18n-title="ui.tip" aria-label="Tip vragen" title="Tip">💡</button>
     <button type="button" id="knop-winkel-snel" class="kop-icoon" data-i18n-aria="ui.winkel_schakel" data-i18n-title="ui.winkel" aria-label="Winkel openen of sluiten" title="Winkel" aria-pressed="false" aria-expanded="false">🛒<span class="winkel-badge" id="winkel-badge" hidden></span></button>
     <button type="button" id="knop-gereedschap" class="kop-icoon" data-i18n-aria="ui.gereedschap_schakel" data-i18n-title="ui.gereedschap" aria-label="Hulpmiddelen openen of sluiten" title="Hulpmiddelen" aria-pressed="false" aria-expanded="false">🔧<span class="tool-badge" id="gereedschap-badge" hidden></span></button>
@@ -943,7 +953,7 @@
         <button type="button" role="menuitem" id="knop-naam-toevoegen" data-i18n="ui.naam_toevoegen" hidden>Naam toevoegen</button>
         <button type="button" role="menuitem" id="knop-wissen" data-i18n="ui.wissen">Mijn gegevens wissen</button>
         <button type="button" role="menuitem" id="reset" data-i18n="ui.opnieuw">Opnieuw beginnen</button>
-        <div class="app-versie" aria-hidden="true">v8.18</div>
+        <div class="app-versie" aria-hidden="true">v8.19</div>
         <div id="taal-keuze" class="taal-keuze">
           <span data-i18n="ui.taal">Taal</span>
           <button type="button" data-taal="nl">NL</button>
@@ -1061,6 +1071,16 @@
 </div>
 <div id="iso-pop" hidden role="dialog" aria-label="Isotopen" data-i18n-aria="ui.isotopen"></div>
 <div id="ps-info-menu" hidden role="menu" aria-label="Meer over dit element" data-i18n-aria="ui.info_menu"></div>
+<div id="pv-video" hidden>
+  <button type="button" class="pv-achter" id="pv-video-achter" data-i18n-aria="ui.sluiten" aria-label="Sluiten"></button>
+  <div class="pv-kaart" role="dialog" aria-modal="true" aria-labelledby="pv-video-titel">
+    <div class="float-kop">
+      <h2 id="pv-video-titel" data-i18n="ui.periodic_videos">Periodic Videos</h2>
+      <button type="button" id="sluit-pv-video" data-i18n="ui.sluiten">Sluiten</button>
+    </div>
+    <div class="pv-frame-wrap" id="pv-video-kader"></div>
+  </div>
+</div>
 <div id="bord" aria-hidden="true">
   <div class="bord-kaart" role="dialog" aria-modal="true" aria-labelledby="bord-titel">
     <div class="float-kop">
@@ -1273,8 +1293,8 @@
     </div>
   </div>
 </div>
-<script src="lang/nl.js?v=8.18"></script>
-<script src="lang/en.js?v=8.18"></script>
+<script src="lang/nl.js?v=8.19"></script>
+<script src="lang/en.js?v=8.19"></script>
 <script>
 "use strict";
 // ---------- Taal ----------
@@ -2725,6 +2745,7 @@ const PTPOS={};
 })();
 function tekenPT(){
   const box=$("ptabel"); if(!box) return;
+  if(typeof sluitPsInfoMenu==="function") sluitPsInfoMenu();
   box.innerHTML="";
   const grid=document.createElement("div"); grid.className="pt-grid";
   const maxR=10, maxC=18;
@@ -2757,10 +2778,21 @@ function tekenPT(){
       cel.className="pt-cel"+(aan?" aan":"")+(fblok?" pt-fblok":"")+(kiesbaar?" pt-kiesbaar":"")+(uitdagingSelectie.has(it.id)?" pt-gekozen":"");
       cel.dataset.id=it.id;
       cel.innerHTML=`<span class="z">${z}</span><span class="s">${esc(it.formule||it.id)}</span>`;
+      if (aan && !kiesbaar && typeof knopInfo==="function"){
+        const kn=knopInfo(it.id);
+        if(kn){ cel.appendChild(kn); if(typeof bindPsInfoHover==="function") bindPsInfoHover(cel,it.id); }
+      }
       if (kiesbaar){
         cel.addEventListener("click",()=>toggleUitdagingCel(it.id));
       } else if (aan && !uitdagingActief){
-        cel.addEventListener("click",()=>kies(it.id));
+        cel.addEventListener("click",ev=>{
+          if(typeof infoKnopRaak==="function" && infoKnopRaak(cel, ev)){
+            ev.preventDefault(); ev.stopPropagation();
+            if(typeof openPsInfoMenu==="function") openPsInfoMenu(it.id, cel);
+            return;
+          }
+          kies(it.id);
+        });
         cel.addEventListener("contextmenu", ev=>{
           ev.preventDefault();
           if(ev.pointerType==="touch" || (window.matchMedia && !matchMedia("(hover:hover)").matches)) return;
@@ -2830,7 +2862,7 @@ function wisSleepGeest(){
 }
 // v8.10: lang indrukken opent alleen een echt model (atoom/isotoop → Bohr, molecuul → 3D).
 // Deeltjes zonder model (proton, neutron, elektron) openen geen blad.
-const SPEL_VERSIE="8.18";
+const SPEL_VERSIE="8.19";
 let langDrukT=0, langDrukTouchT=0, langDrukScroll=null;
 function langDrukInhoud(id){
   const it=ITEMS[id]; if(!it) return null;
@@ -2953,7 +2985,7 @@ function bindItemSlepen(el, id, modus){
         return;
       }
       if(act.modelTap && !act.beweegt){
-        if(el.classList.contains("ps-cel") && el.querySelector(":scope > .btn-info") && typeof openPsInfoMenu==="function") openPsInfoMenu(id, el);
+        if(el.querySelector(":scope > .btn-info") && typeof openPsInfoMenu==="function") openPsInfoMenu(id, el);
         else langDruk(id);
         return;
       }
@@ -2999,8 +3031,12 @@ function itemEl(id, opt){
     if(hm) d.insertAdjacentHTML("beforeend", `<span class="item-hiermee">${esc(hm)}</span>`);
   }
   if(!(opt&&opt.slot)){
-    const kn=typeof knopModel==="function"?knopModel(id):null;
-    if(kn) d.appendChild(kn);
+    const wilInfo=typeof wilInfoMenu==="function"?wilInfoMenu(id):(it.cat==="atoom");
+    const kn=wilInfo&&typeof knopInfo==="function"?knopInfo(id):(typeof knopModel==="function"?knopModel(id):null);
+    if(kn){
+      d.appendChild(kn);
+      if(wilInfo && typeof bindPsInfoHover==="function") bindPsInfoHover(d,id);
+    }
   }
   const modus=(opt&&opt.slot)?"slot":(opt&&opt.chip)?"chip":(opt&&opt.lijst)?"lijst":"lijst";
   d.addEventListener("mouseenter",()=>{ /* structuur via tik of lang indrukken */ });
@@ -3346,13 +3382,14 @@ function sluitAndereVensters(behalve){
   if(behalve!=="mol3d" && document.body.classList.contains("mol3d-open")) sluitMol3d();
   if(behalve!=="iso") sluitIsoPop();
   if(behalve!=="psinfo" && typeof sluitPsInfoMenu==="function") sluitPsInfoMenu();
+  if(behalve!=="pvvideo" && typeof sluitPeriodicVideo==="function") sluitPeriodicVideo();
 }
 function sluitAlleExtraVensters(){ sluitAndereVensters(); }
 function tegelOnderPunt(x,y){
   const lijst=(document.elementsFromPoint&&document.elementsFromPoint(x,y))||[];
   for(const el of lijst){
     if(!el||!el.closest) continue;
-    if(el.closest(".stof-blad-kaart,.bohr-kaart,.mol3d-kaart,#iso-pop,#ps-info-menu")) continue;
+    if(el.closest(".stof-blad-kaart,.bohr-kaart,.mol3d-kaart,#iso-pop,#ps-info-menu,#pv-video,.pv-kaart")) continue;
     const tegel=el.closest("#ontdekt .item[data-id], #ontdekt .ps-cel[data-id]");
     if(tegel && tegel.dataset.id && ITEMS[tegel.dataset.id] && !tegel.classList.contains("ghost")) return tegel;
   }
@@ -4747,6 +4784,7 @@ function zetPTBreedte(px){
 }
 function openPT(aan){
   sluitMenu();
+  if(typeof sluitPsInfoMenu==="function") sluitPsInfoMenu();
   const open = aan===undefined ? !document.body.classList.contains("pt-open") : !!aan;
   const wasOpen=document.body.classList.contains("pt-open");
   if(open && typeof zijOpen==="function" && zijOpen()) openZij(false);
@@ -5621,7 +5659,7 @@ function modelKnopRaak(el, ev){
 function infoKnopRaak(el, ev){
   const b=el.querySelector(":scope > .btn-info"); if(!b) return false;
   const r=b.getBoundingClientRect();
-  const pad=3;
+  const pad=el.classList.contains("pt-cel")?1:3;
   return ev.clientX>=r.left-pad && ev.clientX<=r.right+pad && ev.clientY>=r.top-pad && ev.clientY<=r.bottom+pad;
 }
 
@@ -5629,7 +5667,21 @@ const WIKI_TITEL_AFWIJK={
   nl:{H:"Waterstof (element)",Li:"Lithium (element)",B:"Boor (element)",N:"Stikstof (element)",O:"Zuurstof (element)",F:"Fluor (element)",Ne:"Neon (element)",Cl:"Chloor (element)",Ti:"Titanium",Cr:"Chroom (element)",Fe:"IJzer (element)",Cu:"Koper (element)",Zn:"Zink (element)",Br:"Broom (element)",Kr:"Krypton (element)",Pd:"Palladium (element)",Sn:"Tin (element)",I:"Jood (element)",Ir:"Iridium (element)",Pb:"Lood (element)",Rn:"Radon (element)"},
   en:{Hg:"Mercury (element)"}
 };
+function infoElementId(id){
+  const it=ITEMS[id]; if(!it) return id;
+  if(typeof standaardElementId==="function"){
+    const el=standaardElementId(it);
+    if(el && ITEMS[el]) return el;
+  }
+  if(it.cat==="atoom" && it.Z && typeof ELEM!=="undefined" && ELEM[it.Z]) return ELEM[it.Z];
+  return id;
+}
+function wilInfoMenu(id){
+  const it=ITEMS[id];
+  return !!(it && it.cat==="atoom");
+}
 function wikiTitel(id){
+  id=infoElementId(id);
   const lang=(typeof taal==="string" && taal==="en")?"en":"nl";
   const af=(WIKI_TITEL_AFWIJK[lang]||{})[id];
   if(af) return af;
@@ -5642,13 +5694,66 @@ function wikiUrl(id){
   const titel=wikiTitel(id);
   return "https://"+lang+".wikipedia.org/wiki/"+encodeURIComponent(titel.replace(/ /g,"_"));
 }
-function periodicVideoUrl(id){
-  const it=ITEMS[id];
-  const z=it&&it.Z;
-  if(z>=1 && z<=118) return "https://www.periodicvideos.com/videos/"+String(z).padStart(3,"0")+".htm";
-  const naam=(it&&it.naam)||id;
-  return "https://www.youtube.com/results?search_query="+encodeURIComponent("Periodic Videos "+naam);
+const PV_VIDEO=[null,"6rdmpx39PRk","M6xZZiaLOV4","LfS10ArXTBA","qy8JyQShZRA","JzqdHkpXuy4","QuW4_bRHbUk","H8XNdqA18-M","WuG5WTId-IY","vtWp45Eewtw","ILkvZKSVRI4","7IT2I3LtlNE","FKkWdizutxI","4AhZ8503WPs","a2aWO5cL410","LSYLUat03A4","mGMR72X8V-U","BXCfBl4rmh0","N0Gw6-xMLlo","pPdevJTGAYY","V9fuY8_ffFg","gab_2a7gyLU","MpFTQYynrc4","MbCmaQzrZoc","9NPjdDS11C4","uTVtBuY9Q-0","jZZcgnKl_Gg","MWtL3pvGC68","AUmoaZn9bek","kop1sWzTK-I","99wPiMb-k0o","N6ccRvKKwZQ","osrKWVknkgs","yD8Vz-mFHgI","IHrUtKjcAFE","Slt3_5upuSs","il4OOY7Zseg","0XLGopBovoI","d5ztPGrsgNQ","NxbOQ1FhqdQ","gNJE2MPktvg","2ciPAsVTq6c","ZRQ3vBGskds","ud5c1TVkcnU","wl5ZYb0hDTc","PPSO5798k2I","4ALTGeqmNFM","pPd5qAb4J50","boRius1DYdQ","TviX7V-ay5I","rXZscASelkc","kcc6qNT3BoU","5ChFbVu4Mpk","JUBsJLRSM64","Ejoct_6pQ74","5aD6HwUE2c0","9srJdQU3NOo","Q21clW0s0B8","frD3126ry8o","IL06CzXF3ns","PBbl-3_R3mk","HplP_MY78NQ","RBTO5f8U218","88YOmg_FUVo","YIxjFKBl5eg","On5LjH9TQxY","8TE3iRXVcmY","HQahtzCU0BU","E-DY_RT4fJ4","vS0vhYdOGMc","H8XtiaWm5eY","7wrDfRnRHqI","Qb9f5uBKJhg","51xFP1Yn3g0","59ph6I0DoQE","YOmStzA2azw","AdX-T2Vv68Y","cuovE4OQi2g","byzaoji_9kk","7dF0QTzcuac","oL0M_6bfzkU","4SVhSZ-rfLM","2ERfPN5JLX8","vyIo-c7VmIM","bbr5yWwsI1o","GP8jJgzEmwE","mTuC_LrEfbU","hpYxllgfMSg","5_I6vj-lXNM","rKm0ShaJNFM","2yZGcr0mpw0","bsIMMa7iEKU","B8vVZTvJNGk","1D75B0_URbE","89UNPdNtOoE","CC-L-CITg3k","sZobqPFNcwg","7p1D9C1qkZY","E0wtKOG8trE","UdJeLlwrVUI","SQhI52sqanA","0JlshAo8DuE","t_ZpauMxapY","_zBsnnJOkyA","dOj9ZjKnJcY","5d4VekfRnMs","UWq0djr790E","okJnQIjELY4","u4GEVxbLego","N8VR7Qscq4k","lhvMqva3-7M","MTq1hzhCF0g","QHcbQfcwegY","-HcSEKuYGM8","5L-NNFPiRog","ewQAJtbgr7w","YWKlqO9niuY","1RGlXh9eC5E","VMv44bIBdQI"];
+function elementNaamEn(id){
+  const el=typeof infoElementId==="function"?infoElementId(id):id;
+  const bron=(window.ALCHEMIE_TEKSTEN&&ALCHEMIE_TEKSTEN.en&&ALCHEMIE_TEKSTEN.en.item)||{};
+  const raw=bron[el];
+  const naam=(raw && typeof raw==="object"?raw.naam:raw)||(ITEMS[el]&&ITEMS[el].naam)||el;
+  return naam?naam.charAt(0).toUpperCase()+naam.slice(1):el;
 }
+function periodicVideoId(id){
+  const el=typeof infoElementId==="function"?infoElementId(id):id;
+  const z=ITEMS[el]&&ITEMS[el].Z;
+  const vid=z&&PV_VIDEO[z];
+  return (vid && /^[A-Za-z0-9_-]{11}$/.test(vid))?vid:null;
+}
+function periodicVideoZoekUrl(id){
+  return "https://www.youtube.com/results?search_query="+encodeURIComponent(elementNaamEn(id)+" Periodic Table of Videos");
+}
+function periodicVideoUrl(id){
+  const vid=periodicVideoId(id);
+  if(vid) return "https://www.youtube-nocookie.com/embed/"+vid+"?rel=0";
+  return periodicVideoZoekUrl(id);
+}
+function sluitPeriodicVideo(){
+  const vak=$("pv-video"); if(!vak || vak.hidden) return;
+  const kader=$("pv-video-kader"); if(kader) kader.replaceChildren();
+  vak.hidden=true;
+  document.body.classList.remove("pv-video-open");
+}
+function openPeriodicVideo(id){
+  const vid=periodicVideoId(id);
+  if(!vid){
+    window.open(periodicVideoZoekUrl(id), "_blank", "noopener,noreferrer");
+    return;
+  }
+  const vak=$("pv-video"); if(!vak) return;
+  sluitAndereVensters("pvvideo");
+  sluitPsInfoMenu();
+  const titel=$("pv-video-titel");
+  if(titel) titel.textContent=t("ui.periodic_videos")+" — "+((ITEMS[infoElementId(id)]&&ITEMS[infoElementId(id)].naam)||id);
+  const kader=$("pv-video-kader");
+  if(kader){
+    kader.replaceChildren();
+    const fr=document.createElement("iframe");
+    fr.src="https://www.youtube-nocookie.com/embed/"+vid+"?rel=0";
+    fr.title=t("ui.periodic_videos");
+    fr.allow="fullscreen";
+    fr.allowFullscreen=true;
+    fr.setAttribute("allowfullscreen","");
+    fr.setAttribute("referrerpolicy","strict-origin-when-cross-origin");
+    kader.appendChild(fr);
+  }
+  vak.hidden=false;
+  document.body.classList.add("pv-video-open");
+}
+(function(){
+  const sluit=$("sluit-pv-video"), achter=$("pv-video-achter"), vak=$("pv-video");
+  if(sluit) sluit.addEventListener("click", ev=>{ ev.preventDefault(); sluitPeriodicVideo(); });
+  if(achter) achter.addEventListener("click", ev=>{ ev.preventDefault(); sluitPeriodicVideo(); });
+  document.addEventListener("keydown", ev=>{ if(ev.key==="Escape") sluitPeriodicVideo(); });
+})();
 
 function knopInfo(id){
   const b=document.createElement("span");
@@ -5703,23 +5808,43 @@ function openPsInfoMenu(id, anker, opt){
   wiki.target="_blank";
   wiki.rel="noopener noreferrer";
   wiki.textContent=t("ui.wikipedia");
-  const vid=document.createElement("a");
-  vid.href=periodicVideoUrl(id);
-  vid.target="_blank";
-  vid.rel="noopener noreferrer";
-  vid.textContent=t("ui.periodic_videos");
+  const ytId=typeof periodicVideoId==="function"?periodicVideoId(id):null;
+  let vid;
+  if(ytId){
+    vid=document.createElement("button");
+    vid.type="button";
+    vid.textContent=t("ui.periodic_videos");
+    vid.addEventListener("click", ev=>{ ev.preventDefault(); ev.stopPropagation(); sluitPsInfoMenu(); openPeriodicVideo(id); });
+  } else {
+    vid=document.createElement("a");
+    vid.href=periodicVideoZoekUrl(id);
+    vid.target="_blank";
+    vid.rel="noopener noreferrer";
+    vid.textContent=t("ui.periodic_videos");
+  }
   lijst.appendChild(model); lijst.appendChild(wiki); lijst.appendChild(vid);
   p.appendChild(lijst);
-  p.hidden=false;
+  p.hidden=false; p._openT=Date.now();
   const r=anker?anker.getBoundingClientRect():{left:window.innerWidth/2,width:0,top:window.innerHeight/3,bottom:window.innerHeight/3};
   const pr=p.getBoundingClientRect();
   const marge=8;
+  let minX=marge, minY=marge, maxX=window.innerWidth-marge, maxY=window.innerHeight-marge;
+  const lade=anker && anker.closest && anker.closest("#pt-lade") && ($("pt-lade-binnen")||$("pt-lade"));
+  if(lade){
+    const lr=lade.getBoundingClientRect();
+    minX=Math.max(minX, lr.left+6);
+    minY=Math.max(minY, lr.top+6);
+    maxX=Math.min(maxX, lr.right-6);
+    maxY=Math.min(maxY, lr.bottom-6);
+  }
   let left=r.right-8;
-  if(left+pr.width>window.innerWidth-marge) left=r.left-pr.width+8;
-  left=Math.max(marge, Math.min(left, window.innerWidth-pr.width-marge));
+  if(left+pr.width>maxX) left=r.left-pr.width+8;
+  if(maxX-minX>=pr.width) left=Math.max(minX, Math.min(left, maxX-pr.width));
+  else left=Math.max(marge, Math.min(left, window.innerWidth-pr.width-marge));
   let top=r.top-2;
-  if(top+pr.height>window.innerHeight-marge) top=r.bottom-pr.height;
-  top=Math.max(marge, top);
+  if(top+pr.height>maxY) top=r.bottom-pr.height;
+  if(maxY-minY>=pr.height) top=Math.max(minY, Math.min(top, maxY-pr.height));
+  else top=Math.max(marge, Math.min(top, window.innerHeight-pr.height-marge));
   p.style.left=left+"px"; p.style.top=top+"px";
 }
 (function(){
@@ -5731,7 +5856,7 @@ function openPsInfoMenu(id, anker, opt){
   document.addEventListener("pointerdown", ev=>{
     const p=$("ps-info-menu"); if(!p||p.hidden) return;
     if(ev.target.closest && ev.target.closest("#ps-info-menu")) return;
-    const tegel=ev.target.closest && ev.target.closest(".ps-cel");
+    const tegel=ev.target.closest && ev.target.closest(".ps-cel,.pt-cel,.item");
     if(tegel && infoKnopRaak(tegel, ev)) return;
     sluitPsInfoMenu();
   }, true);
@@ -7011,7 +7136,7 @@ function sluitMissieBlad(){ const b=$("missie-blad"); if(b) b.hidden=true; }
   $("missie-blad-sluit").addEventListener("click",sluitMissieBlad);
   document.addEventListener("keydown",ev=>{ if(ev.key==="Escape" && !b.hidden) sluitMissieBlad(); });
 })();
-window.ALCHEMIE={SPEL_VERSIE,langDruk,langDrukInhoud,slotInhoud,zoekRecept,wisUitslag,verversUitslag,schuifSlotsOp,isHulpmiddel,ontbrekendDerde,TIJDPERKEN,startMissie,stopMissie,openMissieBlad,missieHint,missiesKlaarN,tekenMissieStrip,vulMissieStap,mState,openZij,zijOpen,tekenZijTips,noteerTip,werkRang,bordVerversStil,zetZijPositie,ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,winkelPrijs,winkelVrij,winkelSlotReden,winkelHiermee,huidigeFase,faseVanStof,aantalAtomen,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,zin,toonMiniToast,spookIds,maakbaarSet,planSlotReset,slotResetNu,noteerRecent,mengNudgeHTML,zetMengNudge,puntenZelfAtoom,puntenOvenAtoom,puntenPlusDeeltjeAtoom,puntenAtoomUitRecept,isPlusDeeltjeRecept,isStandaardAtoom,isZelfBouwRecept,aantalZelfAtomen,geefAlleStandaardAtomen,tekenZelfBouw,vliegCombo,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,openNaamToevoegen,zetNaamOpHuidigProfiel,profielHeeftNaam,tekenNaamKnop,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN,openBohr,sluitBohr,openIonAnim,schillenVan,schillenVanZ,ionAnimMogelijk,ionAnimData,atoomKernGegevens,checkBohrEnIonen,tekenCatTabs,catKort,springNaarCat,volgCatInBeeld,isSmalScherm,actieveCat:()=>actieveCat,ontgrendelKoude,energiePijlVoorItem,openRoute,openMijnRoute,toonRouteStap,pasRouteVglIn,bouwRouteVgl,routeMeeneem,wisRouteAnim,pasReactieSchaal,maakPS,openIsoPop,sluitIsoPop,isotopenVan,psKlasse,wikiUrl,periodicVideoUrl,wikiTitel,checkLeertips,leertipCompleet,openPsInfoMenu,sluitPsInfoMenu,LEERTIP_GROEPEN,knopInfo,openBord,sluitBord,bordRouteStappen,eigenSamenvatting,tekenBord,openRouteNaar,sluitRoute,routeNaar,voegRouteStap,routeStappen,heleRoute,zorgRouteAangevuld,tekenRouteKnop,routeStapTijden,isTelefoonLiggend,werkLiggendScherm};
+window.ALCHEMIE={SPEL_VERSIE,langDruk,langDrukInhoud,slotInhoud,zoekRecept,wisUitslag,verversUitslag,schuifSlotsOp,isHulpmiddel,ontbrekendDerde,TIJDPERKEN,startMissie,stopMissie,openMissieBlad,missieHint,missiesKlaarN,tekenMissieStrip,vulMissieStap,mState,openZij,zijOpen,tekenZijTips,noteerTip,werkRang,bordVerversStil,zetZijPositie,ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,winkelPrijs,winkelVrij,winkelSlotReden,winkelHiermee,huidigeFase,faseVanStof,aantalAtomen,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,zin,toonMiniToast,spookIds,maakbaarSet,planSlotReset,slotResetNu,noteerRecent,mengNudgeHTML,zetMengNudge,puntenZelfAtoom,puntenOvenAtoom,puntenPlusDeeltjeAtoom,puntenAtoomUitRecept,isPlusDeeltjeRecept,isStandaardAtoom,isZelfBouwRecept,aantalZelfAtomen,geefAlleStandaardAtomen,tekenZelfBouw,vliegCombo,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,openNaamToevoegen,zetNaamOpHuidigProfiel,profielHeeftNaam,tekenNaamKnop,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN,openBohr,sluitBohr,openIonAnim,schillenVan,schillenVanZ,ionAnimMogelijk,ionAnimData,atoomKernGegevens,checkBohrEnIonen,tekenCatTabs,catKort,springNaarCat,volgCatInBeeld,isSmalScherm,actieveCat:()=>actieveCat,ontgrendelKoude,energiePijlVoorItem,openRoute,openMijnRoute,toonRouteStap,pasRouteVglIn,bouwRouteVgl,routeMeeneem,wisRouteAnim,pasReactieSchaal,maakPS,openIsoPop,sluitIsoPop,isotopenVan,psKlasse,wikiUrl,periodicVideoUrl,periodicVideoId,periodicVideoZoekUrl,openPeriodicVideo,sluitPeriodicVideo,PV_VIDEO,wikiTitel,infoElementId,wilInfoMenu,checkLeertips,leertipCompleet,openPsInfoMenu,sluitPsInfoMenu,LEERTIP_GROEPEN,knopInfo,openBord,sluitBord,bordRouteStappen,eigenSamenvatting,tekenBord,openRouteNaar,sluitRoute,routeNaar,voegRouteStap,routeStappen,heleRoute,zorgRouteAangevuld,tekenRouteKnop,routeStapTijden,isTelefoonLiggend,werkLiggendScherm};
 
 function startTaal(){ zetTaal(leesOpgeslagenTaal(), false); }
 startTaal();
