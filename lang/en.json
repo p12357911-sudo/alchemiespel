@@ -274,7 +274,10 @@
     "naam_toevoegen": "Add your name",
     "opslaan": "Save",
     "naam_bezet": "That name is already used by another profile.",
-    "naam_fout_kort": "Enter your name."
+    "naam_fout_kort": "Enter your name.",
+    "vanaf_zelf_elementen": "from {n} elements you made yourself",
+    "resttabel_toast": "All remaining elements are now unlocked.",
+    "resttabel_uitslag": "The {naam} yields {n} new elements, with no extra points."
   },
   "cat": {
     "deeltje": "Origin",
@@ -1635,6 +1638,10 @@
     "alizarine": {
       "naam": "alizarin",
       "gebruik": "Red dye from the madder root."
+    },
+    "resttabel": {
+      "naam": "Rest of the periodic table",
+      "gebruik": "Unlocks all standard atoms you did not yet have, in one go, without points and without repeatedly adding a proton."
     }
   },
   "winkel": {
@@ -1703,6 +1710,10 @@
       "kort": "Takes energy away; lets substances cool down.",
       "hiermee": "Makes: water → ice",
       "probeer": "water + cold"
+    },
+    "resttabel": {
+      "kort": "All remaining elements. From 20 elements you made yourself.",
+      "hiermee": "Makes: all elements at once, without repeatedly adding a proton"
     }
   },
   "doel": {

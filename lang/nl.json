@@ -274,7 +274,10 @@
     "naam_toevoegen": "Naam toevoegen",
     "opslaan": "Opslaan",
     "naam_bezet": "Die naam is al in gebruik bij een ander profiel.",
-    "naam_fout_kort": "Vul je naam in."
+    "naam_fout_kort": "Vul je naam in.",
+    "vanaf_zelf_elementen": "vanaf {n} zelfgemaakte elementen",
+    "resttabel_toast": "Alle nog ontbrekende elementen zijn nu ontgrendeld.",
+    "resttabel_uitslag": "De {naam} levert {n} nieuwe elementen, zonder extra punten."
   },
   "cat": {
     "deeltje": "Basis",
@@ -1635,6 +1638,10 @@
     "alizarine": {
       "naam": "alizarine",
       "gebruik": "Rode kleurstof uit de meekrapwortel."
+    },
+    "resttabel": {
+      "naam": "Rest van het periodiek systeem",
+      "gebruik": "Ontgrendelt in één keer alle standaardatomen die je nog niet had, zonder punten en zonder steeds + proton."
     }
   },
   "winkel": {
@@ -1703,6 +1710,10 @@
       "kort": "Haalt energie weg; laat stoffen afkoelen.",
       "hiermee": "Hiermee: water → ijs",
       "probeer": "water + koude"
+    },
+    "resttabel": {
+      "kort": "Alle nog ontbrekende elementen. Vanaf 20 zelfgemaakte elementen.",
+      "hiermee": "Hiermee: alle elementen in één keer, zonder steeds + proton"
     }
   },
   "doel": {
