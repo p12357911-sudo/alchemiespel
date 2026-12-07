@@ -291,6 +291,14 @@
     "periodic_videos": "Periodic Videos",
     "pubchem": "PubChem",
     "gevaren": "Hazards (H and P statements)",
+    "test_badge": "TEST MODE",
+    "test_titel": "Test mode",
+    "test_uitleg": "This test progress is separate from your real game. Nothing is sent to the scoreboard.",
+    "test_niveau": "Go to level",
+    "test_fase": "Up to phase",
+    "test_fase_n": "Phase {n}",
+    "test_alles": "Unlock all",
+    "test_reset": "Reset test progress",
     "leertip_meer_lade": "more in the tip drawer"
   },
   "leertip": {

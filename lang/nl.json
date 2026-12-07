@@ -291,6 +291,14 @@
     "periodic_videos": "Periodic Videos",
     "pubchem": "PubChem",
     "gevaren": "Gevaren (H- en P-zinnen)",
+    "test_badge": "TESTMODUS",
+    "test_titel": "Testmodus",
+    "test_uitleg": "Deze testvoortgang staat los van je echte spel. Er gaat niets naar het scorebord.",
+    "test_niveau": "Naar niveau",
+    "test_fase": "Tot fase",
+    "test_fase_n": "Fase {n}",
+    "test_alles": "Alles ontgrendelen",
+    "test_reset": "Testvoortgang wissen",
     "leertip_meer_lade": "meer in de tipslade"
   },
   "leertip": {
