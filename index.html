@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="nl" data-versie="8.20">
+<html lang="nl" data-versie="8.21">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="versie" content="8.20">
+<meta name="versie" content="8.21">
 <script src="https://cdn.jsdelivr.net/npm/smiles-drawer@2.4.2/dist/smiles-drawer.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/3dmol@3.0.0/build/3Dmol-min.js"></script>
 <title>Alleschemie – boom van complexiteit (prototype)</title>
@@ -930,7 +930,7 @@
     <div id="speler-kop"></div>
   </div>
   <div class="kop-acties">
-    <span id="app-versie" class="app-versie" aria-hidden="true">v8.20</span>
+    <span id="app-versie" class="app-versie" aria-hidden="true">v8.21</span>
     <button type="button" id="knop-tip" class="kop-icoon" data-i18n-aria="ui.tip_schakel" data-i18n-title="ui.tip" aria-label="Tip vragen" title="Tip">💡</button>
     <button type="button" id="knop-winkel-snel" class="kop-icoon" data-i18n-aria="ui.winkel_schakel" data-i18n-title="ui.winkel" aria-label="Winkel openen of sluiten" title="Winkel" aria-pressed="false" aria-expanded="false">🛒<span class="winkel-badge" id="winkel-badge" hidden></span></button>
     <button type="button" id="knop-gereedschap" class="kop-icoon" data-i18n-aria="ui.gereedschap_schakel" data-i18n-title="ui.gereedschap" aria-label="Hulpmiddelen openen of sluiten" title="Hulpmiddelen" aria-pressed="false" aria-expanded="false">🔧<span class="tool-badge" id="gereedschap-badge" hidden></span></button>
@@ -954,7 +954,7 @@
         <button type="button" role="menuitem" id="knop-naam-wijzigen" data-i18n="ui.naam_wijzigen" hidden>Naam wijzigen</button>
         <button type="button" role="menuitem" id="knop-wissen" data-i18n="ui.wissen">Mijn gegevens wissen</button>
         <button type="button" role="menuitem" id="reset" data-i18n="ui.opnieuw">Opnieuw beginnen</button>
-        <div class="app-versie" aria-hidden="true">v8.20</div>
+        <div class="app-versie" aria-hidden="true">v8.21</div>
         <div id="taal-keuze" class="taal-keuze">
           <span data-i18n="ui.taal">Taal</span>
           <button type="button" data-taal="nl">NL</button>
@@ -1297,8 +1297,8 @@
     </div>
   </div>
 </div>
-<script src="lang/nl.js?v=8.20"></script>
-<script src="lang/en.js?v=8.20"></script>
+<script src="lang/nl.js?v=8.21"></script>
+<script src="lang/en.js?v=8.21"></script>
 <script>
 "use strict";
 // ---------- Taal ----------
@@ -2980,7 +2980,7 @@ function wisSleepGeest(){
 }
 // v8.10: lang indrukken opent alleen een echt model (atoom/isotoop → Bohr, molecuul → 3D).
 // Deeltjes zonder model (proton, neutron, elektron) openen geen blad.
-const SPEL_VERSIE="8.20";
+const SPEL_VERSIE="8.21";
 let langDrukT=0, langDrukTouchT=0, langDrukScroll=null;
 function langDrukInhoud(id){
   const it=ITEMS[id]; if(!it) return null;
@@ -5810,9 +5810,262 @@ function infoKnopRaak(el, ev){
   return ev.clientX>=r.left-pad && ev.clientX<=r.right+pad && ev.clientY>=r.top-pad && ev.clientY<=r.bottom+pad;
 }
 
-const WIKI_TITEL_AFWIJK={
-  nl:{H:"Waterstof (element)",Li:"Lithium (element)",B:"Boor (element)",N:"Stikstof (element)",O:"Zuurstof (element)",F:"Fluor (element)",Ne:"Neon (element)",Cl:"Chloor (element)",Ti:"Titanium",Cr:"Chroom (element)",Fe:"IJzer (element)",Cu:"Koper (element)",Zn:"Zink (element)",Br:"Broom (element)",Kr:"Krypton (element)",Pd:"Palladium (element)",Sn:"Tin (element)",I:"Jood (element)",Ir:"Iridium (element)",Pb:"Lood (element)",Rn:"Radon (element)"},
-  en:{Hg:"Mercury (element)"}
+const WIKI_TITEL={
+  nl:[null,"Waterstof (element)","Helium","Lithium (element)","Beryllium","Boor (element)","Koolstof","Stikstof (element)","Zuurstof (element)","Fluor (element)","Neon (element)","Natrium","Magnesium","Aluminium","Silicium","Fosfor","Zwavel","Chloor (element)","Argon","Kalium","Calcium","Scandium","Titanium","Vanadium","Chroom (element)","Mangaan","IJzer (element)","Kobalt","Nikkel","Koper (element)","Zink (element)","Gallium","Germanium","Arseen","Seleen","Broom (element)","Krypton (element)","Rubidium","Strontium","Yttrium","Zirkonium","Niobium","Molybdeen","Technetium","Ruthenium","Rodium","Palladium (element)","Zilver","Cadmium","Indium","Tin (element)","Antimoon","Telluur","Jood (element)","Xenon","Cesium","Barium","Lanthaan","Cerium","Praseodymium","Neodymium","Promethium","Samarium","Europium","Gadolinium","Terbium","Dysprosium","Holmium","Erbium","Thulium","Ytterbium","Lutetium","Hafnium","Tantaal","Wolfraam","Renium","Osmium","Iridium (element)","Platina","Goud","Kwik","Thallium","Lood (element)","Bismut","Polonium","Astaat","Radon (element)","Francium","Radium","Actinium","Thorium","Protactinium","Uranium","Neptunium","Plutonium","Americium","Curium","Berkelium","Californium","Einsteinium","Fermium","Mendelevium","Nobelium","Lawrencium","Rutherfordium","Dubnium","Seaborgium","Bohrium","Hassium","Meitnerium","Darmstadtium","Röntgenium","Copernicium","Nihonium","Flerovium","Moscovium","Livermorium","Tennessine","Oganesson"],
+  en:[null,"Hydrogen","Helium","Lithium","Beryllium","Boron","Carbon","Nitrogen","Oxygen","Fluorine","Neon","Sodium","Magnesium","Aluminium","Silicon","Phosphorus","Sulfur","Chlorine","Argon","Potassium","Calcium","Scandium","Titanium","Vanadium","Chromium","Manganese","Iron","Cobalt","Nickel","Copper","Zinc","Gallium","Germanium","Arsenic","Selenium","Bromine","Krypton","Rubidium","Strontium","Yttrium","Zirconium","Niobium","Molybdenum","Technetium","Ruthenium","Rhodium","Palladium","Silver","Cadmium","Indium","Tin","Antimony","Tellurium","Iodine","Xenon","Caesium","Barium","Lanthanum","Cerium","Praseodymium","Neodymium","Promethium","Samarium","Europium","Gadolinium","Terbium","Dysprosium","Holmium","Erbium","Thulium","Ytterbium","Lutetium","Hafnium","Tantalum","Tungsten","Rhenium","Osmium","Iridium","Platinum","Gold","Mercury (element)","Thallium","Lead","Bismuth","Polonium","Astatine","Radon","Francium","Radium","Actinium","Thorium","Protactinium","Uranium","Neptunium","Plutonium","Americium","Curium","Berkelium","Californium","Einsteinium","Fermium","Mendelevium","Nobelium","Lawrencium","Rutherfordium","Dubnium","Seaborgium","Bohrium","Hassium","Meitnerium","Darmstadtium","Roentgenium","Copernicium","Nihonium","Flerovium","Moscovium","Livermorium","Tennessine","Oganesson"]
+};
+const WIKI_TABEL_URL={
+  nl:"https://nl.wikipedia.org/wiki/Periodiek_systeem",
+  en:"https://en.wikipedia.org/wiki/Periodic_table"
+};
+const STOF_INFO={
+"OH":{nl:"Hydroxylgroep",en:"Hydroxy group"},
+"CH2":{nl:"Methyleengroep",en:"Methylene group"},
+"CH3":{nl:"Methylgroep",en:"Methyl group"},
+"NH2":{nl:"Aminogroep",en:"Amino group"},
+"H2":{nl:"Diwaterstof",cid:783,gevaar:true},
+"O2":{nl:"Dizuurstof",cid:977,gevaar:true},
+"H2O2":{nl:"Waterstofperoxide",en:"Hydrogen peroxide",cid:784,gevaar:true},
+"O3":{nl:"Ozon (stof)",en:"Ozone",cid:24823,gevaar:true},
+"N2":{nl:"Distikstof",en:"Nitrogen",cid:947,gevaar:true},
+"Cl2":{nl:"Dichloor",en:"Chlorine",cid:24526,gevaar:true},
+"H2O":{nl:"Water",en:"Water",cid:962},
+"ijs":{nl:"IJs (water)",en:"Ice",cid:962},
+"stoom":{nl:"Waterdamp",en:"Water vapor",cid:962},
+"CO":{nl:"Koolstofmonoxide",en:"Carbon monoxide",cid:281,gevaar:true},
+"CO2":{nl:"Koolstofdioxide",en:"Carbon dioxide",cid:280},
+"H2CO3":{nl:"Diwaterstofcarbonaat",en:"Carbonic acid",cid:767,gevaar:true},
+"NH3":{nl:"Ammoniak",en:"Ammonia",cid:222,gevaar:true},
+"HCl":{nl:"Waterstofchloride",en:"Hydrogen chloride",cid:313,gevaar:true},
+"NaCl":{nl:"Natriumchloride",en:"Sodium chloride",cid:5234},
+"NaOH":{nl:"Natriumhydroxide",en:"Sodium hydroxide",cid:14798,gevaar:true},
+"NH4Cl":{nl:"Ammoniumchloride",en:"Ammonium chloride",cid:25517,gevaar:true},
+"CaO":{nl:"Calciumoxide",en:"Calcium oxide",cid:14778},
+"CaOH2":{nl:"Calciumhydroxide",en:"Calcium hydroxide",cid:6093208},
+"CaCO3":{nl:"Calciumcarbonaat",en:"Calcium carbonate",cid:10112},
+"SO2":{nl:"Zwaveldioxide",en:"Sulfur dioxide",cid:1119,gevaar:true},
+"SO3":{nl:"Zwaveltrioxide",en:"Sulfur trioxide",cid:24682,gevaar:true},
+"H2SO4":{nl:"Zwavelzuur",en:"Sulfuric acid",cid:1118,gevaar:true},
+"SiO2":{nl:"Siliciumdioxide",en:"Silicon dioxide",cid:24261},
+"MgO":{nl:"Magnesiumoxide",en:"Magnesium oxide",cid:14792},
+"F2":{nl:"Difluor",en:"Fluorine",cid:24524,gevaar:true},
+"Br2":{nl:"Dibroom",cid:24408,gevaar:true},
+"I2":{nl:"Di-jood",en:"Iodine",cid:807,gevaar:true},
+"HF":{nl:"Waterstoffluoride",en:"Hydrogen fluoride",cid:14917,gevaar:true},
+"HBr":{nl:"Waterstofbromide",en:"Hydrogen bromide",cid:260,gevaar:true},
+"HI":{nl:"Waterstofjodide",en:"Hydroiodic acid",cid:24841,gevaar:true},
+"LiF":{nl:"Lithiumfluoride",en:"Lithium fluoride",cid:224478,gevaar:true},
+"LiCl":{nl:"Lithiumchloride",en:"Lithium chloride",cid:433294,gevaar:true},
+"LiOH":{nl:"Lithiumhydroxide",en:"Lithium hydroxide",cid:3939,gevaar:true},
+"NaF":{nl:"Natriumfluoride",en:"Sodium fluoride",cid:5235,gevaar:true},
+"NaBr":{nl:"Natriumbromide",en:"Sodium bromide",cid:253881,gevaar:true},
+"NaI":{nl:"Natriumjodide",en:"Sodium iodide",cid:5238,gevaar:true},
+"KF":{nl:"Kaliumfluoride",en:"Potassium fluoride",cid:522689,gevaar:true},
+"BeO":{nl:"Berylliumoxide",en:"Beryllium oxide",cid:14775,gevaar:true},
+"SrO":{nl:"Strontiumoxide",en:"Strontium oxide",cid:73975,gevaar:true},
+"BaO":{nl:"Bariumoxide",en:"Barium oxide",cid:62392,gevaar:true},
+"B2O3":{nl:"Boortrioxide",en:"Boron trioxide",cid:518682},
+"BN":{nl:"Boornitride",en:"Boron nitride",cid:66227},
+"H2S":{nl:"Waterstofsulfide",en:"Hydrogen sulfide",cid:402,gevaar:true},
+"PH3":{nl:"Fosfine",en:"Phosphine",cid:24404,gevaar:true},
+"P4O10":{nl:"Difosforpentoxide",en:"Phosphorus pentoxide",cid:14812},
+"SiC":{nl:"Siliciumcarbide",en:"Silicon carbide",cid:9863},
+"SeO2":{nl:"Seleendioxide",en:"Selenium dioxide",cid:24007,gevaar:true},
+"RbCl":{nl:"Rubidiumchloride",en:"Rubidium chloride",cid:62683},
+"CsCl":{nl:"Cesiumchloride",en:"Caesium chloride",cid:24293,gevaar:true},
+"RbOH":{nl:"Rubidiumhydroxide",en:"Rubidium hydroxide",cid:62393,gevaar:true},
+"CsOH":{nl:"Cesiumhydroxide",en:"Caesium hydroxide",cid:62750,gevaar:true},
+"CH4":{nl:"Methaan",en:"Methane",cid:297,gevaar:true},
+"C2H6":{nl:"Ethaan",en:"Ethane",cid:6324,gevaar:true},
+"C2H4":{nl:"Etheen",en:"Ethylene",cid:6325},
+"C2H2":{nl:"Ethyn",en:"Acetylene",cid:6326,gevaar:true},
+"C3H8":{nl:"Propaan",en:"Propane",cid:6334,gevaar:true},
+"C3H6":{nl:"Propeen",en:"Propylene",cid:8252,gevaar:true},
+"C4H10":{nl:"Butaan",en:"Butane",cid:7843,gevaar:true},
+"C8H18":{nl:"Octaan",en:"Octane",cid:356,gevaar:true},
+"PE":{nl:"Polyetheen",en:"Polyethylene"},
+"CH3OH":{nl:"Methanol",en:"Methanol",cid:887,gevaar:true},
+"C2H5OH":{nl:"Ethanol",en:"Ethanol",cid:702,gevaar:true},
+"C3H7OH":{nl:"Propaan-1-ol",en:"1-Propanol",cid:1031,gevaar:true},
+"IPA":{nl:"2-propanol",en:"Isopropyl alcohol",cid:3776,gevaar:true},
+"C4H9OH":{nl:"1-butanol",en:"1-Butanol",cid:263,gevaar:true},
+"diol":{nl:"Propaan-1,2-diol",en:"Propylene glycol",cid:1030},
+"glycerol":{nl:"Glycerol",en:"Glycerol",cid:753},
+"CH2O":{nl:"Formaldehyde",en:"Formaldehyde",cid:712,gevaar:true},
+"HCOOH":{nl:"Mierenzuur",en:"Formic acid",cid:284,gevaar:true},
+"CH3COOH":{nl:"Azijnzuur",en:"Acetic acid",cid:176,gevaar:true},
+"C2H5COOH":{nl:"Propionzuur",en:"Propionic acid",cid:1032},
+"EtAc":{nl:"Ethylacetaat",en:"Ethyl acetate",cid:8857,gevaar:true},
+"EtFo":{nl:"Ethylformiaat",en:"Ethyl formate",cid:8025,gevaar:true},
+"BuAc":{nl:"N-butylacetaat",en:"Butyl acetate",cid:31272,gevaar:true},
+"glycolaldehyde":{nl:"Glycolaldehyde",en:"Glycolaldehyde",cid:756},
+"glyceraldehyde":{nl:"Glyceraldehyde",en:"Glyceraldehyde",cid:79014},
+"fructose":{nl:"Fructose",en:"Fructose",cid:2723872},
+"glucose":{nl:"Glucose",en:"Glucose",cid:5793},
+"sacharose":{nl:"Sacharose",en:"Sucrose",cid:5988},
+"maltose":{nl:"Maltose",en:"Maltose",cid:439186},
+"zetmeel":{nl:"Zetmeel",en:"Starch"},
+"vitC":{nl:"Ascorbinezuur",en:"Vitamin C",cid:54670067},
+"glycine":{nl:"Glycine (aminozuur)",en:"Glycine",cid:750},
+"alanine":{nl:"Alanine",en:"Alanine",cid:5950},
+"glygly":{en:"Glycylglycine",cid:11163,gevaar:true},
+"glyala":{cid:98153,gevaar:true},
+"alaala":{cid:601},
+"peptide":{nl:"Peptide",en:"Peptide"},
+"eiwit":{nl:"Proteïne",en:"Protein"},
+"Fe2O3":{nl:"IJzer(III)oxide",en:"Iron(III) oxide"},
+"staal":{nl:"Staal (legering)",en:"Steel"},
+"rvs":{nl:"Roestvast staal",en:"Stainless steel"},
+"brons":{nl:"Brons",en:"Bronze"},
+"messing":{nl:"Messing (legering)",en:"Brass"},
+"CuO":{nl:"Koper(II)oxide",en:"Copper(II) oxide",cid:14829},
+"ZnO":{nl:"Zinkoxide",en:"Zinc oxide",cid:3007857,gevaar:true},
+"Al2O3":{nl:"Aluminiumoxide",en:"Aluminium oxide",cid:9989226},
+"TiO2":{nl:"Titanium(IV)oxide",en:"Titanium dioxide",cid:26042},
+"CuSO4":{nl:"Koper(II)sulfaat",en:"Copper(II) sulfate",cid:24462,gevaar:true},
+"ZnCl2":{nl:"Zinkchloride",en:"Zinc chloride",cid:5727,gevaar:true},
+"MgCl2":{nl:"Magnesiumchloride",en:"Magnesium chloride",cid:5360315},
+"FeS":{nl:"IJzer(II)sulfide",en:"Iron(II) sulfide",cid:14828},
+"FeSO4":{nl:"IJzer(II)sulfaat",en:"Iron(II) sulfate",cid:24393},
+"CaCl2":{nl:"Calciumchloride",en:"Calcium chloride",cid:5284359,gevaar:true},
+"NaAc":{nl:"Natriumacetaat",en:"Sodium acetate",cid:517045},
+"KCl":{nl:"Kaliumchloride",en:"Potassium chloride",cid:4873},
+"KOH":{nl:"Kaliumhydroxide",en:"Potassium hydroxide",cid:14797,gevaar:true},
+"NaHCO3":{nl:"Natriumwaterstofcarbonaat",en:"Sodium bicarbonate",cid:516892},
+"AgCl":{nl:"Zilverchloride",en:"Silver chloride",cid:24561,gevaar:true},
+"PbO":{nl:"Lood(II)oxide",en:"Lead(II) oxide",cid:159385,gevaar:true},
+"PbCl2":{nl:"Lood(II)chloride",en:"Lead(II) chloride",cid:24459,gevaar:true},
+"FeCl2":{nl:"IJzer(II)chloride",en:"Iron(II) chloride",cid:24458,gevaar:true},
+"AlCl3":{nl:"Aluminiumchloride",en:"Aluminium chloride",cid:24012,gevaar:true},
+"CuCl2":{nl:"Koper(II)chloride",en:"Copper(II) chloride",cid:24014,gevaar:true},
+"N2H4":{nl:"Hydrazine",en:"Hydrazine",cid:9321,gevaar:true},
+"aardolie":{nl:"Aardolie",en:"Petroleum"},
+"diesel":{nl:"Dieselolie",en:"Diesel fuel"},
+"diamant":{nl:"Diamant",en:"Diamond"},
+"zoutwater":{nl:"Zout water",en:"Saline water"},
+"benzeen":{nl:"Benzeen",en:"Benzene",cid:241,gevaar:true},
+"fenol":{nl:"Fenol",en:"Phenol",cid:996,gevaar:true},
+"salicylzuur":{nl:"Salicylzuur",en:"Salicylic acid",cid:338,gevaar:true},
+"aspirine":{nl:"Acetylsalicylzuur",en:"Aspirin",cid:2244,gevaar:true},
+"wintergroen":{en:"Methyl salicylate",cid:4133,gevaar:true},
+"aminofenol":{en:"4-Aminophenol",cid:403,gevaar:true},
+"paracetamol":{nl:"Paracetamol",en:"Paracetamol",cid:1983,gevaar:true},
+"C2H":{en:"Ethynyl group"},
+"C2H5":{nl:"Ethylgroep",en:"Ethyl group"},
+"C6H13":{nl:"Hexylgroep"},
+"C6H5":{nl:"Fenylgroep",en:"Phenyl group"},
+"C5H12":{nl:"N-pentaan",en:"Pentane",cid:8003,gevaar:true},
+"C6H14":{nl:"N-hexaan",en:"Hexane",cid:8058,gevaar:true},
+"C7H16":{nl:"N-heptaan",en:"Heptane",cid:8900,gevaar:true},
+"C9H20":{nl:"Nonaan",en:"Nonane",cid:8141,gevaar:true},
+"C10H22":{nl:"Decaan (scheikunde)",en:"Decane",cid:15600,gevaar:true},
+"C3H4":{nl:"Propyn",en:"Propyne",cid:6335,gevaar:true},
+"C4H8":{en:"1-Butene",cid:7844,gevaar:true},
+"C5H10":{nl:"1-penteen",cid:8004,gevaar:true},
+"C6H12":{nl:"1-hexeen",en:"1-Hexene",cid:11597,gevaar:true},
+"C7H8":{nl:"Tolueen",en:"Toluene",cid:1140,gevaar:true},
+"C5H11OH":{nl:"Pentan-1-ol",en:"1-Pentanol",cid:6276,gevaar:true},
+"C6H13OH":{nl:"Hexan-1-ol",en:"1-Hexanol",cid:8103,gevaar:true},
+"C2H4O":{nl:"Aceetaldehyde",en:"Acetaldehyde",cid:177,gevaar:true},
+"C3H6O":{nl:"Propanal",en:"Propionaldehyde",cid:527,gevaar:true},
+"aceton":{nl:"Aceton",en:"Acetone",cid:180,gevaar:true},
+"DME":{nl:"Dimethylether",en:"Dimethyl ether",cid:8254,gevaar:true},
+"Et2O":{nl:"Di-ethylether",en:"Diethyl ether",cid:3283,gevaar:true},
+"MeAc":{nl:"Methylacetaat",en:"Methyl acetate",cid:6584,gevaar:true},
+"CH3F":{nl:"Fluormethaan",en:"Fluoromethane",cid:11638,gevaar:true},
+"CH3Cl":{nl:"Chloormethaan",en:"Chloromethane",cid:6327,gevaar:true},
+"CH3Br":{nl:"Methylbromide",en:"Bromomethane",cid:6323,gevaar:true},
+"C2H5Cl":{nl:"Chloorethaan",en:"Chloroethane",cid:6337,gevaar:true},
+"C2H5Br":{nl:"Broomethaan",en:"Bromoethane",cid:6332,gevaar:true},
+"CH2Cl2":{nl:"Dichloormethaan",en:"Dichloromethane",cid:6344,gevaar:true},
+"CHCl3":{nl:"Chloroform",en:"Chloroform",cid:6212,gevaar:true},
+"CCl4":{nl:"Tetrachloormethaan",en:"Carbon tetrachloride",cid:5943,gevaar:true},
+"C2H3Cl":{nl:"Vinylchloride",en:"Vinyl chloride",cid:6338,gevaar:true},
+"C6H5Cl":{nl:"Chloorbenzeen",en:"Chlorobenzene",cid:7964,gevaar:true},
+"CH3NH2":{nl:"Monomethylamine",en:"Methylamine",cid:6329,gevaar:true},
+"C2H5NH2":{nl:"Ethylamine",en:"Ethylamine",cid:6341,gevaar:true},
+"PVC":{nl:"Polyvinylchloride",en:"Polyvinyl chloride"},
+"Ac2O":{nl:"Azijnzuuranhydride",en:"Acetic anhydride",cid:7918,gevaar:true},
+"guaiacol":{nl:"Guaiacol",en:"Guaiacol",cid:460,gevaar:true},
+"vanilline":{nl:"Vanilline",en:"Vanillin",cid:1183,gevaar:true},
+"kresol":{nl:"Metacresol",en:"M-Cresol",cid:342,gevaar:true},
+"thymol":{nl:"Thymol",en:"Thymol",cid:6989,gevaar:true},
+"menthol":{nl:"Menthol",en:"Menthol",cid:1254},
+"isopreen":{nl:"Isopreen",en:"Isoprene",cid:6557,gevaar:true},
+"limoneen":{nl:"Limoneen",en:"Limonene",cid:22311},
+"adenine":{nl:"Adenine",en:"Adenine",cid:190,gevaar:true},
+"ribose":{nl:"Ribose",en:"Ribose",cid:5779},
+"adenosine":{nl:"Adenosine",en:"Adenosine",cid:60961},
+"ATP":{nl:"Adenosinetrifosfaat",en:"Adenosine triphosphate",cid:5957},
+"isobutylbenzeen":{nl:"Isobutylbenzeen",en:"Isobutylbenzene",cid:10870,gevaar:true},
+"ibuprofen":{nl:"Ibuprofen",en:"Ibuprofen",cid:3672,gevaar:true},
+"aniline":{nl:"Aniline",en:"Aniline",cid:6115,gevaar:true},
+"indigo":{nl:"Indigo (kleurstof)",en:"Indigo dye",cid:10215,gevaar:true},
+"ftaal":{nl:"Ftaalzuuranhydride",en:"Phthalic anhydride",cid:6811,gevaar:true},
+"fenolftaleine":{nl:"Fenolftaleïne",en:"Phenolphthalein",cid:4764,gevaar:true},
+"catechol":{nl:"Catechol",en:"Catechol",cid:289,gevaar:true},
+"alizarine":{nl:"Alizarine",en:"Alizarin",cid:6293,gevaar:true}
+};
+const ELEMENT_GEVAAR={
+"He":{cid:23987},
+"Li":{cid:3028194},
+"Be":{cid:5460467},
+"Ne":{cid:23935},
+"Na":{cid:5360545},
+"Mg":{cid:5462224},
+"P":{cid:5462309},
+"Ar":{cid:23968},
+"K":{cid:5462222},
+"Ca":{cid:5460341},
+"Sc":{cid:23952},
+"Co":{cid:104730},
+"Ni":{cid:935},
+"Zn":{cid:23994},
+"Ga":{cid:5360835},
+"As":{cid:5359596},
+"Se":{cid:6326970},
+"Kr":{cid:5416},
+"Rb":{cid:5357696},
+"Sr":{cid:5359327},
+"Zr":{cid:23995},
+"Ru":{cid:23950},
+"Cd":{cid:23973},
+"In":{cid:5359967},
+"Sb":{cid:5354495},
+"Te":{cid:6327182},
+"Xe":{cid:23991},
+"Cs":{cid:5354618},
+"Ba":{cid:5355457},
+"Ce":{cid:23974},
+"Pr":{cid:23942},
+"Sm":{cid:23951},
+"Eu":{cid:23981},
+"Gd":{cid:23982},
+"Tb":{cid:23958},
+"Dy":{cid:23912},
+"Ho":{cid:23988},
+"Er":{cid:23980},
+"Tm":{cid:23961},
+"Yb":{cid:23992},
+"Lu":{cid:23929},
+"Hf":{cid:23986},
+"Ta":{cid:23956},
+"W":{cid:23964},
+"Re":{cid:23947},
+"Os":{cid:23937},
+"Ir":{cid:23924},
+"Hg":{cid:23931},
+"Tl":{cid:5359464},
+"Pb":{cid:5352425},
+"Th":{cid:23960},
+"U":{cid:23989},
+"H":{cid:783},
+"N":{cid:947},
+"O":{cid:977},
+"F":{cid:24524},
+"Cl":{cid:24526},
+"Br":{cid:24408},
+"I":{cid:807}
 };
 function infoElementId(id){
   const it=ITEMS[id]; if(!it) return id;
@@ -5824,22 +6077,58 @@ function infoElementId(id){
   return id;
 }
 function wilInfoMenu(id){
-  const it=ITEMS[id];
-  return !!(it && it.cat==="atoom");
+  const it=ITEMS[id]; if(!it) return false;
+  if(it.cat==="hulpmiddel"||it.cat==="deeltje") return false;
+  if(it.cat==="atoom") return true;
+  if(typeof heeft3d==="function" && heeft3d(it)) return true;
+  const info=stofInfo(id);
+  return !!(info && (info.nl||info.en||info.cid));
+}
+function stofInfo(id){
+  return (typeof STOF_INFO==="object" && STOF_INFO[id])||null;
 }
 function wikiTitel(id){
-  id=infoElementId(id);
   const lang=(typeof taal==="string" && taal==="en")?"en":"nl";
-  const af=(WIKI_TITEL_AFWIJK[lang]||{})[id];
-  if(af) return af;
-  const naam=(ITEMS[id]&&ITEMS[id].naam)||id;
-  if(/^ij/i.test(naam)) return "IJ"+naam.slice(2);
-  return naam ? naam.charAt(0).toUpperCase()+naam.slice(1) : id;
+  const it=ITEMS[id];
+  if(it && it.cat==="atoom"){
+    id=infoElementId(id);
+    const z=ITEMS[id]&&ITEMS[id].Z;
+    const titel=z && WIKI_TITEL[lang] && WIKI_TITEL[lang][z];
+    return titel||"";
+  }
+  const info=stofInfo(id);
+  return (info && info[lang])||"";
 }
 function wikiUrl(id){
   const lang=(typeof taal==="string" && taal==="en")?"en":"nl";
   const titel=wikiTitel(id);
-  return "https://"+lang+".wikipedia.org/wiki/"+encodeURIComponent(titel.replace(/ /g,"_"));
+  if(titel) return "https://"+lang+".wikipedia.org/wiki/"+encodeURIComponent(titel.replace(/ /g,"_"));
+  if(ITEMS[id]&&ITEMS[id].cat==="atoom") return WIKI_TABEL_URL[lang]||WIKI_TABEL_URL.nl;
+  return "";
+}
+function pubchemCid(id){
+  const it=ITEMS[id]; if(!it) return null;
+  if(it.cat==="atoom"){
+    const g=typeof ELEMENT_GEVAAR==="object" && ELEMENT_GEVAAR[infoElementId(id)];
+    return g&&g.cid||null;
+  }
+  const info=stofInfo(id);
+  return (info&&info.cid)||null;
+}
+function pubchemUrl(id){
+  const cid=pubchemCid(id);
+  return cid?("https://pubchem.ncbi.nlm.nih.gov/compound/"+cid):"";
+}
+function heeftGevaar(id){
+  const it=ITEMS[id]; if(!it) return false;
+  if(it.cat==="atoom") return !!(typeof ELEMENT_GEVAAR==="object" && ELEMENT_GEVAAR[infoElementId(id)]);
+  const info=stofInfo(id);
+  return !!(info && info.gevaar && info.cid);
+}
+function gevaarUrl(id){
+  if(!heeftGevaar(id)) return "";
+  const cid=pubchemCid(id);
+  return cid?("https://pubchem.ncbi.nlm.nih.gov/compound/"+cid+"#section=Safety-and-Hazards"):"";
 }
 const PV_VIDEO=[null,"6rdmpx39PRk","M6xZZiaLOV4","LfS10ArXTBA","qy8JyQShZRA","JzqdHkpXuy4","QuW4_bRHbUk","H8XNdqA18-M","WuG5WTId-IY","vtWp45Eewtw","ILkvZKSVRI4","7IT2I3LtlNE","FKkWdizutxI","4AhZ8503WPs","a2aWO5cL410","LSYLUat03A4","mGMR72X8V-U","BXCfBl4rmh0","N0Gw6-xMLlo","pPdevJTGAYY","V9fuY8_ffFg","gab_2a7gyLU","MpFTQYynrc4","MbCmaQzrZoc","9NPjdDS11C4","uTVtBuY9Q-0","jZZcgnKl_Gg","MWtL3pvGC68","AUmoaZn9bek","kop1sWzTK-I","99wPiMb-k0o","N6ccRvKKwZQ","osrKWVknkgs","yD8Vz-mFHgI","IHrUtKjcAFE","Slt3_5upuSs","il4OOY7Zseg","0XLGopBovoI","d5ztPGrsgNQ","NxbOQ1FhqdQ","gNJE2MPktvg","2ciPAsVTq6c","ZRQ3vBGskds","ud5c1TVkcnU","wl5ZYb0hDTc","PPSO5798k2I","4ALTGeqmNFM","pPd5qAb4J50","boRius1DYdQ","TviX7V-ay5I","rXZscASelkc","kcc6qNT3BoU","5ChFbVu4Mpk","JUBsJLRSM64","Ejoct_6pQ74","5aD6HwUE2c0","9srJdQU3NOo","Q21clW0s0B8","frD3126ry8o","IL06CzXF3ns","PBbl-3_R3mk","HplP_MY78NQ","RBTO5f8U218","88YOmg_FUVo","YIxjFKBl5eg","On5LjH9TQxY","8TE3iRXVcmY","HQahtzCU0BU","E-DY_RT4fJ4","vS0vhYdOGMc","H8XtiaWm5eY","7wrDfRnRHqI","Qb9f5uBKJhg","51xFP1Yn3g0","59ph6I0DoQE","YOmStzA2azw","AdX-T2Vv68Y","cuovE4OQi2g","byzaoji_9kk","7dF0QTzcuac","oL0M_6bfzkU","4SVhSZ-rfLM","2ERfPN5JLX8","vyIo-c7VmIM","bbr5yWwsI1o","GP8jJgzEmwE","mTuC_LrEfbU","hpYxllgfMSg","5_I6vj-lXNM","rKm0ShaJNFM","2yZGcr0mpw0","bsIMMa7iEKU","B8vVZTvJNGk","1D75B0_URbE","89UNPdNtOoE","CC-L-CITg3k","sZobqPFNcwg","7p1D9C1qkZY","E0wtKOG8trE","UdJeLlwrVUI","SQhI52sqanA","0JlshAo8DuE","t_ZpauMxapY","_zBsnnJOkyA","dOj9ZjKnJcY","5d4VekfRnMs","UWq0djr790E","okJnQIjELY4","u4GEVxbLego","N8VR7Qscq4k","lhvMqva3-7M","MTq1hzhCF0g","QHcbQfcwegY","-HcSEKuYGM8","5L-NNFPiRog","ewQAJtbgr7w","YWKlqO9niuY","1RGlXh9eC5E","VMv44bIBdQI"];
 function elementNaamEn(id){
@@ -5946,30 +6235,38 @@ function openPsInfoMenu(id, anker, opt){
   p.replaceChildren();
   p.dataset.id=id;
   const lijst=document.createElement("div"); lijst.className="ps-info-lijst";
-  const model=document.createElement("button");
-  model.type="button";
-  model.textContent=t("ui.atoommodel");
-  model.addEventListener("click", ev=>{ ev.preventDefault(); ev.stopPropagation(); sluitPsInfoMenu(); langDruk(id); });
-  const wiki=document.createElement("a");
-  wiki.href=wikiUrl(id);
-  wiki.target="_blank";
-  wiki.rel="noopener noreferrer";
-  wiki.textContent=t("ui.wikipedia");
-  const ytId=typeof periodicVideoId==="function"?periodicVideoId(id):null;
-  let vid;
-  if(ytId){
-    vid=document.createElement("button");
-    vid.type="button";
-    vid.textContent=t("ui.periodic_videos");
-    vid.addEventListener("click", ev=>{ ev.preventDefault(); ev.stopPropagation(); sluitPsInfoMenu(); openPeriodicVideo(id); });
-  } else {
-    vid=document.createElement("a");
-    vid.href=periodicVideoZoekUrl(id);
-    vid.target="_blank";
-    vid.rel="noopener noreferrer";
-    vid.textContent=t("ui.periodic_videos");
+  const it=ITEMS[id];
+  const isAtoom=!!(it&&it.cat==="atoom");
+  const voegLink=(href, tekst)=>{
+    if(!href) return;
+    const a=document.createElement("a");
+    a.href=href; a.target="_blank"; a.rel="noopener noreferrer";
+    a.textContent=tekst;
+    lijst.appendChild(a);
+  };
+  if(isAtoom || (typeof heeft3d==="function" && heeft3d(it))){
+    const model=document.createElement("button");
+    model.type="button";
+    model.textContent=t(isAtoom?"ui.atoommodel":"ui.bekijk_3d");
+    model.addEventListener("click", ev=>{ ev.preventDefault(); ev.stopPropagation(); sluitPsInfoMenu(); langDruk(id); });
+    lijst.appendChild(model);
   }
-  lijst.appendChild(model); lijst.appendChild(wiki); lijst.appendChild(vid);
+  voegLink(wikiUrl(id), t("ui.wikipedia"));
+  if(isAtoom){
+    const ytId=typeof periodicVideoId==="function"?periodicVideoId(id):null;
+    if(ytId){
+      const vid=document.createElement("button");
+      vid.type="button";
+      vid.textContent=t("ui.periodic_videos");
+      vid.addEventListener("click", ev=>{ ev.preventDefault(); ev.stopPropagation(); sluitPsInfoMenu(); openPeriodicVideo(id); });
+      lijst.appendChild(vid);
+    } else {
+      voegLink(periodicVideoZoekUrl(id), t("ui.periodic_videos"));
+    }
+  } else {
+    voegLink(pubchemUrl(id), t("ui.pubchem"));
+  }
+  voegLink(gevaarUrl(id), t("ui.gevaren"));
   p.appendChild(lijst);
   p.hidden=false; p._openT=Date.now();
   const r=anker?anker.getBoundingClientRect():{left:window.innerWidth/2,width:0,top:window.innerHeight/3,bottom:window.innerHeight/3};
@@ -7283,7 +7580,7 @@ function sluitMissieBlad(){ const b=$("missie-blad"); if(b) b.hidden=true; }
   $("missie-blad-sluit").addEventListener("click",sluitMissieBlad);
   document.addEventListener("keydown",ev=>{ if(ev.key==="Escape" && !b.hidden) sluitMissieBlad(); });
 })();
-window.ALCHEMIE={SPEL_VERSIE,langDruk,langDrukInhoud,slotInhoud,zoekRecept,wisUitslag,verversUitslag,schuifSlotsOp,isHulpmiddel,ontbrekendDerde,TIJDPERKEN,startMissie,stopMissie,openMissieBlad,missieHint,missiesKlaarN,tekenMissieStrip,vulMissieStap,mState,openZij,zijOpen,tekenZijTips,noteerTip,werkRang,bordVerversStil,zetZijPositie,ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,winkelPrijs,winkelVrij,winkelSlotReden,winkelHiermee,huidigeFase,faseVanStof,aantalAtomen,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,zin,toonMiniToast,spookIds,maakbaarSet,planSlotReset,slotResetNu,noteerRecent,mengNudgeHTML,zetMengNudge,puntenZelfAtoom,puntenOvenAtoom,puntenPlusDeeltjeAtoom,puntenAtoomUitRecept,isPlusDeeltjeRecept,isStandaardAtoom,isZelfBouwRecept,aantalZelfAtomen,geefAlleStandaardAtomen,tekenZelfBouw,vliegCombo,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,openNaamToevoegen,openNaamWijzigen,zetNaamOpHuidigProfiel,profielHeeftNaam,tekenNaamKnop,eersteWoord,suggereerSpelernaam,keurSpelernaam,naamEindigtOpVerbodenGetal,NAAM_GETAL_VERBODEN,NAAM_MAX,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN,openBohr,sluitBohr,openIonAnim,schillenVan,schillenVanZ,ionAnimMogelijk,ionAnimData,atoomKernGegevens,checkBohrEnIonen,tekenCatTabs,catKort,springNaarCat,volgCatInBeeld,isSmalScherm,actieveCat:()=>actieveCat,ontgrendelKoude,energiePijlVoorItem,openRoute,openMijnRoute,toonRouteStap,pasRouteVglIn,bouwRouteVgl,routeMeeneem,wisRouteAnim,pasReactieSchaal,maakPS,openIsoPop,sluitIsoPop,isotopenVan,psKlasse,wikiUrl,periodicVideoUrl,periodicVideoId,periodicVideoZoekUrl,openPeriodicVideo,sluitPeriodicVideo,PV_VIDEO,wikiTitel,infoElementId,wilInfoMenu,checkLeertips,leertipCompleet,openPsInfoMenu,sluitPsInfoMenu,LEERTIP_GROEPEN,knopInfo,openBord,sluitBord,bordRouteStappen,eigenSamenvatting,tekenBord,openRouteNaar,sluitRoute,routeNaar,voegRouteStap,routeStappen,heleRoute,zorgRouteAangevuld,tekenRouteKnop,routeStapTijden,isTelefoonLiggend,werkLiggendScherm};
+window.ALCHEMIE={SPEL_VERSIE,langDruk,langDrukInhoud,slotInhoud,zoekRecept,wisUitslag,verversUitslag,schuifSlotsOp,isHulpmiddel,ontbrekendDerde,TIJDPERKEN,startMissie,stopMissie,openMissieBlad,missieHint,missiesKlaarN,tekenMissieStrip,vulMissieStap,mState,openZij,zijOpen,tekenZijTips,noteerTip,werkRang,bordVerversStil,zetZijPositie,ITEMS,RECIPES,WINKEL,ELEM,STRUCT,key,kies,reageer,koop,niveau,saldo,winkelPrijs,winkelVrij,winkelSlotReden,winkelHiermee,huidigeFase,faseVanStof,aantalAtomen,inNiveau,huidigDoel,tekenDoel,tekenStat,tekenStruct,tekenPT,tekenLijst,toonTip,verbergTip,state:()=>state,punten,atoomtal,slots:()=>slots,hintTekst,kiesTipKeuze,zin,toonMiniToast,spookIds,maakbaarSet,planSlotReset,slotResetNu,noteerRecent,mengNudgeHTML,zetMengNudge,puntenZelfAtoom,puntenOvenAtoom,puntenPlusDeeltjeAtoom,puntenAtoomUitRecept,isPlusDeeltjeRecept,isStandaardAtoom,isZelfBouwRecept,aantalZelfAtomen,geefAlleStandaardAtomen,tekenZelfBouw,vliegCombo,heeft3d,openWinkel,openPT,sluitPanelen,zetMengBreedte,leesMengBreedte,zetPTBreedte,leesPTBreedte,zetWinkelGeom,zetUitleg,openLog,openMenu,sluitMenu,openMol3d,sluitMol3d,openFeedback,saveProgress,loadProgress,Opslag,OPSLAG_CONFIG,profiel:()=>actiefProfiel,startMetProfiel,openToestemming,openNaamToevoegen,openNaamWijzigen,zetNaamOpHuidigProfiel,profielHeeftNaam,tekenNaamKnop,eersteWoord,suggereerSpelernaam,keurSpelernaam,naamEindigtOpVerbodenGetal,NAAM_GETAL_VERBODEN,NAAM_MAX,t,zetTaal,taal:()=>taal,openGereedschap,tekenGereedschap,auditRecepten,checkUitdagingen,startUitdaging,openUitdagingen,isAfwijkendeIsotoop,isFBlok,isFBlokZ,uitdagingSetKlopt,GROEP_UITDAGINGEN,openBohr,sluitBohr,openIonAnim,schillenVan,schillenVanZ,ionAnimMogelijk,ionAnimData,atoomKernGegevens,checkBohrEnIonen,tekenCatTabs,catKort,springNaarCat,volgCatInBeeld,isSmalScherm,actieveCat:()=>actieveCat,ontgrendelKoude,energiePijlVoorItem,openRoute,openMijnRoute,toonRouteStap,pasRouteVglIn,bouwRouteVgl,routeMeeneem,wisRouteAnim,pasReactieSchaal,maakPS,openIsoPop,sluitIsoPop,isotopenVan,psKlasse,wikiUrl,WIKI_TITEL,WIKI_TABEL_URL,STOF_INFO,ELEMENT_GEVAAR,stofInfo,pubchemUrl,pubchemCid,heeftGevaar,gevaarUrl,periodicVideoUrl,periodicVideoId,periodicVideoZoekUrl,openPeriodicVideo,sluitPeriodicVideo,PV_VIDEO,wikiTitel,infoElementId,wilInfoMenu,checkLeertips,leertipCompleet,openPsInfoMenu,sluitPsInfoMenu,LEERTIP_GROEPEN,knopInfo,openBord,sluitBord,bordRouteStappen,eigenSamenvatting,tekenBord,openRouteNaar,sluitRoute,routeNaar,voegRouteStap,routeStappen,heleRoute,zorgRouteAangevuld,tekenRouteKnop,routeStapTijden,isTelefoonLiggend,werkLiggendScherm};
 
 function startTaal(){ zetTaal(leesOpgeslagenTaal(), false); }
 startTaal();

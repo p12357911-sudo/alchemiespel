@@ -286,9 +286,11 @@
     "resttabel_toast": "Alle nog ontbrekende elementen zijn nu ontgrendeld.",
     "resttabel_uitslag": "De {naam} levert {n} nieuwe elementen, zonder extra punten.",
     "knop_info": "i",
-    "info_menu": "Meer over dit element",
+    "info_menu": "Meer over deze stof",
     "wikipedia": "Wikipedia",
     "periodic_videos": "Periodic Videos",
+    "pubchem": "PubChem",
+    "gevaren": "Gevaren (H- en P-zinnen)",
     "leertip_meer_lade": "meer in de tipslade"
   },
   "leertip": {

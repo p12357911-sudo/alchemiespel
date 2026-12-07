@@ -286,9 +286,11 @@
     "resttabel_toast": "All remaining elements are now unlocked.",
     "resttabel_uitslag": "The {naam} yields {n} new elements, with no extra points.",
     "knop_info": "i",
-    "info_menu": "More about this element",
+    "info_menu": "More about this substance",
     "wikipedia": "Wikipedia",
     "periodic_videos": "Periodic Videos",
+    "pubchem": "PubChem",
+    "gevaren": "Hazards (H and P statements)",
     "leertip_meer_lade": "more in the tip drawer"
   },
   "leertip": {
