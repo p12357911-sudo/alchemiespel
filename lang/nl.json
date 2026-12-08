@@ -352,7 +352,15 @@
     "sp_alk_regel": "Alkalimetalen reageren feller naarmate je lager in de groep komt.",
     "ps_inklappen": "▾ Inklappen",
     "ps_uitklappen": "▸ Uitklappen",
-    "ps_ingeklapt": "Periodiek systeem is ingeklapt."
+    "ps_ingeklapt": "Periodiek systeem is ingeklapt.",
+    "sp_kaart_kerniso": "Kernenergie en datering: 3 snelle vragen voor 6 isotopen",
+    "sp_kern_v1": "Welk isotoop gebruik je om oude botten en hout te dateren?",
+    "sp_kern_v2": "Welk isotoop splijt in een kernreactor?",
+    "sp_kern_v3": "Wat is de halveringstijd?",
+    "sp_kern_v3_alles": "De tijd tot alles vervallen is",
+    "sp_kern_v3_helft": "De tijd waarin de helft vervalt",
+    "sp_kern_v3_bouw": "De tijd om een atoom te bouwen",
+    "sp_goed_kerniso": "Goed! Isotopen voor kernenergie en datering erbij: {n} (+{pt})."
   },
   "leertip": {
     "alkalimetalen": {
@@ -1739,6 +1747,30 @@
     "resttabel": {
       "naam": "Rest van het periodiek systeem",
       "gebruik": "Ontgrendelt in één keer alle standaardatomen die je nog niet had, zonder punten en zonder steeds + proton."
+    },
+    "T": {
+      "naam": "tritium",
+      "gebruik": "Waterstof met 2 extra neutronen. Licht radioactief. Gebruikt in lichtgevende wijzers en als brandstof voor kernfusie."
+    },
+    "C14": {
+      "naam": "koolstof-14",
+      "gebruik": "Radioactieve koolstof. Gebruik je om oude botten en hout te dateren."
+    },
+    "K40": {
+      "naam": "kalium-40",
+      "gebruik": "Radioactief kalium. Zit in rotsen en in je lichaam. Gebruik je om heel oude rotsen te dateren."
+    },
+    "U235": {
+      "naam": "uranium-235",
+      "gebruik": "Splijt in een kernreactor. Zo maakt een kerncentrale stroom."
+    },
+    "U238": {
+      "naam": "uranium-238",
+      "gebruik": "Het meeste uranium in de natuur. In een reactor ontstaat hieruit plutonium."
+    },
+    "Pu239": {
+      "naam": "plutonium-239",
+      "gebruik": "Ontstaat in een reactor uit uranium-238. Kan ook splijten en energie leveren."
     }
   },
   "winkel": {

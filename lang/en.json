@@ -352,7 +352,15 @@
     "sp_alk_regel": "Alkali metals react more fiercely the lower you go in the group.",
     "ps_inklappen": "▾ Collapse",
     "ps_uitklappen": "▸ Expand",
-    "ps_ingeklapt": "Periodic table is collapsed."
+    "ps_ingeklapt": "Periodic table is collapsed.",
+    "sp_kaart_kerniso": "Nuclear energy and dating: 3 quick questions for 6 isotopes",
+    "sp_kern_v1": "Which isotope is used to date old bones and wood?",
+    "sp_kern_v2": "Which isotope splits in a nuclear reactor?",
+    "sp_kern_v3": "What is the half-life?",
+    "sp_kern_v3_alles": "The time until everything has decayed",
+    "sp_kern_v3_helft": "The time in which half decays",
+    "sp_kern_v3_bouw": "The time to build an atom",
+    "sp_goed_kerniso": "Well done! Isotopes for nuclear energy and dating unlocked: {n} (+{pt})."
   },
   "leertip": {
     "alkalimetalen": {
@@ -1739,6 +1747,30 @@
     "resttabel": {
       "naam": "Rest of the periodic table",
       "gebruik": "Unlocks all standard atoms you did not yet have, in one go, without points and without repeatedly adding a proton."
+    },
+    "T": {
+      "naam": "tritium",
+      "gebruik": "Hydrogen with 2 extra neutrons. Slightly radioactive. Used in glowing watch dials and as fuel for nuclear fusion."
+    },
+    "C14": {
+      "naam": "carbon-14",
+      "gebruik": "Radioactive carbon. Used to date old bones and wood."
+    },
+    "K40": {
+      "naam": "potassium-40",
+      "gebruik": "Radioactive potassium. Found in rocks and in your body. Used to date very old rocks."
+    },
+    "U235": {
+      "naam": "uranium-235",
+      "gebruik": "Splits in a nuclear reactor. This is how a nuclear power plant makes electricity."
+    },
+    "U238": {
+      "naam": "uranium-238",
+      "gebruik": "Most of the uranium in nature. In a reactor it turns into plutonium."
+    },
+    "Pu239": {
+      "naam": "plutonium-239",
+      "gebruik": "Forms in a reactor from uranium-238. It can also split and release energy."
     }
   },
   "winkel": {

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="nl" data-versie="8.23">
+<html lang="nl" data-versie="8.24">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="versie" content="8.23">
+<meta name="versie" content="8.24">
 <script src="https://cdn.jsdelivr.net/npm/smiles-drawer@2.4.2/dist/smiles-drawer.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/3dmol@3.0.0/build/3Dmol-min.js"></script>
 <title>Alleschemie – boom van complexiteit (prototype)</title>
@@ -300,6 +300,10 @@
   #ps-info-menu{position:fixed;z-index:92;min-width:148px;max-width:min(230px,calc(100vw - 16px));background:#fff;color:#111;border:1.5px solid var(--kop,#003D6B);border-radius:9px;box-shadow:0 6px 18px rgba(0,0,0,.22);padding:4px;line-height:1.2}
   #ps-info-menu[hidden]{display:none !important}
   #ps-info-menu .ps-info-lijst{display:flex;flex-direction:column;gap:2px}
+  #ps-info-menu .ps-info-waarom{margin:4px 2px 2px;padding:6px 8px;max-width:230px;background:#EEF6FF;color:#122334;border-left:3px solid #0072B2;border-radius:6px;font-size:13px;line-height:1.3}
+  .sp-isos{list-style:none;margin:6px 0 4px;padding:0;display:flex;flex-direction:column;gap:6px}
+  .sp-isos li{padding:6px 8px;background:#F4F7FA;border:1px solid #D5DEE7;border-radius:8px;font-size:13px;line-height:1.3;color:#122334}
+  .sp-isos li b{color:#122334}
   #ps-info-menu a,#ps-info-menu button{display:block;width:100%;box-sizing:border-box;text-align:left;margin:0;padding:8px 10px;border:0;border-radius:6px;background:#fff;color:#111;font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}
   #ps-info-menu a:hover,#ps-info-menu button:hover,#ps-info-menu a:focus-visible,#ps-info-menu button:focus-visible{background:#E6F1F9;outline:none}
   #pv-video{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}
@@ -988,7 +992,7 @@
   </div>
   <div class="kop-acties">
     <button type="button" id="knop-testmodus" hidden data-i18n="ui.test_badge" data-i18n-title="ui.test_titel" title="Testmodus">TESTMODUS</button>
-    <span id="app-versie" class="app-versie" aria-hidden="true">v8.23</span>
+    <span id="app-versie" class="app-versie" aria-hidden="true">v8.24</span>
     <button type="button" id="knop-tip" class="kop-icoon" data-i18n-aria="ui.tip_schakel" data-i18n-title="ui.tip" aria-label="Tip vragen" title="Tip">💡</button>
     <button type="button" id="knop-winkel-snel" class="kop-icoon" data-i18n-aria="ui.winkel_schakel" data-i18n-title="ui.winkel" aria-label="Winkel openen of sluiten" title="Winkel" aria-pressed="false" aria-expanded="false">🛒<span class="winkel-badge" id="winkel-badge" hidden></span></button>
     <button type="button" id="knop-gereedschap" class="kop-icoon" data-i18n-aria="ui.gereedschap_schakel" data-i18n-title="ui.gereedschap" aria-label="Hulpmiddelen openen of sluiten" title="Hulpmiddelen" aria-pressed="false" aria-expanded="false">🔧<span class="tool-badge" id="gereedschap-badge" hidden></span></button>
@@ -1012,7 +1016,7 @@
         <button type="button" role="menuitem" id="knop-naam-wijzigen" data-i18n="ui.naam_wijzigen" hidden>Naam wijzigen</button>
         <button type="button" role="menuitem" id="knop-wissen" data-i18n="ui.wissen">Mijn gegevens wissen</button>
         <button type="button" role="menuitem" id="reset" data-i18n="ui.opnieuw">Opnieuw beginnen</button>
-        <div class="app-versie" aria-hidden="true">v8.23</div>
+        <div class="app-versie" aria-hidden="true">v8.24</div>
         <div id="taal-keuze" class="taal-keuze">
           <span data-i18n="ui.taal">Taal</span>
           <button type="button" data-taal="nl">NL</button>
@@ -1385,8 +1389,8 @@
     </div>
   </div>
 </div>
-<script src="lang/nl.js?v=8.23"></script>
-<script src="lang/en.js?v=8.23"></script>
+<script src="lang/nl.js?v=8.24"></script>
+<script src="lang/en.js?v=8.24"></script>
 <script>
 "use strict";
 // ---------- Taal ----------
@@ -1488,7 +1492,7 @@ function nuclideVan(it){
 function nuclideNaam(it, basis){
   const bron=basis|| (it && it.naam) || "";
   if(it && isAfwijkendeIsotoop(it)){
-    if(it.id==="D") return bron;
+    if(it.id==="D"||it.kernIso) return bron;
     const n=nuclideVan(it);
     const el=standaardElementId(it);
     const basisNaam=el?t("item."+el+".naam"):bron;
@@ -1544,6 +1548,13 @@ I("energie","⚡","deeltje");
 I("koude","❄️","deeltje");
 I("licht","hν","deeltje");
 I("He3","³He","atoom",{Z:2,A:3});
+// v8.24: isotopen voor kernenergie en datering (alleen via de uitdaging)
+I("T","³H","atoom",{Z:1,A:3,kernIso:true});
+I("C14","¹⁴C","atoom",{Z:6,A:14,kernIso:true});
+I("K40","⁴⁰K","atoom",{Z:19,A:40,kernIso:true});
+I("U235","²³⁵U","atoom",{Z:92,A:235,kernIso:true});
+I("U238","²³⁸U","atoom",{Z:92,A:238,kernIso:true});
+I("Pu239","²³⁹Pu","atoom",{Z:94,A:239,kernIso:true});
 
 // Atomen (Z = aantal protonen)
 const ELEM = [null,
@@ -3138,7 +3149,7 @@ function wisSleepGeest(){
 }
 // v8.10: lang indrukken opent alleen een echt model (atoom/isotoop → Bohr, molecuul → 3D).
 // Deeltjes zonder model (proton, neutron, elektron) openen geen blad.
-const SPEL_VERSIE="8.23";
+const SPEL_VERSIE="8.24";
 let langDrukT=0, langDrukTouchT=0, langDrukScroll=null;
 function langDrukInhoud(id){
   const it=ITEMS[id]; if(!it) return null;
@@ -3702,6 +3713,16 @@ function openIsoPop(elId, anker){
     else { const s=document.createElement("span"); s.className="spook"; s.textContent="?"; s.setAttribute("aria-hidden","true"); l.appendChild(s); }
   });
   p.appendChild(l);
+  const kernGev=ids.filter(id=>state.ontdekt.includes(id) && typeof isKernIso==="function" && isKernIso(id));
+  if(kernGev.length){
+    const ul=document.createElement("ul"); ul.className="sp-isos iso-uitleg";
+    kernGev.forEach(id=>{
+      const li=document.createElement("li");
+      li.innerHTML=`<b>${esc(itemNaam(id))}</b>: ${esc(t("item."+id+".gebruik"))}`;
+      ul.appendChild(li);
+    });
+    p.appendChild(ul);
+  }
   p.hidden=false; p._openT=Date.now();
   const r=anker?anker.getBoundingClientRect():{left:window.innerWidth/2,width:0,top:window.innerHeight/3,bottom:window.innerHeight/3};
   const pr=p.getBoundingClientRect();
@@ -4228,7 +4249,7 @@ function receptIsElementGrond(r){
 // ---- Isotopen en atoomkleuren (v7.6) ----
 function isAfwijkendeIsotoop(it){
   if(!it||it.cat!=="atoom") return false;
-  if(it.id==="D"||it.id==="He3") return true;
+  if(it.id==="D"||it.id==="He3"||it.kernIso) return true;
   const n=nuclideVan(it); if(!n) return false;
   const std=STANDAARD_A[n.Z];
   return !!(std && n.A!==std);
@@ -6420,8 +6441,19 @@ function wilInfoMenu(id){
 function stofInfo(id){
   return (typeof STOF_INFO==="object" && STOF_INFO[id])||null;
 }
+// v8.24: eigen Wikipedia-artikel per kernisotoop; PubChem alleen voor de atomaire records
+const KERN_ISO_INFO={
+  T:{nl:"Tritium", en:"Tritium"},
+  C14:{nl:"Koolstof-14", en:"Carbon-14"},
+  K40:{nl:"Kalium-40", en:"Potassium-40", cid:6328542},
+  U235:{nl:"Uranium-235", en:"Uranium-235", cid:61784},
+  U238:{nl:"Uranium-238", en:"Uranium-238", cid:9964722},
+  Pu239:{nl:"Plutonium-239", en:"Plutonium-239", cid:61782}
+};
+function isKernIso(id){ return !!(ITEMS[id] && ITEMS[id].kernIso); }
 function wikiTitel(id){
   const lang=(typeof taal==="string" && taal==="en")?"en":"nl";
+  if(KERN_ISO_INFO[id]) return KERN_ISO_INFO[id][lang]||"";
   const it=ITEMS[id];
   if(it && it.cat==="atoom"){
     id=infoElementId(id);
@@ -6441,6 +6473,7 @@ function wikiUrl(id){
 }
 function pubchemCid(id){
   const it=ITEMS[id]; if(!it) return null;
+  if(KERN_ISO_INFO[id]) return KERN_ISO_INFO[id].cid||null;
   if(it.cat==="atoom"){
     const g=typeof ELEMENT_GEVAAR==="object" && ELEMENT_GEVAAR[infoElementId(id)];
     return g&&g.cid||null;
@@ -6454,6 +6487,7 @@ function pubchemUrl(id){
 }
 function heeftGevaar(id){
   const it=ITEMS[id]; if(!it) return false;
+  if(KERN_ISO_INFO[id]) return false;
   if(it.cat==="atoom") return !!(typeof ELEMENT_GEVAAR==="object" && ELEMENT_GEVAAR[infoElementId(id)]);
   const info=stofInfo(id);
   return !!(info && info.gevaar && info.cid);
@@ -6602,7 +6636,14 @@ function openPsInfoMenu(id, anker, opt){
   } else {
     voegLink(pubchemUrl(id), t("ui.pubchem"));
   }
+  if(isAtoom && typeof isKernIso==="function" && isKernIso(id)) voegLink(pubchemUrl(id), t("ui.pubchem"));
   voegLink(gevaarUrl(id), t("ui.gevaren"));
+  if(typeof isKernIso==="function" && isKernIso(id)){
+    const waarom=t("item."+id+".gebruik");
+    if(waarom && waarom.indexOf("item.")!==0){
+      const w=document.createElement("p"); w.className="ps-info-waarom"; w.textContent=waarom; lijst.appendChild(w);
+    }
+  }
   p.appendChild(lijst);
   p.hidden=false; p._openT=Date.now();
   const r=anker?anker.getBoundingClientRect():{left:window.innerWidth/2,width:0,top:window.innerHeight/3,bottom:window.innerHeight/3};
@@ -7949,8 +7990,10 @@ const SPRONG=[
   {id:"edelgassen", soort:"groep", groep:"edelgassen"},
   {id:"alkalimetalen", soort:"groep", groep:"alkalimetalen"},
   {id:"halogenen", soort:"groep", groep:"halogenen"},
-  {id:"iso", soort:"iso"}
+  {id:"iso", soort:"iso"},
+  {id:"kerniso", soort:"kerniso"}
 ];
+const KERN_ISOTOPEN=["T","C14","K40","U235","U238","Pu239"];
 const SP_SCHIL_MAX=[2,8,8,8];
 function spState(){
   if(!state.sprong || typeof state.sprong!=="object") state.sprong={};
@@ -7966,7 +8009,7 @@ function spAtomenIn(zVan, zTot){
 }
 function spIsoKandidaten(){
   const m=isotopenMap(), uit=[];
-  for(const el of Object.keys(m)){ if(spHeb(el)) m[el].forEach(id=>{ if(!spHeb(id)) uit.push(id); }); }
+  for(const el of Object.keys(m)){ if(spHeb(el)) m[el].forEach(id=>{ if(!spHeb(id) && !KERN_ISOTOPEN.includes(id)) uit.push(id); }); }
   return uit;
 }
 function spIsoDoel(){
@@ -7982,6 +8025,7 @@ function spOntbreekt(d){
   if(d.soort==="bouw") return spAtomenIn(d.zVan, d.zTot).filter(id=>!spHeb(id));
   if(d.soort==="groep") return SP_GROEPEN[d.groep].leden.filter(id=>ITEMS[id] && !spHeb(id));
   if(d.soort==="iso") return spIsoKandidaten();
+  if(d.soort==="kerniso") return KERN_ISOTOPEN.filter(id=>ITEMS[id] && !spHeb(id));
   return [];
 }
 function spBeschikbaar(d){
@@ -7997,7 +8041,14 @@ function spBeschikbaar(d){
     return SP_GROEPEN[d.groep].trigger.some(heb);
   }
   if(d.soort==="iso") return aantalAtomen()>=4 && !!spIsoDoel();
+  if(d.soort==="kerniso") return spIsoUitdagingGedaan();
   return false;
+}
+function spIsoUitdagingGedaan(){
+  const s=spState();
+  if(s.klaar.iso) return true;
+  // niets meer te winnen in de isotoop-uitdaging (bijv. al via mengen): telt als gedaan
+  return ["D","He3"].every(id=>!ITEMS[id] || spHeb(id));
 }
 function spGesnoozed(d){
   const l=spState().later[d.id];
@@ -8009,6 +8060,7 @@ function spVolgende(){
 function spKaartTekst(d){
   if(d.soort==="bouw"){ const id=spBouwDoel(d); return t("ui.sp_kaart_bouw",{naam:itemNaam(id), p:d.periode}); }
   if(d.soort==="iso") return t("ui.sp_kaart_iso");
+  if(d.soort==="kerniso") return t("ui.sp_kaart_kerniso");
   return t("ui.sp_kaart_groep",{groep:t("ui.sp_groep_"+d.groep)});
 }
 function maakSprongKaart(){
@@ -8078,7 +8130,8 @@ function tekenSprong(){
   const box=$("sprong-inhoud"); if(!box||!spActief||!spData) return;
   const d=spActief;
   if(spData.stap==="klaar"){
-    box.innerHTML=`<p class="sp-goed">${spData.tekst}</p>${spData.extra?`<p class="sp-regel">${esc(spData.extra)}</p>`:""}<div class="sp-acties"><button type="button" class="sp-hoofd" id="sp-ok">OK</button></div>`;
+    const isos=spData.isos&&spData.isos.length?`<ul class="sp-isos">${spData.isos.map(id=>`<li><b>${formuleHTML(ITEMS[id],"kaart")} ${esc(itemNaam(id))}</b>: ${esc(t("item."+id+".gebruik"))}</li>`).join("")}</ul>`:"";
+    box.innerHTML=`<p class="sp-goed">${spData.tekst}</p>${spData.extra?`<p class="sp-regel">${esc(spData.extra)}</p>`:""}${isos}<div class="sp-acties"><button type="button" class="sp-hoofd" id="sp-ok">OK</button></div>`;
     $("sp-ok").addEventListener("click", sluitSprong);
     return;
   }
@@ -8133,6 +8186,12 @@ function spOptiesVan(lijst){ return lijst.map(x=>typeof x==="string"?{tekst:x}:x
 function spVraag(){
   const d=spActief;
   if(d.soort==="iso") return {vraag:t("ui.sp_iso_vraag"), opties:spOptiesVan([t("ui.sp_iso_a1"),t("ui.sp_iso_a2"),t("ui.sp_iso_a3")]), goed:0};
+  if(d.soort==="kerniso"){
+    const i=spData.stap, iso=x=>({html:formuleHTML(ITEMS[x],"kaart")});
+    if(i===0) return {vraag:t("ui.sp_kern_v1"), opties:[iso("C14"),iso("U235"),iso("T")], goed:0};
+    if(i===1) return {vraag:t("ui.sp_kern_v2"), opties:[iso("U238"),iso("K40"),iso("U235")], goed:2};
+    return {vraag:t("ui.sp_kern_v3"), opties:spOptiesVan([t("ui.sp_kern_v3_alles"),t("ui.sp_kern_v3_helft"),t("ui.sp_kern_v3_bouw")]), goed:1};
+  }
   const i=spData.stap;
   if(d.groep==="halogenen"){
     if(i===0) return {vraag:t("ui.sp_hal_v1"), opties:spOptiesVan(["F","Cl","Br","I"]), goed:0};
@@ -8152,6 +8211,10 @@ function spVraag(){
 function spVolgendeVraag(){
   const d=spActief; if(!d) return;
   if(d.soort==="iso"){ spRond(); return; }
+  if(d.soort==="kerniso"){
+    if(spData.stap<2){ spData.stap++; tekenSprong(); return; }
+    spRond(); return;
+  }
   if(spData.stap===0){ spData.stap=1; tekenSprong(); return; }
   spRond();
 }
@@ -8215,9 +8278,14 @@ function spRond(){
   spState().klaar[d.id]=1;
   state.zelfCombo=0;
   flitsIds=nieuw.slice();
+  if(d.soort==="kerniso" && nieuw.length){
+    if(!Array.isArray(state.recent)) state.recent=[];
+    state.recent=nieuw.slice().reverse().concat(state.recent.filter(x=>!nieuw.includes(x))).slice(0,12);
+  }
   let tekst, extra="";
   if(d.soort==="bouw") tekst=t("ui.sp_goed_bouw",{p:d.periode, n:nieuw.length, pt});
   else if(d.soort==="iso") tekst=t("ui.sp_goed_iso",{n:nieuw.length, pt});
+  else if(d.soort==="kerniso") tekst=t("ui.sp_goed_kerniso",{n:nieuw.length, pt});
   else {
     tekst=t("ui.sp_goed_groep",{groep:t("ui.sp_groep_"+d.groep), n:nieuw.length, pt});
     extra=d.groep==="edelgassen"?t("ui.sp_octet"):d.groep==="halogenen"?t("ui.sp_hal_regel"):t("ui.sp_alk_regel");
@@ -8228,7 +8296,7 @@ function spRond(){
   if(typeof vierNieuweFase==="function") vierNieuweFase();
   if(typeof checkLeertips==="function") setTimeout(()=>checkLeertips(), 400);
   const n1=niveau(); if(n1>n0 && typeof toonLevelUp==="function") toonLevelUp(n1);
-  spData={stap:"klaar", tekst:esc(tekst), extra};
+  spData={stap:"klaar", tekst:esc(tekst), extra, isos:d.soort==="kerniso"?KERN_ISOTOPEN.filter(id=>ITEMS[id]):null};
   tekenSprong();
   const sc=$("score"); if(sc && typeof vliegPunten==="function") vliegPunten(pt, $("sprong-inhoud")||sc);
 }
@@ -8254,7 +8322,7 @@ function maakPsInklapKnop(){
   kn.addEventListener("click",ev=>{ ev.stopPropagation(); zetPsDicht(!psDicht()); tekenLijst({houdTab:true}); });
   return kn;
 }
-if(window.ALCHEMIE) Object.assign(window.ALCHEMIE,{SPRONG,spVolgende,spBeschikbaar,openSprong,sluitSprong,psDicht,zetPsDicht,itemNaam});
+if(window.ALCHEMIE) Object.assign(window.ALCHEMIE,{SPRONG,spVolgende,spBeschikbaar,openSprong,sluitSprong,psDicht,zetPsDicht,itemNaam,KERN_ISOTOPEN,KERN_ISO_INFO,isKernIso,spIsoUitdagingGedaan});
 (function(){
   const v=$("sprong-venster");
   if(v) v.addEventListener("click", ev=>{ if(ev.target.id==="sprong-venster") sluitSprong(); });
