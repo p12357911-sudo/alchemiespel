@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="nl" data-versie="8.24">
+<html lang="nl" data-versie="8.25">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="versie" content="8.24">
+<meta name="versie" content="8.25">
 <script src="https://cdn.jsdelivr.net/npm/smiles-drawer@2.4.2/dist/smiles-drawer.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/3dmol@3.0.0/build/3Dmol-min.js"></script>
 <title>Alleschemie – boom van complexiteit (prototype)</title>
@@ -29,6 +29,8 @@
   body.menu-open #menu-lijst{display:block}
   #menu-lijst button{display:block;width:100%;text-align:left;border:none;border-radius:6px;padding:8px 12px;background:#fff;color:var(--kop);font-weight:bold}
   #menu-lijst button:hover{background:#E1EDF6}
+  #menu-lijst a[role="menuitem"]{display:block;width:100%;text-align:left;border-radius:6px;padding:8px 12px;background:#fff;color:var(--kop);font-weight:bold;text-decoration:none;box-sizing:border-box}
+  #menu-lijst a[role="menuitem"]:hover{background:#E1EDF6}
   #menu-lijst button.aan{background:#003A5C;color:#fff}
   #speler-kop{font-size:14px;font-weight:normal;color:var(--ink)}
   #toestemming{display:none;position:fixed;inset:0;background:rgba(17,17,17,.35);z-index:210;align-items:center;justify-content:center;padding:16px}
@@ -973,6 +975,25 @@
     .ps-cel .z{font-size:10px}
   }
   body.smal .ps-cel .s{font-size:16px}
+
+  /* v8.25: celebratie bij een gehaald niveau */
+  #viering{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(247,249,251,.82)}
+  #viering[hidden]{display:none}
+  .viering-kaart{position:relative;z-index:2;background:#FFFFFF;color:#111111;border:2px solid var(--kop);border-radius:18px;padding:24px 26px 22px;width:min(440px,100%);text-align:center;box-shadow:0 12px 36px rgba(0,58,92,.22);animation:vieringPop .45s ease}
+  .viering-emoji{font-size:52px;line-height:1}
+  .viering-kaart h2{margin:6px 0 8px;color:var(--kop);font-size:1.9rem}
+  .viering-niveau{margin:0 0 4px;font-size:1.25rem;font-weight:bold;color:#111}
+  .viering-punten{margin:0 0 14px;font-size:1.05rem;color:#1F2933}
+  .viering-regel{margin:8px 0;padding:8px 12px;background:#E3F0F8;border-radius:10px;text-align:left;color:#003A5C}
+  #viering-verder{margin-top:14px;min-width:200px;min-height:50px;padding:10px 26px;border-radius:12px;border:2px solid #005A8C;background:var(--accent);color:#fff;font-size:1.2rem;font-weight:bold;cursor:pointer}
+  #viering-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+  #viering-confetti i{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;opacity:.9;animation:vieringVal 2.2s ease-in forwards}
+  @keyframes vieringVal{0%{transform:translateY(-20px) rotate(0)}100%{transform:translateY(105vh) rotate(540deg)}}
+  @keyframes vieringPop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+  @media (prefers-reduced-motion:reduce){#viering-confetti{display:none}.viering-kaart{animation:none}}
+  body.smal .viering-kaart{padding:20px 16px 18px}
+  body.smal .viering-kaart h2{font-size:1.6rem}
+  body.smal .viering-emoji{font-size:44px}
 </style>
 </head>
 <body class="fase-1 niv-1">
@@ -992,7 +1013,7 @@
   </div>
   <div class="kop-acties">
     <button type="button" id="knop-testmodus" hidden data-i18n="ui.test_badge" data-i18n-title="ui.test_titel" title="Testmodus">TESTMODUS</button>
-    <span id="app-versie" class="app-versie" aria-hidden="true">v8.24</span>
+    <span id="app-versie" class="app-versie" aria-hidden="true">v8.25</span>
     <button type="button" id="knop-tip" class="kop-icoon" data-i18n-aria="ui.tip_schakel" data-i18n-title="ui.tip" aria-label="Tip vragen" title="Tip">💡</button>
     <button type="button" id="knop-winkel-snel" class="kop-icoon" data-i18n-aria="ui.winkel_schakel" data-i18n-title="ui.winkel" aria-label="Winkel openen of sluiten" title="Winkel" aria-pressed="false" aria-expanded="false">🛒<span class="winkel-badge" id="winkel-badge" hidden></span></button>
     <button type="button" id="knop-gereedschap" class="kop-icoon" data-i18n-aria="ui.gereedschap_schakel" data-i18n-title="ui.gereedschap" aria-label="Hulpmiddelen openen of sluiten" title="Hulpmiddelen" aria-pressed="false" aria-expanded="false">🔧<span class="tool-badge" id="gereedschap-badge" hidden></span></button>
@@ -1010,13 +1031,14 @@
         <button type="button" role="menuitem" id="knop-route" data-i18n="ui.route_afspelen">Mijn route afspelen</button>
         <button type="button" role="menuitem" id="knop-bord" data-i18n="ui.bord">Scorebord</button>
         <button type="button" role="menuitem" id="knop-uitleg" data-i18n="ui.uitleg">Uitleg</button>
+        <a role="menuitem" id="knop-welkom" href="welkom.html" data-i18n="ui.welkom_pagina">Welkomstpagina</a>
         <button type="button" role="menuitem" id="knop-feedback" data-i18n="ui.feedback">Tip / verbetering</button>
         <button type="button" role="menuitem" id="knop-wissel" data-i18n="ui.wissel">Wisselen van speler</button>
         <button type="button" role="menuitem" id="knop-naam-toevoegen" data-i18n="ui.naam_toevoegen" hidden>Naam toevoegen</button>
         <button type="button" role="menuitem" id="knop-naam-wijzigen" data-i18n="ui.naam_wijzigen" hidden>Naam wijzigen</button>
         <button type="button" role="menuitem" id="knop-wissen" data-i18n="ui.wissen">Mijn gegevens wissen</button>
         <button type="button" role="menuitem" id="reset" data-i18n="ui.opnieuw">Opnieuw beginnen</button>
-        <div class="app-versie" aria-hidden="true">v8.24</div>
+        <div class="app-versie" aria-hidden="true">v8.25</div>
         <div id="taal-keuze" class="taal-keuze">
           <span data-i18n="ui.taal">Taal</span>
           <button type="button" data-taal="nl">NL</button>
@@ -1389,8 +1411,8 @@
     </div>
   </div>
 </div>
-<script src="lang/nl.js?v=8.24"></script>
-<script src="lang/en.js?v=8.24"></script>
+<script src="lang/nl.js?v=8.25"></script>
+<script src="lang/en.js?v=8.25"></script>
 <script>
 "use strict";
 // ---------- Taal ----------
@@ -2422,6 +2444,15 @@ function normaliseerState(s){
   st.route=st.route.filter(s=>s && typeof s==="object" && Array.isArray(s.uit));
   if (!st.routeAanbod || typeof st.routeAanbod!=="object") st.routeAanbod={};
   if (typeof zorgRouteAangevuld==="function") zorgRouteAangevuld(st);
+  // v8.25: startkeuze van de welkomstpagina; nog niet zelf gemaakte startstoffen
+  if (!Array.isArray(st.startLater)) st.startLater=[];
+  st.startLater=st.startLater.filter(id=>ITEMS[id] && (st.ontdekt||[]).includes(id));
+  // v8.25: celebratie per niveau, één keer per profiel. Bestaande voortgang: al gehaalde niveaus gelden als gezien.
+  if (!Array.isArray(st.vieringGezien)){
+    const nNu=1+Math.floor((st.score||0)/PER_NIVEAU);
+    st.vieringGezien=[];
+    for(let k=2;k<=nNu;k++) st.vieringGezien.push(k);
+  }
   return st;
 }
 let state=legeState();
@@ -3149,7 +3180,7 @@ function wisSleepGeest(){
 }
 // v8.10: lang indrukken opent alleen een echt model (atoom/isotoop → Bohr, molecuul → 3D).
 // Deeltjes zonder model (proton, neutron, elektron) openen geen blad.
-const SPEL_VERSIE="8.24";
+const SPEL_VERSIE="8.25";
 let langDrukT=0, langDrukTouchT=0, langDrukScroll=null;
 function langDrukInhoud(id){
   const it=ITEMS[id]; if(!it) return null;
@@ -4112,13 +4143,20 @@ function reageer(){
     const nieuw=[];
     let zelfNieuw=0;
     if(!Array.isArray(state.zelfGebouwd)) state.zelfGebouwd=[];
-    for (const x of r.uit) if (!state.ontdekt.includes(x)){
-      state.ontdekt.push(x); nieuw.push(x); noteerRecent(x);
+    const later=[];
+    for (const x of r.uit) {
+      const alOntdekt=state.ontdekt.includes(x);
+      // v8.25: stof die via een startkeuze al openstond en nu zelf gemaakt wordt
+      const startLater=alOntdekt && Array.isArray(state.startLater) && state.startLater.includes(x);
+      if (!alOntdekt || startLater){
+      if(!alOntdekt){ state.ontdekt.push(x); nieuw.push(x); noteerRecent(x); }
+      if(startLater){ state.startLater=state.startLater.filter(id=>id!==x); later.push(x); }
       if (ITEMS[x]&&ITEMS[x].cat==="atoom" && isZelfBouwRecept(r)){
         pts+=puntenAtoomUitRecept(r,x);
         if(isStandaardAtoom(x) && !state.zelfGebouwd.includes(x)){ state.zelfGebouwd.push(x); zelfNieuw++; }
       } else {
         pts+=punten(x);
+      }
       }
     }
     if (zelfNieuw){
@@ -4133,15 +4171,17 @@ function reageer(){
     }
     state.score+=pts;
     flitsIds=nieuw.slice();
-    u.className=nieuw.length?"nieuw":"bekend";
+    u.className=(nieuw.length||later.length)?"nieuw":"bekend";
     const ster=r.ster?" <span class=klein>*</span>":"";
     const kop=nieuw.length
       ? {badge:t("ui.nieuw_punten",{n:pts}), badgeClass:"badge-nieuw", uitleg:esc(receptUitleg(r))+ster, endo:!!r.endo, exo:!!r.exo}
+      : later.length
+      ? {badge:t("ui.start_zelf_punten",{n:pts}), badgeClass:"badge-nieuw", uitleg:esc(receptUitleg(r))+ster, endo:!!r.endo, exo:!!r.exo}
       : {badge:t("ui.al_gehad"), badgeClass:"badge-bekend", uitleg:esc(receptUitleg(r))+ster, endo:!!r.endo, exo:!!r.exo};
     vulReactie(u,ids,r.uit,kop);
-    if (nieuw.length){
+    if (nieuw.length || later.length){
       state.log.push(ids.map(id=>fmt(esc(ITEMS[id].formule))).join(" + ")+" → "+r.uit.map(x=>fmt(esc(ITEMS[x].formule))).join(" + ")+(r.ster?" *":"")+" (+"+pts+")");
-      if(typeof voegRouteStap==="function") voegRouteStap({soort:"reactie", ins:ids.slice(), uit:(r.uit||[]).slice(), nieuw:nieuw.slice(), t:Date.now()});
+      if(typeof voegRouteStap==="function") voegRouteStap({soort:"reactie", ins:ids.slice(), uit:(r.uit||[]).slice(), nieuw:nieuw.concat(later).slice(), t:Date.now()});
     }
     if (r.knal) speelKnal();
   }
@@ -4759,6 +4799,8 @@ function meldNieuweWinkel(){
   if(typeof toonMiniToast==="function") toonMiniToast({tekst:t("ui.winkel_nieuw",{naam:namen.join(", ")}), soort:"fase", ms:4200, klik:()=>openWinkel(true)});
 }
 function toonLevelUp(n){
+  if(typeof checkViering==="function" && checkViering(n)) return; // celebratie vervangt de kleine melding
+
   const el=$("levelup"); if(!el) return;
   el.textContent=t("ui.niveau_up",{n:n});
   el.className="aan";
@@ -5477,6 +5519,7 @@ function startMetProfiel(prof, voortgang){
   state=normaliseerState(voortgang||legeState());
   sluitToestemming();
   if(typeof ontgrendelKoude==="function") ontgrendelKoude();
+  if(typeof pasStartKeuzeToe==="function") pasStartKeuzeToe();
   bewaar();
   tekenSlots(); tekenLijst(); tekenUitdagingKnoppen();
   if(typeof zetMengNudge==="function") zetMengNudge(true);
@@ -5783,6 +5826,130 @@ function tekenTestPaneelKnoppen(){
       b.textContent=t("ui.test_fase_n",{n:b.dataset.fase});
     });
   }
+}
+
+// v8.25: startkeuzes van de welkomstpagina (?start=moleculen of ?start=bio).
+// Ontgrendelt alleen wat vóór dat punt ligt, in het echte profiel, zonder punten en niet als zelf gebouwd.
+const START_KEUZE_SLEUTEL="alchemie-start-keuze";
+const START_MOLECULEN_EXTRA=["energie","licht","H2"];
+const START_BIO_EXTRA=["energie","licht","koude",
+  "H2","O2","N2","H2O","CO2","NH3","H2CO3",
+  "CH4","C2H6","C2H4","C2H2","benzeen",
+  "CH3OH","C2H5OH","CH2O","HCOOH","CH3COOH","fenol","Ac2O",
+  "OH","CH3","NH2"];
+function startKeuzeAtomen(){
+  const uit=[];
+  for(let z=1; z<ELEM.length; z++){
+    const id=ELEM[z];
+    if(id && ITEMS[id] && typeof isStandaardAtoom==="function" && isStandaardAtoom(id)) uit.push(id);
+  }
+  return uit;
+}
+function startKeuzeStoffen(keuze){
+  if(keuze==="moleculen") return testUnieke(startKeuzeAtomen().concat(START_MOLECULEN_EXTRA));
+  if(keuze==="bio") return testUnieke(startKeuzeAtomen().concat(START_BIO_EXTRA));
+  return [];
+}
+function leesStartKeuze(){
+  let k="";
+  try{
+    const q=new URLSearchParams(location.search||"");
+    k=String(q.get("start")||"").toLowerCase();
+    if(k){
+      q.delete("start");
+      const rest=q.toString();
+      history.replaceState(null, "", location.pathname+(rest?"?"+rest:"")+location.hash);
+    } else {
+      k=String(sessionStorage.getItem(START_KEUZE_SLEUTEL)||"");
+    }
+    if(k==="moleculen"||k==="bio") sessionStorage.setItem(START_KEUZE_SLEUTEL, k);
+    else { sessionStorage.removeItem(START_KEUZE_SLEUTEL); k=""; }
+  }catch(e){ k=""; }
+  return k;
+}
+function wisStartKeuze(){ try{ sessionStorage.removeItem(START_KEUZE_SLEUTEL); }catch(e){} }
+function pasStartKeuzeToe(){
+  if(typeof isTestModus==="function" && isTestModus()) return null;
+  const keuze=leesStartKeuze();
+  if(keuze!=="moleculen" && keuze!=="bio") return null;
+  if(!actiefProfiel) return null; // eerst profiel/toestemming; keuze blijft in deze tab bewaard
+  wisStartKeuze();
+  const wil=startKeuzeStoffen(keuze);
+  const nieuw=wil.filter(id=>ITEMS[id] && !state.ontdekt.includes(id));
+  if(!nieuw.length) return {keuze, nieuw:[]};
+  if(!Array.isArray(state.startLater)) state.startLater=[];
+  nieuw.forEach(id=>{
+    state.ontdekt.push(id);
+    if(!state.startLater.includes(id)) state.startLater.push(id);
+  });
+  // geen punten: score blijft gelijk
+  if(typeof ontgrendelKoude==="function") ontgrendelKoude();
+  state.faseGetoond=Math.max(state.faseGetoond||1, huidigeFase());
+  state.log.push(esc(t(keuze==="bio"?"ui.start_log_bio":"ui.start_log_moleculen",{n:nieuw.length})));
+  bewaar();
+  testTekenOpnieuw();
+  return {keuze, nieuw};
+}
+
+// v8.25: celebratie als een niveau gehaald is
+function vieringWinkelVoor(n){
+  return WINKEL.filter(w=>(w.niveau||1)===n && ITEMS[w.id]).map(w=>w.id);
+}
+function toonViering(n){
+  const ov=$("viering"); if(!ov) return;
+  $("viering-titel").textContent=t("ui.viering_titel");
+  $("viering-niveau").textContent=t("ui.viering_niveau",{n});
+  $("viering-punten").textContent=t("ui.viering_punten",{n:state.score});
+  const namen=ids=>ids.map(id=>itemNaam(id)).join(", ");
+  const vrij=vieringWinkelVoor(n);
+  const straks=vieringWinkelVoor(n+1);
+  const ont=$("viering-ontgrendeld");
+  if(vrij.length){ ont.hidden=false; ont.innerHTML="<b>"+esc(t("ui.viering_ontgrendeld"))+"</b> "+esc(namen(vrij)); }
+  else ont.hidden=true;
+  const hierna=$("viering-hierna");
+  hierna.innerHTML="<b>"+esc(t("ui.viering_hierna",{n:n+1}))+"</b> "+esc(straks.length?namen(straks):t("ui.viering_hierna_meer"));
+  const conf=$("viering-confetti");
+  conf.replaceChildren();
+  if(!(typeof wilWeinigBeweging==="function" && wilWeinigBeweging())){
+    const kleuren=["#0072B2","#E69F00","#009E73","#D55E00","#CC79A7","#56B4E9"];
+    for(let i=0;i<28;i++){
+      const c=document.createElement("i");
+      c.style.left=(Math.random()*100)+"%";
+      c.style.background=kleuren[i%kleuren.length];
+      c.style.animationDelay=(Math.random()*0.6)+"s";
+      c.style.animationDuration=(1.8+Math.random()*1.2)+"s";
+      conf.appendChild(c);
+    }
+  }
+  if(!ov.dataset.klaar){
+    ov.dataset.klaar="1";
+    const verder=$("viering-verder");
+    if(verder) verder.addEventListener("click", sluitViering);
+    ov.addEventListener("click", ev=>{ if(ev.target===ov) sluitViering(); });
+    document.addEventListener("keydown", ev=>{ if(ev.key==="Escape" && !ov.hidden) sluitViering(); });
+  }
+  ov.hidden=false;
+  document.body.classList.add("viering-open");
+  setTimeout(()=>{ const b=$("viering-verder"); if(b) b.focus({preventScroll:true}); }, 50);
+}
+function sluitViering(){
+  const ov=$("viering"); if(!ov) return;
+  ov.hidden=true;
+  document.body.classList.remove("viering-open");
+}
+function checkViering(tot){
+  if(!(tot>1)) return;
+  if(typeof isTestModus==="function" && isTestModus()) return;
+  if(!actiefProfiel) return;
+  if(!Array.isArray(state.vieringGezien)) state.vieringGezien=[];
+  const nieuw=[];
+  for(let k=2;k<=tot;k++) if(!state.vieringGezien.includes(k)) nieuw.push(k);
+  if(!nieuw.length) return;
+  nieuw.forEach(k=>state.vieringGezien.push(k));
+  bewaar();
+  const toon=nieuw[nieuw.length-1];
+  setTimeout(()=>toonViering(toon), 900);
+  return true;
 }
 function startSessie(){
   if (leesTestVlag()){ startTestSessie(); return; }
@@ -8405,6 +8572,18 @@ if(sTip) sTip.addEventListener("click",()=>{ sTip.hidden=true; });
       <path d="M34 14l4 8-9 1" fill="#0072B2"/>
     </svg>
     <p id="liggend-tekst" data-i18n="ui.liggend_draai">Draai je telefoon rechtop om verder te spelen.</p>
+  </div>
+</div>
+<div id="viering" hidden role="dialog" aria-modal="true" aria-labelledby="viering-titel">
+  <div id="viering-confetti" aria-hidden="true"></div>
+  <div class="viering-kaart">
+    <div class="viering-emoji" aria-hidden="true">🥳</div>
+    <h2 id="viering-titel" data-i18n="ui.viering_titel">Gefeliciteerd!</h2>
+    <p class="viering-niveau" id="viering-niveau">Je hebt niveau 2 gehaald.</p>
+    <p class="viering-punten" id="viering-punten">Je hebt 150 punten.</p>
+    <p class="viering-regel" id="viering-ontgrendeld"></p>
+    <p class="viering-regel" id="viering-hierna"></p>
+    <button type="button" id="viering-verder" data-i18n="ui.viering_verder">Verder spelen</button>
   </div>
 </div>
 <script>if(typeof pasTekstenToe==="function") pasTekstenToe();</script>
