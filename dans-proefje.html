@@ -1,4 +1,16 @@
 <!doctype html>
+<!--
+Dans-proefje: attributions
+Foto (Lena's studio): "KC Ballet Studio 3" door KCBalletMedia (fotografie: Brett Pruitt & East Market Studios), licentie CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/). Bron: https://commons.wikimedia.org/wiki/File:KC_Ballet_Studio_3_(16676741080).jpg en https://www.flickr.com/photos/67555847@N06/16676741080/. Bijgesneden, verkleind en omgezet naar WebP; het beeld is verder niet aangepast.
+Muziek (5 fragmenten, elk met in- en uitfade, mono, MP3):
+1. "Dance of the Sugar Plum Fairy" (Tsjaikovski), opname: Free Classical Music on YouTube, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Bron: https://commons.wikimedia.org/wiki/File:Tchaikovsky_-_Dance_of_the_Sugar_Plum_Fairy_-_The_Nutcracker.ogg
+2. "Waltz of the Flowers" (Tsjaikovski, arr. Lawrence Odom), uitvoering U.S. Air Force Band (Concert Band). Publiek domein (werk van de Amerikaanse overheid). Bron: https://commons.wikimedia.org/wiki/File:Waltz_of_the_Flowers_-_Concert_Band_-_United_States_Air_Force_Band.mp3 en https://www.music.af.mil/Multimedia/Music/Public-Domain-Music/. Fragment ingekort.
+3. Swan Lake, Op. 20 No. 10 Scene (Tsjaikovski), HMV-opname via CHARM; op Wikimedia Commons gemarkeerd als publiek domein: https://commons.wikimedia.org/wiki/File:Tchaikovsky_Swan_Lake_Op.20_No.10._Sc%C3%A8ne.ogg
+4. Dance of the Little Swans (Tsjaikovski), National Symphony Orchestra of London, Sidney Beer, Decca (PDP-CH); op Wikimedia Commons gemarkeerd als publiek domein: https://commons.wikimedia.org/wiki/File:PDP-CH_-_National_Symphony_Orchestra_of_London_-_Sidney_Beer_-_Swan_Lake,_Op._20_-_Tchaikovsky_-_Ballet_Suite_-_Scene_-_Dance_of_the_Little_Swans_-_Decca-ak1308-ar9114.flac
+5. The Sleeping Beauty Waltz (Tsjaikovski), Marek Weber (piano), HMV (PDP-CH); op Wikimedia Commons gemarkeerd als publiek domein: https://commons.wikimedia.org/wiki/File:PDP-CH_-_Marek_Weber,_piano_-_The_Sleeping_Beauty_Waltz_-_Tchaikovsky_-_Hmv-fkx110-2b4657.flac
+Alle fragmenten zijn ingekort, gefilterd, genormaliseerd en opnieuw gecodeerd.
+-->
+
 <html lang="nl">
 <head>
 <meta charset="utf-8">
@@ -74,6 +86,31 @@ nav.chars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;mar
 .demo{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .demo button{background:#fff;border:3px solid var(--ink);padding:8px 12px;font-weight:800;min-height:44px;font-size:14px}
 .demo button[aria-pressed=true]{background:#ffd400}
+.lenapanel{margin-top:12px}
+.ctl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.ctl button,.mus{background:#fff;border:3px solid var(--ink);padding:8px 4px;min-height:60px;font-weight:900;font-size:16px;text-align:center;line-height:1.15}
+.ctl button small{display:block;font-size:12px;color:var(--mute);font-weight:800;margin-top:2px}
+.ctl button:active{transform:translate(2px,2px);background:#ffd400}
+.ctl button.busy{background:#ffd400}
+.mus{display:block;width:100%;margin-top:8px;min-height:52px;text-align:left;padding:8px 12px}
+.mus[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.sk,.tunes{display:grid;gap:8px;margin-top:8px}
+.sk{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tunes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sk button,.tunes button{background:#fff;border:3px solid var(--ink);padding:8px 4px;min-height:52px;font-weight:800;font-size:14px;line-height:1.15}
+.sk button[aria-pressed=true],.tunes button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.tunes button:disabled{background:#eceae4;color:#5a6075;border-style:dashed}
+.lbl{font-size:12px;font-weight:900;color:var(--mute);margin:12px 0 0;text-transform:uppercase;letter-spacing:.04em}
+@media(max-width:380px){.tunes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.flrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:8px}
+.flrow button{background:#fff;border:3px solid var(--ink);min-height:52px;padding:6px 10px;font-weight:900;font-size:15px}
+.flrow button:active{background:#ffd400}
+#fslide{width:100%;height:44px;accent-color:var(--acc);margin:0}
+#flip[aria-pressed=true]{background:var(--acc);color:var(--on)}
+#fpage{color:var(--ink);font-size:14px}
+.credit{font-size:12px;color:var(--mute);font-weight:700;margin:10px 0 0;line-height:1.4}
+.credit a{color:#0b4fd1}
+@media(max-width:700px){.ctl{grid-template-columns:repeat(3,minmax(0,1fr))}}
 footer{max-width:1100px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font-size:14px;font-weight:700}
 @media(max-width:860px){
  .grid{grid-template-columns:minmax(0,1fr)}
@@ -103,10 +140,23 @@ body.calm .burst i,body.calm .prod.hit{animation:none}
    </div>
    <div class="bubble" id="bubble" aria-live="polite"></div>
    <div class="dances" id="dances"></div>
+   <div class="lenapanel" id="lenapanel" hidden>
+    <div class="ctl" id="ctl"></div>
+    <p class="lbl" id="lblsk"></p>
+    <div class="sk" id="skirts" role="group"></div>
+    <p class="lbl" id="lbltn"></p>
+    <div class="tunes" id="tunes" role="group"></div>
+    <button class="mus" id="music" type="button" aria-pressed="false"></button>
+    <button class="mus" id="night" type="button" aria-pressed="false"></button>
+    <button class="mus" id="intro" type="button"></button>
+    <button class="mus" id="flip" type="button" aria-pressed="false"></button>
+    <div id="flipbar" hidden><div class="flrow"><button type="button" id="fprev"></button><input type="range" id="fslide" min="0" max="1000" value="0"><button type="button" id="fnext"></button></div><p class="credit" id="fpage" aria-live="polite"></p></div>
+    <p class="credit" id="credit"></p>
+   </div>
   </section>
   <section>
    <div class="card"><h3 id="t-give"></h3><p class="hint" id="t-givehint"></p><div class="prods" id="prods"></div></div>
-   <div class="card"><h3 id="t-shop"></h3><p class="hint" id="t-shophint"></p><div id="shop"></div></div>
+   <div class="card" id="shopcard"><h3 id="t-shop"></h3><p class="hint" id="t-shophint"></p><div id="shop"></div></div>
   </section>
  </div>
  <div class="demo" id="demo"></div>
@@ -389,7 +439,7 @@ var CH=[
  figs:[{base:{skin:'#f6cfae',hair:{style:'bun',color:'#8a4b1f'},top:{style:'leo',color:'#ff9ccb'},skirt:{style:'none',color:'#fff'},legs:{style:'tights',color:'#ffc4dc'},shoes:{style:'pointe',color:'#ffb3d1'},head:{style:'none',color:'#fff'}}}],
  needs:['water','eiwit','atp'],
  need:[{nl:'Lena heeft dorst en kramp in haar kuiten.',en:'Lena is thirsty and has cramps in her calves.'},{nl:'Haar spieren zijn moe en herstellen niet.',en:'Her muscles are tired and do not recover.'},{nl:'Voor een lange draai is nu echt energie nodig.',en:'A long spin needs real energy now.'}],
- dances:[{nl:'Port de bras',en:'Port de bras',dur:5,fn:lenaL1},{nl:'Pirouette',en:'Pirouette',dur:3.4,fn:pirouette(A2,A5,2,80)},{nl:'Arabesque en draai',en:'Arabesque and turn',dur:5.4,fn:lenaL3}],
+ dances:[{nl:'Port de bras, plié en relevé',en:'Port de bras, plié and relevé',dur:5,fn:lenaL1},{nl:'Pirouette, chassé en pas de bourrée',en:'Pirouette, chassé and pas de bourrée',dur:3.4,fn:pirouette(A2,A5,2,80)},{nl:'Arabesque, grand jeté en de stervende zwaan',en:'Arabesque, grand jeté and the dying swan',dur:5.4,fn:lenaL3}],
  idle:idle1,
  items:[
  {id:'tu1',fig:0,slot:'skirt',cost:15,sw:'#ff5fae',nl:'Roze tutu',en:'Pink tutu',set:{skirt:{style:'tutu',color:'#ff5fae'}}},
@@ -481,6 +531,607 @@ window.CH=CH;
 })();
 (function(){
 'use strict';
+var RAD=Math.PI/180;
+function Rx(d){var c=Math.cos(d*RAD),s=Math.sin(d*RAD);return [1,0,0,0,c,-s,0,s,c];}
+function Ry(d){var c=Math.cos(d*RAD),s=Math.sin(d*RAD);return [c,0,s,0,1,0,-s,0,c];}
+function Rz(d){var c=Math.cos(d*RAD),s=Math.sin(d*RAD);return [c,-s,0,s,c,0,0,0,1];}
+function mm(a,b){var o=new Array(9),r,c;for(r=0;r<3;r++)for(c=0;c<3;c++)o[r*3+c]=a[r*3]*b[c]+a[r*3+1]*b[3+c]+a[r*3+2]*b[6+c];return o;}
+function mul(){var m=arguments[0],i;for(i=1;i<arguments.length;i++)m=mm(m,arguments[i]);return m;}
+function mv(m,v){return [m[0]*v[0]+m[1]*v[1]+m[2]*v[2],m[3]*v[0]+m[4]*v[1]+m[5]*v[2],m[6]*v[0]+m[7]*v[1]+m[8]*v[2]];}
+function pl(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]];}
+function lerp(a,b,t){return a+(b-a)*t;}
+function c01(x){return x<0?0:x>1?1:x;}
+function ss(x){x=c01(x);return x*x*(3-2*x);}
+
+/* ---------- pose parameters ---------- */
+var KEYS=['x','yaw','roll','air','pp','tp','ts','tw','hp','hr','hy','spot',
+ 'lf','la','lr','lk','lp','rf','ra','rr','rk','rp',
+ 'alf','ala','alr','ale','alw','arf','ara','arr','are','arw'];
+var NEUTRAL={x:0,yaw:0,roll:0,air:0,pp:0,tp:0,ts:0,tw:0,hp:0,hr:0,hy:0,spot:0,
+ lf:0,la:3,lr:62,lk:0,lp:0,rf:0,ra:3,rr:62,rk:0,rp:0,
+ alf:6,ala:16,alr:24,ale:20,alw:0,arf:6,ara:16,arr:24,are:20,arw:0};
+function P(){var o={},i,k;for(k in NEUTRAL)o[k]=NEUTRAL[k];for(i=0;i<arguments.length;i++)for(k in arguments[i])o[k]=arguments[i][k];return o;}
+function ARMS(f,a,e,r,w){w=w||0;return {alf:f,ala:a,ale:e,alr:r,alw:w,arf:f,ara:a,are:e,arr:r,arw:w};}
+function ARMS2(f,a,e,r,w,f2,a2,e2,r2,w2){return {alf:f,ala:a,ale:e,alr:r,alw:w||0,arf:f2,ara:a2,are:e2,arr:r2,arw:w2||0};}
+function LEGSYM(f,a,r,k,p){return {lf:f,la:a,lr:r,lk:k,lp:p,rf:f,ra:a,rr:r,rk:k,rp:p};}
+
+/* ---------- smooth keyframe splines (cardinal / Catmull-Rom) ---------- */
+function Track(keys,periodic,tension){
+ var n=keys.length,T=[],V=[],k,i,tn=(tension==null?.3:tension);
+ for(i=0;i<n;i++)T.push(keys[i][0]);
+ var dur=T[n-1];
+ for(k=0;k<KEYS.length;k++){var a=[];for(i=0;i<n;i++)a.push(keys[i][1][KEYS[k]]);V.push(a);}
+ var M=[];
+ for(k=0;k<KEYS.length;k++){
+  var v=V[k],m=[],delta=v[n-1]-v[0];
+  for(i=0;i<n;i++){
+   var pT,pV,nT,nV;
+   if(i===0){if(periodic){pT=T[n-2]-dur;pV=v[n-2]-delta;}else{pT=T[0];pV=v[0];}}else{pT=T[i-1];pV=v[i-1];}
+   if(i===n-1){if(periodic){nT=T[1]+dur;nV=v[1]+delta;}else{nT=T[n-1];nV=v[n-1];}}else{nT=T[i+1];nV=v[i+1];}
+   var dt=nT-pT;m.push(dt>1e-6?(1-tn)*(nV-pV)/dt:0);
+  }
+  M.push(m);
+ }
+ this.dur=dur;this.T=T;this.V=V;this.M=M;this.periodic=periodic;
+}
+Track.prototype.at=function(t){
+ var T=this.T,n=T.length,dur=this.dur;
+ if(this.periodic){t=t%dur;if(t<0)t+=dur;}else{t=t<0?0:t>dur?dur:t;}
+ var i=0;while(i<n-2&&t>=T[i+1])i++;
+ var h=T[i+1]-T[i],s=h>0?(t-T[i])/h:0;
+ var s2=s*s,s3=s2*s,h00=2*s3-3*s2+1,h10=s3-2*s2+s,h01=-2*s3+3*s2,h11=s3-s2;
+ var o={},k;
+ for(k=0;k<KEYS.length;k++){var v=this.V[k],m=this.M[k];o[KEYS[k]]=h00*v[i]+h10*h*m[i]+h01*v[i+1]+h11*h*m[i+1];}
+ return o;
+};
+
+/* ---------- skeleton (3D, metres-free units: body height = 1) ---------- */
+var B={hw:.05,thigh:.245,shin:.245,foot:.125,wst:.12,mid:.10,upr:.09,neck:.065,hr:.052,sw:.088,ua:.15,fa:.14,hand:.062};
+function skel(p){
+ var Rroot=mm(Ry(p.yaw),Rx(p.roll));
+ var Rpel=mm(Rroot,Rx(p.pp));
+ var Rw=mul(Rpel,Rx(p.tp*.45),Rz(-p.ts*.4),Ry(p.tw*.35));
+ var Rc=mul(Rw,Rx(p.tp*.55),Rz(-p.ts*.6),Ry(p.tw*.65));
+ var Rn=mul(Rc,Rx(p.hp*.4),Rz(-p.hr*.4),Ry(p.hy*.5));
+ var Rh=mul(Rn,Rx(p.hp*.6),Rz(-p.hr*.6),Ry(p.hy*.5));
+ var P0=[0,0,0],W=mv(Rpel,[0,B.wst,0]),C=pl(W,mv(Rw,[0,B.mid,0])),S=pl(C,mv(Rc,[0,B.upr,0]));
+ var HB=pl(S,mv(Rn,[0,B.neck,0])),HC=pl(HB,mv(Rh,[0,B.hr,0])),BUN=pl(HC,mv(Rh,[0,.043,-.062]));
+ var J={P:P0,W:W,C:C,S:S,HB:HB,HC:HC,BUN:BUN,Rpel:Rpel,Rw:Rw,Rc:Rc};
+ var sides=[1,-1],i;
+ J.leg=[];J.arm=[];
+ for(i=0;i<2;i++){
+  var sg=sides[i],pre=i===0?'l':'r';
+  var f=p[pre+'f'],a=p[pre+'a'],r=p[pre+'r'],k=p[pre+'k'],pf=p[pre+'p'];
+  var H=mv(Rpel,[sg*B.hw,0,0]);
+  var Rth=mul(Rpel,Rx(-f),Rz(sg*a),Ry(sg*r));
+  var knee=pl(H,mv(Rth,[0,-B.thigh,0]));
+  var Rsh=mm(Rth,Rx(k));
+  var ank=pl(knee,mv(Rsh,[0,-B.shin,0]));
+  var Rft=mm(Rsh,Rx(pf*84));
+  var toe=pl(ank,mv(Rft,[0,0,B.foot]));
+  J.leg.push({H:H,K:knee,A:ank,T:toe});
+  var ap=i===0?'al':'ar';
+  var af=p[ap+'f'],aa=p[ap+'a'],ar=p[ap+'r'],ae=p[ap+'e'],aw=p[ap+'w'];
+  var Sh=pl(S,mv(Rc,[sg*B.sw,-.012,0]));
+  var Rua=mul(Rc,Rx(-af),Rz(sg*aa),Ry(-sg*ar));
+  var el=pl(Sh,mv(Rua,[0,-B.ua,0]));
+  var Rfa=mm(Rua,Rx(-ae));
+  var wr=pl(el,mv(Rfa,[0,-B.fa,0]));
+  var Rhd=mm(Rfa,Rx(-aw));
+  var tip=pl(wr,mv(Rhd,[0,-B.hand,0]));
+  J.arm.push({S:Sh,E:el,W:wr,T:tip});
+ }
+ // torso outline sections: [centre, frame, halfwidth, halfdepth]
+ J.sec=[
+  [mv(Rpel,[0,-.04,0]),Rpel,.060,.05],
+  [P0,Rpel,.077,.056],
+  [mv(Rpel,[0,.06,0]),Rpel,.064,.05],
+  [W,Rw,.05,.04],
+  [C,Rc,.062,.044],
+  [pl(S,mv(Rc,[0,-.04,0])),Rc,.076,.047],
+  [pl(S,mv(Rc,[0,-.012,0])),Rc,.088,.045]
+ ];
+ return J;
+}
+function lowY(J){
+ var m=1e9,i,t;
+ function chk(pnt,r){var v=pnt[1]-r;if(v<m)m=v;}
+ for(i=0;i<2;i++){var L=J.leg[i];chk(L.T,.012);chk(L.A,.03);chk(L.K,.03);chk(L.H,.05);var A=J.arm[i];chk(A.T,.01);chk(A.W,.02);chk(A.E,.025);chk(A.S,.03);}
+ chk(J.P,.06);chk(J.W,.045);chk(J.C,.05);chk(J.S,.04);chk(J.HC,.055);chk(J.BUN,.03);
+ return m;
+}
+window.LenaCore={KEYS:KEYS,NEUTRAL:NEUTRAL,P:P,ARMS:ARMS,ARMS2:ARMS2,LEGSYM:LEGSYM,Track:Track,skel:skel,lowY:lowY,mv:mv,B:B,lerp:lerp,c01:c01,ss:ss};
+})();
+(function(){
+'use strict';
+var C=window.LenaCore,NS='http://www.w3.org/2000/svg';
+var HP=200,X0=200,FL=262,INK='#111';
+function mk(tag,attrs,parent){var e=document.createElementNS(NS,tag),k;for(k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function f1(n){return n.toFixed(2);}
+function taper(el,a,b,wa,wb){
+ var dx=b[0]-a[0],dy=b[1]-a[1],L=Math.sqrt(dx*dx+dy*dy);
+ if(L<.05){el.setAttribute('d','M'+f1(a[0])+','+f1(a[1])+' m'+f1(-wa/2)+',0 a'+f1(wa/2)+','+f1(wa/2)+' 0 1 0 '+f1(wa)+',0 a'+f1(wa/2)+','+f1(wa/2)+' 0 1 0 '+f1(-wa)+',0Z');return;}
+ var ux=dx/L,uy=dy/L,nx=-uy,ny=ux,ra=wa/2,rb=wb/2;
+ var p1=[a[0]+nx*ra,a[1]+ny*ra],p2=[b[0]+nx*rb,b[1]+ny*rb],p3=[b[0]-nx*rb,b[1]-ny*rb],p4=[a[0]-nx*ra,a[1]-ny*ra];
+ el.setAttribute('d','M'+f1(p1[0])+','+f1(p1[1])+'L'+f1(p2[0])+','+f1(p2[1])+'A'+f1(rb)+','+f1(rb)+' 0 0 0 '+f1(p3[0])+','+f1(p3[1])+'L'+f1(p4[0])+','+f1(p4[1])+'A'+f1(ra)+','+f1(ra)+' 0 0 0 '+f1(p1[0])+','+f1(p1[1])+'Z');
+}
+function smooth(pts){
+ var d='M'+f1(pts[0][0])+','+f1(pts[0][1]),i;
+ for(i=0;i<pts.length-1;i++){
+  var p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+  var c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+  d+='C'+f1(c1[0])+','+f1(c1[1])+' '+f1(c2[0])+','+f1(c2[1])+' '+f1(p2[0])+','+f1(p2[1]);
+ }
+ return d;
+}
+var SW=1.5;
+var SK={klassiek:{r:.25,hy:-.005,wy:.07,rip:.04,dr:.7},romantisch:{r:.15,hy:-.2,wy:.07,rip:.07,dr:1.2},kort:{r:.13,hy:-.04,wy:.075,rip:.04,dr:.8}};
+function Layer(parent,n){
+ var sg=mk('g',{fill:INK,stroke:INK,'stroke-width':SW*2,'stroke-linejoin':'round','stroke-linecap':'round'},parent),fg=mk('g',{fill:'#ffffff',stroke:'none'},parent),i;
+ this.s=[];this.f=[];this.root=[sg,fg];
+ for(i=0;i<n;i++){this.s.push(mk('path',{},sg));this.f.push(mk('path',{},fg));}
+}
+Layer.prototype.set=function(i,d){this.s[i].setAttribute('d',d);this.f[i].setAttribute('d',d);};
+function circ(c,r){return 'M'+f1(c[0]-r)+','+f1(c[1])+'a'+f1(r)+','+f1(r)+' 0 1 0 '+f1(2*r)+',0a'+f1(r)+','+f1(r)+' 0 1 0 '+f1(-2*r)+',0Z';}
+function curve(pts){
+ var d='',i;
+ for(i=0;i<pts.length-1;i++){
+  var p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+  d+='C'+f1(p1[0]+(p2[0]-p0[0])/6)+','+f1(p1[1]+(p2[1]-p0[1])/6)+' '+f1(p2[0]-(p3[0]-p1[0])/6)+','+f1(p2[1]-(p3[1]-p1[1])/6)+' '+f1(p2[0])+','+f1(p2[1]);
+ }
+ return d;
+}
+function closed(pts){
+ var n=pts.length,d='M'+f1(pts[0][0])+','+f1(pts[0][1]),i;
+ for(i=0;i<n;i++){
+  var p0=pts[(i+n-1)%n],p1=pts[i],p2=pts[(i+1)%n],p3=pts[(i+2)%n];
+  d+='C'+f1(p1[0]+(p2[0]-p0[0])/6)+','+f1(p1[1]+(p2[1]-p0[1])/6)+' '+f1(p2[0]-(p3[0]-p1[0])/6)+','+f1(p2[1]-(p3[1]-p1[1])/6)+' '+f1(p2[0])+','+f1(p2[1]);
+ }
+ return d+'Z';
+}
+function Fig(parent){
+ var g=mk('g',{filter:'url(#lenaHalo)'},parent);
+ this.g=g;
+ this.A=new Layer(g,6);this.Bn=new Layer(g,3);
+ this.bunB=mk('path',{fill:INK,stroke:INK,'stroke-width':1.2},g);
+ this.C=new Layer(g,6);
+ this.bunF=mk('path',{fill:INK,stroke:INK,'stroke-width':1.2},g);
+ this.D=new Layer(g,3);
+ this.skirt='klassiek';this.sp=null;this.flare=0;this.fx=0;this.fy=0;this.vx=0;this.vy=0;this.last=null;
+}
+function B_HR(){return C.B.hr;}
+var W={th:[.044,.026],sh:[.029,.013],ft:[.015,.006],ua:[.022,.017],fa:[.017,.012],hd:[.012,.0042],neck:[.024,.020]};
+function limbD(a,b,wa,wb){var el={setAttribute:function(k,v){this.d=v;}};taper(el,a,b,wa,wb);return el.d;}
+Fig.prototype.draw=function(p){
+ var J=C.skel(p),low=C.lowY(J),y0=-low+p.air;
+ function pt(v){return [X0+(p.x+v[0])*HP,FL-(v[1]+y0)*HP];}
+ var i,k;
+ /* dynamics for the tutu */
+ var now=performance.now(),pc=pt([0,.02,0]);
+ if(this.last){
+  var dt=(now-this.last.t)/1000;
+  if(dt>.2||dt<0){this.fx=this.fy=this.vx=this.vy=0;this.flare=0;this.vxs=0;}
+  else if(dt>.004){
+   var vx=(pc[0]-this.last.x)/dt;this.vxs=vx;var vy0=(pc[1]-this.last.y)/dt,vy=vy0,vyaw=Math.abs(p.yaw-this.last.yaw)/dt;
+   var tx=Math.max(-16,Math.min(16,-vx*.045)),ty=Math.max(-16,Math.min(16,-vy*.045)),tf=Math.min(.55,vyaw/520);
+   var kk=Math.min(1,dt*9);
+   this.fx+=(tx-this.fx)*kk;this.fy+=(ty-this.fy)*kk;this.flare+=(tf-this.flare)*kk;
+   this.ph=(this.ph||0)+dt*(2+Math.min(10,(Math.abs(vx)+Math.abs(vy))*.04));
+  }
+ }
+ this.last={t:now,x:pc[0],y:pc[1],yaw:p.yaw};
+ var ph=this.ph||0;
+ /* which limbs are in front */
+ var zArm=[J.arm[0].E[2]+J.arm[0].W[2],J.arm[1].E[2]+J.arm[1].W[2]],zLeg=[J.leg[0].K[2]+J.leg[0].A[2],J.leg[1].K[2]+J.leg[1].A[2]];
+ var nearArm=zArm[0]>=zArm[1]?0:1,farArm=1-nearArm,nearLeg=zLeg[0]>=zLeg[1]?0:1,farLeg=1-nearLeg;
+ function arm(layer,off,idx){
+  var A=J.arm[idx];
+  layer.set(off,limbD(pt(A.S),pt(A.E),W.ua[0]*HP,W.ua[1]*HP));
+  layer.set(off+1,limbD(pt(A.E),pt(A.W),W.fa[0]*HP,W.fa[1]*HP));
+  layer.set(off+2,limbD(pt(A.W),pt(A.T),W.hd[0]*HP,W.hd[1]*HP));
+ }
+ function leg(layer,off,idx){
+  var L=J.leg[idx];
+  layer.set(off,limbD(pt(L.H),pt(L.K),W.th[0]*HP,W.th[1]*HP));
+  layer.set(off+1,limbD(pt(L.K),pt(L.A),W.sh[0]*HP,W.sh[1]*HP));
+  layer.set(off+2,limbD(pt(L.A),pt(L.T),W.ft[0]*HP,W.ft[1]*HP));
+ }
+ arm(this.A,0,farArm);leg(this.A,3,farLeg);leg(this.Bn,0,nearLeg);arm(this.D,0,nearArm);
+ /* torso */
+ var Ls=[],Rs=[];
+ for(k=0;k<J.sec.length;k++){var sc=J.sec[k],m=sc[1],ex=Math.sqrt(Math.pow(sc[2]*m[0],2)+Math.pow(sc[3]*m[2],2));var c=pt(sc[0]);Ls.push([c[0]-ex*HP,c[1]]);Rs.push([c[0]+ex*HP,c[1]]);}
+ var rv=Rs.slice().reverse();
+ this.C.set(0,'M'+f1(Ls[0][0])+','+f1(Ls[0][1])+curve(Ls)+'L'+f1(rv[0][0])+','+f1(rv[0][1])+curve(rv)+'Z');
+ this.C.set(1,limbD(pt(J.S),pt(J.HB),W.neck[0]*HP,W.neck[1]*HP));
+ this.C.set(2,limbD(pt(J.arm[0].S),pt(J.arm[1].S),.034*HP,.034*HP));
+ var h=pt(J.HC);
+ this.C.set(3,circ(h,B_HR()*HP));
+ /* tutu */
+ var st=SK[this.skirt]||SK.klassiek;
+ var ar=Math.abs(p.roll)%360,rd=Math.min(ar,360-ar),gw=C.ss((rd-20)/50),yc=Math.cos(p.yaw*Math.PI/180),ys=Math.sin(p.yaw*Math.PI/180),RY=[yc,0,ys,0,1,0,-ys,0,yc],R=[],ri;
+ for(ri=0;ri<9;ri++)R.push(J.Rpel[ri]*(1-gw)+RY[ri]*gw);
+ var N=16,hem=[],wst=[],th,r,fl=1+this.flare;
+ for(k=0;k<N;k++){
+  th=k/N*6.2832;r=st.r*fl*(1+st.rip*Math.sin(5*th+ph));
+  var v=C.mv(R,[r*Math.cos(th),st.hy,r*Math.sin(th)*.92]);
+  var q=pt(v);q[0]+=this.fx*(.6+.4*Math.sin(th+ph*.5));q[1]+=this.fy*st.dr*(.7+.3*Math.cos(2*th+ph))+2.2*Math.sin(3*th+ph*1.3)*Math.min(1,.4+this.flare*2);
+  hem.push(q);
+ }
+ for(k=0;k<8;k++){th=k/8*6.2832;wst.push(pt(C.mv(R,[.052*Math.cos(th),st.wy,.045*Math.sin(th)])));}
+ function ext(arr,idx,sgn){var best=arr[0];for(var j=1;j<arr.length;j++)if(sgn*arr[j][idx]>sgn*best[idx])best=arr[j];return best;}
+ var hl=ext(hem,0,-1),hr=ext(hem,0,1),wl=ext(wst,0,-1),wr=ext(wst,0,1);
+ var cl=[wl[0]+(hl[0]-wl[0])*.12,wl[1]+(hl[1]-wl[1])*.7],cr=[wr[0]+(hr[0]-wr[0])*.12,wr[1]+(hr[1]-wr[1])*.7];
+ this.C.set(4,closed(hem));
+ this.C.set(5,'M'+f1(wl[0])+','+f1(wl[1])+'Q'+f1(cl[0])+','+f1(cl[1])+' '+f1(hl[0])+','+f1(hl[1])+'L'+f1(hr[0])+','+f1(hr[1])+'Q'+f1(cr[0])+','+f1(cr[1])+' '+f1(wr[0])+','+f1(wr[1])+'Z');
+ /* hair bun */
+ var bn=pt(J.BUN),front=J.BUN[2]>J.HC[2];
+ var bd=circ(bn,6.4);
+ this.bunB.setAttribute('d',front?'':bd);this.bunF.setAttribute('d',front?bd:'');
+ return {x:X0+p.x*HP,air:p.air};
+};
+function buildScene(svg,opts){
+ opts=opts||{};
+ while(svg.firstChild)svg.removeChild(svg.firstChild);
+ svg.setAttribute('viewBox','0 0 400 300');
+ var defs=mk('defs',{},svg);
+ var fl=mk('filter',{id:'lenaHalo',x:'-20%',y:'-20%',width:'140%',height:'140%'},defs);
+ mk('feMorphology',{in:'SourceAlpha',operator:'dilate',radius:'1.1',result:'d'},fl);
+ mk('feGaussianBlur',{in:'d',stdDeviation:'1.6',result:'b'},fl);
+ mk('feFlood',{'flood-color':'#ffffff','flood-opacity':'.7',result:'w'},fl);
+ mk('feComposite',{in:'w',in2:'b',operator:'in',result:'wb'},fl);
+ var mg=mk('feMerge',{},fl);mk('feMergeNode',{in:'wb'},mg);mk('feMergeNode',{in:'SourceGraphic'},mg);
+ var sh=mk('filter',{id:'lenaBlur',x:'-30%',y:'-100%',width:'160%',height:'300%'},defs);mk('feGaussianBlur',{stdDeviation:'3.5'},sh);
+ var rg=mk('radialGradient',{id:'lenaGlow',cx:'50%',cy:'55%',r:'55%'},defs);
+ mk('stop',{offset:'0','stop-color':'#fff7ee','stop-opacity':'.9'},rg);mk('stop',{offset:'.6','stop-color':'#fff1e4','stop-opacity':'.55'},rg);mk('stop',{offset:'1','stop-color':'#ffeadb','stop-opacity':'0'},rg);
+ var vg=mk('radialGradient',{id:'lenaVig',cx:'50%',cy:'50%',r:'75%'},defs);
+ mk('stop',{offset:'.55','stop-color':'#c98a8a','stop-opacity':'0'},vg);mk('stop',{offset:'1','stop-color':'#b36b78','stop-opacity':'.32'},vg);
+ var sg=mk('linearGradient',{id:'lenaSilver',x1:'0',y1:'0',x2:'1',y2:'1'},defs);
+ mk('stop',{offset:'0','stop-color':'#f4f4f6'},sg);mk('stop',{offset:'.35','stop-color':'#9aa0ab'},sg);mk('stop',{offset:'.65','stop-color':'#e8e9ee'},sg);mk('stop',{offset:'1','stop-color':'#8a909c'},sg);
+ var mc=mk('clipPath',{id:'lenaMirrorClip'},defs);mk('rect',{x:284,y:56,width:102,height:204},mc);
+ var big=(opts.big!==false);
+ var bgRect=mk('rect',{x:0,y:0,width:400,height:300,fill:'#e9e6df'},svg);
+ var img=mk('image',{x:0,y:0,width:400,height:300,preserveAspectRatio:'xMidYMid slice'},svg);
+ var base=opts.base||'assets-dans/';
+ var url=base+(big?'lena-studio-1400.webp':'lena-studio-800.webp');
+ img.setAttributeNS('http://www.w3.org/1999/xlink','href',url);img.setAttribute('href',url);
+ var veil=mk('rect',{x:0,y:0,width:400,height:300,fill:'#f8dccb',opacity:.3},svg);
+ var glowE=mk('ellipse',{cx:200,cy:150,rx:175,ry:150,fill:'url(#lenaGlow)'},svg);
+ var spotG=mk('g',{style:'display:none'},svg);
+ var sgr=mk('linearGradient',{id:'lenaSpot',x1:'0',y1:'0',x2:'0',y2:'1'},defs);mk('stop',{offset:'0','stop-color':'#dfe6ff','stop-opacity':.5},sgr);mk('stop',{offset:'1','stop-color':'#dfe6ff','stop-opacity':.16},sgr);
+ var pgr=mk('radialGradient',{id:'lenaPool'},defs);mk('stop',{offset:'0','stop-color':'#e6ecff','stop-opacity':.55},pgr);mk('stop',{offset:'1','stop-color':'#e6ecff','stop-opacity':0},pgr);
+ mk('path',{d:'M176,-4 L224,-4 L336,264 L64,264Z',fill:'url(#lenaSpot)',filter:'url(#lenaBlur)'},spotG);
+ mk('ellipse',{cx:200,cy:FL+1,rx:130,ry:18,fill:'url(#lenaPool)'},spotG);
+ var shadow=mk('ellipse',{cx:200,cy:FL+2,rx:34,ry:5,fill:'#40424f',opacity:.3,filter:'url(#lenaBlur)'},svg);
+ var vigR=mk('rect',{x:0,y:0,width:400,height:300,fill:'url(#lenaVig)'},svg);
+ var FLP='M12,'+(FL+1.5)+' C70,'+(FL+0)+' 120,'+(FL+3)+' 200,'+(FL+1.5)+' S330,'+(FL+0)+' 388,'+(FL+1.5);
+ var fu=mk('path',{d:FLP,fill:'none',stroke:'#ffffff','stroke-width':4,'stroke-linecap':'round',opacity:.6,pathLength:1,'stroke-dasharray':'1 1'},svg);
+ var fline=mk('path',{d:FLP,fill:'none',stroke:INK,'stroke-width':1.4,'stroke-linecap':'round',pathLength:1,'stroke-dasharray':'1 1'},svg);
+ var fig=new Fig(svg);
+ var gh=mk('g',{fill:'none',stroke:INK,'stroke-width':1.3,'stroke-linecap':'round','stroke-linejoin':'round',filter:'url(#lenaHalo)'},svg);
+ var ORD=[[fig.A,3],[fig.A,4],[fig.A,5],[fig.Bn,0],[fig.Bn,1],[fig.Bn,2],[fig.C,4],[fig.C,5],[fig.C,0],[fig.C,1],[fig.C,2],[fig.C,3],[fig.A,0],[fig.A,1],[fig.A,2],[fig.D,0],[fig.D,1],[fig.D,2]],GP=[],gi;
+ for(gi=0;gi<ORD.length;gi++)GP.push(mk('path',{pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':1},gh));
+ function setLine(u){var v=1-C.ss(u);fu.setAttribute('stroke-dashoffset',f1(v));fline.setAttribute('stroke-dashoffset',f1(v));}
+ fig.g.setAttribute('id','lenaFig');
+ var mir=mk('g',{opacity:0,style:'display:none'},svg);
+ var mirBg=mk('rect',{x:280,y:50,width:110,height:216,fill:'#fbefe6','fill-opacity':.94,stroke:'url(#lenaSilver)','stroke-width':5},mir);
+ mk('rect',{x:284,y:56,width:102,height:204,fill:'none',stroke:'#c9ccd4','stroke-width':1},mir);
+ var mi=mk('g',{'clip-path':'url(#lenaMirrorClip)'},mir);
+ var mu=mk('use',{transform:'translate(335,258) scale(-.8,.8) translate(-200,-262)'},mi);mu.setAttribute('href','#lenaFig');mu.setAttributeNS('http://www.w3.org/1999/xlink','href','#lenaFig');
+ var spark=mk('circle',{cx:335,cy:150,r:0,fill:'#ffffff',opacity:0},mi);
+ mk('path',{d:'M292,62 L318,62 L292,100Z',fill:'#ffffff',opacity:.35},mi);
+ var tg=mk('g',{},svg),TP=[],ti;
+ for(ti=0;ti<46;ti++){TP.push({e:mk('path',{d:'M0,-1 L.28,-.28 L1,0 L.28,.28 L0,1 L-.28,.28 L-1,0 L-.28,-.28Z',fill:'#fffdf5',stroke:'#d9a441','stroke-width':.25,opacity:0},tg),l:0,x:0,y:0,s:3,d:1,vy:0});}
+ var tLast=performance.now(),tAcc=0;
+ function trail(vx,px,on){
+  var now=performance.now(),dt=Math.min(.08,(now-tLast)/1000);tLast=now;var i;
+  if(on&&Math.abs(vx)>40){tAcc+=dt*Math.min(70,Math.abs(vx)*.22);
+   while(tAcc>=1){tAcc-=1;for(i=0;i<TP.length;i++)if(TP[i].l<=0){var q=TP[i];q.l=q.d=.7+Math.random()*.6;q.x=px-(vx>0?1:-1)*(6+Math.random()*34);q.y=FL-6-Math.random()*175;q.s=1.8+Math.random()*3.4;q.vy=-(4+Math.random()*10);break;}}}
+  for(i=0;i<TP.length;i++){var p2=TP[i];if(p2.l>0){p2.l-=dt;p2.y+=p2.vy*dt;var f=Math.max(0,p2.l/p2.d),sz=p2.s*(.4+.6*Math.sin(Math.PI*Math.min(1,(1-f)*1.6+.15)));p2.e.setAttribute('transform','translate('+f1(p2.x)+','+f1(p2.y)+') scale('+f1(Math.max(.1,sz))+')');p2.e.setAttribute('opacity',f1(.95*Math.min(1,f*1.8)));}else if(p2.e.getAttribute('opacity')!=='0')p2.e.setAttribute('opacity',0);}
+ }
+ var NIGHT=false;
+ function setNight(on){
+  NIGHT=!!on;var ink=on?'#f6f8ff':INK,fil=on?'#10131d':'#ffffff',Ls=[fig.A,fig.Bn,fig.C,fig.D],i;
+  bgRect.setAttribute('fill',on?'#06070b':'#e9e6df');img.style.display=on?'none':'';veil.style.display=on?'none':'';glowE.style.display=on?'none':'';vigR.style.display=on?'none':'';spotG.style.display=on?'':'none';
+  for(i=0;i<Ls.length;i++){Ls[i].root[0].setAttribute('fill',ink);Ls[i].root[0].setAttribute('stroke',ink);Ls[i].root[0].setAttribute('stroke-width',on?3.8:SW*2);Ls[i].root[1].setAttribute('fill',fil);}
+  fig.bunB.setAttribute('fill',ink);fig.bunB.setAttribute('stroke',ink);fig.bunF.setAttribute('fill',ink);fig.bunF.setAttribute('stroke',ink);
+  if(on){fig.g.removeAttribute('filter');gh.removeAttribute('filter');}else{fig.g.setAttribute('filter','url(#lenaHalo)');gh.setAttribute('filter','url(#lenaHalo)');}
+  gh.setAttribute('stroke',ink);fline.setAttribute('stroke',ink);fu.style.display=on?'none':'';
+  shadow.setAttribute('fill',on?'#7f8fc4':'#40424f');mirBg.setAttribute('fill',on?'#141824':'#fbefe6');
+ }
+ var self={night:function(){return NIGHT;},setNight:setNight,trailOn:true,setMirror:function(u){
+  if(u==null||u>=1){mir.style.display='none';mir.setAttribute('opacity',0);return;}
+  mir.style.display='';var a=C.ss(u/.14)*(1-C.ss((u-.86)/.14));mir.setAttribute('opacity',f1(a));mir.setAttribute('transform','translate('+f1(18*(1-C.ss(u/.2)))+',0)');
+  var sp=C.c01((u-.28)/.3);spark.setAttribute('r',f1(70*sp));spark.setAttribute('opacity',f1(.8*Math.sin(Math.PI*sp)));},fig:fig,shadow:shadow,intro:null,skirt:function(n){fig.skirt=n;},
+  setIntro:function(u){this.intro=(u==null||u>=1)?null:u;if(this.intro==null){gh.style.display='none';fig.g.style.opacity=1;setLine(1);}},
+  draw:function(p){var r=fig.draw(p);
+   if(this.intro!=null){var u=this.intro,k2;
+    setLine(u/.22);gh.style.display='';
+    for(k2=0;k2<ORD.length;k2++){var o=ORD[k2],s0=.14+k2*.032,e0=s0+.2,w=C.c01((u-s0)/(e0-s0));GP[k2].setAttribute('d',o[0].s[o[1]].getAttribute('d'));GP[k2].setAttribute('stroke-dashoffset',f1(1-w));}
+    fig.g.style.opacity=f1(C.ss((u-.8)/.2));gh.style.opacity=f1(1-C.ss((u-.93)/.07));
+   }
+   trail(fig.vxs||0,r.x,this.trailOn&&this.intro==null);
+   var k=Math.max(.35,1-r.air*1.6);shadow.setAttribute('cx',f1(r.x));shadow.setAttribute('rx',f1(34*k));shadow.setAttribute('opacity',f1(.32*k*(this.intro!=null?C.ss((this.intro-.8)/.2):1)));}};
+ return self;
+}
+window.LenaScene={build:buildScene,HP:HP,X0:X0,FL:FL};
+})();
+(function(){
+'use strict';
+var C=window.LenaCore,P=C.P,ARMS=C.ARMS,ARMS2=C.ARMS2,Track=C.Track,N=C.NEUTRAL,lerp=C.lerp,ss=C.ss;
+function X(){var o={},i,k;for(i=0;i<arguments.length;i++)for(k in arguments[i])o[k]=arguments[i][k];return o;}
+/* arms */
+var BB=ARMS(6,16,20,24,0),B1=ARMS(55,20,45,38,-6),B2=ARMS(8,74,18,8,-8),B2L=ARMS(8,50,16,14,-4),B5=ARMS(22,150,34,-50,-4),B3=ARMS(28,112,30,-24,-4);
+function legs(a,k,pr){return {la:a,ra:a,lk:k,rk:k,lp:pr||0,rp:pr||0};}
+var FIRST={la:3,ra:3,lr:62,rr:62,lf:0,rf:0};
+var FIFTH={la:-6,ra:-6,lr:62,rr:62,lf:5,rf:-4};
+function plie(d){return {la:3+29*d,ra:3+29*d,lk:36*d,rk:36*d};}
+function rel(h){return {lp:h,rp:h};}
+function K(t,o){return [t,o];}
+
+/* ===== level 0: tired ===== */
+var idle=new Track([
+ K(0,P(FIRST,ARMS(4,10,12,20,0),{tp:10,hp:24,pp:1,lk:5,rk:5,la:5,ra:5})),
+ K(2.6,P(FIRST,ARMS(5,11,13,20,0),{tp:13,hp:27,pp:1,lk:6,rk:6,la:6,ra:6,ts:1.5})),
+ K(5.2,P(FIRST,ARMS(4,10,12,20,0),{tp:10,hp:24,pp:1,lk:5,rk:5,la:5,ra:5}))
+],true,.3);
+
+/* ===== level 1: port de bras, plie, releve (16s) ===== */
+var L1=new Track([
+ K(0,P(FIRST,BB,{hp:6})),
+ K(1.8,P(FIRST,B1,{hp:3,tp:1})),
+ K(3.4,P(FIRST,B2,{hp:-3,hy:8,tp:-1})),
+ K(5.0,P(FIRST,B1,plie(.55),{hp:6,tp:4,hy:0})),
+ K(6.4,P(FIRST,B2L,plie(.7),{hp:8,tp:5})),
+ K(8.0,P(FIRST,B5,rel(1),{hp:-10,tp:-4,la:3,ra:3})),
+ K(9.0,P(FIRST,X(B5,{ala:154,ara:154}),rel(1),{hp:-13,tp:-5})),
+ K(10.6,P(FIRST,B2,rel(.4),{hp:-4,tp:0}))
+].concat(bourree(10.6,10,.24,B3)).concat([
+ K(14.2,P(FIFTH,ARMS2(22,150,34,-50,-4,8,70,18,8,-6),{ts:-13,hy:-8,hp:2})),
+ K(15.8,P(FIFTH,ARMS2(8,70,18,8,-6,22,150,34,-50,-4),{ts:13,hy:8,hp:2})),
+ K(17.2,P(FIRST,B2L,{ts:0,hp:4})),
+ K(18.4,P(FIRST,BB,{hp:6}))
+]),true,.3);
+
+function bourree(t0,n,dt,arms,tw){var out=[],i,k;for(i=1;i<=n;i++){var a=(i%2)?1:-1;var o=P(FIFTH,arms,{lp:1,rp:1,lf:3+3*a,rf:3-3*a,la:-8,ra:-8,lk:a>0?0:7,rk:a>0?7:0,tp:-1,hp:-4,ts:2*a,hy:3*a,x:.02*a});if(tw)for(k in tw)o[k]=tw[k];out.push([t0+i*dt,o]);}return out;}
+/* helpers for walking steps (legs front/back) */
+function stepKeys(t0,n,dt,x0,x1,yaw,arms,tweak){
+ var out=[],i;
+ for(i=0;i<=n*2;i++){
+  var t=t0+i*dt/2,u=i/(n*2),even=(i%2===0),step=Math.floor(i/2),front=(step%2===0)?'r':'l',back=(front==='r')?'l':'r';
+  var o=P(arms,{x:lerp(x0,x1,ss(u)*.4+u*.6),yaw:yaw,tp:2,hp:-2});
+  if(even){o[front+'f']=26;o[back+'f']=-18;o[back+'p']=.75;o[front+'p']=0;o[front+'r']=62;o[back+'r']=62;o.air=0;}
+  else{o[front+'f']=5;o[back+'f']=-4;o[back+'k']=34;o[back+'p']=.6;o[front+'p']=.9;o.air=0.0;}
+  if(tweak)for(var k in tweak)o[k]=tweak[k];
+  out.push([t,o]);
+ }
+ return out;
+}
+
+/* ===== level 2: pirouette en dehors, chasse, pas de bourree (18.5s) ===== */
+var PASSE={rp:1,lp:1,lf:30,la:70,lr:75,lk:135,ra:0,rk:0};
+function pirKeys(t0,turns,dur){
+ var o=[];
+ o.push(K(t0,P(FIFTH,ARMS(40,20,40,36,-6),plie(.4),{tp:3,hp:6})));
+ o.push(K(t0+.9,P(FIFTH,B1,PASSE,{spot:1,tp:-1,hp:0,yaw:0})));
+ var n=turns*2,i;
+ for(i=1;i<n;i++)o.push(K(t0+.9+dur*i/n,P(FIFTH,B1,PASSE,{spot:1,tp:-1,hp:0,yaw:360*turns*i/n})));
+ o.push(K(t0+.9+dur,P(FIFTH,B1,PASSE,{spot:1,tp:-1,hp:0,yaw:360*turns})));
+ return o;
+}
+var l2=[];
+l2.push(K(0,P(FIFTH,BB,{hp:5})));
+Array.prototype.push.apply(l2,pirKeys(1.6,2,1.7));
+l2.push(K(5.0,P(FIFTH,B2L,plie(.5),{yaw:720,hp:6,tp:4})));
+l2.push(K(6.4,P(FIFTH,B2,{yaw:720,hp:-2})));
+/* chasse (3/4 view, travelling right) */
+l2.push(K(7.6,P(FIRST,B2L,{yaw:720+45,lf:20,rf:-14,la:3,ra:3,lk:34,rk:20,hp:2,x:0})));
+l2.push(K(8.5,P(FIRST,ARMS2(30,80,20,10,-4,20,60,22,14,-4),{yaw:720+45,lf:34,rf:-8,lk:42,rk:40,lp:0,rp:0,x:.05,tp:4,hp:0})));
+l2.push(K(9.3,P(FIRST,ARMS2(30,95,16,10,-4,22,62,20,14,-4),{yaw:720+45,lf:12,rf:-4,lp:1,rp:1,lk:0,rk:0,air:.05,x:.2,tp:2,hp:-4})));
+l2.push(K(10.1,P(FIRST,B2L,{yaw:720+45,lf:28,rf:-10,lk:44,rk:36,x:.28,tp:3,hp:0})));
+l2.push(K(10.9,P(FIRST,ARMS2(30,95,16,10,-4,22,62,20,14,-4),{yaw:720+45,lf:12,rf:-4,lp:1,rp:1,air:.05,x:.4,tp:2,hp:-4})));
+l2.push(K(11.6,P(FIRST,B2L,{yaw:720+45,lf:14,rf:-8,lk:30,rk:20,x:.42,tp:3,hp:2})));
+/* pas de bourree (front view, travelling back) */
+var pb=function(t,x,ra,rf,la,lf){return K(t,P(FIFTH,B2,{yaw:720,x:x,rp:1,lp:1,ra:ra,rf:rf,la:la,lf:lf,rk:0,lk:0,hp:-2,tp:-1}));};
+l2.push(K(12.5,P(FIFTH,B2,{yaw:720,x:.4,rp:.6,lp:.6,hp:0})));
+l2.push(pb(13.0,.30,-12,-8,6,2));
+l2.push(pb(13.5,.20,10,0,-10,6));
+l2.push(pb(14.0,.10,-12,6,8,-4));
+l2.push(pb(14.5,0.0,-4,-4,6,2));
+l2.push(pb(15.0,-.04,-12,-8,6,2));
+l2.push(pb(15.5,0,10,0,-10,6));
+l2.push(K(16.4,P(FIFTH,B2L,plie(.35),{yaw:720,x:0,hp:3})));
+l2.push(K(17.6,P(FIFTH,BB,{yaw:720,hp:5})));
+l2.push(K(18.6,P(FIFTH,BB,{yaw:720,hp:5})));
+var L2=new Track(l2,true,.3);
+
+/* ===== level 3: arabesque, developpe, grand jete, reverence (32s) ===== */
+var l3=[];
+var DEV=function(h){ return {lf:lerp(30,24,h),la:lerp(70,98,h),lr:75,lk:lerp(135,6,h),lp:1}; };
+l3.push(K(0,P(FIFTH,BB,{x:-.05,hp:5})));
+l3.push(K(2.0,P(FIFTH,B1,{x:-.05,hp:2,tp:1})));
+l3.push(K(3.6,P(FIFTH,ARMS2(30,110,30,-24,-4,12,70,20,8,-6),{x:-.05,rp:1,lp:1,lf:30,la:70,lr:75,lk:135,ra:0,rk:0,ts:-3,hp:-3})));
+l3.push(K(5.6,P(FIFTH,ARMS2(22,148,34,-50,-4,8,84,16,8,-6),{x:-.05,rp:1,lf:24,la:98,lr:75,lk:6,lp:1,ra:0,ts:-6,hp:-6,hy:-8})));
+l3.push(K(7.4,P(FIFTH,ARMS2(24,152,34,-50,-4,8,90,16,8,-6),{x:-.05,rp:1,lf:24,la:104,lr:75,lk:4,lp:1,ra:0,ts:-8,hp:-8,hy:-10})));
+l3.push(K(9.0,P(FIFTH,B2,{x:-.05,rp:1,lf:30,la:70,lr:75,lk:135,lp:1,ra:0,hp:-2})));
+/* arabesque, profile */
+var ARAB=function(h,tp){return P(FIRST,ARMS2(-40,22,14,6,-4,138,8,18,-8,-6),{x:-.05,yaw:85,rp:1,rr:60,ra:0,rk:0,lf:-h,la:4,lr:72,lk:3,lp:1,tp:tp,hp:-8,hy:4,pp:-2});};
+l3.push(K(10.6,ARAB(70,14)));
+l3.push(K(12.2,ARAB(96,20)));
+l3.push(K(14.2,ARAB(106,26)));
+l3.push(K(15.4,ARAB(100,22)));
+/* walk left, facing left */
+Array.prototype.push.apply(l3,stepKeys(16.8,3,1.0,-.05,-.42,-62,B2L,{hy:0}));
+/* turn to profile right, run, grand jete */
+l3.push(K(20.6,P(FIRST,B2L,{x:-.42,yaw:85,lf:6,rf:-4,rp:.6,lp:.6,hp:-3,tp:3})));
+l3.push(K(21.4,P(FIRST,B2L,{x:-.36,yaw:85,lf:24,rf:-16,lp:.6,rp:.9,tp:3})));
+l3.push(K(21.9,P(FIRST,B2L,{x:-.28,yaw:85,lf:-14,rf:22,lp:.9,rp:.6,tp:3})));
+l3.push(K(22.5,P(FIRST,ARMS2(30,40,16,8,-4,-10,50,16,8,-4),{x:-.22,yaw:85,lf:46,rf:14,lk:62,rk:30,tp:12,hp:2})));
+l3.push(K(23.2,P(FIRST,ARMS2(150,10,20,-6,-4,-30,25,14,6,-4),{x:-.08,yaw:85,lf:88,rf:-78,lk:0,rk:4,lp:1,rp:1,air:.19,tp:-6,hp:-10,pp:-3})));
+l3.push(K(23.7,P(FIRST,ARMS2(150,10,20,-6,-4,-30,25,14,6,-4),{x:.18,yaw:85,lf:90,rf:-80,lk:0,rk:4,lp:1,rp:1,air:.22,tp:-8,hp:-11,pp:-3})));
+l3.push(K(24.5,P(FIRST,ARMS2(130,10,20,-6,-4,-26,25,14,6,-4),{x:.36,yaw:85,lf:34,rf:-30,lk:48,rk:40,lp:.4,rp:.4,air:0,tp:6,hp:-6})));
+l3.push(K(25.3,ARAB(60,12)));
+/* walk back facing left */
+Array.prototype.push.apply(l3,stepKeys(26.8,3,.95,.36,-.05,-62,B2L,{hy:0}));
+l3.push(K(30.4,P(FIFTH,B2L,{x:-.05,yaw:0,hp:2})));
+/* reverence */
+/* swan arms (rippling wings) and bourree exit on pointe, as at the end of Act II */
+var WA1=ARMS2(10,100,28,10,-22,10,86,22,10,-22),WA2=ARMS2(10,86,22,10,-22,10,100,28,10,-22);
+l3.push(K(31.6,P(FIFTH,WA1,{x:-.05,lp:1,rp:1,hp:-4,ts:3,hy:-4})));
+l3.push(K(32.8,P(FIFTH,WA2,{x:-.05,lp:1,rp:1,hp:-5,ts:-3,hy:4})));
+l3.push(K(34.0,P(FIFTH,WA1,{x:-.05,lp:1,rp:1,hp:-6,ts:3,hy:-4})));
+l3.push(K(35.0,P(FIFTH,WA2,{x:-.05,lp:1,rp:1,hp:-6,ts:-3,hy:4})));
+var BEX=bourree(35.0,14,.24,WA1);
+BEX.forEach(function(k,i){var u=(i+1)/14,o=k[1],sg=(i%2)?1:-1;o.x=lerp(-.05,-.3,ss(u));o.ala=96+7*sg;o.ara=96-7*sg;o.alw=-22+12*sg;o.arw=-22-12*sg;o.alr=10;o.arr=10;o.ale=26+5*sg;o.are=26-5*sg;});
+Array.prototype.push.apply(l3,BEX);
+var SW1=P(FIRST,{alf:150,ala:10,ale:30,alr:-10,alw:0,arf:-30,ara:40,are:40,arr:0,arw:0},{x:-.3,yaw:85,roll:78,tp:-30,hp:-25,pp:-6,lf:-16,la:3,lk:4,lp:1,rf:-20,ra:6,rk:118,rp:1});
+var SW2=P(SW1,{alf:168,ala:14,ale:14,alr:-6,arf:10,ara:72,are:30,arr:-6,hp:-30,tp:-34,rk:126,rf:-26,lf:-24,roll:80});
+var SW3=P(SW1,{alf:176,ala:6,ale:8,alr:-6,arf:70,ara:58,are:70,arr:0,roll:84,tp:-6,hp:22,pp:0,lf:-10,lk:6,rf:-14,rk:92});
+l3.push(K(38.8,P(FIRST,ARMS(40,60,20,0,0),plie(.8),{x:-.3,tp:24,hp:6})));
+l3.push(K(40.4,P(FIRST,ARMS(120,30,40,-10,0),{x:-.3,yaw:85,roll:42,lf:20,lk:110,rf:-30,rk:70,rp:1,tp:30,hp:10,pp:-2})));
+l3.push(K(42.2,P(SW1,{roll:66,tp:-4,hp:-6,alf:120})));
+l3.push(K(44.2,SW1));
+l3.push(K(46.4,SW2));
+l3.push(K(48.4,P(SW1,{alf:158,ala:12,ale:22,arf:-10,ara:60,are:36,hp:-27})));
+l3.push(K(50.6,SW3));
+l3.push(K(53.0,P(SW3,{tp:-4,hp:20,alf:174})));
+l3.push(K(55.4,SW3));
+l3.push(K(57.2,P(SW1,{roll:60,tp:0,hp:-4,alf:100})));
+l3.push(K(58.8,P(FIRST,ARMS(120,30,40,-10,0),{x:-.3,yaw:85,roll:30,lf:20,lk:110,rf:-30,rk:70,rp:0,tp:30,hp:10,pp:-2})));
+l3.push(K(60.2,P(FIRST,ARMS(40,60,20,0,0),plie(.8),{x:-.3,yaw:0,tp:24,hp:6})));
+l3.push(K(61.8,P(FIFTH,B2L,{x:-.05,hp:4,tp:2})));
+l3.push(K(63.2,P(FIFTH,BB,{x:-.05,hp:5})));
+var L3=new Track(l3,true,.3);
+
+/* ===== moves (player controls). x/yaw/roll/air are additive offsets ===== */
+var M_TURN=new Track([
+ K(0,P(FIRST,BB)),
+ K(.8,P(FIFTH,ARMS(40,20,40,36,-6),plie(.45),{tp:3,hp:6})),
+ K(1.3,P(FIFTH,B1,PASSE,{spot:1,tp:-1,hp:0})),
+ K(1.8,P(FIFTH,B1,PASSE,{spot:1,tp:-1,hp:0,yaw:240})),
+ K(2.4,P(FIFTH,B1,PASSE,{spot:1,tp:-1,hp:0,yaw:480})),
+ K(3.0,P(FIFTH,B1,PASSE,{spot:1,tp:-1,hp:0,yaw:720})),
+ K(3.6,P(FIFTH,B2L,plie(.5),{yaw:720,hp:6,tp:4})),
+ K(4.4,P(FIFTH,B2,{yaw:720,hp:0}))
+],false,.3);
+function jumpTrack(){
+ var k=[];
+ k.push(K(0,P(FIRST,BB)));
+ k.push(K(.9,P(FIRST,B2L,{yaw:85,lf:4,rf:-4,hp:-2})));
+ k.push(K(1.5,P(FIRST,B2L,{yaw:85,x:.07,lf:24,rf:-16,lp:.6,rp:.9,tp:3})));
+ k.push(K(2.0,P(FIRST,B2L,{yaw:85,x:.14,lf:-14,rf:22,lp:.9,rp:.6,tp:3})));
+ k.push(K(2.6,P(FIRST,ARMS2(30,40,16,8,-4,-10,50,16,8,-4),{yaw:85,x:.18,lf:46,rf:14,lk:62,rk:30,tp:12,hp:2})));
+ k.push(K(3.3,P(FIRST,ARMS2(150,10,20,-6,-4,-30,25,14,6,-4),{yaw:85,x:.28,lf:88,rf:-78,lk:0,rk:4,lp:1,rp:1,air:.19,tp:-6,hp:-10,pp:-3})));
+ k.push(K(3.8,P(FIRST,ARMS2(150,10,20,-6,-4,-30,25,14,6,-4),{yaw:85,x:.42,lf:90,rf:-80,lk:0,rk:4,lp:1,rp:1,air:.22,tp:-8,hp:-11,pp:-3})));
+ k.push(K(4.6,P(FIRST,ARMS2(130,10,20,-6,-4,-26,25,14,6,-4),{yaw:85,x:.54,lf:34,rf:-30,lk:48,rk:40,lp:.4,rp:.4,tp:6,hp:-6})));
+ k.push(K(5.4,P(FIRST,ARMS2(-40,22,14,6,-4,138,8,18,-8,-6),{yaw:85,x:.57,rp:1,rr:60,ra:0,rk:0,lf:-62,la:4,lr:72,lk:3,lp:1,tp:12,hp:-8})));
+ k.push(K(6.4,P(FIRST,B2L,{yaw:40,x:.57,hp:0})));
+ k.push(K(7.2,P(FIFTH,BB,{yaw:0,x:.57,hp:4})));
+ return new Track(k,false,.3);
+}
+var M_JUMP=jumpTrack();
+var M_ROLL=new Track([
+ K(0,P(FIRST,BB)),
+ K(.9,P(FIRST,ARMS(40,30,30,20,-4),{yaw:85,lf:10,rf:-8,tp:12,hp:6})),
+ K(1.7,P(FIRST,ARMS(98,12,8,0,0),{yaw:85,lf:70,rf:60,lk:118,rk:108,tp:62,hp:28,pp:4})),
+ K(2.4,P(FIRST,ARMS(70,10,60,0,0),{yaw:85,roll:0,x:.04,lf:96,rf:92,lk:140,rk:140,tp:76,hp:44,pp:4})),
+ K(3.3,P(FIRST,ARMS(70,10,60,0,0),{yaw:85,roll:200,x:.24,lf:100,rf:96,lk:146,rk:146,tp:80,hp:48,pp:4})),
+ K(4.2,P(FIRST,ARMS(70,10,60,0,0),{yaw:85,roll:360,x:.44,lf:90,rf:86,lk:134,rk:134,tp:72,hp:40,pp:4})),
+ K(5.0,P(FIRST,ARMS(120,20,30,-10,0),{yaw:85,roll:360,x:.5,lf:40,rf:30,lk:60,rk:50,tp:26,hp:10})),
+ K(5.8,P(FIRST,B2L,{yaw:85,roll:360,x:.52,tp:4,hp:-2})),
+ K(6.6,P(FIFTH,B2,{yaw:0,roll:360,x:.52,hp:0}))
+],false,.3);
+var M_WALK=new Track([
+ K(0,P(FIRST,BB))
+].concat(stepKeys(.7,3,.9,0,.42,62,B2L,{hy:0})).concat([K(3.9,P(FIFTH,B2L,{yaw:0,x:.42,hp:2})),K(4.7,P(FIFTH,BB,{x:.42,hp:4}))]),false,.3);
+
+
+/* glide: Balanchine-style, perfectly still arabesque on one pointe travelling smoothly */
+var GL=function(x,yaw){return P(FIRST,ARMS2(-40,22,14,6,-4,138,8,18,-8,-6),{x:x,yaw:yaw,rp:1,rr:60,ra:0,rk:0,lf:-102,la:4,lr:72,lk:3,lp:1,tp:22,hp:-9,hy:4,pp:-2});};
+var M_GLIDE=new Track([
+ K(0,P(FIFTH,BB,{hp:3})),
+ K(.9,P(FIRST,ARMS2(-20,40,20,6,-4,90,20,20,-8,-6),{x:0,yaw:55,rp:1,rr:60,ra:0,rk:0,lf:-60,la:4,lr:72,lk:3,lp:1,tp:12,hp:-4,pp:-1})),
+ K(1.8,GL(0,85)),
+ K(3.0,GL(.22,85)),
+ K(4.2,GL(.56,85)),
+ K(4.9,GL(.62,85)),
+ K(5.6,P(FIRST,ARMS2(-20,40,20,6,-4,90,20,20,-8,-6),{x:.62,yaw:55,rp:1,rr:60,ra:0,rk:0,lf:-50,la:4,lr:72,lk:3,lp:1,tp:10,hp:-3,pp:-1})),
+ K(6.4,P(FIFTH,BB,{x:.62,hp:4}))
+],false,.3);
+window.LenaDance={idle:idle,L:[null,L1,L2,L3],moves:{turn:M_TURN,jump:M_JUMP,roll:M_ROLL,walk:M_WALK,glide:M_GLIDE}};
+})();
+(function(){
+'use strict';
+var C=window.LenaCore,D=window.LenaDance,N=C.NEUTRAL,KEYS=C.KEYS,lerp=C.lerp,ss=C.ss;
+var ADD={x:1,yaw:1,roll:1,air:1};
+function spotRel(yaw){var m=((yaw%360)+360)%360;if(m<70)return -m*(90/70);if(m<115)return lerp(-90,50,ss((m-70)/45));return lerp(50,0,ss((m-115)/245));}
+function wrap(d){return ((d+540)%360+360)%360-180;}
+var DUR={turn:4.4,jump:7.2,roll:6.6,walk:4.7,glide:6.4},DX={turn:0,jump:.57,roll:.52,walk:.42,glide:.62};
+function Dancer(){this.level=0;this.t=0;this.mv=null;this.mname=null;this.mt=0;this.dir=1;this.queue=null;this.sx=0;this.from=null;this.bt=9;this.out=null;}
+Dancer.prototype.setLevel=function(l){if(l===this.level)return;this.from=this.out;this.bt=0;this.level=l;this.t=0;};
+Dancer.prototype.pickDir=function(name,pref){
+ var dx=DX[name],d=pref||this.dir;
+ var lim=name==='glide'?.7:.5;
+ if(dx>0&&Math.abs(this.sx+dx*d)>lim&&Math.abs(this.sx-dx*d)<Math.abs(this.sx+dx*d))d=-d;
+ return d;
+};
+Dancer.prototype.start=function(name,pref){
+ if(this.mv){this.queue=[name,pref];return false;}
+ var key=name==='left'||name==='right'?'walk':name,d=name==='left'?-1:name==='right'?1:0;
+ if(name==='left'||name==='right'){
+  if(Math.abs(this.sx+d*DX.walk)>.62)d=-d;
+ }else d=this.pickDir(key,pref);
+ if(key==='turn')d=1;
+ this.dir=d||this.dir;this.mv=key;this.mname=name;this.mt=0;this.mdir=d||1;
+ return true;
+};
+Dancer.prototype.step=function(dt,calm){
+ var sp=calm?.6:1;
+ this.t+=dt*sp;if(this.bt<2)this.bt+=dt;
+ if(this.mv){this.mt+=dt*sp;
+  if(this.mt>=DUR[this.mv]){this.sx+=DX[this.mv]*this.mdir;this.mv=null;this.mt=0;
+   if(this.queue){var q=this.queue;this.queue=null;this.start(q[0],q[1]);}}
+ }
+};
+Dancer.prototype.pose=function(calm){
+ var tr=this.level===0?D.idle:D.L[this.level];
+ var base=tr.at(this.t),o={},k;
+ if(this.mv){
+  var dur=DUR[this.mv],tau=this.mt,mp=D.moves[this.mv].at(tau);
+  var w=ss(tau/.55)*(1-ss((tau-(dur-.7))/.7)),dir=this.mdir;
+  for(k=0;k<KEYS.length;k++){var kk=KEYS[k];
+   if(kk==='x'||kk==='yaw')o[kk]=base[kk]+mp[kk]*dir;
+   else if(ADD[kk])o[kk]=base[kk]+mp[kk];
+   else o[kk]=lerp(base[kk],mp[kk],w);
+  }
+ }else{for(k=0;k<KEYS.length;k++)o[KEYS[k]]=base[KEYS[k]];}
+ o.x+=this.sx;
+ if(o.spot>0)o.hy+=o.spot*spotRel(o.yaw);
+ if(this.from&&this.bt<.9){
+  var b=ss(this.bt/.9),f=this.from;
+  for(k=0;k<KEYS.length;k++){var q=KEYS[k];
+   if(q==='yaw'||q==='roll')o[q]=f[q]+wrap(o[q]-f[q])*b;else o[q]=lerp(f[q],o[q],b);}
+ }
+ this.pure=o;
+ var r={};
+ for(k=0;k<KEYS.length;k++)r[KEYS[k]]=o[KEYS[k]];
+ this.out=r;
+ if(calm){
+  var c={};
+  for(k=0;k<KEYS.length;k++){var n=KEYS[k],v=r[n];
+   if(n==='x')c[n]=this.sx+(v-this.sx)*.6;
+   else if(n==='yaw')c[n]=v*.35;
+   else if(n==='roll')c[n]=0;
+   else if(n==='air')c[n]=v*.35;
+   else if(n==='spot')c[n]=0;
+   else c[n]=N[n]+(v-N[n])*.64;}
+  return c;
+ }
+ return r;
+};
+window.LenaDancer=Dancer;window.LenaDur=DUR;
+})();
+(function(){
+'use strict';
 var E=DE,D=E.D,CH=window.CH,mk=E.mk;
 var KEY='alleschemie_dansproefje_v1';
 var PRODS=[
@@ -567,6 +1218,15 @@ function decor(ch,g){
 function buildStage(){
  var ch=CH[cur.ci];
  while(stage.firstChild)stage.removeChild(stage.firstChild);
+ LS=null;
+ if(ch.id==='lena'){
+  stage.setAttribute('viewBox','0 0 400 300');
+  LS=window.LenaScene.build(stage,{big:stage.clientWidth*(window.devicePixelRatio||1)>760,base:'assets-dans/'});
+  LS.skirt(S.lenaSkirt||'klassiek');LS.setNight(nightOn);if(introDoneOnce)LS.setIntro(null);else{introT=0;LS.setIntro(0);}
+  var st0=document.body.style;st0.setProperty('--acc',ch.acc);st0.setProperty('--on',ch.on);st0.setProperty('--tint',ch.tint);
+  return;
+ }
+ stage.setAttribute('viewBox','0 0 360 300');
  decor(ch,mk('g',{},stage));
  SHADOWS=[];FIGS=[];
  var sg=mk('g',{},stage);figLayer=mk('g',{},stage);
@@ -634,6 +1294,7 @@ function renderDances(){
   n.appendChild(b);})(i);}
 }
 function renderShop(){
+ renderLena();
  var ch=CH[cur.ci],n=$('shop');n.innerHTML='';
  var own=S.own[ch.id]||[],eq=S.eq[ch.id]||{};
  ch.figs.forEach(function(f,fi){
@@ -664,7 +1325,7 @@ function burst(){
  for(var i=0;i<22;i++){var s=document.createElement('i');var a=Math.random()*6.283,d=70+Math.random()*110;
   s.style.background=cols[i%6];s.style.setProperty('--dx',(Math.cos(a)*d*1.2).toFixed(0)+'px');s.style.setProperty('--dy',(Math.sin(a)*d-40).toFixed(0)+'px');s.style.setProperty('--r',((Math.random()-.5)*540).toFixed(0)+'deg');b.appendChild(s);}
 }
-function pick(i){cur.ci=i;S.ci=i;save();var ch=CH[i];cur.lv=lv(ch);T0=performance.now();FROZEN=FROZEN;buildStage();renderChars();renderHead();renderDances();renderShop();
+function pick(i){if(CH[i].id!=='lena'&&musicOn)setMusic(false);cur.ci=i;S.ci=i;save();var ch=CH[i];cur.lv=lv(ch);T0=performance.now();FROZEN=FROZEN;buildStage();renderChars();renderHead();renderDances();renderShop();
  stage.setAttribute('aria-label',t('stage')+': '+L(ch.name));
  if(cur.lv>0)say(dline(ch,cur.lv-1),false);else say(idleText(),false);}
 function play(l){cur.lv=l;T0=performance.now();renderDances();say(dline(CH[cur.ci],l-1),false);}
@@ -693,8 +1354,101 @@ function poses(d,t){
  var u=((t/d.dur)%1+1)%1,ps=d.fn(u);if(!Array.isArray(ps))ps=[ps];
  return ps.map(function(p){p=E.full(p);return isCalm()?gentle(p):p;});
 }
+/* ---------- Lena: line figure, controls, music ---------- */
+var LS=null,LD=new window.LenaDancer(),lastNow=0,lenaFrozen=false,musicOn=false,audio=null,introT=0,tuneI=0,nightOn=false,introDoneOnce=false,mirT=9,pendSkirt=null;
+var SKIRTS=[['klassiek','Klassiek','Classical'],['romantisch','Romantisch','Romantic'],['kort','Kort rokje','Short skirt']];
+var TUNES=[
+ {f:'lena-tune1.mp3',nl:'Suikerfee',en:'Sugar Plum Fairy',need:0,cn:'Dance of the Sugar Plum Fairy (Tsjaikovski), opname: Free Classical Music on YouTube, <a href="https://commons.wikimedia.org/wiki/File:Tchaikovsky_-_Dance_of_the_Sugar_Plum_Fairy_-_The_Nutcracker.ogg" target="_blank" rel="noopener">CC BY 3.0</a> (fragment)',ce:'Dance of the Sugar Plum Fairy (Tchaikovsky), recording: Free Classical Music on YouTube, <a href="https://commons.wikimedia.org/wiki/File:Tchaikovsky_-_Dance_of_the_Sugar_Plum_Fairy_-_The_Nutcracker.ogg" target="_blank" rel="noopener">CC BY 3.0</a> (excerpt)'},
+ {f:'lena-tune2.mp3',nl:'Bloemenwals',en:'Waltz of the Flowers',need:1,cn:'Waltz of the Flowers (Tsjaikovski), U.S. Air Force Band, <a href="https://commons.wikimedia.org/wiki/File:Waltz_of_the_Flowers_-_Concert_Band_-_United_States_Air_Force_Band.mp3" target="_blank" rel="noopener">publiek domein</a> (fragment)',ce:'Waltz of the Flowers (Tchaikovsky), U.S. Air Force Band, <a href="https://commons.wikimedia.org/wiki/File:Waltz_of_the_Flowers_-_Concert_Band_-_United_States_Air_Force_Band.mp3" target="_blank" rel="noopener">public domain</a> (excerpt)'},
+ {f:'lena-tune3.mp3',nl:'Zwanenmeer',en:'Swan Lake',need:2,cn:'Zwanenmeer, Scène (Tsjaikovski), HMV-opname via CHARM, <a href="https://commons.wikimedia.org/wiki/File:Tchaikovsky_Swan_Lake_Op.20_No.10._Sc%C3%A8ne.ogg" target="_blank" rel="noopener">publiek domein (Wikimedia Commons)</a> (fragment)',ce:'Swan Lake, Scene (Tchaikovsky), HMV recording via CHARM, <a href="https://commons.wikimedia.org/wiki/File:Tchaikovsky_Swan_Lake_Op.20_No.10._Sc%C3%A8ne.ogg" target="_blank" rel="noopener">public domain (Wikimedia Commons)</a> (excerpt)'},
+ {f:'lena-tune4.mp3',nl:'Kleine zwanen',en:'Little Swans',need:3,cn:'Dans van de kleine zwanen (Tsjaikovski), National Symphony Orchestra of London o.l.v. Sidney Beer, Decca, <a href="https://commons.wikimedia.org/wiki/File:PDP-CH_-_National_Symphony_Orchestra_of_London_-_Sidney_Beer_-_Swan_Lake,_Op._20_-_Tchaikovsky_-_Ballet_Suite_-_Scene_-_Dance_of_the_Little_Swans_-_Decca-ak1308-ar9114.flac" target="_blank" rel="noopener">publiek domein (Wikimedia Commons)</a> (fragment)',ce:'Dance of the Little Swans (Tchaikovsky), National Symphony Orchestra of London, cond. Sidney Beer, Decca, <a href="https://commons.wikimedia.org/wiki/File:PDP-CH_-_National_Symphony_Orchestra_of_London_-_Sidney_Beer_-_Swan_Lake,_Op._20_-_Tchaikovsky_-_Ballet_Suite_-_Scene_-_Dance_of_the_Little_Swans_-_Decca-ak1308-ar9114.flac" target="_blank" rel="noopener">public domain (Wikimedia Commons)</a> (excerpt)'},
+ {f:'lena-tune5.mp3',nl:'Schone Slaapster',en:'Sleeping Beauty',need:3,pts:150,cn:'De Schone Slaapster, wals (Tsjaikovski), Marek Weber (piano), HMV, <a href=\"https://commons.wikimedia.org/wiki/File:PDP-CH_-_Marek_Weber,_piano_-_The_Sleeping_Beauty_Waltz_-_Tchaikovsky_-_Hmv-fkx110-2b4657.flac\" target=\"_blank\" rel=\"noopener\">publiek domein (Wikimedia Commons)</a> (fragment)',ce:'The Sleeping Beauty, Waltz (Tchaikovsky), Marek Weber (piano), HMV, <a href=\"https://commons.wikimedia.org/wiki/File:PDP-CH_-_Marek_Weber,_piano_-_The_Sleeping_Beauty_Waltz_-_Tchaikovsky_-_Hmv-fkx110-2b4657.flac\" target=\"_blank\" rel=\"noopener\">public domain (Wikimedia Commons)</a> (excerpt)'}
+];
+function lenaLv(){return lv(CH[0]);}
+function introDur(){return isCalm()?3.2:6.5;}
+function startIntro(){introT=0;if(LS)LS.setIntro(0);}
+var LDEF=[['turn','Draaien','Turn','D'],['jump','Springen','Jump','S'],['roll','Koprol','Roll','K'],['glide','Glijden','Glide','G'],['left','Links','Left','←'],['right','Rechts','Right','→']];
+var CREDIT_PHOTO='https://commons.wikimedia.org/wiki/File:KC_Ballet_Studio_3_(16676741080).jpg',CREDIT_MUSIC='https://commons.wikimedia.org/wiki/File:Waltz_of_the_Flowers_-_Concert_Band_-_United_States_Air_Force_Band.mp3';
+function isLena(){return CH[cur.ci].id==='lena';}
+var flipOn=false;
+function flipTrack(){return LD.level===0?window.LenaDance.idle:window.LenaDance.L[LD.level];}
+function flipPages(){var tr=flipTrack(),T=tr.T.slice();if(tr.periodic&&T.length>1)T.pop();return T;}
+function flipIdx(){var T=flipPages(),i=0,f=LD.ft||0;while(i<T.length-1&&T[i+1]<=f+.001)i++;return i;}
+function flipSet(on){flipOn=!!on;if(flipOn){LD.mv=null;LD.queue=null;var dd=flipTrack().dur;LD.ft=((LD.t%dd)+dd)%dd;LD.t=LD.ft;}renderLena();}
+function flipStep(d){var T=flipPages(),i=flipIdx(),f=LD.ft||0,n;
+ if(d>0)n=T[(i+1)%T.length];else n=(f>T[i]+.06)?T[i]:T[(i+T.length-1)%T.length];
+ var dd=flipTrack().dur;if(d>0&&n<f-.001)LD.t-=dd;if(d<0&&n>f+.001)LD.t+=dd;
+ LD.ft=n;renderFlipInfo(true);}
+function renderFlipInfo(force){
+ if(!flipOn)return;var tr=flipTrack(),sl=$('fslide');
+ if(force||document.activeElement!==sl)sl.value=Math.round(1000*((LD.ft||0)/tr.dur));
+ var T=flipPages();$('fpage').textContent=(S.lang==='nl'?'Pagina ':'Page ')+(flipIdx()+1)+' / '+T.length+'  ('+(LD.ft||0).toFixed(1)+' s)';
+}
+function lenaMove(n){if(!isLena())return;if(flipOn)flipSet(false);LD.start(n);renderLenaBusy();}
+function renderLenaBusy(){var b=$('ctl').querySelectorAll('button');for(var i=0;i<b.length;i++){var m=b[i].getAttribute('data-m');b[i].classList.toggle('busy',!!LD.mv&&LD.mname===m);}}
+function setMusic(on){
+ musicOn=!!on;
+ if(on){if(!audio){audio=new Audio();audio.loop=true;audio.volume=.5;audio.preload='none';}
+  var want='assets-dans/'+TUNES[tuneI].f;if(audio.getAttribute('data-f')!==want){audio.setAttribute('data-f',want);audio.src=want;}
+  var p=audio.play();if(p&&p.catch)p.catch(function(){musicOn=false;renderLena();});}
+ else if(audio){audio.pause();}
+ renderLena();
+}
+function renderLena(){
+ var on=isLena();$('lenapanel').hidden=!on;$('shopcard').hidden=on;
+ if(!on)return;
+ var c=$('ctl');
+ if(!c.firstChild){LDEF.forEach(function(x){var b=document.createElement('button');b.type='button';b.setAttribute('data-m',x[0]);b.addEventListener('click',function(){lenaMove(x[0]);});c.appendChild(b);});}
+ LDEF.forEach(function(x,i){var b=c.children[i];b.innerHTML=(S.lang==='nl'?x[1]:x[2])+'<small>'+x[3]+'</small>';});
+ var fb=$('flip');fb.setAttribute('aria-pressed',flipOn?'true':'false');fb.textContent='▤ '+(S.lang==='nl'?(flipOn?'Flipboek: aan':'Flipboek: uit'):(flipOn?'Flipbook: on':'Flipbook: off'));
+ $('flipbar').hidden=!flipOn;$('fprev').textContent=S.lang==='nl'?'◀ Vorige':'◀ Previous';$('fnext').textContent=S.lang==='nl'?'Volgende ▶':'Next ▶';$('fslide').setAttribute('aria-label',S.lang==='nl'?'Bladeren door de dans':'Scrub through the dance');
+ renderFlipInfo(true);
+ var m=$('music');m.setAttribute('aria-pressed',musicOn?'true':'false');
+ m.textContent=(musicOn?'♪ ':'♪ ')+(S.lang==='nl'?(musicOn?'Muziek: aan':'Muziek: uit'):(musicOn?'Music: on':'Music: off'));
+ var sk=$('skirts');if(!sk.firstChild){SKIRTS.forEach(function(x){var b=document.createElement('button');b.type='button';b.setAttribute('data-s',x[0]);b.addEventListener('click',function(){if((S.lenaSkirt||'klassiek')===x[0])return;S.lenaSkirt=x[0];save();if(LS){if(introT<introDur()){LS.skirt(x[0]);}else{pendSkirt=x[0];mirT=0;}}renderLena();});sk.appendChild(b);});}
+ SKIRTS.forEach(function(x,i){var b=sk.children[i];b.textContent=S.lang==='nl'?x[1]:x[2];b.setAttribute('aria-pressed',(S.lenaSkirt||'klassiek')===x[0]?'true':'false');});
+ $('lblsk').textContent=S.lang==='nl'?'Rok':'Skirt';$('lbltn').textContent=S.lang==='nl'?'Muziek':'Music';
+ var tn=$('tunes');if(!tn.firstChild){TUNES.forEach(function(x,i){var b=document.createElement('button');b.type='button';b.setAttribute('data-t',i);b.addEventListener('click',function(){if(b.disabled)return;tuneI=i;if(i>=2&&!nightOn){nightOn=true;if(LS)LS.setNight(true);}setMusic(true);});tn.appendChild(b);});}
+ TUNES.forEach(function(x,i){var b=tn.children[i],open=lenaLv()>=x.need&&S.pts>=(x.pts||0);b.disabled=!open;b.setAttribute('aria-pressed',(i===tuneI)?'true':'false');b.textContent=open?('♪ '+(S.lang==='nl'?x.nl:x.en)):('🔒 '+(lenaLv()<x.need?((S.lang==='nl'?'Niveau ':'Level ')+x.need):(x.pts+' '+t('pts'))));});
+ var nb=$('night');nb.setAttribute('aria-pressed',nightOn?'true':'false');nb.textContent='☾ '+(S.lang==='nl'?(nightOn?'Nachtpodium: aan':'Nachtpodium: uit'):(nightOn?'Night stage: on':'Night stage: off'));
+ $('intro').textContent='✎ '+(S.lang==='nl'?'Intro opnieuw':'Replay intro');
+ $('credit').innerHTML=(S.lang==='nl'
+  ?'Foto: Studio 3 van Kansas City Ballet, KCBalletMedia, <a href="'+CREDIT_PHOTO+'" target="_blank" rel="noopener">CC BY 2.0</a> (bijgesneden). Muziek: '+TUNES[tuneI].cn
+  :'Photo: Studio 3 of Kansas City Ballet, KCBalletMedia, <a href="'+CREDIT_PHOTO+'" target="_blank" rel="noopener">CC BY 2.0</a> (cropped). Music: '+TUNES[tuneI].ce);
+}
+$('night').addEventListener('click',function(){nightOn=!nightOn;if(LS)LS.setNight(nightOn);renderLena();});
+$('intro').addEventListener('click',function(){startIntro();});
+$('music').addEventListener('click',function(){setMusic(!musicOn);});
+$('flip').addEventListener('click',function(){flipSet(!flipOn);});
+$('fprev').addEventListener('click',function(){flipStep(-1);});
+$('fnext').addEventListener('click',function(){flipStep(1);});
+$('fslide').addEventListener('input',function(){LD.ft=(+this.value/1000)*flipTrack().dur;renderFlipInfo(false);});
+document.addEventListener('keydown',function(e){
+ if(!isLena()||e.ctrlKey||e.metaKey||e.altKey)return;
+ var k=e.key,m=null;
+ if(k==='d'||k==='D')m='turn';else if(k==='s'||k==='S')m='jump';else if(k==='k'||k==='K')m='roll';
+ else if(k==='g'||k==='G')m='glide';else if(k==='ArrowLeft')m='left';else if(k==='ArrowRight')m='right';
+ if(flipOn&&(m==='left'||m==='right')){e.preventDefault();flipStep(m==='right'?1:-1);return;}
+ if(m){e.preventDefault();if(!e.repeat)lenaMove(m);}
+});
+function lenaFrame(now){
+ var dt=lastNow?Math.min(.1,(now-lastNow)/1000):0;lastNow=now;
+ if(introT<introDur()&&!lenaFrozen){
+  introT+=dt;LD.t=0;LS.setIntro(introT/introDur());
+  if(introT>=introDur()){LS.setIntro(null);LD.t=0;introDoneOnce=true;}
+ }else if(!lenaFrozen){
+  if(LD.level!==cur.lv){LD.setLevel(cur.lv);LD.ft=0;if(flipOn)renderFlipInfo(true);}
+  if(flipOn){var df=(LD.ft||0)-LD.t;LD.t=Math.abs(df)<.0008?LD.ft:LD.t+df*Math.min(1,dt*9);if(LD.bt<2)LD.bt+=dt;}
+  else LD.step(dt,isCalm());
+ }
+ if(mirT<9&&!lenaFrozen){var md=isCalm()?2.4:3.6;mirT+=dt;var mu=mirT/md;if(pendSkirt&&mu>=.3){LS.skirt(pendSkirt);pendSkirt=null;}LS.setMirror(mu);if(mu>=1){mirT=9;LS.setMirror(null);}}
+ LS.trailOn=!isCalm();
+ LS.draw(LD.pose(isCalm()));
+ if(((now/200)|0)!==LD._b){LD._b=(now/200)|0;renderLenaBusy();renderFlipInfo(false);}
+}
 var lastDance=null;
 function frame(now){
+ if(isLena()&&LS){lenaFrame(now);requestAnimationFrame(frame);return;}
  var ch=CH[cur.ci];
  var d=cur.lv===0?{dur:4,fn:ch.idle}:ch.dances[cur.lv-1];
  var tm=FROZEN!==null?FROZEN:((now-T0)/1000)*(isCalm()?.55:1);
@@ -722,7 +1476,7 @@ window.__dans={
  freeze:function(sec){FROZEN=sec;},
  freezeU:function(u){var ch=CH[cur.ci];var d=cur.lv===0?{dur:4}:ch.dances[cur.lv-1];FROZEN=u*d.dur;},
  unfreeze:function(){FROZEN=null;T0=performance.now();},
- pick:pick,play:play,give:give,state:S,cur:cur,CH:CH
+ lena:{d:LD,mirror:function(){return {t:mirT,pend:pendSkirt};},night:function(){return nightOn;},skipIntro:function(){introDoneOnce=true;introT=99;if(LS)LS.setIntro(null);},tuneInfo:function(){return {tune:tuneI,lv:lenaLv()};},freeze:function(l,t,mv,mt){introDoneOnce=true;introT=99;mirT=9;if(LS)LS.setMirror(null);if(LS)LS.setIntro(null);lenaFrozen=true;LD.level=l;LD.from=null;LD.bt=9;LD.t=t;LD.mv=null;LD.sx=0;if(mv){LD.start(mv);LD.mt=mt||0;}},unfreeze:function(){lenaFrozen=false;},flip:function(on){flipSet(on);},flipState:function(){return {on:flipOn,ft:LD.ft,t:LD.t,idx:flipIdx(),n:flipPages().length};},music:function(){return {on:musicOn,paused:audio?audio.paused:true};}},pick:pick,play:play,give:give,state:S,cur:cur,CH:CH
 };
 })();
 </script>
