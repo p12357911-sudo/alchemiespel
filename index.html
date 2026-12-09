@@ -994,6 +994,14 @@
   body.smal .viering-kaart{padding:20px 16px 18px}
   body.smal .viering-kaart h2{font-size:1.6rem}
   body.smal .viering-emoji{font-size:44px}
+  /* terugknop naar de startpagina */
+  #mengblok{position:relative}
+  .terug-start{position:absolute;top:12px;right:12px;z-index:4;display:inline-flex;align-items:center;justify-content:center;padding:3px 9px;min-height:24px;background:#FFFFFF;color:#111111;border:2px solid #111111;border-bottom:4px solid #FFD400;border-radius:0;font-size:13px;font-weight:700;line-height:1.2;text-decoration:none;white-space:nowrap;box-shadow:none;cursor:pointer}
+  .terug-start:hover,.terug-start:focus-visible{background:#FFD400;color:#111111}
+  .terug-start:focus-visible{outline:2px solid #003A5C;outline-offset:2px}
+  body.smal .terug-start{top:4px;right:8px;padding:2px 7px;min-height:24px;font-size:12px}
+  .terug-kort{display:none}
+  @media (max-width:359px){ body.smal .terug-lang{display:none} body.smal .terug-kort{display:inline} }
 </style>
 </head>
 <body class="fase-1 niv-1">
@@ -1324,6 +1332,7 @@
     <div id="meng-dock">
       <div class="meng-blok" id="mengblok">
         <h2 id="fase-label" data-i18n="ui.mengbak">Mengbak</h2>
+        <a id="knop-terug-start" class="terug-start" href="welkom.html" data-i18n-aria="ui.terug_start" aria-label="← Startpagina"><span class="terug-lang" data-i18n="ui.terug_start">← Startpagina</span><span class="terug-kort" data-i18n="ui.terug_start_kort">← Start</span></a>
         <div class="mengbak">
           <div class="slot-wrap">
             <div class="slot-label" data-i18n="ui.stof1">Stof 1</div>
