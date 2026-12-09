@@ -1040,6 +1040,7 @@
         <button type="button" role="menuitem" id="knop-bord" data-i18n="ui.bord">Scorebord</button>
         <button type="button" role="menuitem" id="knop-uitleg" data-i18n="ui.uitleg">Uitleg</button>
         <a role="menuitem" id="knop-welkom" href="welkom.html" data-i18n="ui.welkom_pagina">Welkomstpagina</a>
+        <a role="menuitem" id="knop-dans" href="dans-proefje.html?van=spel" data-i18n="ui.dans_open">Dansproefje (ballet)</a>
         <button type="button" role="menuitem" id="knop-feedback" data-i18n="ui.feedback">Tip / verbetering</button>
         <button type="button" role="menuitem" id="knop-wissel" data-i18n="ui.wissel">Wisselen van speler</button>
         <button type="button" role="menuitem" id="knop-naam-toevoegen" data-i18n="ui.naam_toevoegen" hidden>Naam toevoegen</button>
@@ -2623,10 +2624,43 @@ const Opslag={
     return this.stuur({actie:"wis", id:gebruikerId});
   }
 };
+// ---------- Koppeling met de dansmodule (dans-proefje.html) ----------
+// Enige koppeling: het puntensaldo in één localStorage-sleutel:
+//   alleschemie_punten_v1 = {"v":1,"saldo":n,"t":ms,"bron":"spel"|"dans","speler":profielId}
+// Het spel publiceert zijn saldo (score min besteed). Wijzigt de dansmodule het saldo (bron "dans"),
+// dan verwerkt het spel het verschil als besteed/terug, zodat het niveau (score) gelijk blijft.
+// In de testmodus (?test=1) wordt niets gepubliceerd of gelezen.
+const PUNTEN_SLEUTEL="alleschemie_punten_v1";
+function puntenLees(){
+  try{ const o=JSON.parse(localStorage.getItem(PUNTEN_SLEUTEL)); return (o&&typeof o.saldo==="number"&&isFinite(o.saldo))?o:null; }catch(e){ return null; }
+}
+function puntenPubliceer(){
+  if (isTestModus()||!actiefProfiel) return;
+  try{ localStorage.setItem(PUNTEN_SLEUTEL, JSON.stringify({v:1,saldo:Math.round(saldo()),t:Date.now(),bron:"spel",speler:actiefProfiel.id})); }catch(e){}
+}
+function puntenOpnemen(){
+  if (isTestModus()||!actiefProfiel||!state) return false;
+  const o=puntenLees();
+  if (!o||o.bron!=="dans"||o.speler!==actiefProfiel.id||typeof state.puntenBasis!=="number") return false;
+  const verschil=Math.round(o.saldo)-state.puntenBasis;
+  if (!verschil) return false;
+  state.besteed=(state.besteed||0)-verschil;
+  state.puntenBasis=Math.round(saldo());
+  return true;
+}
 function saveProgress(){
   if (!actiefProfiel) return {ok:false};
-  return Opslag.saveProgress(actiefProfiel.id, state);
+  puntenOpnemen();
+  if (!isTestModus()) state.puntenBasis=Math.round(saldo());
+  const r=Opslag.saveProgress(actiefProfiel.id, state);
+  puntenPubliceer();
+  return r;
 }
+function puntenVanDans(){
+  if (puntenOpnemen()){ saveProgress(); try{ tekenStat(); if(typeof tekenWinkel==="function") tekenWinkel(); if(typeof tekenWinkelBadge==="function") tekenWinkelBadge(); }catch(e){} }
+}
+window.addEventListener("storage",ev=>{ if(ev.key===PUNTEN_SLEUTEL) puntenVanDans(); });
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) puntenVanDans(); });
 function loadProgress(gebruikerId, naam){ return Opslag.loadProgress(gebruikerId, naam); }
 function bewaar(){ saveProgress(); }
 
@@ -5526,6 +5560,7 @@ function startMetProfiel(prof, voortgang){
     Opslag.wis(OPSLAG_SLEUTELS.oud);
   }
   state=normaliseerState(voortgang||legeState());
+  puntenOpnemen();
   sluitToestemming();
   if(typeof ontgrendelKoude==="function") ontgrendelKoude();
   if(typeof pasStartKeuzeToe==="function") pasStartKeuzeToe();

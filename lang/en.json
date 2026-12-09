@@ -10,7 +10,7 @@
     "periodiek_cap_kort": "{n} / {totaal} elements",
     "tip": "Tip",
     "logboek": "Log",
-    "uitleg": "Help", "welkom_pagina": "Welcome page", "terug_start": "← Home", "terug_start_kort": "← Home", "start_zelf_punten": "Made it yourself! +{n} points", "start_log_moleculen": "Start with molecules: {n} basic substances unlocked, no points", "start_log_bio": "Start with biomolecules and medicines: {n} basic substances unlocked, no points", "viering_titel": "Congratulations!", "viering_niveau": "You reached level {n}.", "viering_punten": "You now have {n} points.", "viering_ontgrendeld": "New in the shop:", "viering_hierna": "Next, in level {n}:", "viering_hierna_meer": "discover even more substances.", "viering_verder": "Keep playing",
+    "uitleg": "Help", "welkom_pagina": "Welcome page", "dans_open": "Dance prototype (ballet)", "terug_start": "← Home", "terug_start_kort": "← Home", "start_zelf_punten": "Made it yourself! +{n} points", "start_log_moleculen": "Start with molecules: {n} basic substances unlocked, no points", "start_log_bio": "Start with biomolecules and medicines: {n} basic substances unlocked, no points", "viering_titel": "Congratulations!", "viering_niveau": "You reached level {n}.", "viering_punten": "You now have {n} points.", "viering_ontgrendeld": "New in the shop:", "viering_hierna": "Next, in level {n}:", "viering_hierna_meer": "discover even more substances.", "viering_verder": "Keep playing",
     "feedback": "Tip / improvement",
     "wissel": "Switch player",
     "wissen": "Delete my data",

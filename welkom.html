@@ -33,6 +33,9 @@
   .speel{display:inline-block;min-width:240px;padding:16px 40px;background:var(--blauw);color:#FFFFFF;font-size:1.5rem;font-weight:bold;text-decoration:none;border:3px solid var(--zwart)}
   .speel:hover{background:#00458F}
   .speel:active{transform:translateY(2px)}
+  .dans-ingang{margin:20px 0 0;font-size:1rem}
+  .dans-ingang a{color:var(--zwart);font-weight:bold;text-decoration:underline;text-underline-offset:3px;padding:8px 6px;display:inline-block}
+  .dans-ingang a:hover{color:var(--blauw)}
   .start-keuzes #start-moleculen{background:var(--groen);color:#FFFFFF;border-color:var(--zwart)}
   .start-keuzes #start-moleculen:hover{background:#006128}
   .start-keuzes #start-bio{background:var(--oranje);color:#FFFFFF;border-color:var(--zwart)}
@@ -145,6 +148,7 @@
       <a class="speel start-hoger" id="start-moleculen" href="index.html?start=moleculen"><span class="start-icoon" aria-hidden="true">💧</span><span id="start-moleculen-tekst">Begin bij de moleculen</span></a>
       <a class="speel start-hoger" id="start-bio" href="index.html?start=bio"><span class="start-icoon" aria-hidden="true">🧬</span><span id="start-bio-tekst">Begin bij biomoleculen en medicijnen</span></a>
     </div>
+    <p class="dans-ingang"><a id="dans-link" href="dans-proefje.html"><span aria-hidden="true">🩰</span> <span id="dans-link-tekst">Dansproefje</span></a></p>
   </section>
 
   <section class="vak vak-regels" aria-labelledby="kop-regels">
@@ -212,6 +216,7 @@ const TEKSTEN = {
     start_atomen: "Begin bij de atomen",
     start_moleculen: "Begin bij de moleculen",
     start_bio: "Begin bij biomoleculen en medicijnen",
+    dans_link: "Dansproefje: ballet, met de punten die je verdiende",
     regels: "Spelregels",
     regel_1: "Meng twee stoffen in de vakjes. Ze reageren vanzelf.",
     regel_2: "Nieuwe stoffen geven punten. Zo ga je omhoog in niveau en fase.",
@@ -244,6 +249,7 @@ const TEKSTEN = {
     start_atomen: "Start with atoms",
     start_moleculen: "Start with molecules",
     start_bio: "Start with biomolecules and medicines",
+    dans_link: "Dance prototype: ballet, with the points you earned",
     regels: "How to play",
     regel_1: "Mix two substances in the slots. They react by themselves.",
     regel_2: "New substances give points. That's how you go up in level and phase.",
@@ -285,7 +291,7 @@ function T(k, vars){
 }
 const $ = id => document.getElementById(id);
 const VELDEN = {
-  "balk-naam":"naam", "pitch":"pitch", "start-atomen-tekst":"start_atomen", "start-moleculen-tekst":"start_moleculen", "start-bio-tekst":"start_bio",
+  "balk-naam":"naam", "pitch":"pitch", "start-atomen-tekst":"start_atomen", "start-moleculen-tekst":"start_moleculen", "start-bio-tekst":"start_bio", "dans-link-tekst":"dans_link",
   "kop-regels":"regels", "regel-1":"regel_1", "regel-2":"regel_2", "regel-3":"regel_3", "regel-4":"regel_4",
   "kop-achtergrond":"achtergrond", "achter-1":"achter_1", "achter-2":"achter_2", "achter-3":"achter_3",
   "kop-bord":"bord", "bord-opnieuw":"bord_opnieuw",
