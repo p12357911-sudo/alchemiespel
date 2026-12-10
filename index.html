@@ -731,6 +731,45 @@
     .ps-wrap{padding:4px 2px 6px}
     #rang{font-size:10px;padding:2px 4px}
   }
+  /* v8.26: dansmodule als betoverend paneel (tab links onder de tips en het bord) */
+  .zij-tab.dans{background:linear-gradient(180deg,#FFE3F2,#E9DDFB);color:#4A1D5E;overflow:visible}
+  .zij-tab.dans .zij-ico{animation:dans-tab-flonker 2.6s ease-in-out infinite}
+  .zij-tab.dans::after{content:"✦";position:absolute;top:-6px;right:-7px;font-size:12px;line-height:1;color:#C2410C;animation:dans-tab-flonker 2.1s ease-in-out .8s infinite}
+  .zij-tab.dans[aria-expanded="true"]{background:var(--kop);color:#fff}
+  @keyframes dans-tab-flonker{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(1.28) rotate(14deg);opacity:.7}}
+  #dans-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));box-sizing:border-box;background:radial-gradient(ellipse at var(--dans-x,6%) var(--dans-y,60%),rgba(255,255,255,.96),rgba(247,232,252,.94) 55%,rgba(232,226,252,.94));opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
+  #dans-overlay[hidden]{display:none}
+  #dans-overlay.open{opacity:1;visibility:visible;transition:opacity .7s ease,visibility 0s}
+  body.dans-open{overflow:hidden}
+  #dans-kader{position:relative;z-index:2;display:flex;flex-direction:column;width:min(1180px,100%);height:100%;background:#FFF8E7;border:3px solid var(--kop);border-radius:14px;box-shadow:0 0 0 4px rgba(255,255,255,.8),0 0 36px 8px rgba(214,0,111,.22),0 10px 30px rgba(0,0,0,.18);overflow:hidden;transform:scale(.88);filter:blur(5px);opacity:0;transform-origin:var(--dans-x,6%) var(--dans-y,60%);transition:transform .8s cubic-bezier(.2,.8,.25,1) .08s,filter .8s ease .08s,opacity .6s ease .08s}
+  #dans-overlay.open #dans-kader{transform:none;filter:none;opacity:1}
+  #dans-overlay.sluit #dans-kader{transition-duration:.3s,.3s,.3s;transition-delay:0s}
+  #dans-overlay.sluit{transition-duration:.35s}
+  .dans-kop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:#E1EDF6;border-bottom:2px solid var(--kop);flex-shrink:0}
+  .dans-kop h2{margin:0;font-size:17px;color:var(--kop)}
+  .dans-kop button{min-height:38px;padding:0 12px;font-size:15px;font-weight:bold;background:#fff;border:2px solid var(--kop);border-radius:8px;color:var(--kop);cursor:pointer}
+  .dans-kop button:focus-visible{outline:3px solid #0057d9;outline-offset:2px}
+  #dans-podium{position:relative;flex:1;min-height:0;background:#FFF8E7}
+  #dans-laden{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:17px;font-weight:bold;color:#4A1D5E}
+  #dans-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#FFF8E7;opacity:0;transition:opacity .6s ease}
+  #dans-frame.klaar{opacity:1}
+  #dans-funkel{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+  #dans-funkel i{position:absolute;font-style:normal;line-height:1;color:#C2410C;text-shadow:0 0 6px #fff,0 0 12px rgba(255,200,0,.9);opacity:0;will-change:transform,opacity}
+  #dans-funkel i.stoot{left:var(--sx);top:var(--sy);animation:dans-stoot 1.5s ease-out forwards;animation-delay:var(--d)}
+  #dans-funkel i.rust{left:var(--sx);top:var(--sy);animation:dans-rust var(--t) ease-in-out 3;animation-delay:var(--d)}
+  @keyframes dans-stoot{0%{opacity:0;transform:translate(0,0) scale(.2) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2) rotate(200deg)}}
+  @keyframes dans-rust{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+  @media (max-width:700px){
+    #dans-overlay{padding:0}
+    #dans-kader{width:100%;border-radius:0;border-width:0}
+    .dans-kop{padding-top:max(6px,env(safe-area-inset-top))}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .zij-tab.dans .zij-ico,.zij-tab.dans::after{animation:none}
+    #dans-overlay,#dans-overlay.open{transition:opacity .2s ease}
+    #dans-kader{transition:opacity .2s ease;transform:none;filter:none}
+    #dans-funkel{display:none}
+  }
   .taal-vlag{position:absolute;top:8px;right:10px;display:flex;gap:6px}
   #toest-titel{padding-right:90px}
   .taal-vlag button{min-width:36px;min-height:34px;padding:0 6px;font-size:20px;line-height:1;background:#fff;border:2px solid var(--rand);border-radius:8px;cursor:pointer}
@@ -1391,7 +1430,18 @@
   <div id="zij-tabs">
     <button type="button" id="zij-tab-tips" class="zij-tab tips" aria-expanded="false" aria-controls="zij-paneel"><span class="zij-ico" aria-hidden="true">💡</span><span class="zij-lab" data-i18n="ui.zij_tips">Tips</span><span class="zij-punt" id="zij-punt" hidden></span></button>
     <button type="button" id="zij-tab-bord" class="zij-tab bord" aria-expanded="false" aria-controls="zij-paneel"><span class="zij-ico" aria-hidden="true">🏆</span><span class="zij-lab" data-i18n="ui.zij_bord">Bord</span></button>
+    <button type="button" id="zij-tab-dans" class="zij-tab dans" aria-haspopup="dialog" aria-expanded="false" aria-controls="dans-overlay" data-i18n-title="ui.dans_tab_titel" title="Dansen: geef je punten uit en kijk naar iets moois"><span class="zij-ico" aria-hidden="true">✨</span><span class="zij-lab" data-i18n="ui.zij_dans">Dansen</span></button>
   </div>
+</div>
+<div id="dans-overlay" hidden aria-hidden="true">
+  <div id="dans-kader" role="dialog" aria-modal="true" aria-labelledby="dans-titel">
+    <div class="dans-kop"><h2 id="dans-titel" data-i18n="ui.dans_titel">Dansen ✨</h2><button type="button" id="dans-sluit" data-i18n="ui.dans_sluit">Terug naar het spel</button></div>
+    <div id="dans-podium">
+      <p id="dans-laden" data-i18n="ui.dans_laden">Het podium wordt klaargezet…</p>
+      <iframe id="dans-frame" title="Dansen" allow="autoplay; fullscreen" referrerpolicy="same-origin"></iframe>
+    </div>
+  </div>
+  <div id="dans-funkel" aria-hidden="true"></div>
 </div>
 <div id="pt-lade">
   <button type="button" id="pt-greep" aria-expanded="false" aria-controls="pt-overlay" title="Periodiek systeem openen of sluiten" data-i18n-title="ui.periodiek_open" data-i18n="ui.periodiek">Periodiek systeem</button>
@@ -1421,8 +1471,8 @@
     </div>
   </div>
 </div>
-<script src="lang/nl.js?v=8.25"></script>
-<script src="lang/en.js?v=8.25"></script>
+<script src="lang/nl.js?v=8.25.1"></script>
+<script src="lang/en.js?v=8.25.1"></script>
 <script>
 "use strict";
 // ---------- Taal ----------
@@ -7895,7 +7945,7 @@ function zetZijPositie(){
   const d=$("meng-dock"); if(!d) return;
   const r=d.getBoundingClientRect();
   let top=Math.ceil(r.bottom)+8;
-  top=Math.min(top, Math.max(90, window.innerHeight-230));
+  top=Math.min(top, Math.max(90, window.innerHeight-290)); /* v8.26: ruimte voor drie tabs */
   document.body.style.setProperty("--zij-top", top+"px");
   const h=document.querySelector("header");
   const pt=h?Math.ceil(h.getBoundingClientRect().bottom)+8:top;
@@ -7921,6 +7971,103 @@ function zetZijPositie(){
     const d=$("meng-dock"); if(d) ro.observe(d);
     const h=document.querySelector("header"); if(h) ro.observe(h);
   }
+})();
+// ---------- v8.26: dansmodule als paneel in het spel ----------
+// De dansmodule (dans-proefje.html) blijft een los bestand. Hier wordt ze alleen in een iframe getoond.
+// De enige koppeling is nog steeds het puntensaldo (alleschemie_punten_v1); zie puntenVanDans().
+let dansOpen=false, dansSluitTimer=0;
+function dansUrl(){
+  return "dans-proefje.html?van=spel&embed=1"+(isTestModus()?"&test=1":"");
+}
+function dansTaalZetten(){
+  // de dansmodule bewaart haar eigen taal; zet die gelijk aan de taal van het spel
+  try{
+    const sl="alleschemie_dansproefje"+(isTestModus()?"_test":"")+"_v1";
+    const o=JSON.parse(localStorage.getItem(sl)||"null")||{};
+    if(o.lang!==taal){ o.lang=taal; localStorage.setItem(sl,JSON.stringify(o)); }
+  }catch(e){}
+}
+function dansFunkel(open){
+  const f=$("dans-funkel"); if(!f) return;
+  f.replaceChildren();
+  if(!open) return;
+  if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const tab=$("zij-tab-dans"), ov=$("dans-overlay");
+  const W=ov.clientWidth, H=ov.clientHeight;
+  let bx=18, by=H*0.6;
+  if(tab){ const r=tab.getBoundingClientRect(); bx=r.left+r.width/2; by=r.top+r.height/2; }
+  ov.style.setProperty("--dans-x",Math.round(bx/W*100)+"%"); ov.style.setProperty("--dans-y",Math.round(by/H*100)+"%");
+  const sym=["✦","✧","✨","⋆","★"];
+  const maak=(cls,stijl)=>{ const e=document.createElement("i"); e.className=cls; e.textContent=sym[Math.floor(Math.random()*sym.length)]; for(const k in stijl) e.style.setProperty(k,stijl[k]); f.appendChild(e); return e; };
+  // stoot: sterretjes waaien uit de tab het scherm in
+  for(let n=0;n<26;n++){
+    const hoek=(-70+Math.random()*140)*Math.PI/180, afst=120+Math.random()*Math.min(W*0.7,640);
+    const e=maak("stoot",{"--sx":Math.round(bx)+"px","--sy":Math.round(by)+"px","--dx":Math.round(Math.cos(hoek)*afst)+"px","--dy":Math.round(Math.sin(hoek)*afst-40)+"px","--d":(Math.random()*0.5).toFixed(2)+"s"});
+    e.style.fontSize=(12+Math.random()*16)+"px";
+  }
+  // rust: zachte flonkers die blijven twinkelen aan de rand van het paneel
+  for(let n=0;n<14;n++){
+    const e=maak("rust",{"--sx":(Math.random()*100).toFixed(1)+"%","--sy":(Math.random()*100).toFixed(1)+"%","--t":(2+Math.random()*2.5).toFixed(2)+"s","--d":(0.4+Math.random()*2.5).toFixed(2)+"s"});
+    e.style.fontSize=(10+Math.random()*12)+"px";
+  }
+}
+function dansFrameKlaar(){
+  const fr=$("dans-frame"); if(!fr||!dansOpen) return;
+  try{
+    const d=fr.contentDocument;
+    if(d && d.location && d.location.href!=="about:blank"){
+      // in het paneel heeft de dansmodule geen eigen terugknop nodig: het paneel heeft er een
+      const st=d.createElement("style"); st.id="embed-stijl"; st.textContent="#t-home,.brand,.strip{display:none !important} header.top{justify-content:flex-end;padding:6px 12px;border-bottom-width:3px}";
+      d.head.appendChild(st);
+      d.addEventListener("keydown",ev=>{ if(ev.key==="Escape") openDans(false); });
+    }
+  }catch(e){}
+  fr.classList.add("klaar");
+  const l=$("dans-laden"); if(l) l.hidden=true;
+}
+function openDans(aan){
+  const ov=$("dans-overlay"), fr=$("dans-frame"), tab=$("zij-tab-dans"); if(!ov||!fr) return;
+  if(aan===dansOpen) return;
+  clearTimeout(dansSluitTimer);
+  if(aan){
+    dansOpen=true;
+    sluitMenu();
+    if(zijOpen()) openZij(false);
+    if(document.body.classList.contains("pt-open")) openPT(false);
+    puntenOpslaanVoorDans();
+    dansTaalZetten();
+    fr.classList.remove("klaar");
+    const l=$("dans-laden"); if(l){ l.hidden=false; l.textContent=t("ui.dans_laden"); }
+    fr.onload=dansFrameKlaar;
+    fr.onerror=()=>{ if(l){ l.hidden=false; l.textContent=t("ui.dans_fout"); } };
+    fr.src=dansUrl();
+    ov.hidden=false; ov.classList.remove("sluit"); ov.setAttribute("aria-hidden","false");
+    document.body.classList.add("dans-open");
+    if(tab) tab.setAttribute("aria-expanded","true");
+    dansFunkel(true);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add("open")));
+    setTimeout(()=>{ const b=$("dans-sluit"); if(b&&dansOpen) b.focus({preventScroll:true}); },400);
+  } else {
+    dansOpen=false;
+    ov.classList.add("sluit"); ov.classList.remove("open"); ov.setAttribute("aria-hidden","true");
+    document.body.classList.remove("dans-open");
+    if(tab) tab.setAttribute("aria-expanded","false");
+    // eerst weer scherp stellen, dan het frame leegmaken (stopt ook de muziek)
+    dansSluitTimer=setTimeout(()=>{ ov.hidden=true; ov.classList.remove("sluit"); fr.onload=null; fr.src="about:blank"; dansFunkel(false); },420);
+    puntenVanDans();
+    if(tab) tab.focus({preventScroll:true});
+  }
+}
+function puntenOpslaanVoorDans(){
+  // zorg dat het laatste saldo van het spel in de gedeelde sleutel staat voordat de dansmodule het leest
+  try{ if(actiefProfiel && state) puntenPubliceer(); }catch(e){}
+}
+(function(){
+  const tab=$("zij-tab-dans"); if(!tab) return;
+  tab.addEventListener("click",()=>openDans(!dansOpen));
+  $("dans-sluit").addEventListener("click",()=>openDans(false));
+  $("dans-overlay").addEventListener("pointerdown",ev=>{ if(ev.target===$("dans-overlay")) openDans(false); });
+  document.addEventListener("keydown",ev=>{ if(ev.key==="Escape" && dansOpen) openDans(false); });
 })();
 // rang bij je punten
 function werkRang(){
