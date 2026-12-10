@@ -41,6 +41,8 @@ nav.chars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;mar
 .tab b{font-size:16px;display:block;line-height:1.1}
 .tab span.r{font-size:12px;color:var(--mute);font-weight:700;display:block;line-height:1.15}
 .tab .pips{display:flex;gap:3px;margin-top:3px}
+.tab.lockd{border-style:dashed;border-bottom-style:solid;background:#f6f1f4}
+.tab .lockc{font-size:12px;font-weight:800;margin-top:3px;line-height:1.2}
 .tab .pips i{width:10px;height:10px;border:2px solid var(--ink);background:#fff;display:block}
 .tab .pips i.on{background:var(--c)}
 .tab[aria-pressed=true]{background:var(--c);color:var(--ct);border-color:var(--ink);transform:translateY(-2px);box-shadow:4px 4px 0 var(--ink)}
@@ -176,7 +178,7 @@ body.calm .burst i,body.calm .prod.hit{animation:none}
    </div>
   </section>
   <section>
-   <div class="card"><h3 id="t-give"></h3><p class="hint" id="t-givehint"></p><div class="prods" id="prods"></div></div>
+   <div class="card" id="givecard"><h3 id="t-give"></h3><p class="hint" id="t-givehint"></p><div class="prods" id="prods"></div></div>
    <div class="card" id="shopcard"><h3 id="t-shop"></h3><p class="hint" id="t-shophint"></p><div id="shop"></div></div>
   </section>
  </div>
@@ -1564,7 +1566,7 @@ var E=DE,D=E.D,CH=window.CH,mk=E.mk;
    "ontdekt" in dezelfde sleutel en Spel.voldoet(item) leest die (item.eis). Nu is er nog geen enkele eis. */
 var TEST=/[?&]test=1(&|$)/.test(location.search);
 var KEY=TEST?'alleschemie_dansproefje_test_v1':'alleschemie_dansproefje_v1';
-var PKEY='alleschemie_punten_v1',START_GIFT=280,TEST_PTS=300;
+var PKEY='alleschemie_punten_v1',START_GIFT=280,TEST_PTS=300,BALLET_DREMPEL=400;
 var Spel={
  lees:function(){try{var o=JSON.parse(localStorage.getItem(PKEY));if(o&&typeof o.saldo==='number'&&isFinite(o.saldo))return Math.max(0,Math.round(o.saldo));}catch(e){}return null;},
  schrijf:function(n){try{var o=JSON.parse(localStorage.getItem(PKEY))||{};localStorage.setItem(PKEY,JSON.stringify({v:1,saldo:Math.max(0,Math.round(n)),t:Date.now(),bron:'dans',speler:o.speler}));}catch(e){}},
@@ -1620,7 +1622,7 @@ function load(){var s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null');}
  return s;}
 Object.defineProperty(S,'pts',{enumerable:false,configurable:true,
  get:function(){if(TEST)return S.tp;var v=Spel.lees();return v==null?S.gift:v;},
- set:function(n){n=Math.max(0,Math.round(n));if(TEST){S.tp=n;save();return;}if(Spel.lees()!=null)Spel.schrijf(n);else{S.gift=n;save();}}});
+ set:function(n){stickBallet();n=Math.max(0,Math.round(n));if(TEST){S.tp=n;save();return;}if(Spel.lees()!=null)Spel.schrijf(n);else{S.gift=n;save();}}});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function $(id){return document.getElementById(id);}
 function t(k,o){var s=T[S.lang][k];if(o)for(var x in o)s=s.replace('{'+x+'}',o[x]);return s;}
@@ -1630,7 +1632,23 @@ var mql=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):
 function isCalm(){return S.calm===null?mql.matches:!!S.calm;}
 
 /* ---------- state ---------- */
-var cur={ci:Math.min(S.ci||0,CH.length-1),lv:0,say:null,good:false};
+/* hoofdprijs: Lena en haar heer. Open vanaf een saldo van BALLET_DREMPEL punten (er wordt niets uitgegeven), blijvend na het bereiken, altijd open in ?test=1 en voor wie de heer al had */
+function stickBallet(){if(TEST||S.ballet)return;var v=Spel.lees();if(v==null)v=S.gift;if(v>=BALLET_DREMPEL){S.ballet=1;save();}}
+function balletOpen(){if(TEST||S.ballet||(S.lena&&S.lena.partner))return true;var v=Spel.lees();if(v==null)v=S.gift;return v>=BALLET_DREMPEL;}
+var cur={ci:Math.min(S.ci||0,CH.length-1),lv:0,say:null,good:false},booted=false;
+if(CH[cur.ci].id==='lena'&&!balletOpen())cur.ci=Math.min(1,CH.length-1);
+function lockedLena(){return CH[cur.ci].id==='lena'&&!balletOpen();}
+function teaserText(){var nl=S.lang==='nl';return nl?'Hoofdprijs: het ballet-duo Lena en haar heer. Haal '+BALLET_DREMPEL+' punten om hen te laten dansen. Je hebt er nu '+S.pts+'.':'Top prize: the ballet duo Lena and her gentleman. Collect '+BALLET_DREMPEL+' points to let them dance. You have '+S.pts+' now.';}
+function checkBallet(){
+ if(TEST||!booted)return;
+ stickBallet();
+ if(!S.ballet||S.bSeen)return;
+ S.bSeen=1;save();
+ if(S.lena&&S.lena.partner)return;
+ var nl=S.lang==='nl';renderChars();
+ if(CH[cur.ci].id==='lena'){pick(cur.ci);}
+ say(nl?'Hoofdprijs gewonnen! Lena en haar heer zijn open: tik op Lena.':'Top prize won! Lena and her gentleman are open: tap Lena.',true);burst();
+}
 var FIGS=[],SHADOWS=[],stage=$('stage'),figLayer=null,T0=performance.now(),FROZEN=null;
 
 function looks(ch){
@@ -1657,10 +1675,34 @@ function decor(ch,g){
   mk('line',{x1:180,y1:0,x2:180,y2:34,stroke:'#14213d','stroke-width':3},g);mk('circle',{cx:180,cy:44,r:11,fill:'#ffd400',stroke:'#14213d','stroke-width':3},g);}
  mk('rect',{x:0,y:268,width:360,height:32,fill:c},g);mk('line',{x1:0,y1:268,x2:360,y2:268,stroke:'#14213d','stroke-width':4},g);
 }
+function lockStage(ch){
+ var nl=S.lang==='nl',pts=S.pts,pc=Math.max(0,Math.min(1,pts/BALLET_DREMPEL)),INK='#14213d',XL='http://www.w3.org/1999/xlink';
+ stage.setAttribute('viewBox','0 0 400 300');SHADOWS=[];FIGS=[];
+ var df=mk('defs',{},stage),fl=mk('filter',{id:'lockVeil'},df);mk('feColorMatrix',{type:'saturate',values:'.55'},fl);
+ var g=mk('g',{'data-lock':'1'},stage);
+ var im=mk('image',{x:0,y:0,width:400,height:300,preserveAspectRatio:'xMidYMid slice',filter:'url(#lockVeil)'},g);
+ im.setAttributeNS(XL,'xlink:href','assets-dans/lena-duo-teaser.webp');im.setAttribute('href','assets-dans/lena-duo-teaser.webp');
+ mk('rect',{x:0,y:0,width:400,height:300,fill:'#ffffff',opacity:.2},g);
+ [[120,24],[372,128],[26,150],[300,20]].forEach(function(q){var x=q[0],y=q[1];mk('path',{d:'M'+x+','+(y-9)+' L'+(x+3)+','+(y-3)+' L'+(x+9)+','+y+' L'+(x+3)+','+(y+3)+' L'+x+','+(y+9)+' L'+(x-3)+','+(y+3)+' L'+(x-9)+','+y+' L'+(x-3)+','+(y-3)+' Z',fill:'#ffc400',stroke:INK,'stroke-width':2},g);});
+ var lk=mk('g',{transform:'translate(54,60)'},g);
+ mk('circle',{r:32,fill:'#ffffff',stroke:INK,'stroke-width':4},lk);
+ mk('path',{d:'M-9,-3 L-9,-11 A9,9 0 0 1 9,-11 L9,-3',fill:'none',stroke:INK,'stroke-width':4.5,'stroke-linecap':'round'},lk);
+ mk('rect',{x:-14,y:-4,width:28,height:21,rx:3,fill:ch.acc,stroke:INK,'stroke-width':3},lk);
+ mk('circle',{cx:0,cy:6,r:3,fill:'#ffffff'},lk);mk('rect',{x:-1.3,y:7,width:2.6,height:6,fill:'#ffffff'},lk);
+ mk('rect',{x:36,y:196,width:328,height:58,rx:10,fill:'#ffffff',stroke:INK,'stroke-width':3},g);
+ function tx(y,s,sz,col,wt,halo){var o={x:200,y:y,'text-anchor':'middle','font-size':sz,'font-weight':wt,fill:col,'font-family':'system-ui,-apple-system,Segoe UI,Roboto,sans-serif'};if(halo){o.stroke='#ffffff';o['stroke-width']=4;o['paint-order']='stroke';}var e=mk('text',o,g);e.textContent=s;}
+ tx(220,nl?'Lena en haar heer':'Lena and her gentleman',18,INK,800);
+ tx(242,(nl?'Hoofdprijs: ':'Top prize: ')+BALLET_DREMPEL+' '+t('pts'),14,'#b0005a',800);
+ mk('rect',{x:36,y:264,width:328,height:20,rx:10,fill:'#ffffff',stroke:INK,'stroke-width':3},g);
+ if(pc>0)mk('rect',{x:39,y:267,width:Math.max(14,322*pc),height:14,rx:7,fill:ch.acc},g);
+ tx(279,pts+' / '+BALLET_DREMPEL,13,INK,800,true);
+ var st=document.body.style;st.setProperty('--acc',ch.acc);st.setProperty('--on',ch.on);st.setProperty('--tint',ch.tint);
+}
 function buildStage(){
  var ch=CH[cur.ci];
  while(stage.firstChild)stage.removeChild(stage.firstChild);
  LS=null;
+ if(ch.id==='lena'&&lockedLena()){lockStage(ch);return;}
  if(ch.id==='lena'){
   stage.setAttribute('viewBox','0 0 400 300');
   LS=window.LenaScene.build(stage,{big:stage.clientWidth*(window.devicePixelRatio||1)>760,base:'assets-dans/'});
@@ -1677,7 +1719,7 @@ function buildStage(){
  var st=document.body.style;st.setProperty('--acc',ch.acc);st.setProperty('--on',ch.on);st.setProperty('--tint',ch.tint);
 }
 function say(txt,good){cur.say=txt;cur.good=!!good;var b=$('bubble');b.textContent=txt;b.className='bubble'+(good?' good':'');}
-function idleText(){var ch=CH[cur.ci],l=lv(ch);if(l>=3)return t('max',{n:L(ch.name)});return t('idleTip')+L(ch.need[l]);}
+function idleText(){if(lockedLena())return teaserText();var ch=CH[cur.ci],l=lv(ch);if(l>=3)return t('max',{n:L(ch.name)});return t('idleTip')+L(ch.need[l]);}
 function dname(ch,i){return L(ch.dances[i]);}
 function dline(ch,i){var p=PRODS.filter(function(x){return x.id===ch.needs[i];})[0];return L(ch.dances[i])+' ('+t('thanks')+' '+L(p)+')';}
 
@@ -1691,6 +1733,7 @@ function renderStatic(){
  $('lang').textContent=S.lang==='nl'?'EN':'NL';$('lang').setAttribute('aria-label',S.lang==='nl'?'Switch to English':'Wissel naar Nederlands');
  $('chars').setAttribute('aria-label',S.lang==='nl'?'Karakters':'Characters');
  stage.setAttribute('aria-label',t('stage')+': '+L(CH[cur.ci].name));
+ if(booted&&lockedLena())buildStage();
  var pr=$('prods');pr.innerHTML='';
  PRODS.forEach(function(p){
   var b=document.createElement('button');b.type='button';b.className='prod';b.setAttribute('data-p',p.id);
@@ -1707,10 +1750,10 @@ function renderStatic(){
  });
  renderChars();renderHead();renderDances();renderShop();renderPts();
  document.body.classList.toggle('calm',isCalm());
- if(!cur.say||cur.lv===0)say(idleText(),false);
+ if(!cur.say||cur.lv===0||lockedLena())say(idleText(),false);
 }
 function renderStatic2(){renderStatic();}
-function renderPts(){$('pts').textContent=S.pts;}
+function renderPts(){$('pts').textContent=S.pts;checkBallet();if(booted&&lockedLena())buildStage();}
 function renderChars(){
  var n=$('chars');n.innerHTML='';
  CH.forEach(function(ch,i){
@@ -1718,7 +1761,9 @@ function renderChars(){
   b.style.setProperty('--c',ch.acc);b.style.setProperty('--ct',ch.on);
   b.setAttribute('aria-pressed',i===cur.ci?'true':'false');
   var pips='';for(var k=1;k<=3;k++)pips+='<i class="'+(lv(ch)>=k?'on':'')+'"></i>';
-  b.innerHTML='<b>'+L(ch.name)+'</b><span class="r">'+L(ch.role)+'</span><span class="pips" aria-label="'+t('lvl')+' '+lv(ch)+'/3">'+pips+'</span>';
+  if(ch.id==='lena'&&!balletOpen()){b.className='tab lockd';b.setAttribute('aria-label',L(ch.name)+', '+(S.lang==='nl'?'hoofdprijs, op slot, ':'top prize, locked, ')+BALLET_DREMPEL+' '+t('pts'));
+   b.innerHTML='<b>'+L(ch.name)+'</b><span class="r">'+L(ch.role)+'</span><span class="lockc">🔒 '+BALLET_DREMPEL+'</span>';}
+  else b.innerHTML='<b>'+L(ch.name)+'</b><span class="r">'+L(ch.role)+'</span><span class="pips" aria-label="'+t('lvl')+' '+lv(ch)+'/3">'+pips+'</span>';
   b.addEventListener('click',function(){pick(i);});
   n.appendChild(b);
  });
@@ -1726,6 +1771,7 @@ function renderChars(){
 function renderHead(){var ch=CH[cur.ci];$('cname').textContent=L(ch.name);$('crole').textContent=L(ch.role);}
 function renderDances(){
  var ch=CH[cur.ci],n=$('dances');n.innerHTML='';
+ if(lockedLena())return;
  for(var i=0;i<3;i++){(function(i){
   var b=document.createElement('button');b.type='button';b.className='dbtn';b.setAttribute('data-l',i+1);
   var open=lv(ch)>=i+1;
@@ -1738,6 +1784,7 @@ function renderDances(){
 }
 function renderShop(){
  renderLena();
+ if(lockedLena()){$('shop').innerHTML='';return;}
  var ch=CH[cur.ci],n=$('shop');n.innerHTML='';
  var own=S.own[ch.id]||[],eq=S.eq[ch.id]||{};
  ch.figs.forEach(function(f,fi){
@@ -1770,9 +1817,10 @@ function burst(){
 }
 function pick(i){if(CH[i].id!=='lena'&&musicOn)setMusic(false);cur.ci=i;S.ci=i;save();var ch=CH[i];cur.lv=lv(ch);T0=performance.now();FROZEN=FROZEN;buildStage();renderChars();renderHead();renderDances();renderShop();
  stage.setAttribute('aria-label',t('stage')+': '+L(ch.name));
- if(cur.lv>0)say(dline(ch,cur.lv-1),false);else say(idleText(),false);}
+ if(cur.lv>0&&!lockedLena())say(dline(ch,cur.lv-1),false);else say(idleText(),false);}
 function play(l){cur.lv=l;T0=performance.now();renderDances();say(l===4?(S.lang==='nl'?'Pas de deux: Lena en haar heer':'Pas de deux: Lena and her gentleman'):dline(CH[cur.ci],l-1),false);}
 function give(pid,btn){
+ if(lockedLena())return;
  var ch=CH[cur.ci],l=lv(ch),p=PRODS.filter(function(x){return x.id===pid;})[0];
  if(btn){btn.classList.remove('hit');void btn.offsetWidth;btn.classList.add('hit');}
  if(l>=3){say(t('max',{n:L(ch.name)}),false);return;}
@@ -1860,7 +1908,7 @@ function introDur(){return isCalm()?3.2:6.5;}
 function startIntro(){introT=0;if(LS){LS.setIntro(0);}}
 var LDEF=[['turn','Draaien','Turn','D'],['jump','Springen','Jump','S'],['glide','Glijden','Glide','G'],['left','Links','Left','←'],['right','Rechts','Right','→']];
 var CREDIT_PHOTO='https://commons.wikimedia.org/wiki/File:KC_Ballet_Studio_3_(16676741080).jpg',CREDIT_MUSIC='https://commons.wikimedia.org/wiki/File:Waltz_of_the_Flowers_-_Concert_Band_-_United_States_Air_Force_Band.mp3';
-function isLena(){return CH[cur.ci].id==='lena';}
+function isLena(){return CH[cur.ci].id==='lena'&&balletOpen();}
 var flipOn=false;
 function flipTrack(){return LD.level===0?window.LenaDance.idle:window.LenaDance.L[LD.level];}
 function flipPages(){var tr=flipTrack(),T=tr.T.slice();if(tr.periodic&&T.length>1)T.pop();return T;}
@@ -1957,7 +2005,7 @@ function mText(){
  return '';
 }
 function renderLena(){
- var on=isLena();$('lenapanel').hidden=!on;$('shopcard').hidden=on;$('stmusic').hidden=!on;
+ var on=isLena();$('lenapanel').hidden=!on;$('shopcard').hidden=on||lockedLena();$('givecard').hidden=lockedLena();$('stmusic').hidden=!on;
  if(!on)return;
  var nl=S.lang==='nl';
  var c=$('ctl');
@@ -2054,10 +2102,12 @@ $('lang').addEventListener('click',function(){S.lang=S.lang==='nl'?'en':'nl';sav
 if(mql.addEventListener)mql.addEventListener('change',function(){renderStatic();});
 cur.lv=lv(CH[cur.ci]);
 buildStage();renderStatic();
-if(cur.lv>0)say(dline(CH[cur.ci],cur.lv-1),false);
+if(cur.lv>0&&!lockedLena())say(dline(CH[cur.ci],cur.lv-1),false);
+booted=true;checkBallet();
 requestAnimationFrame(frame);
 
 window.__dans={
+ ballet:function(){return {open:balletOpen(),locked:lockedLena(),sticky:!!S.ballet,seen:!!S.bSeen,thr:BALLET_DREMPEL,pts:S.pts};},
  freeze:function(sec){FROZEN=sec;},
  freezeU:function(u){var ch=CH[cur.ci];var d=cur.lv===0?{dur:4}:ch.dances[cur.lv-1];FROZEN=u*d.dur;},
  unfreeze:function(){FROZEN=null;T0=performance.now();},
