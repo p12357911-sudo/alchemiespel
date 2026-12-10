@@ -32,7 +32,6 @@
 <h2>De heer</h2>
 <p class="sub">Op de hele voet of half-toe, nooit op de spitzen; gespierde benen.</p>
 <div class="grid" id="heer"></div>
-
 <script>
 (function(){
 'use strict';
@@ -92,7 +91,7 @@ Track.prototype.at=function(t){
 
 /* ---------- skeleton (3D, metres-free units: body height = 1) ---------- */
 var BD={hw:.034,thigh:.262,shin:.262,foot:.13,wst:.115,mid:.092,upr:.088,neck:.06,hr:.052,sw:.082,sd:.034,ua:.15,fa:.14,hand:.092,bw:1};
-var BM={hw:.05,thigh:.285,shin:.285,foot:.125,wst:.12,mid:.10,upr:.10,neck:.056,hr:.056,sw:.134,sd:.049,ua:.17,fa:.152,hand:.115,bw:1.3};
+var BM={secw:[.072,.086,.064,.047,.054,.064,.072,.072,.066],hw:.05,thigh:.285,shin:.285,foot:.125,wst:.12,mid:.10,upr:.10,neck:.056,hr:.056,sw:.134,sd:.049,ua:.17,fa:.152,hand:.115,bw:1.3};
 function skel(p,Bx){
  var B=Bx||BD;
  var Rroot=mm(Ry(p.yaw),Rx(p.roll));
@@ -129,17 +128,17 @@ function skel(p,Bx){
   J.arm.push({S:Sh,E:el,W:wr,T:tip});
  }
  // torso outline sections: [centre, frame, halfwidth, halfdepth]
- var bw=B.bw||1;
+ var bw=B.bw||1,sw9=B.secw||[.05*bw,.066*bw,.056*bw,.038*bw,.046*bw,.054*bw,.050*bw,.052*bw,.046*bw];
  J.sec=[
-  [mv(Rpel,[0,-.05,0]),Rpel,.05*bw,.046],
-  [mv(Rpel,[0,-.012,0]),Rpel,.066*bw,.052],
-  [mv(Rpel,[0,.045,0]),Rpel,.056*bw,.046],
-  [W,Rw,.038*bw,.035],
-  [pl(W,mv(Rc,[0,.03,0])),Rc,.046*bw,.04],
-  [C,Rc,.054*bw,.042],
-  [pl(S,mv(Rc,[0,-.04,0])),Rc,.050*bw,.043],
-  [pl(S,mv(Rc,[0,-.020,0])),Rc,.052*bw,.042],
-  [pl(S,mv(Rc,[0,-.008,0])),Rc,.046*bw,.036]
+  [mv(Rpel,[0,-.05,0]),Rpel,sw9[0],.046],
+  [mv(Rpel,[0,-.012,0]),Rpel,sw9[1],.052],
+  [mv(Rpel,[0,.045,0]),Rpel,sw9[2],.046],
+  [W,Rw,sw9[3],.035],
+  [pl(W,mv(Rc,[0,.03,0])),Rc,sw9[4],.04],
+  [C,Rc,sw9[5],.042],
+  [pl(S,mv(Rc,[0,-.04,0])),Rc,sw9[6],.043],
+  [pl(S,mv(Rc,[0,-.020,0])),Rc,sw9[7],.042],
+  [pl(S,mv(Rc,[0,-.008,0])),Rc,sw9[8],.036]
  ];
  return J;
 }
@@ -152,7 +151,6 @@ function lowY(J){
 }
 window.LenaCore={KEYS:KEYS,NEUTRAL:NEUTRAL,P:P,ARMS:ARMS,ARMS2:ARMS2,LEGSYM:LEGSYM,Track:Track,skel:skel,lowY:lowY,mv:mv,B:BD,BM:BM,lerp:lerp,c01:c01,ss:ss};
 })();
-
 (function(){
 'use strict';
 var C=window.LenaCore,NS='http://www.w3.org/2000/svg';
@@ -209,12 +207,51 @@ function ribbon(J,prof,ns,wmul){
  var d='M'+f1(L[0][0])+','+f1(L[0][1])+curve(L)+(we>.35?'A'+f1(we)+','+f1(we)+' 0 0 0 '+f1(rv[0][0])+','+f1(rv[0][1]):'L'+f1(rv[0][0])+','+f1(rv[0][1]))+curve(rv)+(w0>.35?'A'+f1(w0)+','+f1(w0)+' 0 0 0 '+f1(L[0][0])+','+f1(L[0][1]):'')+'Z';
  return {L:L,R:R,d:d};
 }
+
+/* limb: straight segments with a clear joint (mitred), width changes linearly - no bulges. Same sampling as ribbon (ns samples per segment). */
+function limb(J,prof,ns,wmul){
+ ns=ns||5;wmul=wmul||1;
+ var m=J.length,n=(m-1)*ns+1,dir=[],nor=[],i,k,L=[],R=[],bends=[];
+ for(i=0;i<m-1;i++){var dx=J[i+1][0]-J[i][0],dy=J[i+1][1]-J[i][1],dl=Math.sqrt(dx*dx+dy*dy)||1;dir.push([dx/dl,dy/dl]);nor.push([-dy/dl,dx/dl]);}
+ for(i=1;i<m-1;i++){var cs=dir[i-1][0]*dir[i][0]+dir[i-1][1]*dir[i][1],cr=dir[i-1][0]*dir[i][1]-dir[i-1][1]*dir[i][0];bends.push({k:i*ns,ang:Math.acos(Math.max(-1,Math.min(1,cs))),side:cr>0?'L':'R'});}
+ var we=0;
+ for(k=0;k<n;k++){
+  var seg=Math.min(m-2,Math.floor(k/ns)),fr=(k-seg*ns)/ns;if(k===n-1){seg=m-2;fr=1;}
+  var idx=2*(seg+fr),ia=Math.min(prof.length-2,Math.floor(idx)),s=idx-ia;
+  var w=(prof[ia]+(prof[ia+1]-prof[ia])*s)*HP*wmul*.5;
+  var cx=J[seg][0]+(J[seg+1][0]-J[seg][0])*fr,cy=J[seg][1]+(J[seg+1][1]-J[seg][1])*fr,ox=nor[seg][0]*w,oy=nor[seg][1]*w;
+  if(k>0&&k<n-1&&k%ns===0){
+   var a=nor[seg-1],b=nor[seg],mx=a[0]+b[0],my=a[1]+b[1],ml=Math.sqrt(mx*mx+my*my);
+   if(ml>.3){mx/=ml;my/=ml;var f=Math.min(1.75,1/Math.max(.4,mx*b[0]+my*b[1]));ox=mx*w*f;oy=my*w*f;}
+  }
+  L.push([cx+ox,cy+oy]);R.push([cx-ox,cy-oy]);if(k===n-1)we=w;
+ }
+ var w0=prof[0]*HP*wmul*.5,rv=R.slice().reverse();
+ var d='M'+f1(L[0][0])+','+f1(L[0][1])+curve(L)+(we>.35?'A'+f1(we)+','+f1(we)+' 0 0 0 '+f1(rv[0][0])+','+f1(rv[0][1]):'L'+f1(rv[0][0])+','+f1(rv[0][1]))+curve(rv)+(w0>.35?'A'+f1(w0)+','+f1(w0)+' 0 0 0 '+f1(L[0][0])+','+f1(L[0][1]):'')+'Z';
+ return {L:L,R:R,d:d,bends:bends,we:we,w0:w0};
+}
+/* open outline: the contour on the inside of a bend is left out around the joint (the eye completes it) */
+function openD(rb,k0,gaps,chord){
+ var res='',side,n=rb.L.length;
+ function seg(arr,a,b){var q=arr.slice(a,b+1);return q.length>1?'M'+f1(q[0][0])+','+f1(q[0][1])+curve(q):'';}
+ ['L','R'].forEach(function(sd){
+  var arr=sd==='L'?rb.L:rb.R,s=k0,gs=gaps.filter(function(g){return g.side===sd;}).sort(function(a,b){return a.a-b.a;});
+  gs.forEach(function(g){if(g.a>s)res+=seg(arr,s,g.a);s=Math.max(s,g.b);});
+  if(s<n-1)res+=seg(arr,s,n-1);
+ });
+ var Le=rb.L[n-1],Re=rb.R[n-1],L0=rb.L[k0],R0=rb.R[k0];
+ if(rb.we>.35)res+='M'+f1(Le[0])+','+f1(Le[1])+'A'+f1(rb.we)+','+f1(rb.we)+' 0 0 0 '+f1(Re[0])+','+f1(Re[1]);
+ if(chord)res+='M'+f1(R0[0])+','+f1(R0[1])+'L'+f1(L0[0])+','+f1(L0[1]);
+ else if(rb.w0>.35)res+='M'+f1(R0[0])+','+f1(R0[1])+'A'+f1(rb.w0)+','+f1(rb.w0)+' 0 0 0 '+f1(L0[0])+','+f1(L0[1]);
+ return res;
+}
+function bendGaps(rb,k,minAng,pad){return rb.bends.filter(function(b){return b.k===k&&b.ang>minAng;}).map(function(b){return {side:b.side,a:b.k-pad,b:b.k+pad};});}
 function prefixPath(L,R,k,pad){
  var Lp=[],Rp=[],i,w0;
  for(i=0;i<=k;i++){var dx=L[i][0]-R[i][0],dy=L[i][1]-R[i][1],dl=Math.sqrt(dx*dx+dy*dy)||1,pd=pad?pad*(1-C.ss(i/k)):0;
   Lp.push([L[i][0]+dx/dl*pd,L[i][1]+dy/dl*pd]);Rp.push([R[i][0]-dx/dl*pd,R[i][1]-dy/dl*pd]);}
  w0=Math.sqrt(Math.pow(Lp[0][0]-Rp[0][0],2)+Math.pow(Lp[0][1]-Rp[0][1],2))/2;
- var open='M'+f1(Lp[0][0])+','+f1(Lp[0][1])+curve(Lp)+'M'+f1(Rp[0][0])+','+f1(Rp[0][1])+curve(Rp);
+ var s0=1,La=Lp.slice(s0),Ra=Rp.slice(s0),open='M'+f1(La[0][0])+','+f1(La[0][1])+curve(La)+'M'+f1(Ra[0][0])+','+f1(Ra[0][1])+curve(Ra);
  Rp.reverse();
  return {sd:open,d:'M'+f1(Lp[0][0])+','+f1(Lp[0][1])+curve(Lp)+'L'+f1(Rp[0][0])+','+f1(Rp[0][1])+curve(Rp)+'A'+f1(w0)+','+f1(w0)+' 0 0 0 '+f1(Lp[0][0])+','+f1(Lp[0][1])+'Z'};
 }
@@ -249,9 +286,9 @@ Layer.prototype.set=function(i,d,o){
  if(o.stroke){f.setAttribute('stroke',o.stroke);f.setAttribute('stroke-width',o.sw||.8);}else{f.removeAttribute('stroke');f.removeAttribute('stroke-width');}
 };
 Layer.prototype.clear=function(i){this.s[i].setAttribute('d','');this.f[i].setAttribute('d','');};
-var LEG=[.058,.052,.031,.035,.0155],LEGM=[.084,.102,.046,.070,.026];
+var LEG=[.054,.044,.034,.029,.0155],LEGM=[.080,.069,.051,.046,.027];
 /* arm profiles (full width as fraction of HP) along S', shoulder, elbow, wrist, tip: deltoid > upper arm > forearm > palm > fingertip */
-var ARM=[.034,.038,.039,.0295,.018,.0172,.0118,.0193,.0053],ARMM=[.045,.054,.061,.048,.0305,.0275,.0195,.0305,.008];
+var ARM=[.028,.031,.032,.0255,.0195,.0165,.0118,.0193,.0053],ARMM=[.040,.046,.051,.0415,.032,.027,.0195,.0305,.008];
 var NECKP=[.034,.0305,.0285],NECKM=[.056,.050,.042];
 /* ---------- the dancer figure ---------- */
 var FIGN=0;
@@ -309,7 +346,7 @@ Fig.prototype.draw=function(p){
   var sdx=Sp[0]-Sc[0],sdy=Sp[1]-Sc[1],sdu=sdx*upx+sdy*upy;sdx-=sdu*upx;sdy-=sdu*upy;var sdl=Math.sqrt(sdx*sdx+sdy*sdy)||1;sdx/=sdl;sdy/=sdl;
   var nw0=(male?NECKM[0]:NECKP[0])*HP/2,aw0=(male?ARMM[0]:ARM[0])*HP/2;
   var S0=[Sc[0]+sdx*nw0*.75-upx*(aw0-.4),Sc[1]+sdy*nw0*.75-upy*(aw0-.4)];
-  var rb=ribbon([S0,Sp,pt(A.E),Wp,Tp],male?ARMM:ARM,5,1);
+  var rb=limb([S0,Sp,pt(A.E),Wp,Tp],male?ARMM:ARM,5,1);
   var armFill=male?'#dbe6f6':self.color==='#ffffff'?'#ffffff':self.color;
   /* hand: palm that tapers, plus a thumb set a little apart (same single outline) */
   var hx=Tp[0]-Wp[0],hy=Tp[1]-Wp[1],hl=Math.sqrt(hx*hx+hy*hy)||1,ux=hx/hl,uy=hy/hl,nx=-uy,ny=ux;
@@ -319,7 +356,8 @@ Fig.prototype.draw=function(p){
   var c30=.9,s30=.436,dxT=ux*c30+tnx*s30,dyT=uy*c30+tny*s30,lt=hl*.44*(male?1.1:1);
   var b0=[mx+tnx*hw*.55,my+tny*hw*.55];
   var th=ribbon([b0,[b0[0]+dxT*lt*.5,b0[1]+dyT*lt*.5],[b0[0]+dxT*lt*.9+ux*lt*.22,b0[1]+dyT*lt*.9+uy*lt*.22]],male?[.016,.0145,.0125,.011,.0065]:[.0125,.0112,.0095,.0085,.005],4,1);
-  layer.set(off,(near?ribbonFrom(rb.L,rb.R,5):rb.d)+th.d,{fill:armFill});
+  var eg=bendGaps(rb,10,.5,2);
+  layer.set(off,ribbonFrom(rb.L,rb.R,5)+th.d,{fill:armFill,sd:eg.length?openD(rb,5,eg,true)+th.d:null});
   geo.arms[idx]={L:rb.L.slice(5),R:rb.R.slice(5),S:Sp};
   /* shoulder: first part of the arm joins the torso layer, so the outline runs unbroken */
   var K=8;
@@ -349,8 +387,8 @@ Fig.prototype.draw=function(p){
  }
  function leg(layer,off,idx){
   var L=J.leg[idx],Hh=pt(L.H),Kk=pt(L.K),Aa=pt(L.A),Tt=pt(L.T);
-  var rb=ribbon([Hh,Kk,Aa],male?LEGM:LEG,6,1);
-  layer.set(off,rb.d,{fill:legFill});
+  var rb=limb([Hh,Kk,Aa],male?LEGM:LEG,6,1),kg=bendGaps(rb,6,.45,2);
+  layer.set(off,rb.d,{fill:legFill,sd:kg.length?openD(rb,0,kg,false):null});
   geo.legs[idx]={L:rb.L,R:rb.R};
   /* shoe */
   var sx=Tt[0]-Aa[0],sy=Tt[1]-Aa[1],sl=Math.sqrt(sx*sx+sy*sy)||1,su=[sx/sl,sy/sl];
@@ -383,12 +421,13 @@ Fig.prototype.draw=function(p){
  for(k=0;k<J.sec.length;k++){var sc=J.sec[k],m=sc[1],ex=Math.sqrt(Math.pow(sc[2]*m[0],2)+Math.pow(sc[3]*m[2],2));var c=pt(sc[0]);Ls.push([c[0]-ex*HP,c[1]]);Rs.push([c[0]+ex*HP,c[1]]);}
  var rv=Rs.slice().reverse();
  var bodice=male?'#dbe6f6':this.color;
- this.C.set(0,'M'+f1(Ls[0][0])+','+f1(Ls[0][1])+curve(Ls)+'L'+f1(rv[0][0])+','+f1(rv[0][1])+curve(rv)+'Z',{fill:bodice});
+ var tq=pt(J.sec[J.sec.length-1][0]),bq=pt(J.sec[0][0]),dq=[bq[0]-tq[0],bq[1]-tq[1]],dql=Math.sqrt(dq[0]*dq[0]+dq[1]*dq[1])||1,tb=male?'Q'+f1((Ls[Ls.length-1][0]+rv[0][0])/2+dq[0]/dql*9)+','+f1((Ls[Ls.length-1][1]+rv[0][1])/2+dq[1]/dql*9)+' ':'L';
+ this.C.set(0,'M'+f1(Ls[0][0])+','+f1(Ls[0][1])+curve(Ls)+tb+f1(rv[0][0])+','+f1(rv[0][1])+curve(rv)+'Z',{fill:bodice});
  var nb=ribbon([pt(J.S),pt(J.HB)],male?NECKM:NECKP,5,1),hb=pt(J.HB);
  var nL=nb.L,nR=nb.R,nm=nL.length,mx0=(nL[0][0]+nR[0][0])/2,my0=(nL[0][1]+nR[0][1])/2,nwd=Math.sqrt(Math.pow(nL[0][0]-nR[0][0],2)+Math.pow(nL[0][1]-nR[0][1],2));
  var nux=hb[0]-S[0],nuy=hb[1]-S[1],nul=Math.sqrt(nux*nux+nuy*nuy)||1,dp=nwd*(male?.12:.42),nwt=Math.sqrt(Math.pow(nL[nm-1][0]-nR[nm-1][0],2)+Math.pow(nL[nm-1][1]-nR[nm-1][1],2));
  var ndx=mx0-nux/nul*dp,ndy=my0-nuy/nul*dp,ncx=2*ndx-mx0,ncy=2*ndy-my0,nrv=nR.slice().reverse();
- this.C.set(3,'M'+f1(nL[0][0])+','+f1(nL[0][1])+curve(nL)+'A'+f1(nwt/2)+','+f1(nwt/2)+' 0 0 0 '+f1(nrv[0][0])+','+f1(nrv[0][1])+curve(nrv)+'Q'+f1(ncx)+','+f1(ncy)+' '+f1(nL[0][0])+','+f1(nL[0][1])+'Z',{fill:'#ffffff'});
+ this.C.set(3,'M'+f1(nL[0][0])+','+f1(nL[0][1])+curve(nL)+'A'+f1(nwt/2)+','+f1(nwt/2)+' 0 0 0 '+f1(nrv[0][0])+','+f1(nrv[0][1])+curve(nrv)+'Q'+f1(ncx)+','+f1(ncy)+' '+f1(nL[0][0])+','+f1(nL[0][1])+'Z',{fill:'#ffffff',sd:male?'M'+f1(nL[0][0])+','+f1(nL[0][1])+curve(nL)+'M'+f1(nR[0][0])+','+f1(nR[0][1])+curve(nR):null});
  var hc=pt(J.HC),ux=hc[0]-hb[0],uy=hc[1]-hb[1],ul=Math.sqrt(ux*ux+uy*uy)||1,up=[ux/ul,uy/ul];
  var hr=C.B.hr*HP,rx=hr*.82*(male?1.08:1),ry=hr*1.22,jw=male?.1:.22;
  hc[0]+=up[0]*hr*.15;hc[1]+=up[1]*hr*.15;
@@ -443,7 +482,7 @@ Fig.prototype.draw=function(p){
     var knot='M'+f1(pW[0])+','+f1(pW[1]-.5)+'q-3.6,-2.6 -4.6,.9M'+f1(pW[0])+','+f1(pW[1]-.5)+'q3.6,-2.6 4.6,.9M'+f1(pW[0])+','+f1(pW[1]-.5)+'q-1.2,3 -2.6,5M'+f1(pW[0])+','+f1(pW[1]-.5)+'q1.2,3 2.6,5';
     this.C.set(7,sd1+sd2+knot,{nb:1,fill:'none',stroke:INK,sw:.85});}else this.C.clear(7);}
   else if(fr2.length>3){var cx2=(fr2[0][0]+fr2[fr2.length-1][0])/2,fr3=fr2.slice(2,-2).map(function(q){return [cx2+(q[0]-cx2)*.72,q[1]-11];});this.C.set(7,'M'+f1(fr2[0][0])+','+f1(fr2[0][1])+curve(fr2)+'M'+f1(fr3[0][0])+','+f1(fr3[0][1])+curve(fr3),{nb:1,fill:'none',stroke:'#00000038',sw:.7});}else this.C.clear(7);
- }else{this.C.clear(6);this.C.clear(7);}
+ }else{var sq=pt(J.S);this.C.set(6,'M'+f1(sq[0]-4)+','+f1(sq[1]+.6)+'h8v7h-8Z',{fill:bodice,nb:1});this.C.clear(7);}
  /* hair bun / male none */
  var bn=pt(J.BUN),front2=J.BUN[2]>J.HC[2],bd=male?'':circ(bn,6.4);
  this.bunB.setAttribute('d',front2?'':bd);this.bunF.setAttribute('d',front2?bd:'');
@@ -665,7 +704,6 @@ function buildScene(svg,opts){
 }
 window.LenaScene={build:buildScene,HP:HP,X0:X0,FL:FL};
 })();
-
 </script>
 <script>
 var P=LenaCore.P;
@@ -683,7 +721,7 @@ var LENA=[
  {fr:"Cinquième position en haut",nl:"Vijfde armpositie: beide armen boven het hoofd.",en:"Fifth arm position: both arms overhead.",p:{alf:22,ala:152,ale:32,alr:-48,arf:22,ara:152,are:32,arr:-48,la:-3,ra:-3,lp:0.85,rp:0.85}},
  {fr:"Plié",nl:"Knieën gebogen, hielen op de grond.",en:"Knees bent, heels on the floor.",p:{lk:-32,rk:-32,lr:18,rr:18,la:6,ra:6,lp:0.25,rp:0.25,alf:40,ala:16,ale:50,arf:40,ara:16,are:50}},
  {fr:"Tendu",nl:"Been gestrekt naar voren, teen op de grond.",en:"Leg stretched to the front, toe on the floor.",p:{yaw:70,rf:38,rp:1,lp:0.85,la:-2,alf:20,ala:30,ale:25,arf:8,ara:75,are:15}},
- {fr:"Retiré / passé",nl:"Werkvoet tegen de knie van het standbeen.",en:"Working foot placed at the knee of the supporting leg.",p:{rp:1,lp:0.9,rf:18,ra:48,rr:70,rk:115,la:-3,alf:50,ala:16,ale:48,arf:50,ara:16,are:48}},
+ {fr:"Retiré / passé",nl:"Werkvoet tegen de knie van het standbeen.",en:"Working foot placed at the knee of the supporting leg.",p:{rp:1,lp:0.9,rf:12,ra:56,rr:60,rk:105,la:-3,alf:50,ala:16,ale:48,arf:50,ara:16,are:48}},
  {fr:"Développé",nl:"Been ontvouwt zich en strekt hoog naar voren.",en:"The leg unfolds and extends high to the front.",p:{yaw:78,rf:85,rp:1,lp:0.9,alf:40,ala:40,ale:25,arf:-15,ara:80,are:12}},
  {fr:"Première arabesque",nl:"Been gestrekt naar achter; de voorste arm reikt naar voren, de andere opzij.",en:"Leg extended behind; the front arm reaches forward, the other to the side.",p:{yaw:40,rf:-65,rp:1,lp:0.9,alf:55,ala:25,ale:20,arf:0,ara:85,are:10}},
  {fr:"Seconde arabesque",nl:"Been gestrekt naar achter; de armen zijn omgewisseld ten opzichte van de eerste arabesque.",en:"Leg extended behind; the arms are swapped compared with the first arabesque.",p:{yaw:40,lf:-65,lp:1,rp:0.9,alf:0,ala:85,ale:10,arf:55,ara:25,are:20}},
@@ -692,7 +730,7 @@ var LENA=[
  {fr:"Relevé",nl:"Omhoog op de bal van de voet, in de vijfde positie.",en:"Rise onto the ball of the foot, in fifth position.",p:{la:-6,ra:-6,lf:5,rf:-4,lp:0.95,rp:0.95,alf:8,ala:76,ale:16,arf:8,ara:76}},
  {fr:"Sur les pointes",nl:"Volledig op de spitzen.",en:"Fully up on the tips of the toes.",p:{la:-5,ra:-5,lf:4,rf:-3,lp:1,rp:1,alf:8,ala:78,ale:16,arf:8,ara:78,are:16}},
  {fr:"Sous-sus",nl:"Vijfde positie op de spitzen, benen gestrekt, armen boven het hoofd.",en:"Fifth position on pointe, legs straight, arms overhead.",p:{la:-7,ra:-7,lf:6,rf:-5,lp:1,rp:1,alf:22,ala:155,ale:28,arf:22,ara:155,are:28}},
- {fr:"Pirouette",nl:"Draai op één been, werkvoet in passé, armen in de eerste positie.",en:"Turn on one leg, working foot in passé, arms in first position.",p:{rp:1,lp:1,rf:15,ra:42,rr:72,rk:118,la:-4,alf:48,ala:14,ale:55,arf:48,ara:14,are:55}},
+ {fr:"Pirouette",nl:"Draai op één been, werkvoet in passé, armen in de eerste positie.",en:"Turn on one leg, working foot in passé, arms in first position.",p:{rp:1,lp:1,rf:12,ra:54,rr:62,rk:108,la:-4,alf:48,ala:14,ale:55,arf:48,ara:14,are:55}},
  {fr:"Grand jeté",nl:"Grote sprong in spagaat door de lucht.",en:"Large leap in a split through the air.",vb:"40 -20 320 310",p:{yaw:88,lf:100,rf:-75,lp:1,rp:1,air:0.38,alf:40,ala:140,ale:18,arf:10,ara:60,are:20}},
  {fr:"Penché",nl:"Standbeen op de spits, achterste been hoog, bovenlijf naar voren.",en:"Supporting leg on pointe, back leg high, torso leaning forward.",p:{yaw:90,tp:62,rf:-158,rp:1,lp:0.85,alf:100,arf:110,ale:15,are:15}},
  {fr:"Croisé",nl:"Gekruiste lijn: het lichaam schuin, het voorste been kruist de lijn naar het publiek.",en:"Crossed line: body angled, the front leg crosses the line toward the audience.",p:{yaw:40,lf:6,rf:-18,la:-4,ra:-5,lp:0.9,rp:0.85,alf:35,ala:25,ale:40,arf:8,ara:82}},
@@ -708,7 +746,7 @@ var HEER=[
  {fr:"Arabesque",nl:"Been gestrekt naar achter.",en:"Leg extended behind.",male:true,p:{yaw:78,rf:-75,rp:0.3,lp:0.15,alf:70,ala:20,arf:-5,ara:80}},
  {fr:"Attitude",nl:"Been naar achter, knie gebogen.",en:"Leg behind, knee bent.",male:true,p:{yaw:78,rf:-48,rk:-60,rp:0.25,lp:0.12,alf:55,ala:25,arf:-5,ara:80}},
  {fr:"Grand jeté",nl:"Grote sprong in spagaat.",en:"Large split leap.",male:true,vb:"20 -30 360 320",p:{yaw:88,lf:95,rf:-75,lp:0.35,rp:0.35,air:0.4,alf:30,ala:130,arf:8,ara:75}},
- {fr:"Tour en l'air",nl:"Draai, hier als pose met de werkvoet in passé.",en:"Turn, shown here as a pose with the working foot in passé.",male:true,p:{lp:0.28,rp:0.28,rf:22,ra:50,rr:72,rk:120,alf:48,ala:16,ale:46,arf:48,ara:16,are:46,air:0.1}},
+ {fr:"Tour en l'air",nl:"Draai, hier als pose met de werkvoet in passé.",en:"Turn, shown here as a pose with the working foot in passé.",male:true,p:{lp:0.28,rp:0.28,rf:14,ra:56,rr:62,rk:110,alf:48,ala:16,ale:46,arf:48,ara:16,are:46,air:0.1}},
  {fr:"Porté",nl:"De heer tilt Lena boven zijn hoofd.",en:"The gentleman lifts Lena above his head.",vb:"60 -120 280 400",p:{x:0,air:0.72,lp:1,rp:1,la:-3,ra:-3,alf:25,ala:140,ale:20,arf:25,ara:140,are:20},pp:{x:0,lp:0,rp:0,alf:10,ala:165,ale:5,arf:10,ara:165,are:5}},
  {fr:"Salut",nl:"Buiging van de heer aan het slot.",en:"The gentleman's bow at the end.",male:true,p:{yaw:85,tp:55,hp:8,lp:0,rp:0,alf:8,ala:15,arf:8,ara:15}}
 ];
@@ -746,6 +784,5 @@ function card(it){
 }
 LENA.forEach(function(it){ document.getElementById('lena').appendChild(card(it)); });
 HEER.forEach(function(it){ document.getElementById('heer').appendChild(card(it)); });
-
 </script>
 </body></html>
