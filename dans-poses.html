@@ -98,40 +98,55 @@ function headGear(g,h){
  else if(s==='bow'){mk('path',{d:'M8,-33 L19,-39 L19,-27 Z M8,-33 L-3,-39 L-3,-27 Z',fill:c,stroke:INK,'stroke-width':1.8,'stroke-linejoin':'round'},g);mk('circle',{cx:8,cy:-33,r:3,fill:c,stroke:INK,'stroke-width':1.5},g);}
  else if(s==='trilby'){mk('ellipse',{cx:0,cy:-30,rx:20,ry:4.5,fill:c,stroke:INK,'stroke-width':2},g);mk('path',{d:'M-11,-30 L-9,-44 L9,-44 L11,-30 Z',fill:c,stroke:INK,'stroke-width':2,'stroke-linejoin':'round'},g);mk('rect',{x:-10.5,y:-35,width:21,height:4,fill:'#fff',stroke:INK,'stroke-width':1},g);}
 }
+function limbPath(len,w0,w1){var r0=w0/2,r1=w1/2;return 'M'+(-r0)+',0L'+(-r1)+','+len+'A'+r1+','+r1+' 0 0 0 '+r1+','+len+'L'+r0+',0A'+r0+','+r0+' 0 0 0 '+(-r0)+',0Z';}
+function limb(parent,len,w0,w1,col,ink){
+ if(ink)return mk('path',{d:limbPath(len,w0+3.4,w1+3.4),fill:INK},parent);
+ return mk('path',{d:limbPath(len,w0,w1),fill:col},parent);
+}
+var LEGTAPER={bare:[12.5,8.8,6.6],tights:[12.5,8.8,6.6],pants:[14,11,9.4],baggy:[16.5,14,12.5]};
 function build(look,parent){
  var F={look:look},sk=look.skin,male=!!look.male;
  var g=mk('g',{},parent);F.g=g;
- var ls=look.legs.style,legW=ls==='baggy'?15:ls==='pants'?12:9.5;
+ var ls=look.legs.style,lt=LEGTAPER[ls]||LEGTAPER.tights;
  var legC=ls==='bare'?sk:look.legs.color;
- F.th=[];F.shn=[];F.ft=[];F.ar=[];F.fo=[];
+ F.th=[];F.shn=[];F.ft=[];F.ar=[];F.fo=[];F.sideG=[];F.armP=[null,null];
  [1,-1].forEach(function(sd){
   var side=mk('g',{transform:'translate('+(-sd*D.hip)+',0)'+(sd<0?' scale(-1,1)':'')},g);
-  var th=mk('g',{},side);line(th,D.thigh,legW+3.5,INK);
-  var sh=mk('g',{},th);line(sh,D.shin,legW+3.5,INK);line(sh,D.shin,legW,legC);
+  var th=mk('g',{},side);limb(th,D.thigh,lt[0],lt[1],INK,true);
+  var sh=mk('g',{},th);limb(sh,D.shin,lt[1],lt[2],INK,true);limb(sh,D.shin,lt[1],lt[2],legC);
   var ft=mk('g',{transform:'translate(0,'+D.shin+')'},sh);var fin=mk('g',{},ft);shoe(fin,look.shoes);
-  line(th,D.thigh,legW,legC);
+  limb(th,D.thigh,lt[0],lt[1],legC);
   F.th.push(th);F.shn.push(sh);F.ft.push(fin);
  });
- var pel=mk('rect',{x:-11,y:-8,width:22,height:17,fill:ls==='bare'?look.top.color:legC,stroke:INK,'stroke-width':2},g);
+ /* pelvis: sides follow the outer thigh edge, no bottom edge, so the legs meet in an inverted V */
+ var pw=D.hip+lt[0]/2+.3,pc=ls==='bare'?look.top.color:legC;
+ mk('path',{d:'M-11,-8 L11,-8 L'+pw+',0 L'+pw+',9 L'+(-pw)+',9 L'+(-pw)+',0 Z',fill:pc},g);
+ mk('path',{d:'M-11,-8 L'+(-pw)+',0 L'+(-pw)+',9 M11,-8 L'+pw+',0 L'+pw+',9',fill:'none',stroke:INK,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'butt'},g);
  F.sk=mk('g',{},g);if(look.skirt.style!=='none')skirtShape(F.sk,look.skirt);
  F.tg=mk('g',{},g);
  var tg=F.tg,ts=look.top.style,tc=look.top.color;
+ F.armB=mk('g',{},tg);
  if(ts==='hoodie')mk('ellipse',{cx:0,cy:-50,rx:15,ry:9,fill:tc,stroke:INK,'stroke-width':2},tg);
  var base=(ts==='vest')?'#ffffff':tc;
- mk('path',{d:'M-13.5,-49 Q0,-57 13.5,-49 L10.5,4 L-10.5,4 Z',fill:base,stroke:INK,'stroke-width':2,'stroke-linejoin':'round'},tg);
+ /* torso: a light taper, broader shoulders on the boys, boxier for a hoodie */
+ var tw=male?15:(ts==='hoodie'?14.5:13),bw=male?10:(ts==='hoodie'?12:10.5);
+ F.shX=male?13.8:12.6;
+ mk('path',{d:'M'+(-tw)+',-48.5 Q0,-57 '+tw+',-48.5 L'+bw+',4 L'+(-bw)+',4 Z',fill:base,stroke:INK,'stroke-width':2,'stroke-linejoin':'round'},tg);
  if(ts==='leo'||ts==='dress')mk('path',{d:'M-8,-52 Q0,-37 8,-52 Z',fill:sk,stroke:INK,'stroke-width':1.4,'stroke-linejoin':'round'},tg);
- if(ts==='vest'){mk('path',{d:'M-13.5,-49 L-5,-52 L0,-28 L5,-52 L13.5,-49 L10.5,4 L-10.5,4 Z',fill:tc,stroke:INK,'stroke-width':2,'stroke-linejoin':'round'},tg);}
+ if(ts==='vest'){mk('path',{d:'M'+(-tw)+',-48.5 L-5,-52 L0,-28 L5,-52 L'+tw+',-48.5 L'+bw+',4 L'+(-bw)+',4 Z',fill:tc,stroke:INK,'stroke-width':2,'stroke-linejoin':'round'},tg);}
  if(ts==='jacket'){mk('path',{d:'M-5,-52 L5,-52 L0,-26 Z',fill:'#fff',stroke:INK,'stroke-width':1.4},tg);mk('path',{d:'M0,-48 L-7,-53 L-7,-43 Z M0,-48 L7,-53 L7,-43 Z',fill:'#d6002a',stroke:INK,'stroke-width':1.4,'stroke-linejoin':'round'},tg);mk('path',{d:'M-5,-52 L-9,-36 M5,-52 L9,-36',stroke:INK,'stroke-width':1.5,fill:'none'},tg);}
  if(ts==='hoodie'){mk('path',{d:'M-8,-14 L8,-14 L10,-2 L-10,-2 Z',fill:'none',stroke:INK,'stroke-width':1.6,opacity:.6},tg);mk('path',{d:'M-3,-52 L-3,-40 M3,-52 L3,-40',stroke:'#fff','stroke-width':1.8},tg);}
+ F.armF=mk('g',{},tg);
  var longS=(ts==='hoodie'||ts==='jacket'||ts==='vest'),shortS=(ts==='tee');
  var slc=(ts==='vest')?'#ffffff':tc;
  [1,-1].forEach(function(sd){
-  var side=mk('g',{transform:'translate('+(-sd*D.sh)+','+(-D.torso+6)+')'+(sd<0?' scale(-1,1)':'')},tg);
-  var ua=mk('g',{},side);line(ua,D.upper,12.5,INK);
-  var fo=mk('g',{transform:'translate(0,'+D.upper+')'},ua);line(fo,D.fore,11.5,INK);line(fo,D.fore,8.5,longS?slc:sk);
-  mk('circle',{cx:0,cy:D.fore+1,r:5,fill:sk,stroke:INK,'stroke-width':1.8},fo);
-  line(ua,D.upper,9.5,(longS||shortS)?slc:sk);
-  F.ar.push(ua);F.fo.push(fo);
+  var side=mk('g',{transform:'translate('+(-sd*F.shX)+','+(-D.torso+6)+')'+(sd<0?' scale(-1,1)':'')},F.armB);
+  var uc=(longS||shortS)?slc:sk,fc=longS?slc:sk,sl=longS;
+  var ua=mk('g',{},side);limb(ua,D.upper,sl?12.5:10.8,sl?10:8.6,INK,true);
+  var fo=mk('g',{transform:'translate(0,'+D.upper+')'},ua);limb(fo,D.fore,sl?10:8.6,sl?8:6.8,INK,true);limb(fo,D.fore,sl?10:8.6,sl?8:6.8,fc);
+  mk('circle',{cx:0,cy:D.fore+1,r:4.8,fill:sk,stroke:INK,'stroke-width':1.8},fo);
+  limb(ua,D.upper,sl?12.5:10.8,sl?10:8.6,uc);
+  F.ar.push(ua);F.fo.push(fo);F.sideG.push(side);F.armP[sd>0?0:1]=F.armB;
  });
  var hd=mk('g',{},tg);F.hd=hd;
  var hairC=look.hair.color,hs=look.hair.style;
@@ -204,12 +219,18 @@ function updateFig(F,p,pv,h){
   F.ft[i].setAttribute('transform','rotate('+(-72*p.pt).toFixed(1)+')');
   F.ar[i].setAttribute('transform','rotate('+(L?p.aL:p.aR).toFixed(2)+')');
   F.fo[i].setAttribute('transform','translate(0,'+D.upper+') rotate('+(L?p.eL:p.eR).toFixed(2)+')');
+  var sdn=L?1:-1,aa=L?p.aL:p.aR,ee=L?p.eL:p.eR,sx0=-sdn*F.shX,sy0=-D.torso+6;
+  var elx=sx0-sdn*D.upper*Math.sin(aa*RAD),ely=sy0+D.upper*Math.cos(aa*RAD);
+  var hnx=elx-sdn*(D.fore+2)*Math.sin((aa+ee)*RAD),hny=ely+(D.fore+2)*Math.cos((aa+ee)*RAD);
+  var front=(Math.abs(hnx)<17&&hny>-56&&hny<8)||(Math.abs(elx)<9&&ely<8);
+  var want=front?F.armF:F.armB;
+  if(F.armP[i]!==want){want.appendChild(F.sideG[i]);F.armP[i]=want;}
  }
  var m=p.mood>.5?1:0;
  if(m!==F.mood){F.mood=m;F.mouth.setAttribute('d',m?MOUTH_TIRED:MOUTH_OK);F.sweat.setAttribute('opacity',0);}
  return {x:D.CX+p.x+p.bx,air:p.air,sc:p.sc};
 }
-window.DE={D:D,TAU:TAU,sn:sn,cs:cs,c01:c01,ss:ss,seg:seg,lerp:lerp,mx:mx,NEUTRAL:NEUTRAL,full:full,mix:mix,kf:kf,chain:chain,mk:mk,build:build,updateFig:updateFig};
+window.DE={lowest:lowest,rp:rp,D:D,TAU:TAU,sn:sn,cs:cs,c01:c01,ss:ss,seg:seg,lerp:lerp,mx:mx,NEUTRAL:NEUTRAL,full:full,mix:mix,kf:kf,chain:chain,mk:mk,build:build,updateFig:updateFig};
 })();
 (function(){
 'use strict';
@@ -243,24 +264,24 @@ function sasha1(u){
  var jp=(q>.38&&q<.88)?Math.sin(PI*(q-.38)/.5):0;
  var ld=seg(q,.88,.95)*(1-seg(q,.95,1));
  var pl=mx(cr,ld);
- return {t:4+22*pl,k:-26*pl,air:36*jp,pt:jp,a:lerp(34,78,jp),e:lerp(-58,-10,jp),head:-5*jp};
+ return {t:4+14*pl,k:-20*pl,air:36*jp,pt:jp,a:lerp(34,78,jp),e:lerp(-58,-10,jp),head:-5*jp};
 }
 var jRun=function(lu){var p=walkLegs(lu,3,14);p.x=lerp(-95,-48,seg(lu,0,1));p.a=40;p.e=-50;p.lean=3*sn(lu,3);return p;};
-var jPlie=function(lu){return {x:-48,t:24,k:-32,a:44,e:-60,head:4};};
+var jPlie=function(lu){return {x:-48,t:16,k:-22,a:44,e:-60,head:4};};
 var jLeap=function(lu){var op=Math.pow(Math.sin(PI*lu),.7);return {x:lerp(-48,62,lu),air:62*Math.sin(PI*lu),tL:lerp(14,86,op),tR:lerp(14,86,op),kL:0,kR:0,a:lerp(50,118,op),e:-6,pt:1,lean:0,head:-6*op};};
 var jLand=function(lu){return {x:62,t:24,k:-30,a:lerp(110,60,lu),e:-20,pt:0};};
 var jBack=function(lu){var p=walkLegs(lu,4,10);p.x=lerp(62,-95,seg(lu,0,1));p.a=14;p.e=-10;return p;};
 var sashaL3=chain([[.2,jRun],[.3,jPlie],[.62,jLeap],[.74,jLand],[1,jBack]],.05);
 
 /* ===== Zoe: street ===== */
-function zoe1(u){var c=.5-.5*cs(u,4),s=sn(u,2);return {t:8+28*c,k:-28*c,aL:28+22*s,eL:-52,aR:28-22*s,eR:-52,head:5*c,lean:4*s,x:7*s};}
+function zoe1(u){var c=.5-.5*cs(u,4),s=sn(u,2);return {t:8+16*c,k:-18*c,aL:28+22*s,eL:-52,aR:28-22*s,eR:-52,head:5*c,lean:4*s,x:7*s};}
 function zoe2(u){var ph=TAU*u*3,s2=sn(u,2),c=.5-.5*cs(u,6);
  return {aL:88+26*Math.sin(ph),eL:24*Math.sin(ph-1),aR:88+26*Math.sin(ph-1.6),eR:24*Math.sin(ph-2.6),
-  tL:10+14*mx(0,s2)+8*c,tR:10+14*mx(0,-s2)+8*c,kL:-8*c,kR:-8*c,x:14*s2,lean:5*Math.sin(ph-.8),head:8*Math.sin(ph-1.2)};}
-var zP1=function(lu){var s=sn(lu,4),c=.5-.5*cs(lu,4),pl=mx(0,s),pr=mx(0,-s);return {aL:lerp(30,100,pl),eL:lerp(-85,-4,pl),aR:lerp(30,100,pr),eR:lerp(-85,-4,pr),t:10+22*c,k:-22*c,lean:5*s,head:5*c};};
-var POP=[{aL:100,eL:80,aR:20,eR:-30,lean:8,head:10,t:16,k:-16},{aL:30,eL:-30,aR:100,eR:80,lean:-8,head:-10,t:16,k:-16},{a:160,e:0,t:34,k:-34,lean:0,head:0},{a:90,e:-90,t:12,k:-12,lean:-6,head:8,tL:30,kL:-40}];
+  tL:10+8*mx(0,s2)+5*c,tR:10+8*mx(0,-s2)+5*c,kL:-8*c,kR:-8*c,x:14*s2,lean:5*Math.sin(ph-.8),head:8*Math.sin(ph-1.2)};}
+var zP1=function(lu){var s=sn(lu,4),c=.5-.5*cs(lu,4),pl=mx(0,s),pr=mx(0,-s);return {aL:lerp(30,100,pl),eL:lerp(-85,-4,pl),aR:lerp(30,100,pr),eR:lerp(-85,-4,pr),t:8+14*c,k:-16*c,lean:5*s,head:5*c};};
+var POP=[{aL:100,eL:80,aR:20,eR:-30,lean:8,head:10,t:16,k:-16},{aL:30,eL:-30,aR:100,eR:80,lean:-8,head:-10,t:16,k:-16},{a:160,e:0,t:22,k:-24,lean:0,head:0},{a:90,e:-90,t:12,k:-12,lean:-6,head:8,tL:22,kL:-30}];
 var zP2=function(lu){return POP[Math.floor(lu*8)%4];};
-var zP3=function(lu){var s=sn(lu,6),c=.5-.5*cs(lu,6);return {aL:lerp(120,165,mx(0,s)),eL:lerp(-60,-10,mx(0,s)),aR:lerp(120,165,mx(0,-s)),eR:lerp(-60,-10,mx(0,-s)),t:30+8*c,k:-30-8*c,head:-6,lean:3*s};};
+var zP3=function(lu){var s=sn(lu,6),c=.5-.5*cs(lu,6);return {aL:lerp(120,165,mx(0,s)),eL:lerp(-60,-10,mx(0,s)),aR:lerp(120,165,mx(0,-s)),eR:lerp(-60,-10,mx(0,-s)),t:18+6*c,k:-22-6*c,head:-6,lean:3*s};};
 var zP4=function(lu){var pl=seg(lu,0,.3)*(1-seg(lu,.3,.38))+seg(lu,.86,.93)*(1-seg(lu,.93,1));var j=(lu>.35&&lu<.85)?Math.sin(PI*(lu-.35)/.5):0;
  return {t:6+24*pl,k:-24*pl,air:28*j,spin:360*seg(lu,.35,.85),a:lerp(30,150,mx(j,seg(lu,.3,.4)*(1-seg(lu,.85,1)))),e:-20,pt:j};};
 /* final pose, held: arms crossed over the chest, weight on the left leg, head tilted, a relaxed friendly smile */
@@ -269,12 +290,12 @@ var zoeL3=chain([[.18,zP1],[.36,zP2],[.54,zP3],[.73,zP4],[1,zEnd]],.07);
 
 /* ===== Rico: breakdance ===== */
 function rico1(u){var s=sn(u,2),l=mx(0,s),r=mx(0,-s);
- return {tL:14+22*l,kL:-14-55*l,tR:14+22*r,kR:-14-55*r,aL:40+35*s,eL:-45,aR:40-35*s,eR:-45,lean:10*s,x:10*s,head:-8*s};}
+ return {tL:12+12*l,kL:-12-42*l,tR:12+12*r,kR:-12-42*r,aL:40+35*s,eL:-45,aR:40-35*s,eR:-45,lean:10*s,x:10*s,head:-8*s};}
 var rDrop=function(lu){var r=seg(lu,0,1);return {rot:80*r,tL:lerp(14,20,r),tR:lerp(14,-80,r),a:lerp(40,60,r),e:-20,head:-10*r,air:0};};
 var rSpin=function(lu){var al=lerp(20,20+720,lu);return {rot:80+7*sn(lu,4),tL:20+75*Math.sin(TAU*lu*2),tR:-(20+75*Math.sin(TAU*lu*2+1.3)+25),kL:0,kR:0,aL:62,eL:-25,aR:50,eR:-25,head:-10,pt:1};};
 var rUp=function(lu){var r=1-seg(lu,0,1);return {rot:80*r,tL:lerp(14,20,r),tR:lerp(14,-80,r),a:lerp(40,60,r),e:-20,head:-10*r};};
 var ricoL2=chain([[.14,rDrop],[.86,rSpin],[1,rUp]],.03);
-var rStep=function(lu){var s=sn(lu,2),l=mx(0,s),r=mx(0,-s);return {tL:14+22*l,kL:-14-55*l,tR:14+22*r,kR:-14-55*r,aL:40+35*s,eL:-45,aR:40-35*s,eR:-45,lean:10*s,x:8*s};};
+var rStep=function(lu){var s=sn(lu,2),l=mx(0,s),r=mx(0,-s);return {tL:12+12*l,kL:-12-42*l,tR:12+12*r,kR:-12-42*r,aL:40+35*s,eL:-45,aR:40-35*s,eR:-45,lean:10*s,x:8*s};};
 var rFlip=function(lu){var f=seg(lu,0,1);return {rot:180*f,air:55*Math.sin(PI*lu),a:lerp(40,172,f),e:0,tL:lerp(14,36,f),kL:lerp(-14,-80,f),tR:lerp(14,64,f),kR:0,head:0};};
 var rFrz=function(lu){return {rot:180+3*sn(lu,3),a:172,e:0,tL:36,kL:-80,tR:64,kR:0,head:6*sn(lu,3),lean:1.5*sn(lu,3,.2)};};
 var rOut=function(lu){var f=seg(lu,0,1);return {rot:180+180*f,air:55*Math.sin(PI*lu),a:lerp(172,40,f),e:0,tL:lerp(36,14,f),kL:lerp(-80,-14,f),tR:lerp(64,14,f),kR:0};};
@@ -282,46 +303,96 @@ var rSet=function(lu){return {t:14,k:-14,a:40,e:-45,rot:360*0,x:0};};
 var ricoL3=chain([[.2,rStep],[.34,rFlip],[.74,rFrz],[.88,rOut],[1,rSet]],.03);
 
 /* ===== Mia: 60s ===== */
-function mia1(u){var s=sn(u,4);return {tL:20+16*s,tR:20-16*s,kL:-16,kR:-16,aL:34-22*s,aR:34+22*s,eL:-30,eR:-30,lean:6*s,head:-7*s,sway:10*s};}
-function mia2(u){var c=.5-.5*cs(u,1),s=sn(u,6),t=lerp(14,54,c);
+function mia1(u){var s=sn(u,4);return {tL:18+10*s,tR:18-10*s,kL:-16,kR:-16,aL:34-22*s,aR:34+22*s,eL:-30,eR:-30,lean:6*s,head:-7*s,sway:10*s};}
+function mia2(u){var c=.5-.5*cs(u,1),s=sn(u,6),t=lerp(12,28,c);
  return {tL:t+12*s,tR:t-12*s,kL:-(t+12*s)*.92,kR:-(t-12*s)*.92,a:lerp(30,95,c),e:-34,aL:lerp(30,95,c)-16*s,aR:lerp(30,95,c)+16*s,lean:5*s,head:-6*s,sway:9*s};}
 function mia3(u){var s=sn(u,6),a=sn(u,3);
- return {tL:18+13*s,tR:18-13*s,kL:-18,kR:-18,aL:lerp(22,168,mx(0,a)),eL:-18,aR:lerp(22,168,mx(0,-a)),eR:-18,air:6*Math.abs(s),lean:5*s,head:6*a,sway:10*s};}
+ return {tL:16+8*s,tR:16-8*s,kL:-16,kR:-16,aL:lerp(22,168,mx(0,a)),eL:-18,aR:lerp(22,168,mx(0,-a)),eR:-18,air:6*Math.abs(s),lean:5*s,head:6*a,sway:10*s};}
 
-/* ===== Emma & Max: waltz ===== */
-var R=40;
-function wArms(man,cphi){
- var wR=c01(.5+cphi),wL=1-wR;if(!man){wL=c01(.5+cphi);wR=1-wL;}
- var IN=man?{a:72,e:-6}:{a:82,e:-38},OUT=man?{a:98,e:-22}:{a:128,e:-40};
- return {aL:lerp(OUT.a,IN.a,wL),eL:lerp(OUT.e,IN.e,wL),aR:lerp(OUT.a,IN.a,wR),eR:lerp(OUT.e,IN.e,wR)};
+/* ===== Emma & Max: waltz in a real closed hold =====
+   Arms are solved (two-bone IK) so that hands really meet: his right hand around her back, her left hand on his
+   shoulder, and the other two hands joined at shoulder height to the side. */
+var RADN=Math.PI/180,CXW=E.D.CX,FLW=E.D.FLOOR,SHM=13.8,SHW=12.6;
+function rot2(x,y,d){return E.rp(x,y,d);}
+function plc(p){var cv=Math.cos(p.spin*RADN),sx=Math.abs(cv)<.2?(cv<0?-.2:.2):cv;return {cx:CXW+p.x+p.bx,ty:FLW-E.lowest(p)*p.sc-p.air+p.dy,sx:sx,sc:p.sc,rot:p.rot};}
+function toW(p,pl,lx,ly){var r=rot2(lx,ly,p.lean),q=rot2(r[0]*pl.sx*pl.sc,r[1]*pl.sc,pl.rot);return [pl.cx+q[0],pl.ty+q[1]];}
+function toL(pl,Wp){var q=rot2(Wp[0]-pl.cx,Wp[1]-pl.ty,-pl.rot);return [q[0]/(pl.sx*pl.sc),q[1]/pl.sc];}
+function wrapA(a){while(a>180)a-=360;while(a<=-180)a+=360;return a;}
+function reach(p,pl,sd,shX,T,pref){
+ var S=rot2(-sd*shX,-48,p.lean),H=toL(pl,T),L1=E.D.upper,L2=E.D.fore+1;
+ var dx=H[0]-S[0],dy=H[1]-S[1],d=Math.sqrt(dx*dx+dy*dy);
+ d=Math.max(Math.abs(L1-L2)+.5,Math.min(L1+L2-.3,d));
+ var phi=Math.atan2(dy,dx),al=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d)))),best=null,bs=-1e9;
+ [1,-1].forEach(function(sg){var psi=phi+sg*al,ex=S[0]+L1*Math.cos(psi),ey=S[1]+L1*Math.sin(psi);
+  var sc=pref==='up'?-ey:pref==='out'?-sd*ex:pref==='in'?sd*ex:ey;
+  if(sc>bs){bs=sc;best=[psi,ex,ey];}});
+ var Eb=best,om=Math.atan2(H[1]-Eb[2],H[0]-Eb[1]);
+ var Au=Math.atan2(-Math.cos(Eb[0]),Math.sin(Eb[0]))/RADN,Af=Math.atan2(-Math.cos(om),Math.sin(om))/RADN;
+ var a=sd>0?Au-p.lean:p.lean-Au,e=wrapA(sd*(Af-Au));
+ a=wrapA(a);
+ if(sd>0){p.aL=a;p.eL=e;}else{p.aR=a;p.eR=e;}
 }
-function pair(phi,pm,pw){
- var cp=Math.cos(phi),z=Math.sin(phi);
- var m=Object.assign({},wArms(true,cp),pm),w=Object.assign({},wArms(false,cp),pw);
- m.bx=(m.bx||0)-R*cp;w.bx=(w.bx||0)+R*cp;
- m.lean=(m.lean||0)+5*cp;w.lean=(w.lean||0)-5*cp;
- m.sc=(m.sc||1)*(.95+.03*z);w.sc=(w.sc||1)*(.95-.03*z);
- m.dy=(m.dy||0)-3*(1-z);w.dy=(w.dy||0)-3*(1+z);
- m.z=z;w.z=-z;
+/* base: the two poses without arms (legs, lean, head ...); returns [Emma, Max] with the hold applied */
+function hold(m,w,o){
+ o=o||{};var G=o.gap==null?35:o.gap,xs=o.x||0;
+ m=E.full(m);w=E.full(w);
+ m.bx=(m.bx||0)-G/2+xs;w.bx=(w.bx||0)+G/2+xs;
+ m.sc=m.sc===1?1:m.sc;if(o.sw!==false&&w.sc===1)w.sc=.95;
+ m.z=-1;w.z=1;
+ var pm=plc(m),pw=plc(w);
+ var Jx=o.J?o.J[0]:-36,Jy=o.J?o.J[1]:-10;
+ var shM=toW(m,pm,-SHM,-48);
+ var J=o.Jw||[shM[0]+Jx,shM[1]+Jy];
+ if(!o.noJoin){reach(m,pm,1,SHM,J,'down');reach(w,pw,1,SHW,J,o.pw||'up');}
+ if(!o.noBack)reach(m,pm,-1,SHM,toW(w,pw,o.back?o.back[0]:11,o.back?o.back[1]:-34),'down');
+ if(!o.noFree){w.aR=o.free?o.free[0]:40;w.eR=o.free?o.free[1]:-30;}
  return [w,m];
 }
 function swapLR(p){var o=Object.assign({},p);o.tL=p.tR;o.tR=p.tL;o.kL=p.kR;o.kR=p.kL;return o;}
-var boxM=kf({},[[0,{}],[1/6,{sc:1.05,tL:20,kL:-10}],[2/6,{x:14,tR:32,air:4,pt:1}],[3/6,{x:14,t:4,air:6,pt:1}],[4/6,{x:14,sc:.95,tR:20,kR:-10}],[5/6,{x:0,tL:32,air:4,pt:1}],[1,{}]]);
-function waltz1(u){var m=boxM(u);var w=swapLR(m);['aL','eL','aR','eR'].forEach(function(k){delete m[k];delete w[k];});var x=m.x;m.x=0;w.x=0;m.bx=x;w.bx=x;m.lean=(x-7)*.35;w.lean=(x-7)*.35;m.flare=.2;w.flare=.45;var o=pair(0,m,w);return o;}
-function waltz2(u){var phi=TAU*2*u,air=6*(.5-.5*cs(u,4)),s=sn(u,6);
- var pm={air:air,pt:air>3?1:0,tL:6+14*mx(0,s),tR:6+14*mx(0,-s),head:4*sn(u,2)};
- var pw={air:air,pt:air>3?1:0,tL:6+14*mx(0,-s),tR:6+14*mx(0,s),flare:.5,head:-4*sn(u,2)};
- return pair(phi,pm,pw);}
-function waltz3(u){var phi=TAU*3*seg(u,0,.6),air=6*(.5-.5*cs(u,6))*(1-seg(u,.6,.66));
- var dip=seg(u,.6,.7)*(1-seg(u,.82,.9)),bow=seg(u,.9,.94)*(1-seg(u,.96,1));
- var pm={air:air,t:6+24*dip+8*bow,k:-(24*dip+8*bow),head:5*bow+10*dip};
- pm.lean=10*dip;
- var pw={air:air,spin:720*seg(u,.1,.5),flare:.55,rot:55*dip,tL:6-55*dip+8*bow,tR:6+55*dip+8*bow,kL:-8*bow,kR:-8*bow,head:-14*dip+5*bow};
- var o=pair(phi,pm,pw);
- var W=o[0],M=o[1];
- W.aL=lerp(W.aL,150,dip);W.eL=lerp(W.eL,-20,dip);W.aR=lerp(W.aR,150,dip);W.eR=lerp(W.eR,-25,dip);M.aR=lerp(M.aR,64,dip);
- return o;}
-function waltzIdle(u){var pm={head:12,mood:1,t:4},pw={head:12,mood:1,t:4};var o=pair(0,pm,pw);return o;}
+var BOXF=[{},{tL:13,kL:-8},{x:9,tR:18,air:3,pt:1},{x:9,t:4,air:5,pt:1},{x:9,tR:13,kR:-8},{tL:18,air:3,pt:1}];
+function boxPair(u,fr){
+ var A=fr||BOXF,n=A.length,q=((u%1)+1)%1*n,i=Math.floor(q)%n,j=(i+1)%n,s=E.ss(q-Math.floor(q));
+ var a=E.full(A[i]),b=E.full(A[j]),m=E.mix(a,b,s);
+ var x=m.x;m.x=0;
+ var w=swapLR(m);
+ m.head=-5;m.lean=3;m.mood=1;w.head=-9;w.lean=-3;w.flare=.3;w.mood=1;
+ return hold(m,w,{x:x});
+}
+function waltz1(u){return boxPair(u);}
+function waltz2(u){
+ var s=sn(u,2),air=5*(.5-.5*cs(u,6)),st=sn(u,6),sp=22*s;
+ var m={air:air,pt:air>2.5?1:0,tL:5+9*mx(0,st),tR:5+9*mx(0,-st),head:-5+4*s,lean:3+4*s,spin:sp,mood:1,x:0};
+ var w={air:air,pt:air>2.5?1:0,tL:5+9*mx(0,-st),tR:5+9*mx(0,st),head:-9-4*s,lean:-3+4*s,spin:sp,flare:.4+.2*Math.abs(s),mood:1,sway:6*s};
+ return hold(m,w,{x:26*s,gap:32-3*Math.abs(s)});
+}
+function waltz3(u){
+ var dip=seg(u,.52,.62)*(1-seg(u,.76,.86)),bow=seg(u,.9,.94)*(1-seg(u,.97,1)),walk=1-seg(u,.5,.54);
+ var base=boxPair(u*3);
+ var W0=base[0],M0=base[1];
+ /* dip: he bends his knees and supports her back; she leans back with one arm out */
+ var m=E.mix(E.full(M0),E.full({t:14,k:-18,lean:9,head:8,mood:1,bx:M0.bx}),dip);
+ var w=E.mix(E.full(W0),E.full({tL:-6,tR:22,kR:-10,lean:30,head:-14,flare:.6,mood:1,bx:W0.bx+4,sc:.95}),dip);
+ m.bx=M0.bx;w.bx=W0.bx+4*dip;m.x=M0.x;w.x=W0.x;m.z=-1;w.z=1;
+ var pm=plc(m),pw=plc(w);
+ var A=E.full({}),B=E.full({});
+ /* arms in the dip */
+ reach(m,pm,-1,SHM,toW(w,pw,6,-24),'down');            /* his hand supports her back */
+ var d1=E.full(m);d1.aL=100;d1.eL=-8;                  /* his free arm out to the side */
+ reach(w,pw,1,SHW,toW(m,pm,SHM,-47),'up');             /* her hand on his shoulder */
+ w.aR=150;w.eR=-14;                                    /* her free arm flung out, up */
+ var out=[w,m];
+ /* blend arms between the hold and the dip */
+ ['aL','eL','aR','eR'].forEach(function(k){m[k]=lerp(M0[k],k==='aL'?100:k==='eL'?-8:m[k],dip);w[k]=lerp(W0[k],w[k],dip);});
+ /* the bow: both leave the hold */
+ if(bow>0){
+  var mm=E.full(M0),ww=E.full(W0);
+  var bm={lean:-26,head:-10,aL:14,eL:-10,aR:14,eR:-10,tL:5,tR:5},bw={tL:-8,kL:-14,tR:16,kR:-22,lean:4,head:10,aL:44,eL:-22,aR:44,eR:-22};
+  m.bx-=9*bow;w.bx+=9*bow;
+  ['lean','head','aL','eL','aR','eR','tL','tR','kL','kR'].forEach(function(k){m[k]=lerp(m[k],bm[k]!=null?bm[k]:m[k],bow);w[k]=lerp(w[k],bw[k]!=null?bw[k]:w[k],bow);});
+ }
+ return out;
+}
+function waltzIdle(u){var m={head:-5,lean:3,mood:1,t:4},w={head:-9,lean:-3,mood:1,t:4,flare:.2};return hold(m,w,{});}
 
 var CH=[
 {id:'lena',acc:'#d6006f',on:'#ffffff',tint:'#ffe0f0',
@@ -417,6 +488,7 @@ var CH=[
  {id:'sm2',fig:1,slot:'suit',cost:40,sw:'#1e3a8a',nl:'Blauwe smoking',en:'Blue tuxedo',set:{top:{style:'jacket',color:'#1e3a8a'}}},
  {id:'hat',fig:1,slot:'head',cost:25,sw:'#252a45',nl:'Hoed',en:'Hat',set:{head:{style:'trilby',color:'#252a45'}}}]}
 ];
+window.WALTZ={hold:hold,boxPair:boxPair,BOXF:BOXF,reach:reach,plc:plc,toW:toW,swapLR:swapLR,waltz3:waltz3};
 window.CH=CH;
 })();
 </script>
@@ -426,49 +498,37 @@ window.CH=CH;
 var E=DE,full=E.full,lerp=E.lerp,c01=E.c01,TAU=E.TAU;
 var LOOK={};CH.forEach(function(c){LOOK[c.id]=c.figs.map(function(f){return f.base;});});
 var FIGS=document;
-/* ---- waltz helpers (copied from the game, unchanged) ---- */
-var R=40;
-function wArms(man,cphi){var wR=c01(.5+cphi),wL=1-wR;if(!man){wL=c01(.5+cphi);wR=1-wL;}
- var IN=man?{a:72,e:-6}:{a:82,e:-38},OUT=man?{a:98,e:-22}:{a:128,e:-40};
- return {aL:lerp(OUT.a,IN.a,wL),eL:lerp(OUT.e,IN.e,wL),aR:lerp(OUT.a,IN.a,wR),eR:lerp(OUT.e,IN.e,wR)};}
-function pair(phi,pm,pw){var cp=Math.cos(phi),z=Math.sin(phi);
- var m=Object.assign({},wArms(true,cp),pm),w=Object.assign({},wArms(false,cp),pw);
- m.bx=(m.bx||0)-R*cp;w.bx=(w.bx||0)+R*cp;m.lean=(m.lean||0)+5*cp;w.lean=(w.lean||0)-5*cp;
- m.sc=(m.sc||1)*(.95+.03*z);w.sc=(w.sc||1)*(.95-.03*z);m.dy=(m.dy||0)-3*(1-z);w.dy=(w.dy||0)-3*(1+z);
- m.z=z;w.z=-z;return [w,m];}
-function sw(p){var o=Object.assign({},p);o.tL=p.tR;o.tR=p.tL;o.kL=p.kR;o.kR=p.kL;return o;}
-
 var ZOE=[
  {t:'Bounce',nl:'De basis van hiphop: soepel op en neer met gebogen knieën, armen los.',en:'The hip-hop foundation: a soft bounce with bent knees and loose arms.',p:{t:16,k:-20,aL:44,eL:-52,aR:36,eR:-52,head:4,lean:2}},
- {t:'Step-touch',nl:'Zijwaartse pas: de ene voet stapt uit, de andere tikt erbij.',en:'Side step: one foot steps out, the other taps in.',p:{tL:2,tR:30,kR:-6,aL:40,eL:-60,aR:50,eR:-60,lean:4,head:4}},
+ {t:'Step-touch',nl:'Zijwaartse pas: de ene voet stapt uit, de andere tikt erbij.',en:'Side step: one foot steps out, the other taps in.',p:{tL:2,tR:20,kR:-4,aL:40,eL:-60,aR:50,eR:-60,lean:4,head:4}},
  {t:'Arm wave',nl:'Een golf die door de armen loopt, van schouder naar hand.',en:'A wave rolling through the arms, shoulder to hand.',p:{aL:90,eL:28,aR:84,eR:-26,t:8,head:-4,lean:2}},
  {t:'Pop',nl:'Een korte, harde aanspanning van de spieren, als een tik op de maat.',en:'A short, sharp tensing of the muscles, a hit on the beat.',p:{aL:100,eL:80,aR:20,eR:-30,lean:8,head:10,t:16,k:-16}},
  {t:'Lock',nl:'Een arm wijst, de ander steunt in de zij, even vastgezet.',en:'One arm points, the other rests on the hip, held for a beat.',p:{aL:92,eL:0,aR:48,eR:-105,tL:12,tR:4,lean:-4,head:8}},
- {t:'Running man',nl:'Op de plek "rennen": een knie omhoog, de armen mee.',en:'"Running" on the spot: one knee up, arms pumping.',p:{tL:6,tR:62,kR:-68,aL:70,eL:-100,aR:20,eR:-30,lean:-4,air:4}},
- {t:'Spin',nl:'Een draai op één voet, armen uit voor het evenwicht.',en:'A turn on one foot, arms out for balance.',p:{spin:38,aL:96,eL:-6,aR:96,eR:-6,tL:4,tR:30,kR:-70,pt:1,air:6,lean:4}},
- {t:'Down groove',nl:'Diep door de knieën, de bovenbouw blijft op de maat bewegen.',en:'Deep in the knees while the upper body keeps the beat.',p:{t:34,k:-42,aL:56,eL:-70,aR:56,eR:-70,head:6,lean:-4}},
- {t:'Star jump',nl:'Een sprong met armen en benen wijd, als een ster.',en:'A jump with arms and legs wide, like a star.',p:{air:32,t:30,k:0,a:150,e:0,pt:1,head:0}},
+ {t:'Running man',nl:'Op de plek "rennen": een knie omhoog, de armen mee.',en:'"Running" on the spot: one knee up, arms pumping.',p:{tL:6,tR:46,kR:-62,aL:70,eL:-100,aR:20,eR:-30,lean:-4,air:4}},
+ {t:'Spin',nl:'Een draai op één voet, armen uit voor het evenwicht.',en:'A turn on one foot, arms out for balance.',p:{spin:38,aL:96,eL:-6,aR:96,eR:-6,tL:4,tR:18,kR:-52,pt:1,air:6,lean:4}},
+ {t:'Down groove',nl:'Diep door de knieën, de bovenbouw blijft op de maat bewegen.',en:'Deep in the knees while the upper body keeps the beat.',p:{t:20,k:-26,aL:56,eL:-70,aR:56,eR:-70,head:6,lean:-4}},
+ {t:'Star jump',nl:'Een sprong met armen en benen wijd, als een ster.',en:'A jump with arms and legs wide, like a star.',p:{air:32,t:19,k:0,a:150,e:0,pt:1,head:0}},
  {t:'Freeze',nl:'Armen gekruist, het gewicht op één been: stilstaan als slot.',en:'Arms crossed, weight on one leg: a still pose to finish.',p:{aL:44,eL:-148,aR:44,eR:-148,tL:2,kL:0,tR:19,kR:-21,lean:-3,head:9,x:-3,mood:1}}
 ];
 var MIA=[
- {t:'Twist',nl:'De heupen draaien de ene kant op, de schouders de andere, de knieën soepel.',en:'Hips turn one way, shoulders the other, knees soft.',p:{tL:36,tR:4,kL:-16,kR:-16,aL:12,aR:56,eL:-30,eR:-30,lean:6,head:-7,sway:10}},
- {t:'Twist omlaag',nl:'Twisten en ondertussen steeds lager zakken.',en:'Twisting while sinking lower and lower.',p:{tL:62,tR:42,kL:-58,kR:-40,aL:79,aR:111,eL:-34,eR:-34,lean:5,head:-6,sway:9}},
- {t:'Watusi',nl:'Een arm omhoog, de ander omlaag, steeds wisselend, met wiegende knieën.',en:'One arm up, the other down, switching, with swaying knees.',p:{tL:31,tR:5,kL:-18,kR:-18,aL:168,eL:-18,aR:22,eR:-18,air:6,lean:5,head:6,sway:10}},
- {t:'Pony',nl:'Alsof je de teugels vasthoudt en een kleine galop danst.',en:'As if holding the reins, dancing a small gallop.',p:{aL:26,eL:-118,aR:26,eR:-118,tL:4,tR:44,kR:-48,lean:4,head:-5}},
+ {t:'Twist',nl:'De heupen draaien de ene kant op, de schouders de andere, de knieën soepel.',en:'Hips turn one way, shoulders the other, knees soft.',p:{tL:24,tR:4,kL:-16,kR:-16,aL:12,aR:56,eL:-30,eR:-30,lean:6,head:-7,sway:10}},
+ {t:'Twist omlaag',nl:'Twisten en ondertussen steeds lager zakken.',en:'Twisting while sinking lower and lower.',p:{tL:22,tR:12,kL:-28,kR:-18,aL:79,aR:111,eL:-34,eR:-34,lean:5,head:-6,sway:9}},
+ {t:'Watusi',nl:'Een arm omhoog, de ander omlaag, steeds wisselend, met wiegende knieën.',en:'One arm up, the other down, switching, with swaying knees.',p:{tL:22,tR:5,kL:-18,kR:-18,aL:168,eL:-18,aR:22,eR:-18,air:6,lean:5,head:6,sway:10}},
+ {t:'Pony',nl:'Alsof je de teugels vasthoudt en een kleine galop danst.',en:'As if holding the reins, dancing a small gallop.',p:{aL:26,eL:-118,aR:26,eR:-118,tL:4,tR:28,kR:-34,lean:4,head:-5}},
  {t:'Mashed potato',nl:'Knieën bij elkaar, de voeten draaien op de bal, de handen bij de borst.',en:'Knees together, feet twisting on the balls, hands by the chest.',p:{tL:-3,tR:-3,kL:-22,kR:-22,aL:40,eL:-52,aR:40,eR:-52,lean:3,head:-4,sway:6}},
  {t:'Swim',nl:'De armen "zwemmen" door de lucht, de knieën veren mee.',en:'The arms "swim" through the air, knees springing along.',p:{aL:152,eL:-62,aR:62,eR:-14,t:12,k:-16,lean:-5,head:7}},
  {t:'Hitch-hike',nl:'Een duim omhoog en opzij, de andere hand op de heup.',en:'A thumb up and out to the side, the other hand on the hip.',p:{aL:104,eL:18,aR:48,eR:-105,tL:8,tR:14,lean:4,head:-6,sway:6}},
- {t:'Monkey',nl:'Een arm omhoog, een arm omlaag, de knieën gebogen en schommelend.',en:'One arm up, one arm down, knees bent and rocking.',p:{aL:126,eL:-76,aR:34,eR:-56,tL:22,tR:14,kL:-26,kR:-18,lean:6,head:-6,sway:8}},
+ {t:'Monkey',nl:'Een arm omhoog, een arm omlaag, de knieën gebogen en schommelend.',en:'One arm up, one arm down, knees bent and rocking.',p:{aL:126,eL:-76,aR:34,eR:-56,tL:16,tR:10,kL:-20,kR:-14,lean:6,head:-6,sway:8}},
  {t:'Jerk',nl:'De ellebogen bij het lijf, de handen omhoog, ritmisch door de knieën.',en:'Elbows in, hands up, bobbing through the knees.',p:{aL:36,eL:128,aR:36,eR:128,t:14,k:-18,lean:-3,head:5,sway:4}},
  {t:'Go-go',nl:'Eén hand omhoog, de heup opzij, het hoofd schuin.',en:'One hand up, hip to the side, head tilted.',p:{aL:150,eL:-20,aR:44,eR:-100,tL:14,tR:2,lean:-6,head:9,sway:8}}
 ];
 var SASHA=[
  {t:'Eerste positie',nl:'Hielen bij elkaar, voeten naar buiten, de armen rond voor het lijf.',en:'Heels together, feet turned out, arms rounded in front.',p:{tL:-3,tR:-3,a:26,e:-58,head:0}},
- {t:'Tweede positie',nl:'Voeten een stap uit elkaar, de armen open opzij.',en:'Feet a step apart, arms open to the sides.',p:{tL:12,tR:12,a:84,e:-8}},
+ {t:'Tweede positie',nl:'Voeten een stap uit elkaar, de armen open opzij.',en:'Feet a step apart, arms open to the sides.',p:{tL:9,tR:9,a:84,e:-8}},
  {t:'Port de bras',nl:'De armen rond boven het hoofd, de vijfde armpositie.',en:'Arms rounded above the head, fifth position of the arms.',p:{tL:-3,tR:-3,a:152,e:-48,head:3}},
- {t:'Plié',nl:'Door de knieën buigen met een rechte rug.',en:'Bending the knees with a straight back.',p:{t:24,k:-32,a:44,e:-60,head:2}},
+ {t:'Plié',nl:'Door de knieën buigen met een rechte rug.',en:'Bending the knees with a straight back.',p:{t:16,k:-22,a:44,e:-60,head:2}},
  {t:'Relevé',nl:'Omhoog op de bal van de voet, de armen rond.',en:'Rising onto the balls of the feet, arms rounded.',p:{tL:-3,tR:-3,pt:.8,air:8,a:38,e:-62}},
- {t:'Tendu',nl:'Het been glijdt gestrekt opzij, de teen blijft de vloer raken.',en:'The leg slides straight to the side, the toe stays on the floor.',p:{tL:2,tR:22,kR:0,a:84,e:-8,head:-3}},
+ {t:'Tendu',nl:'Het been glijdt gestrekt opzij, de teen blijft de vloer raken.',en:'The leg slides straight to the side, the toe stays on the floor.',p:{tL:2,tR:16,kR:0,a:84,e:-8,head:-3}},
  {t:'Passé',nl:'De werkvoet tegen de knie van het standbeen.',en:'The working foot at the knee of the supporting leg.',p:{tL:2,tR:70,kR:-125,pt:1,air:6,a:38,e:-62,head:2}},
  {t:'Pirouette',nl:'Een draai op één been, de armen rond, de blik vooruit.',en:'A turn on one leg, arms rounded, eyes front.',p:{spin:35,tL:2,tR:70,kR:-125,pt:1,air:6,a:40,e:-62}},
  {t:'Sauté',nl:'Een sprongetje met gestrekte voeten.',en:'A small jump with pointed feet.',p:{tL:3,tR:3,air:34,pt:1,a:78,e:-10,head:-4}},
@@ -476,8 +536,8 @@ var SASHA=[
  {t:'Révérence',nl:'De buiging aan het slot van de dans.',en:'The bow at the end of the dance.',p:{tL:-3,tR:-3,lean:40,head:14,aL:12,aR:12,eL:-8,eR:-8}}
 ];
 var RICO=[
- {t:'Toprock',nl:'De danspas rechtop, voor de grond: stappen op de maat met swingende armen.',en:'Dancing upright before going to the floor: steps on the beat, arms swinging.',p:{tL:36,kL:-69,tR:14,kR:-14,aL:75,eL:-45,aR:5,eR:-45,lean:10,head:-8}},
- {t:'Indian step',nl:'Een voet kruist over de andere, de armen swingen mee.',en:'One foot crosses over the other, arms swinging along.',p:{tL:-9,kL:0,tR:30,kR:-10,aL:20,eL:-50,aR:72,eR:-45,lean:8,head:-6}},
+ {t:'Toprock',nl:'De danspas rechtop, voor de grond: stappen op de maat met swingende armen.',en:'Dancing upright before going to the floor: steps on the beat, arms swinging.',p:{tL:24,kL:-50,tR:8,kR:-8,aL:75,eL:-45,aR:5,eR:-45,lean:10,head:-8}},
+ {t:'Indian step',nl:'Een voet kruist over de andere, de armen swingen mee.',en:'One foot crosses over the other, arms swinging along.',p:{tL:-9,kL:0,tR:20,kR:-8,aL:20,eL:-50,aR:72,eR:-45,lean:8,head:-6}},
  {t:'Drop',nl:'Naar de grond gaan: de handen steunen, de benen schuiven weg.',en:'Going down to the floor: hands support, legs slide out.',p:{rot:80,tL:20,tR:-80,a:60,e:-20,head:-10}},
  {t:'Six-step',nl:'Hurkend met de handen op de grond; de voeten lopen rond in zes stappen.',en:'Crouched with hands on the floor; the feet circle in six steps.',p:{rot:74,tL:60,kL:-30,tR:-24,kR:-46,a:52,e:-12,head:-8}},
  {t:'Baby freeze',nl:'Een knie rust op de elleboog, de benen omhoog: even stilhouden.',en:'A knee rests on the elbow, legs raised: hold still for a moment.',p:{rot:96,tL:56,kL:-70,tR:30,kR:-95,a:40,e:-60,head:-10}},
@@ -488,26 +548,30 @@ var RICO=[
  {t:'Backspin',nl:'Draaien op de rug, de benen gestrekt omhoog.',en:'Spinning on the back, legs raised.',p:{rot:-88,tL:50,tR:50,kL:0,kR:0,a:40,e:-30,head:8}},
  {t:'Flare',nl:'Op de handen, de benen zwaaien gespreid in grote cirkels.',en:'On the hands, legs swinging apart in big circles.',p:{rot:122,tL:70,tR:-40,kL:0,kR:0,aL:150,eL:0,aR:160,eR:0,head:-6}}
 ];
-function box(u){var q=(u*6);var i=Math.floor(q+1e-6);return i;}
-var BOXM=[{sc:1.05,tL:20,kL:-10},{x:14,tR:32,air:4,pt:1},{x:14,t:4,air:6,pt:1},{x:14,sc:.95,tR:20,kR:-10},{x:0,tL:32,air:4,pt:1}];
-function boxPair(i){var m=full(BOXM[i]);var w=sw(m);['aL','eL','aR','eR'].forEach(function(k){delete m[k];delete w[k];});
- var x=m.x||0;m.x=0;w.x=0;m.bx=x;w.bx=x;m.lean=(x-7)*.35;w.lean=(x-7)*.35;m.flare=.2;w.flare=.45;return pair(0,m,w);}
+var WZ=window.WALTZ;
+function hold0(extraM,extraW,o){return WZ.hold(Object.assign({head:-5,lean:3,t:4,mood:1},extraM||{}),Object.assign({head:-9,lean:-3,t:4,flare:.2,mood:1},extraW||{}),o);}
+function boxAt(i){return WZ.boxPair((i+.001)/6);}
 var WALS=[
- {t:'Dansgreep',nl:'De klassieke houding: gezicht naar elkaar, de handen in elkaar, de rug recht.',en:'The classic hold: facing each other, hands joined, backs straight.',pr:function(){return pair(0,{head:12,mood:1,t:4},{head:12,mood:1,t:4});}},
- {t:'Boxstap: vooruit',nl:'Stap 1: de heer stapt vooruit, de dame stapt achteruit.',en:'Step 1: he steps forward, she steps back.',pr:function(){return boxPair(0);}},
- {t:'Boxstap: opzij',nl:'Stap 2: een stap opzij, licht op de tenen.',en:'Step 2: a step to the side, lightly on the toes.',pr:function(){return boxPair(1);}},
- {t:'Boxstap: bijsluiten',nl:'Stap 3: de voeten sluiten bij elkaar.',en:'Step 3: the feet close together.',pr:function(){return boxPair(2);}},
- {t:'Boxstap: achteruit',nl:'Stap 4: de heer stapt achteruit, de dame vooruit.',en:'Step 4: he steps back, she steps forward.',pr:function(){return boxPair(3);}},
- {t:'Rechtsom draaien',nl:'De natuurlijke draai: het paar wentelt om elkaar heen.',en:'The natural turn: the couple revolves around each other.',pr:function(){return pair(Math.PI*.3,{head:4,tL:20,kL:-8},{head:-4,tR:20,kR:-8,flare:.5});}},
- {t:'Rise',nl:'Omhoog op de tenen aan het hoogtepunt van de maat.',en:'Rising onto the toes at the top of the bar.',pr:function(){return pair(0,{air:9,pt:1,t:6,head:5},{air:9,pt:1,t:6,head:-5,flare:.3});}},
- {t:'Onderarmdraai',nl:'De dame draait onder de arm van de heer door.',en:'She turns under his raised arm.',pr:function(){var o=pair(0,{head:8,aR:150,eR:-24},{spin:200,flare:.55,aL:150,eL:-24,head:-8,air:4,pt:1});return o;}},
- {t:'Dip',nl:'De dame zakt achterover in de armen van de heer.',en:'She leans back, supported by his arm.',pr:function(){var o=pair(0,{t:30,k:-30,head:10,lean:10},{rot:55,tL:-49,tR:61,head:-14,flare:.55});var W=o[0],M=o[1];W.aL=150;W.eL=-20;W.aR=150;W.eR=-25;M.aR=64;return o;}},
- {t:'Buiging',nl:'De groet aan het einde: hij buigt, zij maakt een revérence.',en:'The salute at the end: he bows, she curtsies.',pr:function(){return pair(0,{lean:32,head:12,aL:14,eL:-10,aR:14,eR:-10},{t:8,k:-20,tL:-12,kL:-18,tR:22,kR:-26,aL:50,eL:-24,aR:50,eR:-24,head:10});}}
+ {t:'Dansgreep',nl:'De gesloten dans­greep: zijn hand om haar rug, haar hand op zijn schouder, de andere handen samen op schouderhoogte.',en:'The closed hold: his hand around her back, her hand on his shoulder, the other hands joined at shoulder height.',pr:function(){return hold0();}},
+ {t:'Boxstap: vooruit',nl:'Stap 1: de heer stapt vooruit, de dame stapt achteruit; ze blijven in de greep.',en:'Step 1: he steps forward, she steps back, still in hold.',pr:function(){return boxAt(1);}},
+ {t:'Boxstap: opzij',nl:'Stap 2: een stap opzij, licht op de tenen.',en:'Step 2: a step to the side, lightly on the toes.',pr:function(){return boxAt(2);}},
+ {t:'Boxstap: bijsluiten',nl:'Stap 3: de voeten sluiten bij elkaar.',en:'Step 3: the feet close together.',pr:function(){return boxAt(3);}},
+ {t:'Boxstap: achteruit',nl:'Stap 4: de heer stapt achteruit, de dame vooruit.',en:'Step 4: he steps back, she steps forward.',pr:function(){return boxAt(4);}},
+ {t:'Rechtsom draaien',nl:'De natuurlijke draai: het paar draait samen, dicht tegen elkaar aan.',en:'The natural turn: the couple turns together, close.',pr:function(){return hold0({spin:22,lean:7,head:-1,tL:14,tR:4},{spin:22,lean:1,head:-13,sway:6,flare:.6,tR:14,tL:4},{x:20,gap:29});}},
+ {t:'Rise',nl:'Omhoog op de tenen aan het hoogtepunt van de maat.',en:'Rising onto the toes at the top of the bar.',pr:function(){return hold0({air:9,pt:1},{air:9,pt:1,flare:.3});}},
+ {t:'Onderarmdraai',nl:'Hij tilt de gezamenlijke handen op en zij draait eronderdoor.',en:'He lifts the joined hands and she turns under them.',pr:function(){
+   var m=E.full({head:-4,lean:2,t:4,mood:1,bx:-16}),w=E.full({spin:60,flare:.6,head:-6,lean:-2,t:4,mood:1,bx:16,sc:.95,aR:40,eR:-30,air:3,pt:1});
+   m.z=-1;w.z=1;var pm=WZ.plc(m),pw=WZ.plc(w),sh=WZ.toW(m,pm,13.8,-48);
+   var J=[(pm.cx+pw.cx)/2+2,sh[1]-56];
+   WZ.reach(m,pm,-1,13.8,J,'out');WZ.reach(w,pw,1,12.6,J,'out');m.aL=44;m.eL=-20;
+   return [w,m];}},
+ {t:'Dip',nl:'Hij zakt door de knieën en ondersteunt haar rug; zij leunt achterover.',en:'He bends his knees and supports her back; she leans back.',pr:function(){return WZ.waltz3(.7);}},
+ {t:'Buiging',nl:'De groet aan het einde: de greep wordt losgelaten, hij buigt, zij maakt een revérence.',en:'The salute at the end: they release the hold, he bows, she curtsies.',pr:function(){return WZ.waltz3(.955);}}
 ];
 function card(sec,it,figsKey){
  var fig=document.createElement('figure');
  var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
- svg.setAttribute('class','pose');svg.setAttribute('viewBox',it.vb||'40 30 280 250');
+ svg.setAttribute('class','pose');svg.setAttribute('viewBox',it.vb||(sec==='wals'?'60 38 240 232':'40 30 280 250'));
  var fl=E.mk('line',{x1:0,x2:400,y1:268.5,y2:268.5,stroke:'#cfc6ba','stroke-width':1.2},svg);
  fig.appendChild(svg);
  var cap=document.createElement('figcaption');
