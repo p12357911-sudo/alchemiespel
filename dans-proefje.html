@@ -85,6 +85,22 @@ nav.chars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;mar
 .item button{border:3px solid var(--ink);background:#ffd400;padding:6px 10px;font-weight:900;min-height:44px;min-width:92px}
 .item button.on{background:var(--acc);color:var(--on)}
 .item button[disabled]{background:#e8e8ee;color:#4a5575;border-style:dashed;cursor:not-allowed}
+.lq{margin-top:10px;background:#fff;border:3px solid var(--ink);border-left:12px solid var(--acc);padding:8px 12px;font-weight:700;font-size:15px;line-height:1.35;box-shadow:4px 4px 0 var(--ink)}
+.lq[hidden]{display:none}
+.lq .lqk{display:inline-block;margin:4px 6px 0 0;padding:1px 8px;background:#e6edff;border:2px solid var(--ink);font-weight:800;font-size:13px}
+.lq .lqh{display:block;margin-top:4px;font-size:13px;color:var(--mute);font-weight:700}
+.lq.ok{background:#fff3c4}
+.prod.lockd{background:#f1eef4;border-style:dashed;color:#4a5575}
+.prod.lockd p{color:#4a5575}
+html.li,html.li body{background:transparent!important;margin:0!important;padding:0!important}
+html.li body>*{display:none!important}
+html.li body>.wrap{display:block!important;padding:0!important;margin:0!important;max-width:none!important}
+html.li .wrap>*{display:none!important}
+html.li .wrap>.grid{display:block!important}
+html.li .grid>*{display:none!important}
+html.li .grid>#stagecard{display:block!important;border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;margin:0!important}
+html.li #stagecard>*{display:none!important}
+html.li #stagecard>#stagewrap{display:block!important;border:0!important;background:transparent!important}
 .demo{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .demo button{background:#fff;border:3px solid var(--ink);padding:8px 12px;font-weight:800;min-height:44px;font-size:14px}
 .demo button[aria-pressed=true]{background:#ffd400}
@@ -165,6 +181,7 @@ body.calm .burst i,body.calm .prod.hit{animation:none}
    </div>
    <div class="stmusrow" id="stmusrow"><button class="stmus" id="stmusic" type="button" aria-pressed="false" hidden></button></div>
    <div class="bubble" id="bubble" aria-live="polite"></div>
+   <div class="lq" id="lq" hidden aria-live="polite"></div>
    <div class="dances" id="dances"></div>
    <div class="lenapanel" id="lenapanel" hidden>
     <div class="ctl" id="ctl"></div>
@@ -1264,12 +1281,12 @@ function buildScene(svg,opts){
  var gl=mk('linearGradient',{id:'lenaGlass',x1:'0',y1:'0',x2:'1',y2:'1'},defs);
  mk('stop',{offset:'0','stop-color':'#ffffff','stop-opacity':.55},gl);mk('stop',{offset:'.45','stop-color':'#ffffff','stop-opacity':.08},gl);mk('stop',{offset:'.55','stop-color':'#ffffff','stop-opacity':0},gl);mk('stop',{offset:'1','stop-color':'#ffffff','stop-opacity':.25},gl);
  var mc=mk('clipPath',{id:'lenaMirrorClip'},defs);mk('rect',{x:284,y:56,width:102,height:204},mc);
- var big=(opts.big!==false);
+ var big=(opts.big!==false),BARE=!!opts.bare;
  var bgRect=mk('rect',{x:0,y:0,width:400,height:300,fill:'#e9e6df'},svg);
  var img=mk('image',{x:0,y:0,width:400,height:300,preserveAspectRatio:'xMidYMid slice'},svg);
  var base=opts.base||'assets-dans/';
  var url=base+(big?'lena-studio-1400.webp':'lena-studio-800.webp');
- img.setAttributeNS('http://www.w3.org/1999/xlink','href',url);img.setAttribute('href',url);
+ if(!BARE){img.setAttributeNS('http://www.w3.org/1999/xlink','href',url);img.setAttribute('href',url);}
  var veil=mk('rect',{x:0,y:0,width:400,height:300,fill:'#f8dccb',opacity:.3},svg);
  var glowE=mk('ellipse',{cx:200,cy:150,rx:175,ry:150,fill:'url(#lenaGlow)'},svg);
  var spotG=mk('g',{style:'display:none'},svg);
@@ -1311,7 +1328,7 @@ function buildScene(svg,opts){
  var NIGHT=false;
  function setNight(on){
   NIGHT=!!on;var ink=on?'#f6f8ff':INK,fil=on?'#10131d':'#ffffff',figs=[fig,partner],ii,Ls,i;
-  bgRect.setAttribute('fill',on?'#06070b':'#e9e6df');img.style.display=on?'none':'';veil.style.display=on?'none':'';glowE.style.display=on?'none':'';vigR.style.display=on?'none':'';spotG.style.display=on?'':'none';
+  bgRect.setAttribute('fill',BARE?'none':(on?'#06070b':'#e9e6df'));img.style.display=(on||BARE)?'none':'';veil.style.display=(on||BARE)?'none':'';glowE.style.display=(on||BARE)?'none':'';vigR.style.display=(on||BARE)?'none':'';spotG.style.display=on?'':'none';
   for(ii=0;ii<2;ii++){var F=figs[ii];Ls=[F.A,F.Bn,F.C,F.D];
    for(i=0;i<Ls.length;i++){Ls[i].root[0].setAttribute('fill',ink);Ls[i].root[0].setAttribute('stroke',ink);Ls[i].root[0].setAttribute('stroke-width',on?3.8:SW*2);}
    F.bunB.setAttribute('fill',ink);F.bunB.setAttribute('stroke',ink);F.bunF.setAttribute('fill',ink);F.bunF.setAttribute('stroke',ink);
@@ -1655,20 +1672,42 @@ var E=DE,D=E.D,CH=window.CH,mk=E.mk;
    De puntenlogica, het slot en de confetti blijven bestaan en worden alleen overgeslagen; op false terugzetten herstelt alles. */
 var TESTFASE=true;
 var TEST=/[?&]test=1(&|$)/.test(location.search);
+/* LI: alleen de tekenende Lena (lijntekening zonder achtergrond), voor het kaartje in het spel. Slaat niets op. */
+var LI=/[?&]lenaintro=1(&|$)/.test(location.search);
+if(LI)document.documentElement.classList.add('li');
+var VANSPEL=/[?&]van=spel(&|$)/.test(location.search);
+var GKEY='alleschemie_dans_v1',LQ_PUNTEN=5;
 var KEY=TEST?'alleschemie_dansproefje_test_v1':'alleschemie_dansproefje_v1';
 var PKEY='alleschemie_punten_v1',START_GIFT=280,TEST_PTS=300,BALLET_DREMPEL=400;
 var Spel={
  lees:function(){try{var o=JSON.parse(localStorage.getItem(PKEY));if(o&&typeof o.saldo==='number'&&isFinite(o.saldo))return Math.max(0,Math.round(o.saldo));}catch(e){}return null;},
  schrijf:function(n){try{var o=JSON.parse(localStorage.getItem(PKEY))||{};localStorage.setItem(PKEY,JSON.stringify({v:1,saldo:Math.max(0,Math.round(n)),t:Date.now(),bron:'dans',speler:o.speler}));}catch(e){}},
- voldoet:function(item){return true;}
+ voldoet:function(item){return true;},
+ /* het spel publiceert welke stoffen de speler gemaakt heeft: {v:1,ont:[ids],test:bool} */
+ game:function(){try{var o=JSON.parse(localStorage.getItem(GKEY));if(o&&o.v===1&&Array.isArray(o.ont))return o;}catch(e){}return null;}
 };
 var PRODS=[
- {id:'water',ico:'💧',f:'H₂O',nl:'Water',en:'Water',ln:'Water: bijna 60% van je lijf. Zonder water werken spieren niet.',le:'Water: about 60% of your body. Muscles need it.'},
- {id:'glucose',ico:'🍬',f:'C₆H₁₂O₆',nl:'Glucose',en:'Glucose',ln:'Glucose geeft energie: je cellen verbranden het.',le:'Glucose gives energy: your cells burn it.'},
- {id:'vitc',ico:'🍊',f:'C₆H₈O₆',nl:'Vitamine C',en:'Vitamin C',ln:'Vitamine C houdt pezen, gewrichten en huid sterk.',le:'Vitamin C keeps tendons, joints and skin strong.'},
+ {id:'water',g:'H2O',ico:'💧',f:'H₂O',nl:'Water',en:'Water',ln:'Water: bijna 60% van je lijf. Zonder water werken spieren niet.',le:'Water: about 60% of your body. Muscles need it.'},
+ {id:'glucose',g:'glucose',ico:'🍬',f:'C₆H₁₂O₆',nl:'Glucose',en:'Glucose',ln:'Glucose geeft energie: je cellen verbranden het.',le:'Glucose gives energy: your cells burn it.'},
+ {id:'vitc',g:'vitC',ico:'🍊',f:'C₆H₈O₆',nl:'Vitamine C',en:'Vitamin C',ln:'Vitamine C houdt pezen, gewrichten en huid sterk.',le:'Vitamin C keeps tendons, joints and skin strong.'},
  {id:'atp',ico:'🔋',f:'ATP',nl:'ATP',en:'ATP',ln:'ATP is de oplaadbare batterij van je cellen.',le:'ATP is the rechargeable battery of your cells.'},
- {id:'eiwit',ico:'🥚',f:'aminozuren',fe:'amino acids',nl:'Eiwit',en:'Protein',ln:'Eiwit bouwt en herstelt spieren.',le:'Protein builds and repairs muscle.'},
- {id:'cafeine',ico:'☕',f:'C₈H₁₀N₄O₂',nl:'Cafeïne',en:'Caffeine',ln:'Cafeïne maakt alert. Te veel maakt trillerig.',le:'Caffeine makes you alert. Too much makes you shaky.'}
+ {id:'eiwit',g:'eiwit',ico:'🥚',f:'aminozuren',fe:'amino acids',nl:'Eiwit',en:'Protein',ln:'Eiwit bouwt en herstelt spieren.',le:'Protein builds and repairs muscle.'},
+ {id:'cafeine',ico:'☕',f:'C₈H₁₀N₄O₂',nl:'Cafeïne',en:'Caffeine',ln:'Cafeïne maakt alert. Te veel maakt trillerig.',le:'Caffeine makes you alert. Too much makes you shaky.'},
+ {id:'zuurstof',g:'O2',ico:'💨',f:'O₂',nl:'Zuurstof',en:'Oxygen',ln:'Zuurstof adem je in: je cellen halen er energie mee uit je eten.',le:'You breathe in oxygen: your cells use it to get energy from food.'},
+ {id:'zout',g:'NaCl',ico:'🧂',f:'NaCl',nl:'Zout',en:'Salt',ln:'Zout houdt het vocht in je lijf in balans en helpt spieren en zenuwen.',le:'Salt balances the fluid in your body and helps muscles and nerves.'},
+ {id:'kalk',g:'CaCO3',ico:'🦴',f:'CaCO₃',nl:'Kalk (calcium)',en:'Chalk (calcium)',ln:'Calcium maakt botten en tanden sterk.',le:'Calcium makes bones and teeth strong.'},
+ {id:'suiker',g:'sacharose',ico:'🍭',f:'C₁₂H₂₂O₁₁',nl:'Suiker',en:'Sugar',ln:'Suiker is snelle brandstof: je lijf knipt het op in glucose.',le:'Sugar is quick fuel: your body splits it into glucose.'}
+];
+/* Lena vraagt om een stof bij een echte behoefte; elke vraag hoort bij een stof uit het spel en een korte uitleg waarom */
+var LQ=[
+ {p:'water',nl:'Ik heb dorst en kramp in mijn kuiten. Maak water!',en:'I am thirsty and my calves cramp. Make water!',wn:'Water is bijna 60% van je lijf. Spieren werken niet zonder.',we:'Water is almost 60% of your body. Muscles do not work without it.'},
+ {p:'glucose',nl:'Ik heb energie nodig. Maak glucose!',en:'I need energy. Make glucose!',wn:'Glucose is brandstof voor je spieren: je cellen verbranden het.',we:'Glucose is fuel for your muscles: your cells burn it.'},
+ {p:'zuurstof',nl:'Ik ben buiten adem van het draaien. Ik heb zuurstof nodig!',en:'I am out of breath from spinning. I need oxygen!',wn:'Met zuurstof haalt je lijf energie uit je eten. Daarom hijg je na het dansen.',we:'With oxygen your body gets energy from food. That is why you pant after dancing.'},
+ {p:'zout',nl:'Ik heb flink gezweet. Heb je zout voor me?',en:'I sweated a lot. Do you have salt for me?',wn:'Zweet bevat zout. Zout houdt het vocht in balans en helpt spieren en zenuwen.',we:'Sweat contains salt. Salt keeps fluids in balance and helps muscles and nerves.'},
+ {p:'vitc',nl:'Mijn gewrichten voelen stijf. Maak vitamine C!',en:'My joints feel stiff. Make vitamin C!',wn:'Vitamine C houdt pezen, gewrichten en huid sterk.',we:'Vitamin C keeps tendons, joints and skin strong.'},
+ {p:'kalk',nl:'Ik wil hoog springen, maar mijn botten moeten sterk zijn. Maak kalk!',en:'I want to jump high, but my bones must be strong. Make chalk!',wn:'Calcium zit in kalk en maakt botten en tanden sterk.',we:'Calcium is in chalk and makes bones and teeth strong.'},
+ {p:'eiwit',nl:'Mijn spieren zijn moe van het oefenen. Maak eiwit!',en:'My muscles are tired from practising. Make protein!',wn:'Eiwit bouwt en herstelt spieren.',we:'Protein builds and repairs muscles.'},
+ {p:'suiker',nl:'Ik ben moe en heb snel iets zoets nodig. Maak suiker!',en:'I am tired and need something sweet fast. Make sugar!',wn:'Suiker is snelle brandstof: je lijf knipt het op in glucose.',we:'Sugar is quick fuel: your body splits it into glucose.'}
 ];
 var T={
  nl:{title:'Dansproefje',badge:'PROEFJE',pts:'punten',
@@ -1704,7 +1743,7 @@ var S=load();
 function load(){var s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
  if(!s||typeof s!=='object')s={};
  var nav=(navigator.language||'nl').toLowerCase();
- var d={lang:nav.indexOf('nl')===0?'nl':'en',lvl:{},own:{},eq:{},calm:null,ci:0};
+ var d={lang:nav.indexOf('nl')===0?'nl':'en',lvl:{},own:{},eq:{},calm:null,ci:0,lqd:[]};
  for(var k in d)if(!(k in s))s[k]=d[k];
  if(typeof s.gift!=='number')s.gift=(typeof s.pts==='number'&&!TEST)?s.pts:START_GIFT;
  if(typeof s.tp!=='number')s.tp=TEST_PTS;
@@ -1713,7 +1752,7 @@ function load(){var s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null');}
 Object.defineProperty(S,'pts',{enumerable:false,configurable:true,
  get:function(){if(TESTFASE&&S.tfAll)return TF_PTS;if(TEST)return S.tp;var v=Spel.lees();return v==null?S.gift:v;},
  set:function(n){stickBallet();n=Math.max(0,Math.round(n));if(TEST){S.tp=n;save();return;}if(Spel.lees()!=null)Spel.schrijf(n);else{S.gift=n;save();}}});
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function save(){if(LI)return;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function $(id){return document.getElementById(id);}
 function t(k,o){var s=T[S.lang][k];if(o)for(var x in o)s=s.replace('{'+x+'}',o[x]);return s;}
 function L(o){return o[S.lang];}
@@ -1723,14 +1762,24 @@ function isCalm(){return S.calm===null?mql.matches:!!S.calm;}
 
 /* ---------- state ---------- */
 /* hoofdprijs: Lena en haar heer. Open vanaf een saldo van BALLET_DREMPEL punten (er wordt niets uitgegeven), blijvend na het bereiken, altijd open in ?test=1 en voor wie de heer al had */
-function stickBallet(){if(TEST||S.ballet)return;var v=Spel.lees();if(v==null)v=S.gift;if(v>=BALLET_DREMPEL){S.ballet=1;save();}}
-function balletOpen(){if(TESTFASE||TEST||S.ballet||(S.lena&&S.lena.partner))return true;var v=Spel.lees();if(v==null)v=S.gift;return v>=BALLET_DREMPEL;}
-var cur={ci:Math.min(S.ci||0,CH.length-1),lv:0,say:null,good:false},booted=false;
+function stickBallet(){if(TEST||S.ballet||gameGate())return;var v=Spel.lees();if(v==null)v=S.gift;if(v>=BALLET_DREMPEL){S.ballet=1;save();}}
+/* In het spel (van=spel met het gedeelde bestand van het spel) geldt de echte voortgang: Lena opent zodra water gemaakt is en de stoffen
+   moeten eerst in het spel gemaakt zijn. De testknop, ?test=1 en het testbestand van het spel zetten dit uit. Los geopend: alles open (TESTFASE). */
+function gameGate(){if(TEST||LI||!VANSPEL)return false;if(TESTFASE&&S.tfAll)return false;var g=Spel.game();return !!g&&!g.test;}
+function gameHas(gid){if(!gameGate()||!gid)return true;var g=Spel.game();return !!(g&&g.ont.indexOf(gid)>=0);}
+function waterKnown(){var g=Spel.game();return !!(g&&g.ont.indexOf('H2O')>=0);}
+function balletOpen(){if(LI||TEST||S.ballet||(S.lena&&S.lena.partner))return true;if(TESTFASE&&!gameGate())return true;if(gameGate())return waterKnown();var v=Spel.lees();if(v==null)v=S.gift;return v>=BALLET_DREMPEL;}
+var cur={ci:LI?0:Math.min(S.ci||0,CH.length-1),lv:0,say:null,good:false},booted=false;
 if(CH[cur.ci].id==='lena'&&!balletOpen())cur.ci=Math.min(1,CH.length-1);
 function lockedLena(){return CH[cur.ci].id==='lena'&&!balletOpen();}
-function teaserText(){var nl=S.lang==='nl';return nl?'Hoofdprijs: het ballet-duo Lena en haar heer. Haal '+BALLET_DREMPEL+' punten om hen te laten dansen. Je hebt er nu '+S.pts+'.':'Top prize: the ballet duo Lena and her gentleman. Collect '+BALLET_DREMPEL+' points to let them dance. You have '+S.pts+' now.';}
+function teaserText(){var nl=S.lang==='nl';if(gameGate())return nl?'Lena en haar heer wachten. Maak water (H₂O) in het spel, bijvoorbeeld H₂ met O, dan komt Lena dansen.':'Lena and her gentleman are waiting. Make water (H₂O) in the game, for example H₂ with O, and Lena will dance.';return nl?'Hoofdprijs: het ballet-duo Lena en haar heer. Haal '+BALLET_DREMPEL+' punten om hen te laten dansen. Je hebt er nu '+S.pts+'.':'Top prize: the ballet duo Lena and her gentleman. Collect '+BALLET_DREMPEL+' points to let them dance. You have '+S.pts+' now.';}
 function checkBallet(){
- if(TEST||!booted)return;
+ if(TEST||LI||!booted)return;
+ if(gameGate()&&waterKnown()&&!S.wSeen){
+  S.wSeen=1;save();var nlw=S.lang==='nl';renderChars();
+  if(CH[cur.ci].id==='lena')pick(cur.ci);
+  say(nlw?'Je hebt water gemaakt: Lena kan weer dansen! Tik op Lena.':'You made water: Lena can dance again! Tap Lena.',true);burst();return;
+ }
  stickBallet();
  if(!S.ballet||S.bSeen)return;
  S.bSeen=1;save();
@@ -1782,10 +1831,16 @@ function lockStage(ch){
  mk('rect',{x:36,y:196,width:328,height:58,rx:10,fill:'#ffffff',stroke:INK,'stroke-width':3},g);
  function tx(y,s,sz,col,wt,halo){var o={x:200,y:y,'text-anchor':'middle','font-size':sz,'font-weight':wt,fill:col,'font-family':'system-ui,-apple-system,Segoe UI,Roboto,sans-serif'};if(halo){o.stroke='#ffffff';o['stroke-width']=4;o['paint-order']='stroke';}var e=mk('text',o,g);e.textContent=s;}
  tx(220,nl?'Lena en haar heer':'Lena and her gentleman',18,INK,800);
+ if(gameGate()){
+  tx(242,nl?'Maak eerst water (H₂O) in het spel':'First make water (H₂O) in the game',14,'#b0005a',800);
+  mk('rect',{x:36,y:264,width:328,height:20,rx:10,fill:'#ffffff',stroke:INK,'stroke-width':3},g);
+  tx(279,nl?'Tip: meng H₂ met O':'Tip: mix H₂ with O',13,INK,800,true);
+ }else{
  tx(242,(nl?'Hoofdprijs: ':'Top prize: ')+BALLET_DREMPEL+' '+t('pts'),14,'#b0005a',800);
  mk('rect',{x:36,y:264,width:328,height:20,rx:10,fill:'#ffffff',stroke:INK,'stroke-width':3},g);
  if(pc>0)mk('rect',{x:39,y:267,width:Math.max(14,322*pc),height:14,rx:7,fill:ch.acc},g);
  tx(279,pts+' / '+BALLET_DREMPEL,13,INK,800,true);
+ }
  var st=document.body.style;st.setProperty('--acc',ch.acc);st.setProperty('--on',ch.on);st.setProperty('--tint',ch.tint);
 }
 function buildStage(){
@@ -1795,8 +1850,9 @@ function buildStage(){
  if(ch.id==='lena'&&lockedLena()){lockStage(ch);return;}
  if(ch.id==='lena'){
   stage.setAttribute('viewBox','0 0 400 300');
-  LS=window.LenaScene.build(stage,{big:stage.clientWidth*(window.devicePixelRatio||1)>760,base:'assets-dans/'});
+  LS=window.LenaScene.build(stage,{big:stage.clientWidth*(window.devicePixelRatio||1)>760,base:'assets-dans/',bare:LI});
   applyLook();LS.setNight(nightOn);pendLook=false;if(introDoneOnce)LS.setIntro(null);else{introT=0;LS.setIntro(0);}
+  if(LI)stage.setAttribute('viewBox','100 2 200 272');
   var st0=document.body.style;st0.setProperty('--acc',ch.acc);st0.setProperty('--on',ch.on);st0.setProperty('--tint',ch.tint);
   return;
  }
@@ -1827,7 +1883,8 @@ function renderStatic(){
  var pr=$('prods');pr.innerHTML='';
  PRODS.forEach(function(p){
   var b=document.createElement('button');b.type='button';b.className='prod';b.setAttribute('data-p',p.id);
-  b.innerHTML='<span class="t"><span aria-hidden="true">'+p.ico+'</span> '+L(p)+' <em>'+(S.lang==='en'&&p.fe?p.fe:p.f)+'</em></span><p>'+(S.lang==='nl'?p.ln:p.le)+'</p>';
+  var lkp=!gameHas(p.g);b.classList.toggle('lockd',lkp);b.setAttribute('aria-disabled',lkp?'true':'false');
+  b.innerHTML='<span class="t"><span aria-hidden="true">'+(lkp?'🔒':p.ico)+'</span> '+L(p)+' <em>'+(S.lang==='en'&&p.fe?p.fe:p.f)+'</em></span><p>'+(lkp?(S.lang==='nl'?'Maak eerst '+p.nl.toLowerCase()+' in het spel.':'First make '+p.en.toLowerCase()+' in the game.'):(S.lang==='nl'?p.ln:p.le))+'</p>';
   b.addEventListener('click',function(){give(p.id,b);});
   pr.appendChild(b);
  });
@@ -1852,8 +1909,8 @@ function renderChars(){
   b.style.setProperty('--c',ch.acc);b.style.setProperty('--ct',ch.on);
   b.setAttribute('aria-pressed',i===cur.ci?'true':'false');
   var pips='';for(var k=1;k<=3;k++)pips+='<i class="'+(lv(ch)>=k?'on':'')+'"></i>';
-  if(ch.id==='lena'&&!balletOpen()){b.className='tab lockd';b.setAttribute('aria-label',L(ch.name)+', '+(S.lang==='nl'?'hoofdprijs, op slot, ':'top prize, locked, ')+BALLET_DREMPEL+' '+t('pts'));
-   b.innerHTML='<b>'+L(ch.name)+'</b><span class="r">'+L(ch.role)+'</span><span class="lockc">🔒 '+BALLET_DREMPEL+'</span>';}
+  if(ch.id==='lena'&&!balletOpen()){b.className='tab lockd';b.setAttribute('aria-label',L(ch.name)+', '+(S.lang==='nl'?'hoofdprijs, op slot, ':'top prize, locked, ')+(gameGate()?(S.lang==='nl'?'maak eerst water':'make water first'):BALLET_DREMPEL+' '+t('pts')));
+   b.innerHTML='<b>'+L(ch.name)+'</b><span class="r">'+L(ch.role)+'</span><span class="lockc">🔒 '+(gameGate()?'H₂O':BALLET_DREMPEL)+'</span>';}
   else b.innerHTML='<b>'+L(ch.name)+'</b><span class="r">'+L(ch.role)+'</span><span class="pips" aria-label="'+t('lvl')+' '+lv(ch)+'/3">'+pips+'</span>';
   b.addEventListener('click',function(){pick(i);});
   n.appendChild(b);
@@ -1861,7 +1918,7 @@ function renderChars(){
 }
 function renderHead(){var ch=CH[cur.ci];$('cname').textContent=L(ch.name);$('crole').textContent=L(ch.role);}
 function renderDances(){
- var ch=CH[cur.ci],n=$('dances');n.innerHTML='';
+ var ch=CH[cur.ci],n=$('dances');n.innerHTML='';renderLQ();
  if(lockedLena())return;
  for(var i=0;i<3;i++){(function(i){
   var b=document.createElement('button');b.type='button';b.className='dbtn';b.setAttribute('data-l',i+1);
@@ -1910,19 +1967,50 @@ function pick(i){if(CH[i].id!=='lena'&&musicOn)setMusic(false);cur.ci=i;S.ci=i;s
  stage.setAttribute('aria-label',t('stage')+': '+L(ch.name));
  if(cur.lv>0&&!lockedLena())say(dline(ch,cur.lv-1),false);else say(idleText(),false);}
 function play(l){cur.lv=l;T0=performance.now();renderDances();say(l===4?(S.lang==='nl'?'Pas de deux: Lena en haar heer':'Pas de deux: Lena and her gentleman'):dline(CH[cur.ci],l-1),false);}
+function lqPickNext(){
+ var open=LQ.filter(function(q){return S.lqd.indexOf(q.p)<0;}),pool=open.length?open:LQ;
+ var pr=function(q){return PRODS.filter(function(x){return x.id===q.p;})[0];};
+ var disc=pool.filter(function(q){return gameHas(pr(q).g);});
+ if(disc.length)return disc[open.length?0:((S.lqn||0)%disc.length)];
+ return pool[0];
+}
+var lqT=0;
+function renderLQ(){
+ var el=$('lq');if(!el)return;
+ var on=!LI&&CH[cur.ci].id==='lena'&&!lockedLena();
+ if(!on){el.hidden=true;return;}
+ var nl=S.lang==='nl';
+ if(cur.lqDone){var d=cur.lqDone;el.className='lq ok';el.innerHTML='<b>✓ '+(nl?'Goed gedaan!':'Well done!')+'</b> '+(nl?d.wn:d.we);el.hidden=false;return;}
+ if(!cur.lq)cur.lq=lqPickNext();
+ var q=cur.lq,p=PRODS.filter(function(x){return x.id===q.p;})[0],has=gameHas(p.g);
+ el.className='lq';
+ el.innerHTML='<b>💬 Lena:</b> «'+(nl?q.nl:q.en)+'»<br><span class="lqk">'+p.ico+' '+L(p)+' '+p.f+'</span><span class="lqh">'+(has?(nl?'Geef Lena de stof hieronder bij “Geef een stof”.':'Give Lena the substance below under “Give a substance”.'):(nl?'🔒 Maak eerst '+p.nl.toLowerCase()+' in het spel.':'🔒 First make '+p.en.toLowerCase()+' in the game.'))+'</span>';
+ el.hidden=false;
+}
+function lqCheck(pid,ch){
+ if(LI||ch.id!=='lena'||!cur.lq||cur.lq.p!==pid)return null;
+ var q=cur.lq,first=S.lqd.indexOf(q.p)<0,nl=S.lang==='nl';
+ if(first){S.lqd.push(q.p);S.pts+=LQ_PUNTEN;}
+ S.lqn=(S.lqn||0)+1;save();
+ cur.lqDone=q;cur.lq=null;clearTimeout(lqT);lqT=setTimeout(function(){cur.lqDone=null;renderLQ();},7000);
+ renderPts();renderLQ();
+ return (nl?'Dankjewel! ':'Thank you! ')+(nl?q.wn:q.we)+(first?(nl?' +'+LQ_PUNTEN+' punten':' +'+LQ_PUNTEN+' points'):'');
+}
 function give(pid,btn){
  if(lockedLena())return;
  var ch=CH[cur.ci],l=lv(ch),p=PRODS.filter(function(x){return x.id===pid;})[0];
  if(btn){btn.classList.remove('hit');void btn.offsetWidth;btn.classList.add('hit');}
- if(l>=3){say(t('max',{n:L(ch.name)}),false);return;}
+ if(!gameHas(p.g)){say(S.lang==='nl'?'Maak eerst '+p.nl.toLowerCase()+' ('+p.f+') in het spel; dan kun je het geven.':'First make '+p.en.toLowerCase()+' ('+p.f+') in the game; then you can give it.',false);return;}
+ var qa=lqCheck(pid,ch);
+ if(l>=3){say(qa||t('max',{n:L(ch.name)}),!!qa);return;}
  if(ch.needs[l]===pid){
   S.lvl[ch.id]=l+1;S.pts+=10;save();
   cur.lv=l+1;T0=performance.now();
   renderChars();renderDances();renderPts();renderShop();
-  say(t('unlock',{n:L(ch.name),p:L(p),d:dname(ch,l)}),true);burst();
+  say(t('unlock',{n:L(ch.name),p:L(p),d:dname(ch,l)})+(qa?' '+qa:''),true);burst();
   if(!isCalm()&&$('stagewrap').getBoundingClientRect().top<0)$('stagewrap').scrollIntoView({block:'nearest',behavior:'smooth'});
  }else{
-  say(t('wrong',{p:L(p)})+L(ch.need[l]),false);
+  if(qa)say(qa,true);else say(t('wrong',{p:L(p)})+L(ch.need[l]),false);
   if($('stagewrap').getBoundingClientRect().top<0)$('stagewrap').scrollIntoView({block:'nearest',behavior:isCalm()?'auto':'smooth'});
  }
 }
@@ -2205,10 +2293,12 @@ cur.lv=lv(CH[cur.ci]);
 buildStage();renderStatic();
 if(cur.lv>0&&!lockedLena())say(dline(CH[cur.ci],cur.lv-1),false);
 booted=true;checkBallet();
+if(!LI&&/[?&]lena=1(&|$)/.test(location.search)&&CH[0].id==='lena'&&balletOpen())pick(0);
 requestAnimationFrame(frame);
 
 window.__dans={
  ballet:function(){return {open:balletOpen(),locked:lockedLena(),sticky:!!S.ballet,seen:!!S.bSeen,thr:BALLET_DREMPEL,pts:S.pts};},
+ gate:function(){return gameGate();},lq:function(){return cur.lq&&cur.lq.p;},
  freeze:function(sec){FROZEN=sec;},
  freezeU:function(u){var ch=CH[cur.ci];var d=cur.lv===0?{dur:4}:ch.dances[cur.lv-1];FROZEN=u*d.dur;},
  unfreeze:function(){FROZEN=null;T0=performance.now();},
