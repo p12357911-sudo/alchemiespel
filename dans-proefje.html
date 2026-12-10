@@ -1636,9 +1636,10 @@ var E=DE,D=E.D,CH=window.CH,mk=E.mk;
    Met ?test=1 gebruikt de module een eigen testsleutel en eigen testpunten en raakt de echte sleutel nooit aan.
    Later kan een eis zoals "ringen vragen goud (Au) gemaakt in het spel" hier aanhaken: het spel publiceert dan een lijst
    "ontdekt" in dezelfde sleutel en Spel.voldoet(item) leest die (item.eis). Nu is er nog geen enkele eis. */
-/* TESTFASE: zolang dit true is, zijn de balletprijs (Lena en haar heer), alle dansen, kleding, de danspartner en de muziek
-   open voor iedereen op de gewone URL (zonder ?test=1). De puntenlogica, het slot en de confetti blijven bestaan en worden
-   alleen overgeslagen; op false terugzetten herstelt de hoofdprijs vanaf 400 punten. De opslag en de feedback blijven normaal. */
+/* TESTFASE: zolang dit true is, is alles wat punten kost of een puntendrempel heeft open voor iedereen op de gewone URL
+   (zonder ?test=1): de balletprijs (Lena en haar heer), kleding, de danspartner, de pas de deux en de muziek.
+   De leervoortgang van de dansers (niveau, het juiste product geven, de idle-tekst) werkt gewoon normaal.
+   De puntenlogica, het slot en de confetti blijven bestaan en worden alleen overgeslagen; op false terugzetten herstelt alles. */
 var TESTFASE=true;
 var TEST=/[?&]test=1(&|$)/.test(location.search);
 var KEY=TEST?'alleschemie_dansproefje_test_v1':'alleschemie_dansproefje_v1';
@@ -1703,7 +1704,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function $(id){return document.getElementById(id);}
 function t(k,o){var s=T[S.lang][k];if(o)for(var x in o)s=s.replace('{'+x+'}',o[x]);return s;}
 function L(o){return o[S.lang];}
-function lv(ch){return TESTFASE?3:(S.lvl[ch.id]||0);}
+function lv(ch){return S.lvl[ch.id]||0;}
 var mql=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
 function isCalm(){return S.calm===null?mql.matches:!!S.calm;}
 
@@ -1856,7 +1857,7 @@ function renderDances(){
   b.innerHTML='<span class="n">'+(open?(i+1):'🔒')+'</span><span>'+(open?dname(ch,i):t('locked'))+'</span>';
   b.addEventListener('click',function(){play(i+1);});
   n.appendChild(b);})(i);}
- if(ch.id==='lena'&&partnerOwned()){var b4=document.createElement('button');b4.type='button';b4.className='dbtn';b4.setAttribute('data-l',4);b4.setAttribute('aria-pressed',cur.lv===4?'true':'false');b4.innerHTML='<span class="n">♥</span><span>Pas de deux</span>';b4.addEventListener('click',function(){play(4);});n.appendChild(b4);}
+ if(ch.id==='lena'&&partnerOpen()){var b4=document.createElement('button');b4.type='button';b4.className='dbtn';b4.setAttribute('data-l',4);b4.setAttribute('aria-pressed',cur.lv===4?'true':'false');b4.innerHTML='<span class="n">♥</span><span>Pas de deux</span>';b4.addEventListener('click',function(){play(4);});n.appendChild(b4);}
 }
 function renderShop(){
  renderLena();
@@ -1970,7 +1971,8 @@ function currentLook(){var a=lEq('style'),b=lEq('color'),h=lEq('hair'),m=lEq('ar
 function applyLook(){if(LS)LS.setLook(currentLook());}
 function allOwned(){return LITEMS.every(lOwned);}
 function partnerReady(){return lenaLv()>=3&&allOwned();}
-function partnerOwned(){return TESTFASE||!!LN().partner;}
+function partnerOwned(){return !!LN().partner;}
+function partnerOpen(){return TESTFASE||partnerOwned();}
 var TUNES=[
  {f:'lena-tune1.mp3',nl:'Suikerfee',en:'Sugar Plum Fairy',need:0,cn:'Dance of the Sugar Plum Fairy (Tsjaikovski), opname: Free Classical Music on YouTube, <a href="https://commons.wikimedia.org/wiki/File:Tchaikovsky_-_Dance_of_the_Sugar_Plum_Fairy_-_The_Nutcracker.ogg" target="_blank" rel="noopener">CC BY 3.0</a> (fragment, volume verhoogd)',ce:'Dance of the Sugar Plum Fairy (Tchaikovsky), recording: Free Classical Music on YouTube, <a href="https://commons.wikimedia.org/wiki/File:Tchaikovsky_-_Dance_of_the_Sugar_Plum_Fairy_-_The_Nutcracker.ogg" target="_blank" rel="noopener">CC BY 3.0</a> (excerpt, volume raised)'},
  {f:'lena-tune2.mp3',nl:'Bloemenwals',en:'Waltz of the Flowers',need:1,cn:'Waltz of the Flowers (Tsjaikovski), U.S. Air Force Band, <a href="https://commons.wikimedia.org/wiki/File:Waltz_of_the_Flowers_-_Concert_Band_-_United_States_Air_Force_Band.mp3" target="_blank" rel="noopener">publiek domein</a> (fragment, volume verhoogd)',ce:'Waltz of the Flowers (Tchaikovsky), U.S. Air Force Band, <a href="https://commons.wikimedia.org/wiki/File:Waltz_of_the_Flowers_-_Concert_Band_-_United_States_Air_Force_Band.mp3" target="_blank" rel="noopener">public domain</a> (excerpt, volume raised)'},
@@ -2037,13 +2039,14 @@ function renderLShop(){
  var pr=document.createElement('div');pr.className='lrow';var psw=document.createElement('span');psw.className='sw';psw.style.background='#dbe6f6';var pnm=document.createElement('span');pnm.className='nm';pnm.textContent=nl?'Heer voor de pas de deux':'Gentleman for the pas de deux';
  var pb=document.createElement('button');pb.type='button';pb.setAttribute('data-li','partner');
  if(partnerOwned()){pb.textContent=nl?'✓ Gekocht':'✓ Owned';pb.disabled=true;}
+ else if(TESTFASE){pb.textContent=nl?'Kies':'Choose';}
  else if(!partnerReady()){pb.disabled=true;pb.textContent='🔒';}
  else if(S.pts<PARTNER_COST){pb.disabled=true;pb.textContent=(nl?'Te weinig':'Too few')+' ('+PARTNER_COST+')';}
  else pb.textContent=(nl?'Koop ':'Buy ')+PARTNER_COST;
- pb.addEventListener('click',function(){if(!partnerReady()||partnerOwned()||S.pts<PARTNER_COST)return;S.pts-=PARTNER_COST;LN().partner=true;save();renderPts();renderDances();renderLena();say(nl?'De heer is er! Nieuwe dans: pas de deux.':'The gentleman has arrived! New dance: pas de deux.',true);burst();});
+ pb.addEventListener('click',function(){if(TESTFASE&&!partnerOwned()){play(4);return;}if(!partnerReady()||partnerOwned()||S.pts<PARTNER_COST)return;S.pts-=PARTNER_COST;LN().partner=true;save();renderPts();renderDances();renderLena();say(nl?'De heer is er! Nieuwe dans: pas de deux.':'The gentleman has arrived! New dance: pas de deux.',true);burst();});
  pr.appendChild(psw);pr.appendChild(pnm);pr.appendChild(pb);pd.appendChild(pr);
  var hint=document.createElement('p');hint.className='lhint';
- hint.textContent=partnerOwned()?(nl?'Kies hierboven de dans Pas de deux.':'Choose the Pas de deux dance above.'):(nl?'Een heer koop je als Lena alle dansen kent en alle kleding heeft.':'You can buy a gentleman once Lena knows every dance and owns all clothing.');
+ hint.textContent=partnerOpen()?(nl?'Kies hierboven de dans Pas de deux.':'Choose the Pas de deux dance above.'):(nl?'Een heer koop je als Lena alle dansen kent en alle kleding heeft.':'You can buy a gentleman once Lena knows every dance and owns all clothing.');
  pd.appendChild(hint);box.appendChild(pd);
  if(fid){var nb=box.querySelector('[data-li="'+fid+'"]');if(nb&&!nb.disabled)try{nb.focus({preventScroll:true});}catch(e){}}
 }
@@ -2150,7 +2153,7 @@ function lenaFrame(now){
  if(LD.mv==='dress'&&!lenaFrozen){var mu=LD.mt/window.LenaDur.dress;if(pendLook&&mu>=.5){applyLook();pendLook=false;}LS.setMirror(mu);}
  else{LS.setMirror(null);if(pendLook&&!LD.mv&&!LD.queue){applyLook();pendLook=false;}}
  LS.trailOn=!calm;
- var p=LD.pose(calm),duet=(LD.level===4&&partnerOwned());
+ var p=LD.pose(calm),duet=(LD.level===4&&partnerOpen());
  LS.setPartner(duet);
  LS.draw(p,duet?LD.partner(p):null);
  if(((now/200)|0)!==LD._b){LD._b=(now/200)|0;renderLenaBusy();renderFlipInfo(false);}
