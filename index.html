@@ -770,6 +770,46 @@
     #dans-kader{transition:opacity .2s ease;transform:none;filter:none}
     #dans-funkel{display:none}
   }
+  /* v8.26.1: dansen als nieuw niveau: teaser, testknoppen en Lena die in het spel verschijnt */
+  .zij-tab.dans.slot{background:#F3EEF6;color:#5B4A6B;border-style:dashed}
+  .zij-tab.dans.slot::after{content:"🔒";font-size:11px;top:-7px;right:-8px;color:inherit;animation:none}
+  .dans-kop-knoppen{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .dans-kop button.dans-testknop{border-style:dashed;font-size:13px;min-height:34px;color:#5B4A6B}
+  .dans-kop button.dans-testknop[hidden]{display:none}
+  #dans-teaser{position:absolute;inset:0;z-index:2;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;background:#FFF8E7;color:#2B1740}
+  #dans-teaser[hidden]{display:none}
+  .dt-ballet{font-size:64px;line-height:1;animation:dans-tab-flonker 2.6s ease-in-out infinite}
+  #dans-teaser h3{margin:0;font-size:1.55rem;color:#8A1C66}
+  #dans-teaser p{margin:0;max-width:34em;font-size:1.05rem;line-height:1.4}
+  .dt-rij{width:min(380px,100%);text-align:left;font-weight:bold;font-size:.98rem}
+  .dt-balk{height:14px;background:#fff;border:2px solid var(--kop);border-radius:8px;overflow:hidden;margin-top:3px}
+  .dt-balk i{display:block;height:100%;background:linear-gradient(90deg,#D6006F,#E69F00);transition:width .6s ease}
+  .dt-leer{background:#E3F0F8;border-radius:10px;padding:8px 12px;color:#003A5C;max-width:34em;font-size:.95rem}
+  .dt-test{min-height:40px;padding:0 14px;font-size:14px;font-weight:bold;background:#fff;border:2px dashed #5B4A6B;border-radius:8px;color:#5B4A6B;cursor:pointer}
+  .mini-toast.dans{border-color:#9B2C7B;background:#FFF0FA}
+  #viering-dans{margin-top:14px;min-width:200px;min-height:50px;padding:10px 26px;border-radius:12px;border:2px solid #8A1C66;background:#D6006F;color:#fff;font-size:1.2rem;font-weight:bold;cursor:pointer}
+  #viering-dans[hidden]{display:none}
+  #viering-dans + #viering-verder{margin-top:10px;background:#fff;color:#005A8C}
+  #lena-kaart{position:fixed;right:8px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:95;width:min(296px,calc(100vw - 16px));box-sizing:border-box;display:flex;gap:6px;align-items:stretch;background:#fff;color:#111;border:2px solid #8A1C66;border-radius:14px;padding:5px 34px 5px 5px;box-shadow:0 6px 22px rgba(0,0,0,.2);opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+  #lena-kaart[hidden]{display:none}
+  #lena-kaart.in{opacity:1;transform:none}
+  #lena-kaart.weg{opacity:0;transform:translateY(10px)}
+  .lena-teken{flex:0 0 64px;height:88px;overflow:hidden}
+  .lena-teken iframe{width:100%;height:100%;border:0;background:transparent;pointer-events:none}
+  .lena-tekst{font-size:12px;line-height:1.28;align-self:center}
+  .lena-tekst b{color:#8A1C66}
+  .lena-tekst em{display:block;margin-top:3px;font-style:normal;font-weight:bold;color:#0047b3}
+  .lena-tekst small{display:block;margin-top:2px;font-size:10.5px;color:#3F4A5A}
+  #lena-tik{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;border-radius:14px;cursor:pointer;padding:0}
+  #lena-tik:focus-visible,#lena-x:focus-visible{outline:3px solid #0057d9;outline-offset:2px}
+  #lena-x{position:absolute;top:0;right:0;z-index:2;width:40px;height:40px;background:transparent;border:0;font-size:18px;color:#3F4A5A;cursor:pointer}
+  @media (min-width:701px){
+    #lena-kaart{width:420px;bottom:24px;right:18px;padding:8px 40px 8px 8px}
+    .lena-teken{flex-basis:104px;height:142px}
+    .lena-tekst{font-size:15px}
+    .lena-tekst small{font-size:12.5px}
+  }
+  @media (prefers-reduced-motion:reduce){ .dt-ballet{animation:none} #lena-kaart{transition:opacity .2s ease;transform:none} }
   .taal-vlag{position:absolute;top:8px;right:10px;display:flex;gap:6px}
   #toest-titel{padding-right:90px}
   .taal-vlag button{min-width:36px;min-height:34px;padding:0 6px;font-size:20px;line-height:1;background:#fff;border:2px solid var(--rand);border-radius:8px;cursor:pointer}
@@ -1435,9 +1475,10 @@
 </div>
 <div id="dans-overlay" hidden aria-hidden="true">
   <div id="dans-kader" role="dialog" aria-modal="true" aria-labelledby="dans-titel">
-    <div class="dans-kop"><h2 id="dans-titel" data-i18n="ui.dans_titel">Dansen ✨</h2><button type="button" id="dans-sluit" data-i18n="ui.dans_sluit">Terug naar het spel</button></div>
+    <div class="dans-kop"><h2 id="dans-titel" data-i18n="ui.dans_titel">Dansen ✨</h2><span class="dans-kop-knoppen"><button type="button" id="dans-test-reset" class="dans-testknop" hidden data-i18n="ui.dl_test_reset">Test: opnieuw beginnen</button><button type="button" id="dans-sluit" data-i18n="ui.dans_sluit">Terug naar het spel</button></span></div>
     <div id="dans-podium">
       <p id="dans-laden" data-i18n="ui.dans_laden">Het podium wordt klaargezet…</p>
+      <div id="dans-teaser" hidden></div>
       <iframe id="dans-frame" title="Dansen" allow="autoplay; fullscreen" referrerpolicy="same-origin"></iframe>
     </div>
   </div>
@@ -1471,8 +1512,8 @@
     </div>
   </div>
 </div>
-<script src="lang/nl.js?v=8.25.2"></script>
-<script src="lang/en.js?v=8.25.2"></script>
+<script src="lang/nl.js?v=8.26.1"></script>
+<script src="lang/en.js?v=8.26.1"></script>
 <script src="feedback.js?v=1" data-fb-pagina="spel" data-fb-plek="#kaart-tip" data-fb-wijze="na" data-fb-onderdeel="ontdekte-stoffen" defer></script>
 <script>
 "use strict";
@@ -4334,6 +4375,16 @@ const WINKEL=[
 ];
 WINKEL.forEach(s=>{ s.prijs=winkelPrijs(s); });
 const niveau=()=>1+Math.floor(state.score/PER_NIVEAU);
+/* ---- Dansen als nieuw niveau (v8.26.1) ----
+   Eerste reeks = DANS_MIN_ATOMEN verschillende atomen ontdekt EN minstens DANS_MIN_SALDO punten op zak (saldo, dus niet uitgegeven).
+   Het ballet (Lena) opent daarna pas zodra water (H2O) is gemaakt. Pas de getallen hier aan om het sneller of trager te maken. */
+const DANS_MIN_ATOMEN=6;
+const DANS_MIN_SALDO=100;
+const DANS_TESTFASE=true;                  // true: de gestippelde testknoppen (alles openen / opnieuw beginnen) zijn zichtbaar
+const DANS_TEASER_ATOMEN=3;                // vanaf zoveel atomen: "Speel door, er komt iets leuks aan!"
+const DANS_SLEUTEL="alleschemie_dans_v1";  // gedeeld met dans-proefje.html: welke stoffen zijn gemaakt
+const DANS_TEST_SLEUTEL="alleschemie_dans_test_v1";
+const DANS_STOFFEN=["H2O","O2","NaCl","CaCO3","glucose","sacharose","vitC","eiwit"];  // stoffen waar Lena en de dansers om vragen
 const saldo=()=>state.score-(state.besteed||0);
 const inNiveau=()=>state.score % PER_NIVEAU;
 let flitsIds=[];
@@ -4882,6 +4933,7 @@ function tekenStat(){
   if (typeof tekenRouteKnop==="function") tekenRouteKnop();
   if (typeof werkRang==="function") werkRang();
   if (typeof zetZijPositie==="function") zetZijPositie();
+  if (typeof controleerDans==="function") controleerDans();
 }
 function meldNieuweWinkel(){
   const vrij=WINKEL.filter(s=>winkelVrij(s)).map(s=>s.id);
@@ -6031,6 +6083,8 @@ function sluitViering(){
   const ov=$("viering"); if(!ov) return;
   ov.hidden=true;
   document.body.classList.remove("viering-open");
+  const e=ov.querySelector(".viering-emoji"); if(e) e.textContent="🥳";
+  const d=$("viering-dans"); if(d) d.hidden=true;
 }
 function checkViering(tot){
   if(!(tot>1)) return;
@@ -7976,9 +8030,10 @@ function zetZijPositie(){
 // ---------- v8.26: dansmodule als paneel in het spel ----------
 // De dansmodule (dans-proefje.html) blijft een los bestand. Hier wordt ze alleen in een iframe getoond.
 // De enige koppeling is nog steeds het puntensaldo (alleschemie_punten_v1); zie puntenVanDans().
-let dansOpen=false, dansSluitTimer=0;
+let dansOpen=false, dansSluitTimer=0, dansNaarLena=false;
 function dansUrl(){
-  return "dans-proefje.html?van=spel&embed=1"+(isTestModus()?"&test=1":"");
+  const naarLena=dansNaarLena; dansNaarLena=false;
+  return "dans-proefje.html?van=spel&embed=1"+(isTestModus()?"&test=1":"")+(naarLena?"&lena=1":"");
 }
 function dansTaalZetten(){
   // de dansmodule bewaart haar eigen taal; zet die gelijk aan de taal van het spel
@@ -8041,7 +8096,7 @@ function openDans(aan){
     const l=$("dans-laden"); if(l){ l.hidden=false; l.textContent=t("ui.dans_laden"); }
     fr.onload=dansFrameKlaar;
     fr.onerror=()=>{ if(l){ l.hidden=false; l.textContent=t("ui.dans_fout"); } };
-    fr.src=dansUrl();
+    dansToonInhoud();
     ov.hidden=false; ov.classList.remove("sluit"); ov.setAttribute("aria-hidden","false");
     document.body.classList.add("dans-open");
     if(tab) tab.setAttribute("aria-expanded","true");
@@ -8062,6 +8117,7 @@ function openDans(aan){
 function puntenOpslaanVoorDans(){
   // zorg dat het laatste saldo van het spel in de gedeelde sleutel staat voordat de dansmodule het leest
   try{ if(actiefProfiel && state) puntenPubliceer(); }catch(e){}
+  try{ dansPubliceer(); }catch(e){}
 }
 (function(){
   const tab=$("zij-tab-dans"); if(!tab) return;
@@ -8070,6 +8126,148 @@ function puntenOpslaanVoorDans(){
   $("dans-overlay").addEventListener("pointerdown",ev=>{ if(ev.target===$("dans-overlay")) openDans(false); });
   document.addEventListener("keydown",ev=>{ if(ev.key==="Escape" && dansOpen) openDans(false); });
 })();
+// ---- Dansen als nieuw niveau: teaser, ontgrendelen, ballet bij water en Lena die in het spel verschijnt ----
+// Voortgang (state.dansOpen, state.dansTeaser, state.lenaGezien) zit in de spelstand zelf. De testvlag zit apart in localStorage.
+function dansTestAan(){ try{ return localStorage.getItem(DANS_TEST_SLEUTEL)==="1"; }catch(e){ return false; } }
+function dansToegang(){ return !!(isTestModus() || dansTestAan() || (state && state.dansOpen===true)); }
+let dansPubTekst="";
+function dansPubliceer(){
+  // de dansmodule ziet alleen dit bestand: welke stoffen zijn gemaakt en of de test alles openzet
+  try{
+    if(!state) return;
+    const ont=(state.ontdekt||[]).filter(id=>DANS_STOFFEN.includes(id));
+    const o={v:1,ont,test:!!(isTestModus()||dansTestAan()),speler:actiefProfiel?actiefProfiel.id:null};
+    const s=JSON.stringify(o);
+    if(s===dansPubTekst) return;
+    localStorage.setItem(DANS_SLEUTEL,s); dansPubTekst=s;
+  }catch(e){}
+}
+function dansTabStand(){
+  const tab=$("zij-tab-dans"); if(!tab) return;
+  const slot=!dansToegang();
+  tab.classList.toggle("slot",slot);
+  tab.setAttribute("data-i18n-title",slot?"ui.dl_tab_slot_titel":"ui.dans_tab_titel");
+  tab.setAttribute("title",t(slot?"ui.dl_tab_slot_titel":"ui.dans_tab_titel"));
+  const rk=$("dans-test-reset"); if(rk) rk.hidden=!(DANS_TESTFASE && dansToegang() && !isTestModus());
+}
+function tekenDansTeaser(){
+  const tz=$("dans-teaser"); if(!tz||!state) return;
+  const a=Math.min(aantalAtomen(),DANS_MIN_ATOMEN), p=Math.max(0,Math.min(Math.round(saldo()),DANS_MIN_SALDO));
+  const rij=(txt,v,max)=>'<div class="dt-rij">'+esc(txt)+'<div class="dt-balk"><i style="width:'+Math.round(v/max*100)+'%"></i></div></div>';
+  tz.innerHTML='<div class="dt-ballet" aria-hidden="true">🩰</div>'
+    +'<h3>'+esc(t("ui.dl_teaser_kop"))+'</h3>'
+    +'<p>'+esc(t("ui.dl_teaser_tekst"))+'</p>'
+    +rij(t("ui.dl_teaser_atomen",{a,b:DANS_MIN_ATOMEN}),a,DANS_MIN_ATOMEN)
+    +rij(t("ui.dl_teaser_punten",{a:p,b:DANS_MIN_SALDO}),p,DANS_MIN_SALDO)
+    +'<p class="dt-leer">'+esc(t("ui.dl_teaser_leer"))+'</p>'
+    +(DANS_TESTFASE?'<button type="button" class="dt-test" id="dans-test-open">'+esc(t("ui.dl_test_open"))+'</button>':'');
+  const b=$("dans-test-open");
+  if(b) b.addEventListener("click",()=>{ try{ localStorage.setItem(DANS_TEST_SLEUTEL,"1"); }catch(e){} dansPubliceer(); dansTabStand(); dansToonInhoud(); });
+}
+function dansToonInhoud(){
+  const fr=$("dans-frame"), tz=$("dans-teaser"), l=$("dans-laden");
+  fr.classList.remove("klaar");
+  if(dansToegang()){
+    if(tz) tz.hidden=true;
+    if(l){ l.hidden=false; l.textContent=t("ui.dans_laden"); }
+    fr.onload=dansFrameKlaar;
+    fr.src=dansUrl();
+  } else {
+    fr.onload=null; fr.src="about:blank";
+    tekenDansTeaser();
+    if(tz) tz.hidden=false;
+    if(l) l.hidden=true;
+  }
+  dansTabStand();
+}
+function dansToonViering(){
+  const ov=$("viering"); if(!ov) return;
+  // bestaande viering hergebruiken: confetti, kaart en knop; alleen de teksten zijn die van het dansniveau
+  toonViering(1);
+  const a=aantalAtomen(), b=Math.round(saldo());
+  ov.querySelector(".viering-emoji").textContent="🩰";
+  $("viering-titel").textContent=t("ui.dl_viering_titel");
+  $("viering-niveau").textContent=t("ui.dl_viering_niveau",{a,b});
+  $("viering-punten").textContent=t("ui.dl_viering_punten");
+  const ont=$("viering-ontgrendeld"); ont.hidden=false; ont.innerHTML="<b>"+esc(t("ui.dl_viering_regel"))+"</b>";
+  const hi=$("viering-hierna"); hi.innerHTML=esc(t("ui.dl_viering_leer"));
+  const d=$("viering-dans"); d.hidden=false;
+  if(!d.dataset.klaar){ d.dataset.klaar="1"; d.addEventListener("click",()=>{ sluitViering(); openDans(true); }); }
+  setTimeout(()=>{ d.focus({preventScroll:true}); },60);
+}
+let dansToastT=0;
+function dansToast(sleutel,maak,poging){
+  // de teaser komt iets later, zodat hij niet door het 'Nieuw: ...'-toastje van het mengen wordt weggeduwd; pas dan telt hij als getoond
+  if(!Array.isArray(state.dansTeaser)) state.dansTeaser=[];
+  if(state.dansTeaser.includes(sleutel) || dansToastT) return;
+  dansToastT=setTimeout(()=>{
+    dansToastT=0;
+    try{
+      const ov=$("viering");
+      if(!state || state.dansOpen || state.dansTeaser.includes(sleutel)) return;
+      if(dansOpen || (ov&&!ov.hidden) || miniToastBezig){ if((poging||0)<8) dansToast(sleutel,maak,(poging||0)+1); return; }
+      state.dansTeaser.push(sleutel); bewaar();
+      toonMiniToast(maak());
+    }catch(e){}
+  },poging?2200:3600);
+}
+function controleerDans(){
+  try{
+    if(!state||!$("zij-tab-dans")) return;
+    dansPubliceer(); dansTabStand();
+    if(isTestModus()||dansTestAan()) return;
+    if(!state.dansOpen){
+      const a=aantalAtomen(), s=Math.round(saldo());
+      if(a>=DANS_MIN_ATOMEN && s>=DANS_MIN_SALDO){
+        state.dansOpen=true; bewaar(); dansTabStand();
+        setTimeout(dansToonViering,900);
+      } else if(a>=DANS_MIN_ATOMEN){
+        dansToast("t2",()=>({soort:"dans",tekst:t("ui.dl_toast_2",{n:Math.max(1,DANS_MIN_SALDO-Math.round(saldo()))}),ms:5200,klik:()=>openDans(true)}));
+      } else if(a>=DANS_TEASER_ATOMEN){
+        dansToast("t1",()=>({soort:"dans",tekst:t("ui.dl_toast_1"),meer:t("ui.dl_toast_1_meer"),ms:5200,klik:()=>openDans(true)}));
+      }
+    } else if(!state.lenaGezien && (state.ontdekt||[]).includes("H2O")){
+      state.lenaGezien=true; bewaar();
+      lenaKomt(0);
+    }
+  }catch(e){}
+}
+// ---- Lena verschijnt in het spel: dezelfde lijntekening die zichzelf optekent als in de dansmodule (die tekent haar, wij tonen alleen dat kaartje) ----
+let lenaTimer=0, lenaWachtT=0;
+function lenaKomt(poging){
+  const k=$("lena-kaart"); if(!k||!k.hidden) return;
+  const ov=$("viering");
+  if((dansOpen || (ov&&!ov.hidden)) && poging<40){ clearTimeout(lenaWachtT); lenaWachtT=setTimeout(()=>lenaKomt(poging+1),1500); return; }
+  if(dansOpen) return;
+  if(!k.dataset.klaar){
+    k.dataset.klaar="1";
+    $("lena-tik").addEventListener("click",()=>lenaWeg(true));
+    $("lena-x").addEventListener("click",ev=>{ ev.stopPropagation(); lenaWeg(false); });
+    document.addEventListener("keydown",ev=>{ if(ev.key==="Escape" && !k.hidden) lenaWeg(false); });
+  }
+  const fr=$("lena-frame");
+  fr.src="dans-proefje.html?lenaintro=1";
+  k.classList.remove("weg","in"); k.hidden=false;
+  void k.offsetWidth; k.classList.add("in");
+  clearTimeout(lenaTimer); lenaTimer=setTimeout(()=>lenaWeg(false),32000);
+}
+function lenaWeg(naarDans){
+  const k=$("lena-kaart"); if(!k||k.hidden) return;
+  clearTimeout(lenaTimer);
+  k.classList.add("weg"); k.classList.remove("in");
+  setTimeout(()=>{ k.hidden=true; k.classList.remove("weg"); $("lena-frame").src="about:blank"; },520);
+  if(naarDans){ dansNaarLena=true; openDans(true); }
+}
+(function(){
+  const rk=$("dans-test-reset");
+  if(rk) rk.addEventListener("click",()=>{
+    if(!confirm(t("ui.dl_test_reset_vraag"))) return;
+    try{ localStorage.removeItem(DANS_TEST_SLEUTEL); }catch(e){}
+    state.dansOpen=false; state.lenaGezien=false; state.dansTeaser=[];
+    bewaar(); dansPubliceer(); openDans(false); lenaWeg(false); controleerDans();
+  });
+})();
+
 // rang bij je punten
 function werkRang(){
   const el=$("rang"); if(!el) return;
@@ -8766,6 +8964,12 @@ if(sTip) sTip.addEventListener("click",()=>{ sTip.hidden=true; });
     <p id="liggend-tekst" data-i18n="ui.liggend_draai">Draai je telefoon rechtop om verder te spelen.</p>
   </div>
 </div>
+<div id="lena-kaart" hidden role="dialog" aria-labelledby="lena-naam">
+  <button type="button" id="lena-x" data-i18n-aria="ui.dl_lena_sluit" aria-label="Sluiten">✕</button>
+  <div class="lena-teken" aria-hidden="true"><iframe id="lena-frame" title="" tabindex="-1" aria-hidden="true"></iframe></div>
+  <div class="lena-tekst"><b id="lena-naam">Lena</b> <span data-i18n="ui.dl_lena_tekst">Help, ik ben verdwaald in dit spel en ik ben mijn dansjes kwijt. Kun jij mij helpen weer te leren dansen?</span><em data-i18n="ui.dl_lena_tik">Tik om haar te helpen →</em><small data-i18n="ui.dl_lena_leer">Je maakte water: twee waterstofatomen en één zuurstofatoom.</small></div>
+  <button type="button" id="lena-tik" data-i18n-aria="ui.dl_lena_tik_aria" aria-label="Help Lena weer te leren dansen"></button>
+</div>
 <div id="viering" hidden role="dialog" aria-modal="true" aria-labelledby="viering-titel">
   <div id="viering-confetti" aria-hidden="true"></div>
   <div class="viering-kaart">
@@ -8775,6 +8979,7 @@ if(sTip) sTip.addEventListener("click",()=>{ sTip.hidden=true; });
     <p class="viering-punten" id="viering-punten">Je hebt 150 punten.</p>
     <p class="viering-regel" id="viering-ontgrendeld"></p>
     <p class="viering-regel" id="viering-hierna"></p>
+    <button type="button" id="viering-dans" hidden data-i18n="ui.dl_viering_open">Naar de dansen</button>
     <button type="button" id="viering-verder" data-i18n="ui.viering_verder">Verder spelen</button>
   </div>
 </div>
