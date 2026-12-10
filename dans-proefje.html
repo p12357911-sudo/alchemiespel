@@ -277,7 +277,10 @@ function build(look,parent){
  var hairC=look.hair.color,hs=look.hair.style;
  var hh=mk('g',{transform:'translate(0,-54)'},hd);F.hh=hh;
  mk('line',{x1:0,y1:2,x2:0,y2:-9,stroke:INK,'stroke-width':11,'stroke-linecap':'round'},hh);mk('line',{x1:0,y1:2,x2:0,y2:-9,stroke:sk,'stroke-width':8,'stroke-linecap':'round'},hh);
- if(hs==='long')mk('path',{d:'M-15,-22 C-21,-4 -18,8 -13,12 L13,12 C18,8 21,-4 15,-22 Z',fill:hairC,stroke:INK,'stroke-width':2,'stroke-linejoin':'round'},hh);
+ if(hs==='long'){
+  mk('path',{d:'M-13,-24 C-20,-20 -22,-8 -21,4 C-20.5,12 -20,20 -18,27 C-16,30 -12.5,29 -12.5,25 C-13.5,16 -14.5,8 -14.2,0 C-14,-8 -13.5,-16 -12,-22 Z',fill:hairC,stroke:INK,'stroke-width':2,'stroke-linejoin':'round'},hh);
+  mk('path',{d:'M13,-24 C20,-20 22,-8 21,4 C20.5,12 20,20 18,27 C16,30 12.5,29 12.5,25 C13.5,16 14.5,8 14.2,0 C14,-8 13.5,-16 12,-22 Z',fill:hairC,stroke:INK,'stroke-width':2,'stroke-linejoin':'round'},hh);
+ }
  if(hs==='bob')mk('path',{d:'M-15.5,-22 Q-19,-6 -14.5,-1 L14.5,-1 Q19,-6 15.5,-22 Z',fill:hairC,stroke:INK,'stroke-width':2,'stroke-linejoin':'round'},hh);
  if(hs==='pony')mk('path',{d:'M12,-26 Q26,-24 24,-6 Q22,2 18,-4 Q20,-14 11,-19 Z',fill:hairC,stroke:INK,'stroke-width':2,'stroke-linejoin':'round'},hh);
  if(hs==='bun')mk('circle',{cx:0,cy:-39,r:7.5,fill:hairC,stroke:INK,'stroke-width':2},hh);
@@ -569,10 +572,10 @@ function ss(x){x=c01(x);return x*x*(3-2*x);}
 
 /* ---------- pose parameters ---------- */
 var KEYS=['x','yaw','roll','air','pp','tp','ts','tw','hp','hr','hy','spot',
- 'lf','la','lr','lk','lp','rf','ra','rr','rk','rp',
+ 'lf','la','lr','lk','lp','lfs','rf','ra','rr','rk','rp','rfs',
  'alf','ala','alr','ale','alw','arf','ara','arr','are','arw'];
 var NEUTRAL={x:0,yaw:0,roll:0,air:0,pp:0,tp:0,ts:0,tw:0,hp:0,hr:0,hy:0,spot:0,
- lf:0,la:3,lr:62,lk:0,lp:0,rf:0,ra:3,rr:62,rk:0,rp:0,
+ lf:0,la:3,lr:62,lk:0,lp:0,lfs:0,rf:0,ra:3,rr:62,rk:0,rp:0,rfs:0,
  alf:6,ala:16,alr:24,ale:20,alw:0,arf:6,ara:16,arr:24,are:20,arw:0};
 function P(){var o={},i,k;for(k in NEUTRAL)o[k]=NEUTRAL[k];for(i=0;i<arguments.length;i++)for(k in arguments[i])o[k]=arguments[i][k];return o;}
 function ARMS(f,a,e,r,w){w=w||0;return {alf:f,ala:a,ale:e,alr:r,alw:w,arf:f,ara:a,are:e,arr:r,arw:w};}
@@ -610,7 +613,7 @@ Track.prototype.at=function(t){
 };
 
 /* ---------- skeleton (3D, metres-free units: body height = 1) ---------- */
-var BD={hw:.034,thigh:.262,shin:.262,foot:.13,wst:.115,mid:.092,upr:.088,neck:.06,hr:.052,sw:.104,sd:.034,ua:.15,fa:.14,hand:.092,bw:1};
+var BD={hw:.034,thigh:.262,shin:.262,foot:.13,wst:.115,mid:.092,upr:.088,neck:.06,hr:.052,sw:.082,sd:.034,ua:.15,fa:.14,hand:.092,bw:1};
 var BM={hw:.05,thigh:.285,shin:.285,foot:.125,wst:.12,mid:.10,upr:.10,neck:.056,hr:.056,sw:.134,sd:.049,ua:.17,fa:.152,hand:.115,bw:1.3};
 function skel(p,Bx){
  var B=Bx||BD;
@@ -633,7 +636,7 @@ function skel(p,Bx){
   var knee=pl(H,mv(Rth,[0,-B.thigh,0]));
   var Rsh=mm(Rth,Rx(k));
   var ank=pl(knee,mv(Rsh,[0,-B.shin,0]));
-  var Rft=mm(Rsh,Rx(pf*84));
+  var Rft=mul(Rsh,Rz(sg*(p[pre+'fs']||0)),Rx(pf*84));
   var toe=pl(ank,mv(Rft,[0,0,B.foot]));
   J.leg.push({H:H,K:knee,A:ank,T:toe});
   var ap=i===0?'al':'ar';
@@ -769,8 +772,8 @@ Layer.prototype.set=function(i,d,o){
 Layer.prototype.clear=function(i){this.s[i].setAttribute('d','');this.f[i].setAttribute('d','');};
 var LEG=[.058,.052,.031,.035,.0155],LEGM=[.084,.102,.046,.070,.026];
 /* arm profiles (full width as fraction of HP) along S', shoulder, elbow, wrist, tip: deltoid > upper arm > forearm > palm > fingertip */
-var ARM=[.040,.040,.037,.028,.0175,.0165,.0115,.0200,.0055],ARMM=[.054,.058,.062,.049,.031,.028,.0205,.034,.0090];
-var NECKP=[.068,.061,.057],NECKM=[.094,.086,.081];
+var ARM=[.034,.038,.039,.0295,.018,.0172,.0118,.0193,.0053],ARMM=[.045,.054,.061,.048,.0305,.0275,.0195,.0305,.008];
+var NECKP=[.034,.0305,.0285],NECKM=[.056,.050,.042];
 /* ---------- the dancer figure ---------- */
 var FIGN=0;
 function Fig(parent,male){
@@ -904,7 +907,7 @@ Fig.prototype.draw=function(p){
  this.C.set(0,'M'+f1(Ls[0][0])+','+f1(Ls[0][1])+curve(Ls)+'L'+f1(rv[0][0])+','+f1(rv[0][1])+curve(rv)+'Z',{fill:bodice});
  var nb=ribbon([pt(J.S),pt(J.HB)],male?NECKM:NECKP,5,1),hb=pt(J.HB);
  var nL=nb.L,nR=nb.R,nm=nL.length,mx0=(nL[0][0]+nR[0][0])/2,my0=(nL[0][1]+nR[0][1])/2,nwd=Math.sqrt(Math.pow(nL[0][0]-nR[0][0],2)+Math.pow(nL[0][1]-nR[0][1],2));
- var nux=hb[0]-S[0],nuy=hb[1]-S[1],nul=Math.sqrt(nux*nux+nuy*nuy)||1,dp=nwd*.42,nwt=Math.sqrt(Math.pow(nL[nm-1][0]-nR[nm-1][0],2)+Math.pow(nL[nm-1][1]-nR[nm-1][1],2));
+ var nux=hb[0]-S[0],nuy=hb[1]-S[1],nul=Math.sqrt(nux*nux+nuy*nuy)||1,dp=nwd*(male?.12:.42),nwt=Math.sqrt(Math.pow(nL[nm-1][0]-nR[nm-1][0],2)+Math.pow(nL[nm-1][1]-nR[nm-1][1],2));
  var ndx=mx0-nux/nul*dp,ndy=my0-nuy/nul*dp,ncx=2*ndx-mx0,ncy=2*ndy-my0,nrv=nR.slice().reverse();
  this.C.set(3,'M'+f1(nL[0][0])+','+f1(nL[0][1])+curve(nL)+'A'+f1(nwt/2)+','+f1(nwt/2)+' 0 0 0 '+f1(nrv[0][0])+','+f1(nrv[0][1])+curve(nrv)+'Q'+f1(ncx)+','+f1(ncy)+' '+f1(nL[0][0])+','+f1(nL[0][1])+'Z',{fill:'#ffffff'});
  var hc=pt(J.HC),ux=hc[0]-hb[0],uy=hc[1]-hb[1],ul=Math.sqrt(ux*ux+uy*uy)||1,up=[ux/ul,uy/ul];
@@ -1190,8 +1193,8 @@ function X(){var o={},i,k;for(i=0;i<arguments.length;i++)for(k in arguments[i])o
 /* arms */
 var BB=ARMS(6,16,20,24,0),B1=ARMS(55,20,45,38,-6),B2=ARMS(8,74,18,8,-8),B2L=ARMS(8,50,16,14,-4),B5=ARMS(22,150,34,-50,-4),B3=ARMS(28,112,30,-24,-4);
 function legs(a,k,pr){return {la:a,ra:a,lk:k,rk:k,lp:pr||0,rp:pr||0};}
-var FIRST={la:3,ra:3,lr:28,rr:28,lf:0,rf:0};
-var FIFTH={la:-6,ra:-6,lr:28,rr:28,lf:5,rf:-4};
+var FIRST={la:-1.5,ra:-1.5,lr:20,rr:20,lf:0,rf:0,lp:.8,rp:.8,lfs:0,rfs:0};
+var FIFTH={la:-6,ra:-6,lr:15,rr:15,lf:6,rf:-5,lp:.85,rp:.85,lfs:0,rfs:0};
 function plie(d){return {la:3+29*d,ra:3+29*d,lk:36*d,rk:36*d};}
 function rel(h){return {lp:h,rp:h};}
 function K(t,o){return [t,o];}
