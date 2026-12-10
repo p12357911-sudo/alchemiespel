@@ -1636,6 +1636,10 @@ var E=DE,D=E.D,CH=window.CH,mk=E.mk;
    Met ?test=1 gebruikt de module een eigen testsleutel en eigen testpunten en raakt de echte sleutel nooit aan.
    Later kan een eis zoals "ringen vragen goud (Au) gemaakt in het spel" hier aanhaken: het spel publiceert dan een lijst
    "ontdekt" in dezelfde sleutel en Spel.voldoet(item) leest die (item.eis). Nu is er nog geen enkele eis. */
+/* TESTFASE: zolang dit true is, zijn de balletprijs (Lena en haar heer), alle dansen, kleding, de danspartner en de muziek
+   open voor iedereen op de gewone URL (zonder ?test=1). De puntenlogica, het slot en de confetti blijven bestaan en worden
+   alleen overgeslagen; op false terugzetten herstelt de hoofdprijs vanaf 400 punten. De opslag en de feedback blijven normaal. */
+var TESTFASE=true;
 var TEST=/[?&]test=1(&|$)/.test(location.search);
 var KEY=TEST?'alleschemie_dansproefje_test_v1':'alleschemie_dansproefje_v1';
 var PKEY='alleschemie_punten_v1',START_GIFT=280,TEST_PTS=300,BALLET_DREMPEL=400;
@@ -1699,14 +1703,14 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function $(id){return document.getElementById(id);}
 function t(k,o){var s=T[S.lang][k];if(o)for(var x in o)s=s.replace('{'+x+'}',o[x]);return s;}
 function L(o){return o[S.lang];}
-function lv(ch){return S.lvl[ch.id]||0;}
+function lv(ch){return TESTFASE?3:(S.lvl[ch.id]||0);}
 var mql=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
 function isCalm(){return S.calm===null?mql.matches:!!S.calm;}
 
 /* ---------- state ---------- */
 /* hoofdprijs: Lena en haar heer. Open vanaf een saldo van BALLET_DREMPEL punten (er wordt niets uitgegeven), blijvend na het bereiken, altijd open in ?test=1 en voor wie de heer al had */
 function stickBallet(){if(TEST||S.ballet)return;var v=Spel.lees();if(v==null)v=S.gift;if(v>=BALLET_DREMPEL){S.ballet=1;save();}}
-function balletOpen(){if(TEST||S.ballet||(S.lena&&S.lena.partner))return true;var v=Spel.lees();if(v==null)v=S.gift;return v>=BALLET_DREMPEL;}
+function balletOpen(){if(TESTFASE||TEST||S.ballet||(S.lena&&S.lena.partner))return true;var v=Spel.lees();if(v==null)v=S.gift;return v>=BALLET_DREMPEL;}
 var cur={ci:Math.min(S.ci||0,CH.length-1),lv:0,say:null,good:false},booted=false;
 if(CH[cur.ci].id==='lena'&&!balletOpen())cur.ci=Math.min(1,CH.length-1);
 function lockedLena(){return CH[cur.ci].id==='lena'&&!balletOpen();}
@@ -1863,7 +1867,7 @@ function renderShop(){
   if(ch.figs.length>1){var h=document.createElement('div');h.className='shopfig';h.textContent=L(ch.figNames[fi]);n.appendChild(h);}
   ch.items.forEach(function(it){if(it.fig!==fi)return;
    var row=document.createElement('div');row.className='item';
-   var has=own.indexOf(it.id)>=0,on=eq[it.slot]===it.id;
+   var has=TESTFASE||own.indexOf(it.id)>=0,on=eq[it.slot]===it.id;
    var b=document.createElement('button');b.type='button';b.setAttribute('data-i',it.id);
    if(!has){b.textContent=t('buy')+' '+it.cost;if(S.pts<it.cost){b.disabled=true;b.textContent=t('few')+' ('+it.cost+')';}}
    else{b.textContent=on?t('wear'):t('off');b.className=on?'on':'';b.setAttribute('aria-pressed',on?'true':'false');}
@@ -1875,7 +1879,7 @@ function renderShop(){
 }
 function shopClick(ch,it){
  var own=S.own[ch.id]=S.own[ch.id]||[],eq=S.eq[ch.id]=S.eq[ch.id]||{};
- if(own.indexOf(it.id)<0){if(S.pts<it.cost)return;S.pts-=it.cost;own.push(it.id);eq[it.slot]=it.id;say(t('bought',{i:L(it)}),true);}
+ if(!TESTFASE&&own.indexOf(it.id)<0){if(S.pts<it.cost)return;S.pts-=it.cost;own.push(it.id);eq[it.slot]=it.id;say(t('bought',{i:L(it)}),true);}
  else{if(eq[it.slot]===it.id)delete eq[it.slot];else eq[it.slot]=it.id;}
  save();renderPts();renderShop();rebuildFigs();
  if(window.innerWidth<=860&&$('stagewrap').getBoundingClientRect().top<0)$('stagewrap').scrollIntoView({block:'nearest',behavior:isCalm()?'auto':'smooth'});
@@ -1958,7 +1962,7 @@ function LN(){
  }
  return l;
 }
-function lOwned(it){return it.cost===0||LN().own.indexOf(it.id)>=0;}
+function lOwned(it){return TESTFASE||it.cost===0||LN().own.indexOf(it.id)>=0;}
 function lEq(slot){var id=LN().eq[slot],it=LITEMS.filter(function(x){return x.id===id&&x.slot===slot;})[0];
  if(!it&&(slot==='style'||slot==='color'))it=LITEMS.filter(function(x){return x.slot===slot&&x.cost===0;})[0];return it||null;}
 function currentLook(){var a=lEq('style'),b=lEq('color'),h=lEq('hair'),m=lEq('arms'),g=lEq('legs'),rg=lEq('rings'),nk=lEq('neck'),ea=lEq('ears'),pr=lEq('prop');
@@ -1966,7 +1970,7 @@ function currentLook(){var a=lEq('style'),b=lEq('color'),h=lEq('hair'),m=lEq('ar
 function applyLook(){if(LS)LS.setLook(currentLook());}
 function allOwned(){return LITEMS.every(lOwned);}
 function partnerReady(){return lenaLv()>=3&&allOwned();}
-function partnerOwned(){return !!LN().partner;}
+function partnerOwned(){return TESTFASE||!!LN().partner;}
 var TUNES=[
  {f:'lena-tune1.mp3',nl:'Suikerfee',en:'Sugar Plum Fairy',need:0,cn:'Dance of the Sugar Plum Fairy (Tsjaikovski), opname: Free Classical Music on YouTube, <a href="https://commons.wikimedia.org/wiki/File:Tchaikovsky_-_Dance_of_the_Sugar_Plum_Fairy_-_The_Nutcracker.ogg" target="_blank" rel="noopener">CC BY 3.0</a> (fragment, volume verhoogd)',ce:'Dance of the Sugar Plum Fairy (Tchaikovsky), recording: Free Classical Music on YouTube, <a href="https://commons.wikimedia.org/wiki/File:Tchaikovsky_-_Dance_of_the_Sugar_Plum_Fairy_-_The_Nutcracker.ogg" target="_blank" rel="noopener">CC BY 3.0</a> (excerpt, volume raised)'},
  {f:'lena-tune2.mp3',nl:'Bloemenwals',en:'Waltz of the Flowers',need:1,cn:'Waltz of the Flowers (Tsjaikovski), U.S. Air Force Band, <a href="https://commons.wikimedia.org/wiki/File:Waltz_of_the_Flowers_-_Concert_Band_-_United_States_Air_Force_Band.mp3" target="_blank" rel="noopener">publiek domein</a> (fragment, volume verhoogd)',ce:'Waltz of the Flowers (Tchaikovsky), U.S. Air Force Band, <a href="https://commons.wikimedia.org/wiki/File:Waltz_of_the_Flowers_-_Concert_Band_-_United_States_Air_Force_Band.mp3" target="_blank" rel="noopener">public domain</a> (excerpt, volume raised)'},
@@ -2095,7 +2099,7 @@ function renderLena(){
  renderLShop();
  $('lblsk').textContent=nl?'Kleedkamer (je trekt het aan bij de spiegel)':'Dressing room (you put it on at the mirror)';$('lbltn').textContent=nl?'Muziek':'Music';
  var tn=$('tunes');if(!tn.firstChild){TUNES.forEach(function(x,i){var b=document.createElement('button');b.type='button';b.setAttribute('data-t',i);b.addEventListener('click',function(){if(b.disabled)return;tuneI=i;if(i>=2&&!nightOn){nightOn=true;if(LS)LS.setNight(true);}setMusic(true,true);});tn.appendChild(b);});}
- TUNES.forEach(function(x,i){var b=tn.children[i],open=(lenaLv()>=x.need&&S.pts>=(x.pts||0));b.disabled=!open;b.setAttribute('aria-pressed',(i===tuneI)?'true':'false');b.textContent=open?('♪ '+(nl?x.nl:x.en)):('🔒 '+(lenaLv()<x.need?((nl?'Niveau ':'Level ')+x.need):(x.pts+' '+t('pts'))));});
+ TUNES.forEach(function(x,i){var b=tn.children[i],open=TESTFASE||(lenaLv()>=x.need&&S.pts>=(x.pts||0));b.disabled=!open;b.setAttribute('aria-pressed',(i===tuneI)?'true':'false');b.textContent=open?('♪ '+(nl?x.nl:x.en)):('🔒 '+(lenaLv()<x.need?((nl?'Niveau ':'Level ')+x.need):(x.pts+' '+t('pts'))));});
  var nb=$('night');nb.setAttribute('aria-pressed',nightOn?'true':'false');nb.textContent='☾ '+(nl?(nightOn?'Nachtpodium: aan':'Nachtpodium: uit'):(nightOn?'Night stage: on':'Night stage: off'));
  $('intro').textContent='✎ '+(nl?'Intro opnieuw':'Replay intro');
  $('credit').innerHTML=(nl
