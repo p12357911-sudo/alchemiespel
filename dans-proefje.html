@@ -88,6 +88,8 @@ nav.chars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;mar
 .demo{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .demo button{background:#fff;border:3px solid var(--ink);padding:8px 12px;font-weight:800;min-height:44px;font-size:14px}
 .demo button[aria-pressed=true]{background:#ffd400}
+.demo button.tfbtn{border-style:dashed;font-size:13px;color:var(--mute);min-height:40px}
+.demo button.tfbtn[aria-pressed=true]{background:#fff3c4;color:var(--ink)}
 .lenapanel{margin-top:12px}
 .ctl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .ctl button:disabled{background:#eceae4;color:#5a6075;border-style:dashed}
@@ -117,7 +119,9 @@ nav.chars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;mar
 .homelink{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:3px solid var(--ink);background:#fff;color:var(--ink);font-weight:900;font-size:15px;text-decoration:none;white-space:nowrap}
 .homelink:hover,.homelink:focus-visible{background:#ffd400}
 .brand{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.stmus{position:absolute;left:8px;top:8px;z-index:3;min-height:48px;padding:8px 14px;border:3px solid var(--ink);background:#ffd400;color:var(--ink);font-weight:900;font-size:16px;box-shadow:3px 3px 0 var(--ink)}
+.stmusrow{display:flex;justify-content:flex-end}
+.stmusrow:has(>button[hidden]){display:none}
+.stmus{position:static;margin-top:10px;min-height:48px;padding:8px 14px;border:3px solid var(--ink);background:#ffd400;color:var(--ink);font-weight:900;font-size:16px;box-shadow:3px 3px 0 var(--ink)}
 .stmus[aria-pressed=true]{background:#fff}
 .stmus.nudge{animation:stpulse 1.3s ease-in-out infinite}
 @keyframes stpulse{50%{transform:scale(1.07)}}
@@ -157,9 +161,9 @@ body.calm .burst i,body.calm .prod.hit{animation:none}
    <div class="stagehead"><h2 id="cname"></h2><span class="role" id="crole"></span></div>
    <div class="stagewrap" id="stagewrap">
     <svg id="stage" viewBox="0 0 360 300" role="img" aria-label="Dansende karakters"></svg>
-    <button class="stmus" id="stmusic" type="button" aria-pressed="false" hidden></button>
     <div class="burst" id="burst"></div>
    </div>
+   <div class="stmusrow" id="stmusrow"><button class="stmus" id="stmusic" type="button" aria-pressed="false" hidden></button></div>
    <div class="bubble" id="bubble" aria-live="polite"></div>
    <div class="dances" id="dances"></div>
    <div class="lenapanel" id="lenapanel" hidden>
@@ -757,7 +761,7 @@ var C=window.LenaCore,NS='http://www.w3.org/2000/svg';
 var HP=192,X0=200,FL=262,INK='#111',SW=1.7;
 function mk(tag,attrs,parent){var e=document.createElementNS(NS,tag),k;for(k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
 function f1(n){return n.toFixed(2);}
-var SK={klassiek:{r:.215,hy:.028,wy:.075,rip:.012,dr:.1,fl:.3,stiff:.25,hull:1},wrap:{r:.14,hy:-.115,wy:.075,rip:.02,dr:1.0,fl:.6,stiff:.8,seam:1},romantisch:{r:.17,hy:-.2,wy:.075,rip:.08,dr:1.3},kort:{r:.15,hy:-.05,wy:.08,rip:.06,dr:.9}};
+var SK={klassiek:{r:.215,hy:.028,wy:.075,rip:.012,dr:.1,fl:.3,stiff:.25,hull:1},wrap:{r:.16,hy:-.1,wy:.075,rip:0,dr:.8,fl:.4,stiff:.5,seam:1,smooth:1},romantisch:{r:.17,hy:-.2,wy:.075,rip:.08,dr:1.3},kort:{r:.15,hy:-.05,wy:.08,rip:.06,dr:.9}};
 var SHOE='#f7c9d2',RIB='#e0728f';
 /* ---------- geometry ---------- */
 function catmull(pts,ns){
@@ -1099,15 +1103,24 @@ Fig.prototype.draw=function(p){
    up2.pop();lo.pop();pts=lo.concat(up2);
   }
   tutuPts=pts;
-  this.C.set(6,closed(pts),{fill:this.color});
+  if(st.smooth&&gw<.45){
+   var hb=hem[0],jw;for(jw=1;jw<NH;jw++)if(hem[jw][1]>hb[1])hb=hem[jw];
+   var wcx=(wl[0]+wr[0])/2,wcy=(wl[1]+wr[1])/2,hL=hl[1],hR=hr2[1];
+   var sdw='M'+f1(wl[0])+','+f1(wl[1])
+    +'C'+f1(wl[0]-(hl[0]<wl[0]?1.5:0))+','+f1(wl[1]+(hl[1]-wl[1])*.62)+' '+f1(hl[0]+(wl[0]-hl[0])*.18)+','+f1(hl[1]-(hl[1]-wl[1])*.12)+' '+f1(hl[0])+','+f1(hl[1])
+    +'C'+f1(hl[0]+1.2)+','+f1(hl[1]+5.2)+' '+f1(hl[0]+(hb[0]-hl[0])*.38)+','+f1(hb[1]+3.4)+' '+f1(hb[0])+','+f1(hb[1]+1.6)
+    +'C'+f1(hb[0]+(hr2[0]-hb[0])*.62)+','+f1(hb[1]+3.4)+' '+f1(hr2[0]-1.2)+','+f1(hr2[1]+5.2)+' '+f1(hr2[0])+','+f1(hr2[1])
+    +'C'+f1(hr2[0]-(hr2[0]-wr[0])*.18)+','+f1(hr2[1]-(hr2[1]-wr[1])*.12)+' '+f1(wr[0])+','+f1(wr[1]+(hr2[1]-wr[1])*.62)+' '+f1(wr[0])+','+f1(wr[1])
+    +'Q'+f1(wcx)+','+f1(wcy-2.2)+' '+f1(wl[0])+','+f1(wl[1])+'Z';
+   this.C.set(6,sdw,{fill:this.color});
+  }else this.C.set(6,closed(pts),{fill:this.color});
   var fr2=[],j3;for(j3=0;j3<NH;j3++)if(hemz[j3]>=0)fr2.push([hem[j3][0],hem[j3][1]-3.2]);
   fr2.sort(function(a,b){return a[0]-b[0];});
-  if(st.seam&&gw<.45){var fw=[],j4;for(j4=0;j4<12;j4++)if(wstz[j4]>=0)fw.push(wst[j4]);fw.sort(function(a,b){return a[0]-b[0];});var fh=front.slice();
-   if(fw.length>2&&fh.length>3){var pW=fw[Math.min(fw.length-1,Math.round((fw.length-1)*.68))],pH=fh[Math.min(fh.length-1,Math.round((fh.length-1)*.3))],mxs=(pW[0]+pH[0])/2-3,mys=(pW[1]+pH[1])/2;
+  if(st.seam&&gw<.45){var fw=[],j4;for(j4=0;j4<12;j4++)if(wstz[j4]>=0)fw.push(wst[j4]);fw.sort(function(a,b){return a[0]-b[0];});var fh=[];for(j4=0;j4<NH;j4++)if(hemz[j4]>=-.01)fh.push(hem[j4]);fh.sort(function(a,b){return a[0]-b[0];});
+   if(fw.length>2&&fh.length>3){var pW=fw[Math.min(fw.length-1,Math.round((fw.length-1)*.62))],pH=fh[Math.min(fh.length-1,Math.round((fh.length-1)*.34))],mxs=(pW[0]+pH[0])/2-2,mys=(pW[1]+pH[1])/2;
     var sd1='M'+f1(pW[0])+','+f1(pW[1])+'Q'+f1(mxs)+','+f1(mys)+' '+f1(pH[0])+','+f1(pH[1]);
-    var sd2='M'+f1(pW[0]+2.6)+','+f1(pW[1]+.5)+'Q'+f1(mxs+2.4)+','+f1(mys+.5)+' '+f1(pH[0]+3.4)+','+f1(pH[1]-1.2);
-    var knot='M'+f1(pW[0])+','+f1(pW[1]-.5)+'q-3.6,-2.6 -4.6,.9M'+f1(pW[0])+','+f1(pW[1]-.5)+'q3.6,-2.6 4.6,.9M'+f1(pW[0])+','+f1(pW[1]-.5)+'q-1.2,3 -2.6,5M'+f1(pW[0])+','+f1(pW[1]-.5)+'q1.2,3 2.6,5';
-    this.C.set(7,sd1+sd2+knot,{nb:1,fill:'none',stroke:INK,sw:.85});}else this.C.clear(7);}
+    var knot='M'+f1(pW[0]-.6)+','+f1(pW[1])+'q-5,-3.4 -6.4,.6q-.6,2.6 3.4,1.6q2.4,-.6 3,-2.2M'+f1(pW[0]+.6)+','+f1(pW[1])+'q5,-3.4 6.4,.6q.6,2.6 -3.4,1.6q-2.4,-.6 -3,-2.2M'+f1(pW[0]-.4)+','+f1(pW[1]+1)+'q-2.4,4.4 -4.6,7.2M'+f1(pW[0]+.4)+','+f1(pW[1]+1)+'q1.6,4.8 2.4,8';
+    this.C.set(7,sd1+knot,{nb:1,fill:'none',stroke:INK,sw:.8});}else this.C.clear(7);}
   else this.C.clear(7);
  }else{var sq=pt(J.S);this.C.set(6,'M'+f1(sq[0]-4)+','+f1(sq[1]+.6)+'h8v7h-8Z',{fill:bodice,nb:1});this.C.clear(7);}
  /* hair bun / male none */
@@ -1669,7 +1682,7 @@ var T={
   max:'{n} kent alle dansen al. Koop kleding met je punten!',
   playing:'{d}',
   bought:'{i} gekocht!',
-  plus:'+25 punten',all:'Alles ontgrendelen',reset:'Opnieuw beginnen',calm:'Rustige modus',on:'aan',offt:'uit',
+  plus:'+25 punten',all:'Alles ontgrendelen',reset:'Opnieuw beginnen',tfopen:'Test: alles openen',tfback:'Test: opnieuw beginnen',calm:'Rustige modus',on:'aan',offt:'uit',
   foot:'Proefje: staat los van het spel en is niet gelinkt in het menu. Je voortgang blijft alleen in deze browser.',
   stage:'Dansende karakter'},
  en:{title:'Dance prototype',badge:'PROTOTYPE',pts:'points',
@@ -1683,7 +1696,7 @@ var T={
   max:'{n} knows every dance already. Buy costumes with your points!',
   playing:'{d}',
   bought:'{i} bought!',
-  plus:'+25 points',all:'Unlock everything',reset:'Start over',calm:'Calm mode',on:'on',offt:'off',
+  plus:'+25 points',all:'Unlock everything',reset:'Start over',tfopen:'Test: open everything',tfback:'Test: start over',calm:'Calm mode',on:'on',offt:'off',
   foot:'Prototype: separate from the game and not linked in the menu. Your progress stays in this browser only.',
   stage:'Dancing character'}
 };
@@ -1698,13 +1711,13 @@ function load(){var s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null');}
  delete s.pts;
  return s;}
 Object.defineProperty(S,'pts',{enumerable:false,configurable:true,
- get:function(){if(TEST)return S.tp;var v=Spel.lees();return v==null?S.gift:v;},
+ get:function(){if(TESTFASE&&S.tfAll)return TF_PTS;if(TEST)return S.tp;var v=Spel.lees();return v==null?S.gift:v;},
  set:function(n){stickBallet();n=Math.max(0,Math.round(n));if(TEST){S.tp=n;save();return;}if(Spel.lees()!=null)Spel.schrijf(n);else{S.gift=n;save();}}});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function $(id){return document.getElementById(id);}
 function t(k,o){var s=T[S.lang][k];if(o)for(var x in o)s=s.replace('{'+x+'}',o[x]);return s;}
 function L(o){return o[S.lang];}
-function lv(ch){return S.lvl[ch.id]||0;}
+function lv(ch){return (TESTFASE&&S.tfAll)?3:(S.lvl[ch.id]||0);}
 var mql=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
 function isCalm(){return S.calm===null?mql.matches:!!S.calm;}
 
@@ -1819,9 +1832,10 @@ function renderStatic(){
   pr.appendChild(b);
  });
  var d=$('demo');d.innerHTML='';
- (TEST?[['plus',function(){S.pts+=25;save();renderPts();renderShop();}],['all',unlockAll],['reset',resetAll]]:[]).concat([['calm',function(){S.calm=!isCalm();save();renderStatic2();}]]).forEach(function(x){
+ (TESTFASE?[['tf',tfToggle]]:[]).concat(TEST?[['plus',function(){S.pts+=25;save();renderPts();renderShop();}],['all',unlockAll],['reset',resetAll]]:[]).concat([['calm',function(){S.calm=!isCalm();save();renderStatic2();}]]).forEach(function(x){
   var b=document.createElement('button');b.type='button';b.setAttribute('data-k',x[0]);
-  b.textContent=t(x[0])+(x[0]==='calm'?': '+(isCalm()?t('on'):t('offt')):'');
+  b.textContent=x[0]==='tf'?t(S.tfAll?'tfback':'tfopen'):t(x[0])+(x[0]==='calm'?': '+(isCalm()?t('on'):t('offt')):'');
+  if(x[0]==='tf'){b.className='tfbtn';b.setAttribute('aria-pressed',S.tfAll?'true':'false');}
   if(x[0]==='calm')b.setAttribute('aria-pressed',isCalm()?'true':'false');
   b.addEventListener('click',x[1]);d.appendChild(b);
  });
@@ -1911,6 +1925,14 @@ function give(pid,btn){
   say(t('wrong',{p:L(p)})+L(ch.need[l]),false);
   if($('stagewrap').getBoundingClientRect().top<0)$('stagewrap').scrollIntoView({block:'nearest',behavior:isCalm()?'auto':'smooth'});
  }
+}
+/* Testknop (alleen zichtbaar zolang TESTFASE true is): zet alle dansers op hun hoogste niveau en geeft een groot puntensaldo,
+   zonder de opgeslagen voortgang of het gedeelde puntensaldo te wijzigen. Nog een keer drukken zet alles terug. */
+var TF_PTS=9999;
+function tfToggle(){
+ S.tfAll=S.tfAll?0:1;save();
+ cur.lv=(TESTFASE&&S.tfAll)?Math.max(cur.lv,0):Math.min(cur.lv,lv(CH[cur.ci]));
+ renderStatic();
 }
 function unlockAll(){CH.forEach(function(c){S.lvl[c.id]=3;});save();cur.lv=3;T0=performance.now();renderChars();renderDances();say(dline(CH[cur.ci],2),true);}
 function resetAll(){S.pts=TEST_PTS;S.lvl={};S.own={};S.eq={};S.lena={own:[],eq:{}};S.lenaSkirt=null;save();cur.lv=0;renderChars();renderDances();renderShop();renderPts();buildStage();say(idleText(),false);}
