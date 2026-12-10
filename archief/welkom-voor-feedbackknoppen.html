@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="versie" content="8.25">
+<title>Alleschemie – welkom</title>
+<style>
+  :root{--bg:#F2F2F2;--card:#FFFFFF;--ink:#111111;--zwart:#111111;--grijs:#4A4A4A;--rand:#2B2B2B;--lijn:#BDBDBD;--blauw:#0057B8;--groen:#007A33;--oranje:#C2410C;--geel:#FFD400;--rood:#C8102E}
+  *{box-sizing:border-box;border-radius:0 !important}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Atkinson Hyperlegible",sans-serif;font-size:17px;line-height:1.5}
+  a{color:var(--blauw)}
+  .balk{background:var(--zwart);border-bottom:5px solid var(--geel)}
+  .balk-in{max-width:1040px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .balk-naam{font-weight:bold;color:#FFFFFF;font-size:1.1rem;text-decoration:none}
+  .taal-keuze{display:flex;gap:6px}
+  .taal-keuze button{min-width:48px;min-height:40px;border:2px solid #FFFFFF;background:var(--zwart);color:#FFFFFF;font-weight:bold;font-size:1rem;cursor:pointer}
+  .taal-keuze button.aan{background:var(--geel);color:#111111;border-color:var(--geel)}
+  main{max-width:1040px;margin:0 auto;padding:0 20px 32px}
+
+  .hero{text-align:center;padding:48px 16px 44px}
+  .hero h1{margin:0 0 12px;color:var(--zwart);font-size:3.4rem;line-height:1.1;letter-spacing:-.01em}
+  .hero h1::after{content:"";display:block;width:120px;height:6px;margin:14px auto 0;background:var(--blauw)}
+  .pitch{margin:0 auto 28px;max-width:640px;font-size:1.4rem;color:#222222}
+  .start-keuzes{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;max-width:980px;margin:0 auto}
+  .start-keuzes .speel{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex:1 1 260px;max-width:320px;min-width:0;padding:16px 18px;font-size:1.2rem;line-height:1.25}
+  .start-icoon{font-size:1.4rem}
+  @media (max-width: 760px){
+    .start-keuzes{flex-direction:column;align-items:stretch;gap:12px;max-width:360px}
+    .start-keuzes .speel{flex:0 0 auto;width:100%;max-width:none;font-size:1.15rem;padding:14px 16px}
+  }
+  .speel{display:inline-block;min-width:240px;padding:16px 40px;background:var(--blauw);color:#FFFFFF;font-size:1.5rem;font-weight:bold;text-decoration:none;border:3px solid var(--zwart)}
+  .speel:hover{background:#00458F}
+  .speel:active{transform:translateY(2px)}
+  .dans-ingang{margin:20px 0 0;font-size:1rem}
+  .dans-ingang a{color:var(--zwart);font-weight:bold;text-decoration:underline;text-underline-offset:3px;padding:8px 6px;display:inline-block}
+  .dans-ingang a:hover{color:var(--blauw)}
+  .start-keuzes #start-moleculen{background:var(--groen);color:#FFFFFF;border-color:var(--zwart)}
+  .start-keuzes #start-moleculen:hover{background:#006128}
+  .start-keuzes #start-bio{background:var(--oranje);color:#FFFFFF;border-color:var(--zwart)}
+  .start-keuzes #start-bio:hover{background:#9E340A}
+
+  .raster{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+  .vak{background:var(--card);border:2px solid var(--rand);border-top:7px solid var(--zwart);padding:20px 24px 22px}
+  .vak[aria-labelledby="kop-regels"]{border-top-color:var(--blauw)}
+  .vak[aria-labelledby="kop-achtergrond"]{border-top-color:var(--groen)}
+  .vak[aria-labelledby="kop-bord"]{border-top-color:var(--oranje)}
+  #donatie{border-top-color:var(--rood)}
+  .vak h2{margin:0 0 12px;color:var(--zwart);font-size:1.5rem}
+  .vak p{margin:0 0 10px}
+  .vak p:last-child{margin-bottom:0}
+  .regels{list-style:none;margin:0;padding:0}
+  .regels li{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--lijn)}
+  .regels li:first-child{border-top:none;padding-top:0}
+  .ico{flex:0 0 32px;height:32px;background:var(--zwart);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:1rem}
+  .regels li:nth-child(1) .ico{background:var(--blauw)}
+  .regels li:nth-child(2) .ico{background:var(--groen)}
+  .regels li:nth-child(3) .ico{background:var(--oranje)}
+  .regels li:nth-child(4) .ico{background:var(--zwart)}
+  .komt{margin-top:14px;padding:10px 12px;background:#FFF6CC;border:2px solid var(--zwart);border-left:8px solid var(--geel);color:#111111}
+
+  .bord{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0;border:2px solid var(--zwart)}
+  .bord:empty{display:none}
+  .bord li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--lijn);background:#FFFFFF;min-height:42px}
+  .bord li:last-child{border-bottom:none}
+  .bord li:nth-child(even){background:#EDEDED}
+  .bord .r{width:1.8em;font-weight:bold;color:var(--zwart);text-align:right}
+  .bord .nm{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:bold}
+  .bord .nm small{font-weight:normal;color:var(--grijs);margin-left:6px}
+  .bord .pt{font-weight:bold;color:var(--zwart);white-space:nowrap}
+  .bord-melding{margin:0 0 8px;color:#222222}
+  .bord-opnieuw{margin-top:8px;min-height:40px;padding:6px 14px;border:2px solid var(--zwart);background:#FFFFFF;color:var(--zwart);font-weight:bold;cursor:pointer}
+
+  #donatie{text-align:center}
+  #donatie p{margin:0 0 16px}
+  .doneer{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:10px 30px;border:3px solid var(--zwart);background:var(--zwart);color:#FFFFFF;font-size:1.15rem;font-weight:bold;text-decoration:none;cursor:pointer}
+  .doneer:hover{background:#333333}
+  .doneer .hart{color:#FF4D6D}
+  .doneer[aria-disabled="true"]{cursor:default;border-color:#5B6B7B;color:#2B3A4A;background:#F7F9FB}
+  .binnenkort[hidden]{display:none}
+  .binnenkort{display:inline-block;padding:2px 10px;background:#E5E5E5;color:#111111;font-size:.85rem;border:1px solid #555555}
+
+  footer{background:var(--zwart);color:#FFFFFF;border-top:5px solid var(--geel);margin-top:12px}
+  footer p,footer a{max-width:none}
+  footer{padding:18px max(20px,calc((100% - 1000px)/2)) calc(20px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+  footer p{margin:0;color:#FFFFFF}
+  footer a{font-weight:bold;color:var(--geel)}
+
+
+  .pitch{font-weight:bold;line-height:1.3;white-space:pre-line}
+  .vak-regels{margin-top:20px}
+  .regels-raster{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:"regels shots" "recent shots";align-content:start;gap:18px 28px}
+  .regel-links{display:contents}
+  .regels-raster .regels{grid-area:regels}
+  .regels-raster .shot-recent{grid-area:recent}
+  .regels-raster .regel-shots{grid-area:shots}
+  .regel-shots{display:flex;flex-direction:column;gap:16px}
+  figure{margin:0}
+  .spel-shot{display:block;width:100%;height:auto;border:2px solid var(--zwart)}
+  .regel-tekst{min-width:0}
+
+  .vak-regels{margin-top:20px}
+  .vak-achter{margin-top:20px;background:var(--zwart);border-color:var(--zwart);border-top-color:var(--geel);color:#FFFFFF}
+  .vak-achter h2{color:#FFFFFF}
+  .vak-achter p{color:#FFFFFF}
+  .achter-punch{font-size:1.35rem;font-weight:bold;line-height:1.3}
+  .vak-achter .komt{background:var(--geel);color:#111111;border:none;font-weight:bold;font-size:1.05rem}
+
+  @media (max-width: 760px){
+    .regels-raster{grid-template-columns:1fr;grid-template-areas:"regels" "shots" "recent";gap:16px}
+    .regel-shots figure{width:100%;max-width:340px;margin:0 auto}
+  }
+
+  /* Mobiel (iPhone en andere smalle schermen) */
+  @media (max-width: 760px){
+    body{font-size:16px}
+    .balk-in{padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top))}
+    main{padding:0 14px 24px}
+    .hero{padding:28px 4px 24px}
+    .hero h1{font-size:2.4rem}
+    .pitch{font-size:1.15rem;margin-bottom:22px}
+    .raster{grid-template-columns:1fr;gap:14px;margin-top:14px}
+    .vak{padding:16px 16px}
+    .vak h2{font-size:1.3rem}
+    .doneer{width:100%;flex-wrap:wrap}
+    footer{padding:16px 14px calc(24px + env(safe-area-inset-bottom));flex-direction:column}
+  }
+</style>
+</head>
+<body>
+<div class="balk">
+  <div class="balk-in">
+    <a class="balk-naam" href="index.html" id="balk-naam">Alleschemie</a>
+    <div class="taal-keuze" role="group" aria-label="Taal / Language">
+      <button type="button" data-taal="nl" aria-pressed="true">NL</button>
+      <button type="button" data-taal="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <section class="hero" aria-labelledby="titel">
+    <h1 id="titel">Alleschemie</h1>
+    <p class="pitch" id="pitch">Het draait om complexiteit!<br>En hoe jij daar je weg in vindt.</p>
+    <div class="start-keuzes" id="start-keuzes">
+      <a class="speel start-hoofd" id="start-atomen" href="index.html"><span class="start-icoon" aria-hidden="true">⚛</span><span id="start-atomen-tekst">Begin bij de atomen</span></a>
+      <a class="speel start-hoger" id="start-moleculen" href="index.html?start=moleculen"><span class="start-icoon" aria-hidden="true">💧</span><span id="start-moleculen-tekst">Begin bij de moleculen</span></a>
+      <a class="speel start-hoger" id="start-bio" href="index.html?start=bio"><span class="start-icoon" aria-hidden="true">🧬</span><span id="start-bio-tekst">Begin bij biomoleculen en medicijnen</span></a>
+    </div>
+    <p class="dans-ingang"><a id="dans-link" href="dans-proefje.html"><span aria-hidden="true">🩰</span> <span id="dans-link-tekst">Dansproefje</span></a></p>
+  </section>
+
+  <section class="vak vak-regels" aria-labelledby="kop-regels">
+    <h2 id="kop-regels">Spelregels</h2>
+    <div class="regels-raster">
+      <div class="regel-links">
+      <ul class="regels">
+        <li><span class="ico" aria-hidden="true">1</span><span class="regel-tekst" id="regel-1">Meng twee stoffen in de vakjes. Ze reageren vanzelf.</span></li>
+        <li><span class="ico" aria-hidden="true">2</span><span class="regel-tekst" id="regel-2">Nieuwe stoffen geven punten. Zo ga je omhoog in niveau en fase.</span></li>
+        <li><span class="ico" aria-hidden="true">3</span><span class="regel-tekst" id="regel-3">Los een uitdaging op en ontgrendel meer van het periodiek systeem.</span></li>
+        <li><span class="ico" aria-hidden="true">4</span><span class="regel-tekst" id="regel-4">Tik op de i bij een stof: Wikipedia, PubChem en 3D.</span></li>
+      </ul>
+      <figure class="shot-recent"><img class="spel-shot" data-shot="recent" src="img/recent-nl.webp" width="1000" height="384" alt="De rij Recent in het spel met pas gebruikte stoffen: waterstof, NH-groep, stikstof en CH-groep." loading="lazy" decoding="async"></figure>
+      </div>
+      <div class="regel-shots">
+        <figure><img class="spel-shot" data-shot="mengen" src="img/mengen-nl.webp" width="640" height="773" alt="De mengbak in het spel: twee waterstofatomen worden waterstofgas. Zelf gemaakt, +7 punten." loading="lazy" decoding="async"></figure>
+        <figure><img class="spel-shot" data-shot="uitdaging" src="img/uitdaging-nl.webp" width="640" height="485" alt="Een uitdaging in het spel: maak een isotoop van koolstof met 6 protonen en 6 neutronen." loading="lazy" decoding="async"></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="vak vak-achter" aria-labelledby="kop-achtergrond">
+    <h2 id="kop-achtergrond">Achtergrond</h2>
+    <p class="achter-punch" id="achter-1">Het werkt alleen als je goed leert en weet hoe het werkt. Anders faal je. En faal je hard.</p>
+    <p id="achter-2">Gratis, geen reclame.</p>
+    <p class="komt" id="achter-3">Komt eraan: medicijnen maken en je karakter redden, plus koolstofketens, metabolieten en kernprocessen.</p>
+  </section>
+
+  <div class="raster">
+    <section class="vak" aria-labelledby="kop-bord">
+      <h2 id="kop-bord">Scorebord</h2>
+      <p class="bord-melding" id="bord-melding" role="status">Laden…</p>
+      <ol class="bord" id="bord-lijst"></ol>
+      <button type="button" class="bord-opnieuw" id="bord-opnieuw" hidden>Opnieuw proberen</button>
+    </section>
+
+    <section class="vak" id="donatie" aria-labelledby="kop-donatie">
+      <h2 id="kop-donatie">Donatie</h2>
+      <p id="donatie-tekst">Alleschemie is gratis. Wil je helpen om het spel verder te laten groeien?</p>
+      <a class="doneer" id="doneer-knop" role="button" aria-disabled="true"><span class="hart" aria-hidden="true">♥</span> <span id="doneer-label">Doneren</span> <span class="binnenkort" id="doneer-status">Binnenkort</span></a>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p id="voet-feedback">Een tip of verbetering? Kies in het spel Menu → Tip / verbetering.</p>
+  <a href="index.html" id="voet-spel">Naar het spel</a>
+</footer>
+
+<script>
+/* ===== Instellingen =====
+   Donatie-link: vul hier de link van de betaaldienst in, bijvoorbeeld:
+   const DONATIE_URL = "https://...";
+   Zolang de link leeg is, toont de knop "Binnenkort" / "Coming soon" en is hij niet klikbaar. */
+const DONATIE_URL = "https://www.paypal.com/donate/?hosted_button_id=3PF7GYVREUHX6";
+
+/* Zelfde scorebord-verbinding als het spel. Alleen lezen: actie "bord". */
+const OPSLAG_EIND_PUNT = "https://script.google.com/macros/s/AKfycbzjyxHwNwZ0q0Xc7OAzJtoyUeXTf6Vv8uphtC_b5MQqyDIZnwAYxt2ZJpyMQGx76ZaO/exec";
+
+const TEKSTEN = {
+  nl: {
+    document_titel: "Alleschemie – welkom",
+    naam: "Alleschemie",
+    pitch: "Het draait om complexiteit!\nEn hoe jij daar je weg in vindt.",
+    start_atomen: "Begin bij de atomen",
+    start_moleculen: "Begin bij de moleculen",
+    start_bio: "Begin bij biomoleculen en medicijnen",
+    dans_link: "Dansproefje: ballet, met de punten die je verdiende",
+    regels: "Spelregels",
+    regel_1: "Meng twee stoffen in de vakjes. Ze reageren vanzelf.",
+    regel_2: "Nieuwe stoffen geven punten. Zo ga je omhoog in niveau en fase.",
+    regel_3: "Los een uitdaging op en ontgrendel meer van het periodiek systeem.",
+    regel_4: "Tik op de i bij een stof: Wikipedia, PubChem en 3D.",
+    achtergrond: "Achtergrond",
+    achter_1: "Het werkt alleen als je goed leert en weet hoe het werkt. Anders faal je. En faal je hard.",
+    achter_2: "Gratis, geen reclame.",
+    achter_3: "Komt eraan: medicijnen maken en je karakter redden, plus koolstofketens, metabolieten en kernprocessen.",
+    shot_mengen: "De mengbak in het spel: twee waterstofatomen worden waterstofgas. Zelf gemaakt, +7 punten.",
+    shot_uitdaging: "Een uitdaging in het spel: maak een isotoop van koolstof met 6 protonen en 6 neutronen.",
+    shot_recent: "De rij Recent in het spel met pas gebruikte stoffen: waterstof, NH-groep, stikstof en CH-groep.",
+    bord: "Scorebord",
+    bord_laden: "Laden…",
+    bord_offline: "Scorebord niet bereikbaar",
+    bord_leeg: "Nog niemand op het scorebord",
+    bord_opnieuw: "Opnieuw proberen",
+    punten: "{n} punten",
+    donatie: "Donatie",
+    donatie_tekst: "Alleschemie is gratis. Wil je helpen om het spel verder te laten groeien?",
+    doneren: "Doneren",
+    binnenkort: "Binnenkort",
+    voet_feedback: "Een tip of verbetering? Kies in het spel Menu → Tip / verbetering.",
+    voet_spel: "Naar het spel"
+  },
+  en: {
+    document_titel: "Allchemistry – welcome",
+    naam: "Allchemistry",
+    pitch: "It's all about complexity!\nAnd how you find your way through it.",
+    start_atomen: "Start with atoms",
+    start_moleculen: "Start with molecules",
+    start_bio: "Start with biomolecules and medicines",
+    dans_link: "Dance prototype: ballet, with the points you earned",
+    regels: "How to play",
+    regel_1: "Mix two substances in the slots. They react by themselves.",
+    regel_2: "New substances give points. That's how you go up in level and phase.",
+    regel_3: "Solve a challenge and unlock more of the periodic table.",
+    regel_4: "Tap the i on a substance: Wikipedia, PubChem and 3D.",
+    achtergrond: "Background",
+    achter_1: "It only works if you learn well and know how it works. Otherwise you fail. And you fail hard.",
+    achter_2: "Free, no ads.",
+    achter_3: "Coming soon: making medicines and saving your character, plus carbon chains, metabolites and nuclear processes.",
+    shot_mengen: "The mixing bowl in the game: two hydrogen atoms become hydrogen gas. Made it yourself, +7 points.",
+    shot_uitdaging: "A challenge in the game: make an isotope of carbon with 6 protons and 6 neutrons.",
+    shot_recent: "The Recent row in the game with recently used substances: hydrogen, NH group, nitrogen and CH group.",
+    bord: "Leaderboard",
+    bord_laden: "Loading…",
+    bord_offline: "Leaderboard not reachable",
+    bord_leeg: "Nobody on the leaderboard yet",
+    bord_opnieuw: "Try again",
+    punten: "{n} points",
+    donatie: "Donate",
+    donatie_tekst: "Allchemistry is free. Would you like to help the game grow further?",
+    doneren: "Donate",
+    binnenkort: "Coming soon",
+    voet_feedback: "A tip or improvement? In the game, choose Menu → Tip / improvement.",
+    voet_spel: "Go to the game"
+  }
+};
+
+const TAAL_SLEUTEL = "alchemie-taal";
+function leesTaal(){
+  try{ const s = localStorage.getItem(TAAL_SLEUTEL); if(s==="nl"||s==="en") return s; }catch(e){}
+  return (navigator.language||"nl").toLowerCase().startsWith("nl") ? "nl" : "en";
+}
+let taal = "nl";
+function T(k, vars){
+  let v = TEKSTEN[taal][k];
+  if(v==null) v = TEKSTEN.nl[k] || "";
+  if(vars) for(const n in vars) v = v.replace("{"+n+"}", vars[n]);
+  return v;
+}
+const $ = id => document.getElementById(id);
+const VELDEN = {
+  "balk-naam":"naam", "pitch":"pitch", "start-atomen-tekst":"start_atomen", "start-moleculen-tekst":"start_moleculen", "start-bio-tekst":"start_bio", "dans-link-tekst":"dans_link",
+  "kop-regels":"regels", "regel-1":"regel_1", "regel-2":"regel_2", "regel-3":"regel_3", "regel-4":"regel_4",
+  "kop-achtergrond":"achtergrond", "achter-1":"achter_1", "achter-2":"achter_2", "achter-3":"achter_3",
+  "kop-bord":"bord", "bord-opnieuw":"bord_opnieuw",
+  "kop-donatie":"donatie", "donatie-tekst":"donatie_tekst", "doneer-label":"doneren", "doneer-status":"binnenkort",
+  "voet-feedback":"voet_feedback", "voet-spel":"voet_spel"
+};
+function zetTaal(code, bewaar){
+  taal = (code==="en") ? "en" : "nl";
+  document.documentElement.lang = taal;
+  document.title = T("document_titel");
+  $("titel").textContent = T("naam");
+  for(const id in VELDEN){
+    const el = $(id);
+    if(id==="pitch"){ el.innerHTML = ""; T(VELDEN[id]).split("\n").forEach((r,i)=>{ if(i) el.appendChild(document.createElement("br")); el.appendChild(document.createTextNode(r)); }); }
+    else el.textContent = T(VELDEN[id]);
+  }
+  document.querySelectorAll(".taal-keuze button").forEach(b=>{
+    const aan = b.dataset.taal===taal;
+    b.classList.toggle("aan", aan);
+    b.setAttribute("aria-pressed", aan ? "true" : "false");
+  });
+  document.querySelectorAll("img[data-shot]").forEach(img=>{
+    img.src = "img/" + img.dataset.shot + "-" + taal + ".webp";
+    img.alt = T("shot_" + img.dataset.shot);
+  });
+  if(bewaar!==false){ try{ localStorage.setItem(TAAL_SLEUTEL, taal); }catch(e){} }
+  tekenBord();
+}
+document.querySelectorAll(".taal-keuze button").forEach(b=>b.addEventListener("click",()=>zetTaal(b.dataset.taal)));
+
+/* ===== Scorebord (alleen lezen) ===== */
+const bordStaat = {laden:true, fout:false, lijst:null};
+function leesBord(){
+  bordStaat.laden = true; bordStaat.fout = false; tekenBord();
+  const ctl = (typeof AbortController!=="undefined") ? new AbortController() : null;
+  const tm = ctl ? setTimeout(()=>ctl.abort(), 10000) : null;
+  return fetch(OPSLAG_EIND_PUNT, {
+    method: "POST",
+    headers: {"Content-Type":"text/plain;charset=utf-8"},
+    body: JSON.stringify({actie:"bord"}),
+    signal: ctl ? ctl.signal : undefined
+  }).then(r=>r.json()).catch(()=>({ok:false})).then(r=>{
+    if(tm) clearTimeout(tm);
+    bordStaat.laden = false;
+    if(r && r.ok && Array.isArray(r.spelers)){ bordStaat.lijst = r.spelers; bordStaat.fout = false; }
+    else { bordStaat.fout = true; }
+    tekenBord();
+  });
+}
+function tekenBord(){
+  const m = $("bord-melding"), lijst = $("bord-lijst"), op = $("bord-opnieuw");
+  lijst.replaceChildren();
+  if(bordStaat.laden){ m.textContent = T("bord_laden"); m.hidden = false; op.hidden = true; return; }
+  if(bordStaat.fout || !bordStaat.lijst){
+    m.textContent = T("bord_offline"); m.hidden = false; op.hidden = false; return;
+  }
+  op.hidden = true;
+  if(!bordStaat.lijst.length){ m.textContent = T("bord_leeg"); m.hidden = false; return; }
+  m.hidden = true;
+  bordStaat.lijst.slice(0, 10).forEach((s, i)=>{
+    const li = document.createElement("li");
+    const r = document.createElement("span"); r.className = "r"; r.textContent = String(i+1);
+    const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = s.naam || "?";
+    if(s.land){ const kl = document.createElement("small"); kl.textContent = s.land; nm.appendChild(kl); }
+    const pt = document.createElement("span"); pt.className = "pt"; pt.textContent = T("punten", {n: s.punten});
+    li.append(r, nm, pt);
+    lijst.appendChild(li);
+  });
+}
+$("bord-opnieuw").addEventListener("click", leesBord);
+
+/* ===== Donatie ===== */
+(function(){
+  const k = $("doneer-knop"), st = $("doneer-status");
+  const url = String(DONATIE_URL||"").trim();
+  if(/^https?:\/\//i.test(url)){
+    k.href = url; k.target = "_blank"; k.rel = "noopener noreferrer";
+    k.removeAttribute("aria-disabled");
+    st.hidden = true;
+  } else {
+    k.removeAttribute("href");
+    k.setAttribute("aria-disabled", "true");
+    k.addEventListener("click", e=>e.preventDefault());
+    st.hidden = false;
+  }
+})();
+
+zetTaal(leesTaal(), false);
+leesBord();
+</script>
+</body>
+</html>
