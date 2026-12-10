@@ -87,12 +87,12 @@ def run(name, launch, device, lang):
         check(len(log3)==1 and rij(log3[0])["modus"]=="test", tag+" fbtest: rij gemarkeerd test")
         pg3.close()
         # wachtrij zonder config
-        pg4,_=setup(ctx,lang,[]); pg4.goto(BASE+"welkom.html"); pg4.wait_for_timeout(400)
+        pg4,_=setup(ctx,lang,[]); pg4.goto(BASE+"welkom.html"); pg4.wait_for_timeout(400); pg4.evaluate("()=>{window.FeedbackKnoppen.config.url=String()}")
         pg4.click(".fbk-up"); pg4.locator(".fbk-chip").first.click(); pg4.click(".fbk-stuur"); pg4.wait_for_timeout(500)
         check(pg4.evaluate("window.FeedbackKnoppen._wachtrij().length")==1, tag+" zonder formulier: bewaard in wachtrij")
         pg4.close()
         # --- hart vasthouden (welkom, nieuwe pagina)
-        log5=[]; pg5,e5=setup(ctx,lang,log5); pg5.goto(BASE+"welkom.html"); pg5.wait_for_timeout(500); conf(pg5)
+        log5=[]; pg5,e5=setup(ctx,lang,log5); pg5.add_init_script("try{sessionStorage.clear()}catch(e){}"); pg5.goto(BASE+"welkom.html"); pg5.wait_for_timeout(500); conf(pg5)
         hb=pg5.locator(".fbk-heart"); hb.scroll_into_view_if_needed(); bb=hb.bounding_box()
         # contextmenu mag niet doorgaan
         prevented=pg5.evaluate("(()=>{const e=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});document.querySelector('.fbk-heart').dispatchEvent(e);return e.defaultPrevented})()")

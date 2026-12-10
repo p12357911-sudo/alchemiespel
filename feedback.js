@@ -1,16 +1,18 @@
 /* Alleschemie: anonieme reactieknoppen (duim omhoog, duim omlaag, hartje).
    Eén bestand voor spel, dansproefje en startpagina. Geen namen, geen ID's, geen cookies.
-   Verstuurt naar een Google Formulier (zie FB_CONFIG). Zolang FB_CONFIG.url leeg is,
-   worden reacties alleen op het eigen apparaat bewaard (wachtrij) en nog niet verstuurd. */
+   Verstuurt naar het Google Formulier "Alleschemie reacties (anoniem)", gekoppeld aan het blad
+   "Alleschemie reacties (duimpjes en hartjes)". Lukt het versturen niet, dan blijft de reactie
+   op het eigen apparaat bewaard (wachtrij) en wordt later opnieuw verstuurd. */
 (function(){
 "use strict";
 if(window.FeedbackKnoppen) return;
 
 /* ===== Instelling: vul in na het maken van het formulier ===== */
 var FB_CONFIG={
-  url:"",   /* bijvoorbeeld https://docs.google.com/forms/d/e/XXXX/formResponse */
+  url:"https://docs.google.com/forms/d/e/1FAIpQLSfrwVNa9_1CKFxfOfyB5IKM6hxc45ExcQK6vRbpVRSF5KX3xA/formResponse",
   velden:{  /* kolom -> entry.NNNN van het formulier */
-    onderdeel:"", reactie:"", keuze:"", tekst:"", taal:"", pagina:"", versie:"", hartjes:"", modus:""
+    onderdeel:"entry.318716804", reactie:"entry.499215125", keuze:"entry.540064399", tekst:"entry.2066254144",
+    taal:"entry.158043472", pagina:"entry.794116396", versie:"entry.457191797", hartjes:"entry.828747466", modus:"entry.1268318984"
   }
 };
 var MAX_TEKST=72, MAX_HARTJES=40;
