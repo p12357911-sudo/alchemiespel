@@ -101,6 +101,16 @@ html.li .grid>*{display:none!important}
 html.li .grid>#stagecard{display:block!important;border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;margin:0!important}
 html.li #stagecard>*{display:none!important}
 html.li #stagecard>#stagewrap{display:block!important;border:0!important;background:transparent!important}
+#stage.tikbaar{cursor:pointer}
+.tikfx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.tikfx i{position:absolute;font-style:normal;line-height:1;pointer-events:none}
+.tikfx i.ring{width:16px;height:16px;margin:-8px 0 0 -8px;border:2.5px solid var(--acc);border-radius:50%;opacity:.85;animation:tikring .7s ease-out forwards}
+.tikfx i.sp{color:#e0a000;font-size:15px;margin:-8px 0 0 -5px;opacity:0;animation:tiksp .9s ease-out forwards;text-shadow:0 0 4px #fff}
+@keyframes tikring{0%{transform:scale(.3);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+@keyframes tiksp{0%{transform:translate(0,0) scale(.3);opacity:0}20%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(90deg);opacity:0}}
+.tikfx b{position:absolute;transform:translate(-50%,-130%);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:1px 8px;font-size:13px;font-weight:800;white-space:nowrap;animation:tiklbl 1.5s ease-out forwards;box-shadow:2px 2px 0 var(--ink)}
+@keyframes tiklbl{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0;margin-top:-10px}}
+@media(prefers-reduced-motion:reduce){.tikfx i{animation-duration:.3s}}
 .demo{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .demo button{background:#fff;border:3px solid var(--ink);padding:8px 12px;font-weight:800;min-height:44px;font-size:14px}
 .demo button[aria-pressed=true]{background:#ffd400}
@@ -178,6 +188,7 @@ body.calm .burst i,body.calm .prod.hit{animation:none}
    <div class="stagewrap" id="stagewrap">
     <svg id="stage" viewBox="0 0 360 300" role="img" aria-label="Dansende karakters"></svg>
     <div class="burst" id="burst"></div>
+    <div class="tikfx" id="tikfx" aria-hidden="true"></div>
    </div>
    <div class="stmusrow" id="stmusrow"><button class="stmus" id="stmusic" type="button" aria-pressed="false" hidden></button></div>
    <div class="bubble" id="bubble" aria-live="polite"></div>
@@ -1300,7 +1311,7 @@ function buildScene(svg,opts){
  var FLP='M12,'+(FL+1.5)+' C70,'+(FL+0)+' 120,'+(FL+3)+' 200,'+(FL+1.5)+' S330,'+(FL+0)+' 388,'+(FL+1.5);
  var fu=mk('path',{d:FLP,fill:'none',stroke:'#ffffff','stroke-width':4,'stroke-linecap':'round',opacity:.6,pathLength:1,'stroke-dasharray':'1 1'},svg);
  var fline=mk('path',{d:FLP,fill:'none',stroke:INK,'stroke-width':1.4,'stroke-linecap':'round',pathLength:1,'stroke-dasharray':'1 1'},svg);
- var partner=new Fig(svg,true);partner.g.style.display='none';
+ var partner=new Fig(svg,true);partner.g.style.display='none';partner.g.setAttribute('id','lenaPartner');
  var fig=new Fig(svg,false);
  var gh=mk('g',{fill:'none',stroke:INK,'stroke-width':1.25,'stroke-linecap':'round','stroke-linejoin':'round',filter:'url(#lenaHalo)',style:'display:none'},svg);
  var GP=mk('path',{pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':1},gh);
@@ -1312,6 +1323,7 @@ function buildScene(svg,opts){
  var mi=mk('g',{'clip-path':'url(#lenaMirrorClip)'},mir);
  var mrefl=mk('g',{opacity:.86},mi);
  var mu=mk('use',{transform:'translate(335,258) scale(-.8,.8) translate(-200,-262)'},mrefl);mu.setAttribute('href','#lenaFig');mu.setAttributeNS('http://www.w3.org/1999/xlink','href','#lenaFig');
+ var mup=mk('use',{transform:'translate(335,258) scale(-.8,.8) translate(-200,-262)',style:'display:none'},mrefl);mup.setAttribute('href','#lenaPartner');mup.setAttributeNS('http://www.w3.org/1999/xlink','href','#lenaPartner');
  mk('rect',{x:284,y:56,width:102,height:204,fill:'url(#lenaGlass)'},mi);
  mk('rect',{x:284,y:238,width:102,height:22,fill:'#ffffff',opacity:.22},mi);
  var spark=mk('circle',{cx:335,cy:150,r:0,fill:'#ffffff',opacity:0},mi);
@@ -1344,7 +1356,7 @@ function buildScene(svg,opts){
    var sp=C.c01((u-.28)/.3);spark.setAttribute('r',f1(70*sp));spark.setAttribute('opacity',f1(.8*Math.sin(Math.PI*sp)));},
   setLook:function(lk){fig.skirt=lk.style;fig.color=lk.color;fig.look={hair:lk.hair||null,arms:lk.arms||null,legs:lk.legs||null,rings:lk.rings||null,prop:lk.prop||null,neck:lk.neck||null,ears:lk.ears||null};},
   skirt:function(n){fig.skirt=n;},
-  setPartner:function(on){this.hasPartner=!!on;partner.g.style.display=on?'':'none';if(!on)shadow2.setAttribute('opacity',0);},
+  setPartner:function(on){this.hasPartner=!!on;partner.g.style.display=on?'':'none';mup.style.display=on?'':'none';if(!on)shadow2.setAttribute('opacity',0);},
   setIntro:function(u){this.intro=(u==null||u>=1)?null:u;if(this.intro==null){gh.style.display='none';fig.g.style.opacity=1;setLine(1);}},
   draw:function(p,pp){
    var r=fig.draw(p),r2=null;
@@ -2092,7 +2104,7 @@ var TUNES=[
  {f:'lena-tune5.mp3',nl:'Schone Slaapster',en:'Sleeping Beauty',need:3,pts:150,cn:'De Schone Slaapster, wals (Tsjaikovski), Marek Weber (piano), HMV, <a href=\"https://commons.wikimedia.org/wiki/File:PDP-CH_-_Marek_Weber,_piano_-_The_Sleeping_Beauty_Waltz_-_Tchaikovsky_-_Hmv-fkx110-2b4657.flac\" target=\"_blank\" rel=\"noopener\">publiek domein (Wikimedia Commons)</a> (fragment, volume verhoogd)',ce:'The Sleeping Beauty, Waltz (Tchaikovsky), Marek Weber (piano), HMV, <a href=\"https://commons.wikimedia.org/wiki/File:PDP-CH_-_Marek_Weber,_piano_-_The_Sleeping_Beauty_Waltz_-_Tchaikovsky_-_Hmv-fkx110-2b4657.flac\" target=\"_blank\" rel=\"noopener\">public domain (Wikimedia Commons)</a> (excerpt, volume raised)'}
 ];
 function lenaLv(){return lv(CH[0]);}
-function introDur(){return isCalm()?3.2:6.5;}
+function introDur(){if(LI)return 9;return isCalm()?3.2:6.5;}
 function startIntro(){introT=0;if(LS){LS.setIntro(0);}}
 var LDEF=[['turn','Draaien','Turn','D'],['jump','Springen','Jump','S'],['glide','Glijden','Glide','G'],['left','Links','Left','←'],['right','Rechts','Right','→']];
 var CREDIT_PHOTO='https://commons.wikimedia.org/wiki/File:KC_Ballet_Studio_3_(16676741080).jpg',CREDIT_MUSIC='https://commons.wikimedia.org/wiki/File:Waltz_of_the_Flowers_-_Concert_Band_-_United_States_Air_Force_Band.mp3';
@@ -2248,6 +2260,12 @@ document.addEventListener('keydown',function(e){
 function lenaFrame(now){
  var dt=lastNow?Math.min(.1,(now-lastNow)/1000):0;lastNow=now;
  var calm=isCalm();
+ if(LI&&!liShown){
+  /* het introkaartje begint pas met tekenen als het echt zichtbaar is (en dan nog even wachten) */
+  if(liVisible()){if(!liStart)liStart=now;if(now-liStart>450)liShown=true;}else liStart=0;
+  LD.t=0;LS.setPartner(false);LS.setMirror(null);LS.setIntro(0);LS.trailOn=false;LS.draw(LC.P(LDN.introPose));
+  return;
+ }
  if(introT<introDur()&&!lenaFrozen){
   introT+=dt;LD.t=0;LS.setPartner(false);LS.setMirror(null);
   LS.setIntro(introT/introDur());
@@ -2261,7 +2279,9 @@ function lenaFrame(now){
   else LD.step(dt,calm);
  }
  if(LD.mv==='dress'&&!lenaFrozen){var mu=LD.mt/window.LenaDur.dress;if(pendLook&&mu>=.5){applyLook();pendLook=false;}LS.setMirror(mu);}
+ else if(LD.level===4&&partnerOpen()&&!flipOn&&!lenaFrozen){LS.setMirror(duetMirror());}
  else{LS.setMirror(null);if(pendLook&&!LD.mv&&!LD.queue){applyLook();pendLook=false;}}
+ liLoop(now);
  LS.trailOn=!calm;
  var p=LD.pose(calm),duet=(LD.level===4&&partnerOpen());
  LS.setPartner(duet);
@@ -2269,6 +2289,88 @@ function lenaFrame(now){
  if(((now/200)|0)!==LD._b){LD._b=(now/200)|0;renderLenaBusy();renderFlipInfo(false);}
 }
 var lastDance=null;
+/* ===== ronde 9b: tikken op de danser (3 zones), spiegelmoment met de heer, en het introkaartje ===== */
+var liStart=0,liShown=false,liSeq=0,liNext=0;
+function liVisible(){
+ var fe=window.frameElement;
+ if(document.visibilityState==='hidden')return false;
+ if(fe){var r=fe.getBoundingClientRect();if(r.width<4||r.height<4)return false;var k=fe.parentElement;while(k){var cs=getComputedStyle(k);if(cs.display==='none'||cs.visibility==='hidden'||parseFloat(cs.opacity)<0.6)return false;k=k.parentElement;}}
+ return true;
+}
+/* introkaartje: na het tekenen doet Lena rustig een paar kleine bewegingen, steeds opnieuw */
+function liLoop(now){
+ if(!LI||introT<introDur())return;
+ if(!liSeq){liSeq=1;liNext=now+900;cur.lv=1;LD.setLevel(1);return;}
+ if(now<liNext||LD.mv)return;
+ if(liSeq===1){LD.start('turn');liSeq=2;liNext=now+5200;}
+ else if(liSeq===2){cur.lv=0;LD.setLevel(0);liSeq=3;liNext=now+6500;}
+ else{cur.lv=1;LD.setLevel(1);liSeq=1;liNext=now+8000;}
+}
+/* spiegelmoment: in de pas de deux komt de spiegel tevoorschijn en kijken Lena en haar heer elkaar (ook in de spiegel) aan */
+var DUET_DUR=26;
+function C01(x){return x<0?0:x>1?1:x;}
+function duetMirror(){
+ var tt=LD.t%DUET_DUR,f=Math.min(C01((tt-1.2)/1.8),1-C01((tt-23.2)/2.2));
+ if(f<=0)return null;
+ /* setMirror laat de spiegel opkomen tussen u=0 en .14 en weggaan tussen .86 en 1: zet f om naar dat bereik, met een vaste stand in het midden */
+ return f>=1?.5:.14*f;
+}
+/* ---- tikzones ---- */
+var tapReady=false;
+function tapEls(){
+ if(isLena()&&LS){var a=[LS.fig.g];if(LS.hasPartner&&LS.partner)a.push(LS.partner.g);return a;}
+ return FIGS||[];
+}
+function tapFigRect(){
+ /* schermcoordinaten: de danspoppetjes staan met een transform in het podium, dus hun eigen getBBox is niet in podiummaat */
+ var els=tapEls(),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,n=0;
+ els.forEach(function(e){var g=e.g||e;if(!g||g.style.display==='none')return;try{var b=g.getBoundingClientRect();if(!b.width&&!b.height)return;x0=Math.min(x0,b.left);y0=Math.min(y0,b.top);x1=Math.max(x1,b.right);y1=Math.max(y1,b.bottom);n++;}catch(x){}});
+ return n?{x0:x0,y0:y0,x1:x1,y1:y1}:null;
+}
+function tapZone(ev){
+ var r=tapFigRect();if(!r)return null;
+ var px=ev.clientX,py=ev.clientY,pad=14;
+ if(px<r.x0-pad||px>r.x1+pad||py<r.y0-pad||py>r.y1+pad)return null;
+ var f=(py-r.y0)/(r.y1-r.y0);
+ return {z:f<.30?0:f<.63?1:2};
+}
+function tapFx(ev,label){
+ var fx=$('tikfx');if(!fx)return;var w=$('stagewrap').getBoundingClientRect();
+ var x=ev.clientX-w.left,y=ev.clientY-w.top,i;
+ var ring=document.createElement('i');ring.className='ring';ring.style.left=x+'px';ring.style.top=y+'px';fx.appendChild(ring);
+ for(i=0;i<4;i++){var s=document.createElement('i');s.className='sp';s.textContent=i%2?'✦':'✧';var an=i*1.57+.5;s.style.left=x+'px';s.style.top=y+'px';s.style.setProperty('--dx',Math.round(Math.cos(an)*26)+'px');s.style.setProperty('--dy',Math.round(Math.sin(an)*26)+'px');s.style.animationDelay=(i*.05)+'s';fx.appendChild(s);}
+ var lb=null;
+ if(label){lb=document.createElement('b');lb.textContent=label;lb.style.left=Math.max(40,Math.min(w.width-40,x))+'px';lb.style.top=y+'px';fx.appendChild(lb);}
+ setTimeout(function(){[ring].concat([].slice.call(fx.querySelectorAll('i.sp'))).forEach(function(e){});},1400);
+ setTimeout(function(){if(ring.parentNode)ring.parentNode.removeChild(ring);[].slice.call(fx.querySelectorAll('i.sp')).forEach(function(e){if(e.parentNode&&!e.dataset.k){}});},1500);
+ setTimeout(function(){[ring].concat([].slice.call(fx.querySelectorAll('.sp'))).forEach(function(e){if(e.parentNode)e.parentNode.removeChild(e);});if(lb&&lb.parentNode)lb.parentNode.removeChild(lb);},1700);
+}
+function tapLabelFor(kind,name){return name;}
+function onStageTap(ev){
+ if(LI||!stage)return;
+ var z=tapZone(ev);if(!z)return;
+ var nl=S.lang==='nl',ch=CH[cur.ci],label='';
+ if(lockedLena()){tapFx(ev,nl?'Nog op slot':'Still locked');return;}
+ if(isLena()){
+  if(introT<introDur()){introDoneOnce=true;introT=99;if(LS)LS.setIntro(null);}
+  if(LD.level===4){tapFx(ev,'');return;}
+  if(flipOn)flipSet(false);
+  var mv=['turn','glide','jump'][z.z];
+  label=nl?['Draaien','Glijden','Springen'][z.z]:['Turn','Glide','Jump'][z.z];
+  LD.start(mv);renderLenaBusy();tapFx(ev,label);return;
+ }
+ var want=z.z+1,have=lv(ch);
+ if(have>=want){play(want);label=dname(ch,want-1);}
+ else if(have>=1){play(have);label=dname(ch,have-1);say((nl?'Deze dans is nog op slot. ':'This dance is still locked. ')+L(ch.name)+(nl?' laat je een dans zien die al geleerd is. Geef de goede stof om verder te komen.':' shows a dance already learned. Give the right substance to go further.'),false);}
+ else{label='🔒';say(nl?'Nog geen dans geleerd. Geef de goede stof, dan leert '+L(ch.name)+' de eerste dans.':'No dance learned yet. Give the right substance and '+L(ch.name)+' will learn the first dance.',false);}
+ tapFx(ev,label);
+}
+(function(){
+ if(LI)return;
+ stage.classList.add('tikbaar');
+ stage.addEventListener('pointerup',function(ev){if(ev.button&&ev.button!==0)return;onStageTap(ev);});
+})();
+
 function frame(now){
  if(isLena()&&LS){lenaFrame(now);requestAnimationFrame(frame);return;}
  var ch=CH[cur.ci];
