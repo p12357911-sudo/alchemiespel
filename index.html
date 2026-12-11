@@ -8226,16 +8226,18 @@ function controleerDans(){
       } else if(a>=DANS_TEASER_ATOMEN){
         dansToast("t1",()=>({soort:"dans",tekst:t("ui.dl_toast_1"),meer:t("ui.dl_toast_1_meer"),ms:5200,klik:()=>openDans(true)}));
       }
-    } else if(!state.lenaGezien && (state.ontdekt||[]).includes("H2O")){
-      state.lenaGezien=true; bewaar();
-      lenaKomt(0);
     }
+    // Lena-kaart: ook bij het laden, als water al eerder (bijvoorbeeld voor de update) is gemaakt en de kaart nog niet is gezien
+    if(!state.lenaGezien && (state.ontdekt||[]).includes("H2O")) lenaKomt(0);
   }catch(e){}
 }
 // ---- Lena verschijnt in het spel: dezelfde lijntekening die zichzelf optekent als in de dansmodule (die tekent haar, wij tonen alleen dat kaartje) ----
 let lenaTimer=0, lenaWachtT=0;
 function lenaKomt(poging){
-  const k=$("lena-kaart"); if(!k||!k.hidden) return;
+  const k=$("lena-kaart");
+  // bij het laden van de pagina staat het kaartje verderop in de HTML en bestaat het nog niet: dan even later opnieuw proberen
+  if(!k){ if(poging<40){ clearTimeout(lenaWachtT); lenaWachtT=setTimeout(()=>lenaKomt(poging+1),300); } return; }
+  if(!k.hidden) return;
   const ov=$("viering");
   if((dansOpen || (ov&&!ov.hidden)) && poging<40){ clearTimeout(lenaWachtT); lenaWachtT=setTimeout(()=>lenaKomt(poging+1),1500); return; }
   if(dansOpen) return;
@@ -8245,6 +8247,7 @@ function lenaKomt(poging){
     $("lena-x").addEventListener("click",ev=>{ ev.stopPropagation(); lenaWeg(false); });
     document.addEventListener("keydown",ev=>{ if(ev.key==="Escape" && !k.hidden) lenaWeg(false); });
   }
+  if(state && !state.lenaGezien){ state.lenaGezien=true; bewaar(); }   // pas als de kaart echt verschijnt telt hij als gezien
   const fr=$("lena-frame");
   fr.src="dans-proefje.html?lenaintro=1";
   k.classList.remove("weg","in"); k.hidden=false;
