@@ -438,11 +438,16 @@
     "sp_schil_r1": "Shell L (max 8)",
     "sp_schil_r2": "Shell M (first up to 8)",
     "sp_schil_r3": "Shell N (max 2)",
-    "sp_totaal": "Total: {h} of {z} electrons",
+    "sp_totaal": "Total: {h} electrons",
     "sp_fout_p2": "Protons: you have {h}, the atomic number is {z}.",
     "sp_fout_n2": "Neutrons: you have {h}, but mass number {a} − atomic number {z} = {w}.",
     "sp_fout_e_tot": "Electrons: you have {h}, but there must be as many as protons: {z}.",
-    "sp_fout_e_volg": "The number of electrons is right, but the split is not. Fill from the inside out (K 2, L 8, M first up to 8, N 2). Shell {s} should be {w}."
+    "sp_fout_e_volg": "The number of electrons is right, but the split is not. Fill from the inside out (K 2, L 8, M first up to 8, N 2). Shell {s} should be {w}.",
+    "sp_hint_K": "Shell K only holds 2 electrons. Put the rest in shell L.",
+    "sp_hint_L": "Shell L is full at 8. Put the rest in shell M.",
+    "sp_hint_M": "Fill shell M up to 8 first. Then 2 go into shell N. Only after that can M fill further.",
+    "sp_hint_N": "Shell N first only gets 2 electrons. Move your extra electrons back to M.",
+    "sp_totaal_1": "Total: 1 electron"
   },
   "leertip": {
     "alkalimetalen": {

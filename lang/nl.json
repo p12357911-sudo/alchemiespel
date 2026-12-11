@@ -438,11 +438,16 @@
     "sp_schil_r1": "Schil L (max 8)",
     "sp_schil_r2": "Schil M (eerst tot 8)",
     "sp_schil_r3": "Schil N (max 2)",
-    "sp_totaal": "Totaal: {h} van {z} elektronen",
+    "sp_totaal": "Totaal: {h} elektronen",
     "sp_fout_p2": "Protonen: je hebt er {h}, het atoomnummer is {z}.",
     "sp_fout_n2": "Neutronen: je hebt er {h}, maar massagetal {a} − atoomnummer {z} = {w}.",
     "sp_fout_e_tot": "Elektronen: je hebt er {h}, maar het moeten er evenveel zijn als protonen: {z}.",
-    "sp_fout_e_volg": "Het aantal elektronen klopt, maar de verdeling nog niet. Vul van binnen naar buiten (K 2, L 8, M eerst tot 8, N 2). Schil {s} moet {w} zijn."
+    "sp_fout_e_volg": "Het aantal elektronen klopt, maar de verdeling nog niet. Vul van binnen naar buiten (K 2, L 8, M eerst tot 8, N 2). Schil {s} moet {w} zijn.",
+    "sp_hint_K": "Schil K past maar 2 elektronen. Zet de rest in schil L.",
+    "sp_hint_L": "Schil L is vol bij 8. Zet de rest in schil M.",
+    "sp_hint_M": "Schil M vul je eerst tot 8. Dan komen er 2 in schil N. Pas daarna kan M verder.",
+    "sp_hint_N": "Schil N krijgt eerst maar 2 elektronen. Zet je extra elektronen terug in M.",
+    "sp_totaal_1": "Totaal: 1 elektron"
   },
   "leertip": {
     "alkalimetalen": {

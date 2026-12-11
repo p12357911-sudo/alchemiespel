@@ -627,6 +627,8 @@
   .sp-totaal{margin:4px 0 0;font-size:13px;font-weight:700;color:#3A5568;text-align:right}
   .sp-totaal.ok{color:#1B5E20}
   .sp-totaal.te{color:#8A2A00}
+  .sp-schilhint{margin:4px 0 0;padding:6px 10px;background:#FFF1D6;border:1px solid #E0A93A;border-radius:8px;color:#4A2E00;font-size:13px;font-weight:600;line-height:1.35}
+  .sp-schilhint[hidden]{display:none}
   .sp-melding{min-height:1.3em;margin:8px 0 0;font-size:14px;font-weight:600}
   .sp-melding.fout{color:#8A2A00}
   .sp-melding.goed{color:#1B5E20}
@@ -8699,11 +8701,24 @@ function spTipHTML(){
    +`<p class="sp-tip-schil"><b>K</b> 2 · <b>L</b> 8 · <b>M</b> ${esc(t("ui.sp_tip_m"))} · <b>N</b> 2</p>`
    +`<p class="sp-tip-vb">${esc(t("ui.sp_tip_vb"))}</p></details>`;
 }
+function spSchilHint(){
+  if(!spData||!spData.e) return "";
+  const e=spData.e, nm=SCHIL_NAMEN;
+  if((e[0]||0)>2) return t("ui.sp_hint_K");
+  if((e[1]||0)>8) return t("ui.sp_hint_L");
+  if((e[2]||0)>8 && (e.length<4 || (e[3]||0)<2)) return t("ui.sp_hint_M");
+  if((e[3]||0)>2) return t("ui.sp_hint_N");
+  return "";
+}
 function spTotaal(){
   const el=$("sp-totaal"); if(!el||!spData||!spData.e) return;
   const h=spData.e.reduce((a,b)=>a+b,0);
-  el.textContent=t("ui.sp_totaal",{h, z:spData.z});
+  const hint=spSchilHint();
+  el.textContent=t(h===1?"ui.sp_totaal_1":"ui.sp_totaal",{h});
   el.className="sp-totaal"+(h===spData.z?" ok":h>spData.z?" te":"");
+  let hn=$("sp-schilhint");
+  if(!hn){ hn=document.createElement("p"); hn.id="sp-schilhint"; hn.className="sp-schilhint"; hn.setAttribute("role","status"); el.insertAdjacentElement("afterend",hn); }
+  hn.textContent=hint; hn.hidden=!hint;
 }
 function spMeldingHTML(){ return `<p class="sp-melding" id="sp-melding" role="status"></p>`; }
 function spMeld(tekst, goed){ const m=$("sp-melding"); if(!m) return; m.textContent=tekst||""; m.className="sp-melding"+(goed?" goed":tekst?" fout":""); if(tekst && m.scrollIntoView) { try{ m.scrollIntoView({block:"nearest"}); }catch(e){} } }
@@ -8835,6 +8850,7 @@ function spBindStappers(){
 function spCheckBouw(){
   const z=spData.z, a=spData.a, wn=a-z;
   const fouten=[];
+  const sh=spSchilHint(); if(sh) fouten.push(sh);
   if(spData.p!==z) fouten.push(t("ui.sp_fout_p2",{h:spData.p, z}));
   if(spData.n!==wn) fouten.push(t("ui.sp_fout_n2",{h:spData.n, a, z, w:wn}));
   const wil=schillenVanZ(z);
