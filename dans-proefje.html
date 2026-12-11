@@ -111,6 +111,9 @@ html.li #stagecard>#stagewrap{display:block!important;border:0!important;backgro
 .tikfx b{position:absolute;transform:translate(-50%,-130%);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:1px 8px;font-size:13px;font-weight:800;white-space:nowrap;animation:tiklbl 1.5s ease-out forwards;box-shadow:2px 2px 0 var(--ink)}
 @keyframes tiklbl{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0;margin-top:-10px}}
 @media(prefers-reduced-motion:reduce){.tikfx i{animation-duration:.3s}}
+.tikhint{margin:6px 2px 0;font-size:13px;line-height:1.35;color:#3b4666;text-align:center;font-weight:700}
+.tikhint[hidden]{display:none}
+@media (min-width:701px){.tikhint{font-size:14px}}
 .demo{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .demo button{background:#fff;border:3px solid var(--ink);padding:8px 12px;font-weight:800;min-height:44px;font-size:14px}
 .demo button[aria-pressed=true]{background:#ffd400}
@@ -190,6 +193,7 @@ body.calm .burst i,body.calm .prod.hit{animation:none}
     <div class="burst" id="burst"></div>
     <div class="tikfx" id="tikfx" aria-hidden="true"></div>
    </div>
+   <p class="tikhint" id="tikhint"></p>
    <div class="stmusrow" id="stmusrow"><button class="stmus" id="stmusic" type="button" aria-pressed="false" hidden></button></div>
    <div class="bubble" id="bubble" aria-live="polite"></div>
    <div class="lq" id="lq" hidden aria-live="polite"></div>
@@ -1349,10 +1353,11 @@ function buildScene(svg,opts){
   gh.setAttribute('stroke',ink);fline.setAttribute('stroke',ink);fu.style.display=on?'none':'';
   shadow.setAttribute('fill',on?'#7f8fc4':'#40424f');mirBg.setAttribute('fill',on?'#141824':'#fbefe6');
  }
+ var MIRX=0,MIRF=null;
  var self={night:function(){return NIGHT;},setNight:setNight,trailOn:true,fig:fig,partner:partner,shadow:shadow,intro:null,hasPartner:false,
-  setMirror:function(u){
+  setMirror:function(u,sx,fo){MIRX=sx||0;MIRF=(fo==null?null:fo);
    if(u==null||u>=1){mir.style.display='none';mir.setAttribute('opacity',0);return;}
-   mir.style.display='';var a=C.ss(u/.14)*(1-C.ss((u-.86)/.14));mir.setAttribute('opacity',f1(a));mir.setAttribute('transform','translate('+f1(18*(1-C.ss(u/.2)))+',0)');
+   mir.style.display='';var a=C.ss(u/.14)*(1-C.ss((u-.86)/.14))*(MIRF==null?1:MIRF);mir.setAttribute('opacity',f1(a));mir.setAttribute('transform','translate('+f1(18*(1-C.ss(u/.2))+(MIRX||0))+',0)');
    var sp=C.c01((u-.28)/.3);spark.setAttribute('r',f1(70*sp));spark.setAttribute('opacity',f1(.8*Math.sin(Math.PI*sp)));},
   setLook:function(lk){fig.skirt=lk.style;fig.color=lk.color;fig.look={hair:lk.hair||null,arms:lk.arms||null,legs:lk.legs||null,rings:lk.rings||null,prop:lk.prop||null,neck:lk.neck||null,ears:lk.ears||null};},
   skirt:function(n){fig.skirt=n;},
@@ -1928,7 +1933,9 @@ function renderChars(){
   n.appendChild(b);
  });
 }
-function renderHead(){var ch=CH[cur.ci];$('cname').textContent=L(ch.name);$('crole').textContent=L(ch.role);}
+function renderHead(){var ch=CH[cur.ci];$('cname').textContent=L(ch.name);$('crole').textContent=L(ch.role);tikHint();}
+function tikHint(){var e=$('tikhint');if(!e)return;var nl=S.lang==='nl',lena=CH[cur.ci].id==='lena';e.hidden=lockedLena();
+ e.textContent=lena?(nl?'👆 Tik op Lena: kop = draaien, armen = glijden, buik = opzij, benen = springen. Kies hieronder kleding bij de spiegel.':'👆 Tap Lena: head = turn, arms = glide, belly = sideways, legs = jump. Choose clothes below, at the mirror.') :(nl?'👆 Tik op de danser (kop, buik of benen) voor een dansje. Geef de goede stof om nieuwe dansen te leren en kies kleding in de winkel.':'👆 Tap the dancer (head, belly or legs) for a dance. Give the right substance to learn new dances and choose clothes in the shop.');}
 function renderDances(){
  var ch=CH[cur.ci],n=$('dances');n.innerHTML='';renderLQ();
  if(lockedLena())return;
@@ -2279,7 +2286,7 @@ function lenaFrame(now){
   else LD.step(dt,calm);
  }
  if(LD.mv==='dress'&&!lenaFrozen){var mu=LD.mt/window.LenaDur.dress;if(pendLook&&mu>=.5){applyLook();pendLook=false;}LS.setMirror(mu);}
- else if(LD.level===4&&partnerOpen()&&!flipOn&&!lenaFrozen){LS.setMirror(duetMirror());}
+ else if(LD.level===4&&partnerOpen()&&!flipOn&&!lenaFrozen){var dm=duetMirror();if(dm)LS.setMirror(dm.u,dm.x,dm.fade);else LS.setMirror(null);}
  else{LS.setMirror(null);if(pendLook&&!LD.mv&&!LD.queue){applyLook();pendLook=false;}}
  liLoop(now);
  LS.trailOn=!calm;
@@ -2309,13 +2316,20 @@ function liLoop(now){
 /* spiegelmoment: in de pas de deux komt de spiegel tevoorschijn en kijken Lena en haar heer elkaar (ook in de spiegel) aan */
 var DUET_DUR=26;
 function C01(x){return x<0?0:x>1?1:x;}
+/* De spiegel komt kort aan het begin van de pas de deux (vanaf DUET_IN s), staat even stil en schuift vanaf DUET_UIT s
+   naar rechts het podium uit, zodat de heer nooit achter de spiegel staat. Daarna blijft hij weg, ook als de dans opnieuw begint. */
+var DUET_IN=0.2,DUET_UIT=2.6,DUET_SCHUIF=1.6,DUET_WEG=140;
 function duetMirror(){
- var tt=LD.t%DUET_DUR,f=Math.min(C01((tt-1.2)/1.8),1-C01((tt-23.2)/2.2));
- if(f<=0)return null;
- /* setMirror laat de spiegel opkomen tussen u=0 en .14 en weggaan tussen .86 en 1: zet f om naar dat bereik, met een vaste stand in het midden */
- return f>=1?.5:.14*f;
+ var tt=LD.t;
+ if(tt<DUET_IN)return null;
+ if(tt<DUET_UIT){var f=C01((tt-DUET_IN)/0.8);return {u:f>=1?.5:.14*f,x:0};}
+ var e=C01((tt-DUET_UIT)/DUET_SCHUIF);
+ if(e>=1)return null;
+ return {u:.5,x:DUET_WEG*e*e*(3-2*e),fade:1-e};
 }
 /* ---- tikzones ---- */
+var tikKantNr=0;
+function tikKant(){tikKantNr++;return tikKantNr%2?'left':'right';}
 var tapReady=false;
 function tapEls(){
  if(isLena()&&LS){var a=[LS.fig.g];if(LS.hasPartner&&LS.partner)a.push(LS.partner.g);return a;}
@@ -2332,6 +2346,7 @@ function tapZone(ev){
  var px=ev.clientX,py=ev.clientY,pad=14;
  if(px<r.x0-pad||px>r.x1+pad||py<r.y0-pad||py>r.y1+pad)return null;
  var f=(py-r.y0)/(r.y1-r.y0);
+ if(isLena()&&LS)return {z:f<.26?0:f<.47?1:f<.66?2:3};
  return {z:f<.30?0:f<.63?1:2};
 }
 function tapFx(ev,label){
@@ -2355,8 +2370,8 @@ function onStageTap(ev){
   if(introT<introDur()){introDoneOnce=true;introT=99;if(LS)LS.setIntro(null);}
   if(LD.level===4){tapFx(ev,'');return;}
   if(flipOn)flipSet(false);
-  var mv=['turn','glide','jump'][z.z];
-  label=nl?['Draaien','Glijden','Springen'][z.z]:['Turn','Glide','Jump'][z.z];
+  var mv=['turn','glide',tikKant(),'jump'][z.z];
+  label=(nl?['Draaien','Glijden',null,'Springen']:['Turn','Glide',null,'Jump'])[z.z]||(nl?(mv==='left'?'Naar links':'Naar rechts'):(mv==='left'?'To the left':'To the right'));
   LD.start(mv);renderLenaBusy();tapFx(ev,label);return;
  }
  var want=z.z+1,have=lv(ch);
