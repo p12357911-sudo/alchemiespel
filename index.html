@@ -618,6 +618,15 @@
   .sp-stap{min-width:36px;min-height:36px;padding:0 6px;font-size:17px;font-weight:800;background:#FFFFFF;color:#122334;border:1.5px solid #8A9AAB;border-radius:8px;cursor:pointer;touch-action:manipulation}
   .sp-stap[data-d="5"]{font-size:13px}
   .sp-getal{min-width:28px;text-align:center;font-weight:800;font-size:16px}
+  .sp-tip{margin:4px 0 8px;background:#FFF8DC;border:1px solid #E0C97A;border-radius:10px;padding:6px 10px;color:#3D3000;font-size:14px;line-height:1.4}
+  .sp-tip summary{cursor:pointer;font-weight:800;min-height:28px;display:flex;align-items:center}
+  .sp-tip ul{margin:4px 0 4px 18px;padding:0}
+  .sp-tip li{margin:2px 0}
+  .sp-tip-schil{margin:4px 0;font-size:15px;background:#FFFFFF;border:1px solid #E0C97A;border-radius:8px;padding:4px 8px;display:inline-block}
+  .sp-tip-vb{margin:4px 0 2px;font-size:13px}
+  .sp-totaal{margin:4px 0 0;font-size:13px;font-weight:700;color:#3A5568;text-align:right}
+  .sp-totaal.ok{color:#1B5E20}
+  .sp-totaal.te{color:#8A2A00}
   .sp-melding{min-height:1.3em;margin:8px 0 0;font-size:14px;font-weight:600}
   .sp-melding.fout{color:#8A2A00}
   .sp-melding.goed{color:#1B5E20}
@@ -1512,8 +1521,8 @@
     </div>
   </div>
 </div>
-<script src="lang/nl.js?v=8.26.1"></script>
-<script src="lang/en.js?v=8.26.1"></script>
+<script src="lang/nl.js?v=8.27.0"></script>
+<script src="lang/en.js?v=8.27.0"></script>
 <script src="feedback.js?v=1" data-fb-pagina="spel" data-fb-plek="#kaart-tip" data-fb-wijze="na" data-fb-onderdeel="ontdekte-stoffen" defer></script>
 <script>
 "use strict";
@@ -8684,8 +8693,20 @@ function spStepper(label, waarde, soort, idx){
   const extra=(soort==="n"||soort==="p")?`<button type="button" class="sp-stap" data-s="${soort}" data-i="${idx}" data-d="5">+5</button>`:"";
   return `<div class="sp-rij"><span class="sp-rij-naam">${label}</span><span class="sp-knoppen"><button type="button" class="sp-stap" data-s="${soort}" data-i="${idx}" data-d="-1" aria-label="-1">−</button><span class="sp-getal" data-tel="${soort}${idx}">${waarde}</span><button type="button" class="sp-stap" data-s="${soort}" data-i="${idx}" data-d="1" aria-label="+1">+</button>${extra}</span></div>`;
 }
+function spTipHTML(){
+  return `<details class="sp-tip" id="sp-tip"${spData&&spData.tipOpen?" open":""}><summary>${esc(t("ui.sp_tip_titel"))}</summary><ul>`
+   +`<li>${esc(t("ui.sp_tip_p"))}</li><li>${esc(t("ui.sp_tip_n"))}</li><li>${esc(t("ui.sp_tip_e"))}</li></ul>`
+   +`<p class="sp-tip-schil"><b>K</b> 2 · <b>L</b> 8 · <b>M</b> ${esc(t("ui.sp_tip_m"))} · <b>N</b> 2</p>`
+   +`<p class="sp-tip-vb">${esc(t("ui.sp_tip_vb"))}</p></details>`;
+}
+function spTotaal(){
+  const el=$("sp-totaal"); if(!el||!spData||!spData.e) return;
+  const h=spData.e.reduce((a,b)=>a+b,0);
+  el.textContent=t("ui.sp_totaal",{h, z:spData.z});
+  el.className="sp-totaal"+(h===spData.z?" ok":h>spData.z?" te":"");
+}
 function spMeldingHTML(){ return `<p class="sp-melding" id="sp-melding" role="status"></p>`; }
-function spMeld(tekst, goed){ const m=$("sp-melding"); if(!m) return; m.textContent=tekst||""; m.className="sp-melding"+(goed?" goed":tekst?" fout":""); }
+function spMeld(tekst, goed){ const m=$("sp-melding"); if(!m) return; m.textContent=tekst||""; m.className="sp-melding"+(goed?" goed":tekst?" fout":""); if(tekst && m.scrollIntoView) { try{ m.scrollIntoView({block:"nearest"}); }catch(e){} } }
 function tekenSprong(){
   const box=$("sprong-inhoud"); if(!box||!spActief||!spData) return;
   const d=spActief;
@@ -8698,18 +8719,21 @@ function tekenSprong(){
   if(d.soort==="bouw"){
     const it=ITEMS[spData.doel];
     let h=`<p class="sp-opdracht">${esc(t("ui.sp_bouw_opdracht",{naam:it.naam||spData.doel, z:spData.z, a:spData.a}))}</p>`;
+    h+=spTipHTML();
     h+=`<div class="sp-model"><div class="sp-tekening" id="sp-tekening"></div><div class="sp-bediening">`;
     h+=`<div class="sp-kop">${esc(t("ui.sp_kern"))}</div>`;
     h+=spStepper(esc(t("ui.sp_protonen")), spData.p, "p", 0);
     h+=spStepper(esc(t("ui.sp_neutronen")), spData.n, "n", 0);
     h+=`<div class="sp-kop">${esc(t("ui.sp_elektronen"))}</div>`;
     spData.e.forEach((n,i)=>{
-      const naam=SCHIL_NAMEN[i], lbl=i<2?t("ui.sp_schil_max",{s:naam, m:SP_SCHIL_MAX[i]}):t("ui.sp_schil",{s:naam});
+      const naam=SCHIL_NAMEN[i], lbl=i<4?t("ui.sp_schil_r"+i,{s:naam}):t("ui.sp_schil",{s:naam});
       h+=spStepper(esc(lbl), n, "e", i);
     });
+    h+=`<div class="sp-totaal" id="sp-totaal" aria-live="polite"></div>`;
     h+=`</div></div>${spMeldingHTML()}<div class="sp-acties"><button type="button" class="sp-hoofd" id="sp-check">${esc(t("ui.sp_controleer"))}</button></div>`;
     box.innerHTML=h;
     spTekenModel();
+    spTotaal();
     spBindStappers();
     $("sp-check").addEventListener("click", spCheckBouw);
     return;
@@ -8805,15 +8829,28 @@ function spBindStappers(){
     if(tel) tel.textContent=String(s==="p"?spData.p:s==="n"?spData.n:spData.e[i]);
     spMeld("");
     spTekenModel();
+    spTotaal();
   }));
 }
 function spCheckBouw(){
-  const z=spData.z, a=spData.a;
-  if(spData.p!==z){ spMeld(t("ui.sp_fout_p"), false); return; }
-  if(spData.n!==a-z){ spMeld(t("ui.sp_fout_n"), false); return; }
+  const z=spData.z, a=spData.a, wn=a-z;
+  const fouten=[];
+  if(spData.p!==z) fouten.push(t("ui.sp_fout_p2",{h:spData.p, z}));
+  if(spData.n!==wn) fouten.push(t("ui.sp_fout_n2",{h:spData.n, a, z, w:wn}));
   const wil=schillenVanZ(z);
   const heb=spData.e.slice(); while(heb.length && heb[heb.length-1]===0) heb.pop();
-  if(wil.join(",")!==heb.join(",")){ spMeld(t("ui.sp_fout_e"), false); return; }
+  if(wil.join(",")!==heb.join(",")){
+    const tot=spData.e.reduce((x,y)=>x+y,0);
+    if(tot!==z) fouten.push(t("ui.sp_fout_e_tot",{h:tot, z}));
+    else {
+      let i=0; while(i<wil.length && (spData.e[i]||0)===wil[i]) i++;
+      fouten.push(t("ui.sp_fout_e_volg",{s:SCHIL_NAMEN[i]||"?", w:wil[i]||0}));
+    }
+  }
+  if(fouten.length){
+    spData.tipOpen=true; const tp=$("sp-tip"); if(tp) tp.open=true;
+    spMeld(fouten.join(" "), false); return;
+  }
   spRond();
 }
 function spCheckIsoKern(){
