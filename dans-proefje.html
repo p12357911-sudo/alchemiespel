@@ -779,7 +779,7 @@ function skel(p,Bx){
  var Rn=mul(Rc,Rx(p.hp*.4),Rz(-p.hr*.4),Ry(p.hy*.5));
  var Rh=mul(Rn,Rx(p.hp*.6),Rz(-p.hr*.6),Ry(p.hy*.5));
  var P0=[0,0,0],W=mv(Rpel,[0,B.wst,0]),C=pl(W,mv(Rw,[0,B.mid,0])),S=pl(C,mv(Rc,[0,B.upr,0]));
- var HB=pl(S,mv(Rn,[0,B.neck,0])),HC=pl(HB,mv(Rh,[0,B.hr,0])),BUN=pl(HC,mv(Rh,[0,.043,-.062]));
+ var HB=pl(S,mv(Rn,[0,B.neck,0])),HC=pl(HB,mv(Rh,[0,B.hr,0])),BUN=pl(HC,mv(Rh,[0,-.004,-.066]));
  var J={P:P0,W:W,C:C,S:S,HB:HB,HC:HC,BUN:BUN,Rpel:Rpel,Rw:Rw,Rc:Rc,Rh:Rh};
  var sides=[1,-1],i;
  J.leg=[];J.arm=[];
@@ -949,6 +949,58 @@ function ellipsePts(c,rx,ry,u,n,a0,a1){
  return pts;
 }
 function meanX(a){var s=0,i;for(i=0;i<a.length;i++)s+=a[i][0];return s/a.length;}
+
+/* ---------- haar: een echte 3D-kap op het hoofd (ellipsoide), draait mee met de kop ---------- */
+var HL_V=[[0,52],[45,40],[70,22],[90,12],[110,2],[135,-25],[160,-48],[180,-54]],HL_Q=[[0,55],[45,44],[70,28],[90,18],[110,8],[135,-20],[160,-40],[180,-46]];
+function hairLineAng(phi,qf){
+ var tb=qf?HL_Q:HL_V,dg=Math.abs(phi*180/Math.PI),n=tb.length,i2=0,d;
+ while(i2<n-2&&dg>tb[i2+1][0])i2++;
+ var p1=tb[i2],p2=tb[i2+1],p0=i2>0?tb[i2-1]:[-tb[1][0],tb[1][1]],p3=i2+2<n?tb[i2+2]:[360-tb[n-2][0],tb[n-2][1]];
+ var t=(dg-p1[0])/(p2[0]-p1[0]),t2=t*t,t3=t2*t;
+ d=.5*(2*p1[1]+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3);
+ if(qf){var pg=phi*180/Math.PI;d-=22*Math.exp(-Math.pow((pg-38)/30,2));d+=6*Math.exp(-Math.pow((pg+45)/28,2));}
+ return d*Math.PI/180;
+}
+/* o: hc (scherm), rx, ry, rz, jw, Rh, qf. Geeft het zichtbare deel van de haarkap (alles boven de haarlijn, tot in de nek) als een pad */
+function hairCapPath(o){
+ var NM=60,MS=8,hc=o.hc,rx=o.rx,ry=o.ry,rz=o.rz,jw=o.jw,Rh=o.Rh,qf=o.qf,PI=Math.PI,k,j,chains=[],dc=qf?[.35,.9,.3]:null;
+ if(dc){var l0=Math.sqrt(dc[0]*dc[0]+dc[1]*dc[1]+dc[2]*dc[2]);dc=[dc[0]/l0,dc[1]/l0,dc[2]/l0];}
+ function surf(phi,th){
+  var st=Math.sin(th),ct=Math.cos(th),sp=Math.sin(phi),cp=Math.cos(phi),lo=st<0?Math.pow(-st,1.4):0,ws=(1+.09*st)*(1-jw*lo),bl=1;
+  var dx=ct*sp,dy=st,dz=ct*cp;
+  if(dc){var dd=Math.max(-1,Math.min(1,dx*dc[0]+dy*dc[1]+dz*dc[2])),an=Math.acos(dd);bl=1+.3*Math.exp(-Math.pow(an/.55,2));}
+  var lx=rx*ws*dx*bl,ly=ry*dy*bl,lz=rz*ws*dz*bl,w=C.mv(Rh,[lx,ly,lz]);
+  var nn=C.mv(Rh,[dx/(rx*ws),dy/ry,dz/(rz*ws)]);
+  return [hc[0]+w[0],hc[1]-w[1],nn[2]];
+ }
+ for(k=0;k<=NM;k++){
+  var phi=-PI+2*PI*k/NM,t0=hairLineAng(phi,qf),ps=[],pts=[];
+  for(j=0;j<=MS;j++){var th=t0+(PI/2-t0)*j/MS;ps.push([th,surf(phi,th)]);}
+  var ch=[];
+  for(j=0;j<=MS;j++){
+   var a=ps[j];
+   if(a[1][2]>=0)ch.push(a[1]);
+   if(j<MS){var b=ps[j+1];
+    if((a[1][2]>=0)!==(b[1][2]>=0)){var tt=a[1][2]/(a[1][2]-b[1][2]),th2=a[0]+(b[0]-a[0])*tt,q=surf(phi,th2);
+     if(a[1][2]>=0)ch.push(q);else ch.push(q);
+     if(a[1][2]<0&&b[1][2]>=0){/* entering visible: the crossing comes before the visible sample */ch.splice(ch.length-1,1);var cq=q;ch.push(cq);}
+    }}
+  }
+  chains.push(ch.length?ch:null);
+ }
+ var d='';
+ for(k=0;k<NM;k++){
+  var A=chains[k],B=chains[k+1];
+  if(!A||!B)continue;
+  var poly=A.concat(B.slice().reverse()),n=poly.length,ar=0,i2;
+  for(i2=0;i2<n;i2++){var p1=poly[i2],p2=poly[(i2+1)%n];ar+=p1[0]*p2[1]-p2[0]*p1[1];}
+  if(ar<0)poly.reverse();
+  d+='M'+f1(poly[0][0])+','+f1(poly[0][1]);
+  for(i2=1;i2<n;i2++)d+='L'+f1(poly[i2][0])+','+f1(poly[i2][1]);
+  d+='Z';
+ }
+ return d;
+}
 /* ---------- layers: black outline pass first, then fills on top ---------- */
 function Layer(parent,n){
  var sg=mk('g',{fill:INK,stroke:INK,'stroke-width':SW*2,'stroke-linejoin':'round','stroke-linecap':'round'},parent),fg=mk('g',{fill:'#ffffff',stroke:'none','stroke-linejoin':'round','stroke-linecap':'round'},parent),i;
@@ -982,6 +1034,7 @@ function Fig(parent,male){
  this.bunB=mk('path',{fill:INK,stroke:INK,'stroke-width':1.2},g);
  this.C=new Layer(g,9);
  this.bunF=mk('path',{fill:INK,stroke:INK,'stroke-width':1.2},g);
+ this.bunH=mk('path',{fill:'none',stroke:'#ffffff','stroke-width':1.1,'stroke-linecap':'round'},g);
  this.D=new Layer(g,4);
  this.acc=mk('g',{'stroke-linejoin':'round','stroke-linecap':'round'},g);
  this.accP=[];var i;for(i=0;i<6;i++)this.accP.push(mk('path',{fill:'none'},this.acc));
@@ -1136,16 +1189,14 @@ Fig.prototype.draw=function(p){
  var hc=pt(J.HC),ux=hc[0]-hb[0],uy=hc[1]-hb[1],ul=Math.sqrt(ux*ux+uy*uy)||1,up=[ux/ul,uy/ul];
  var hr=C.B.hr*HP,rx=hr*(male?.78:.7),ry=hr*1.14,jw=male?.16:.3;
  hc[0]+=up[0]*hr*.07;hc[1]+=up[1]*hr*.07;
- var head=eggPts(hc,rx,ry,up,28,0,Math.PI*2,jw);
+ var hax=[C.mv(J.Rh,[1,0,0]),C.mv(J.Rh,[0,1,0]),C.mv(J.Rh,[0,0,1])],hw0=[-up[1],up[0]],hrr=[rx,ry,rx*1.12],hsq=0,hj;
+ for(hj=0;hj<3;hj++){var hdp=hw0[0]*hax[hj][0]-hw0[1]*hax[hj][1];hsq+=hdp*hdp*hrr[hj]*hrr[hj];}
+ var hsc=Math.max(.92,Math.min(1.16,Math.sqrt(hsq)/rx));
+ var head=eggPts(hc,rx*hsc,ry,up,28,0,Math.PI*2,jw);
  this.C.set(4,closed(head),{fill:'#ffffff'});
- /* hair: pulled back, one smooth rounded shape; the hairline sweeps from the temples back along the ears (every corner is rounded by the round stroke) */
- var qf=male||look.hs==='short',HA=Math.PI*(qf?.39:.4),cap=eggPts(hc,rx*.985,ry*.985,up,13,-HA,HA,jw),inner=[],q2;
- /* heer: korte zijkanten, een volle lok die schuin over het voorhoofd valt (quiff) */
- if(qf)cap=cap.map(function(cq,qi){var sg=(qi/(cap.length-1))*2-1,fq=1+.23*Math.exp(-Math.pow((sg-.25)/.42,2));return [hc[0]+(cq[0]-hc[0])*fq,hc[1]+(cq[1]-hc[1])*fq];});
- for(q2=cap.length-1;q2>=0;q2--){var cpp=cap[q2],sg2=(q2/(cap.length-1))*2-1,ua=Math.abs(sg2),gq=(qf?.78:.7)+(1-(qf?.78:.7))*Math.pow(ua,3),lift=ry*(qf?.04:.1)*(1-Math.pow(ua,2));
-  if(qf){var wk=Math.max(0,Math.min(1,(sg2-.1)/.6)),wl=Math.max(0,Math.min(1,(-sg2-.1)/.6));lift+=-ry*.24*wk*wk*(1-.6*Math.max(0,sg2-.85)/.15)+ry*.1*wl;}
-  inner.push([hc[0]+(cpp[0]-hc[0])*gq+up[0]*lift,hc[1]+(cpp[1]-hc[1])*gq+up[1]*lift]);}
- this.C.set(5,closed(cap.concat(inner.slice(1,-1))),{fill:INK,nb:1,stroke:INK,sw:3.4});
+ /* haar: een 3D-kap op het hoofd; de haarlijn loopt van het voorhoofd langs de oren tot diep in de nek, dus het achterhoofd is altijd bedekt */
+ var qf=male||look.hs==='short';
+ this.C.set(5,hairCapPath({hc:hc,rx:rx,ry:ry,rz:rx*1.12,jw:jw,Rh:J.Rh,qf:qf}),{fill:INK,nb:1,stroke:INK,sw:3.4});
  /* tutu */
  var tutuPts=null,tutuLine='';
  if(!male){
@@ -1212,7 +1263,8 @@ Fig.prototype.draw=function(p){
  }else{var sq=pt(J.S);this.C.set(6,'M'+f1(sq[0]-4)+','+f1(sq[1]+.6)+'h8v7h-8Z',{fill:bodice,nb:1});this.C.clear(7);}
  /* hair bun / male none */
  var hs=look.hs||'bun',hairB='',hairF='';
- var bn=pt(J.BUN),front2=J.BUN[2]>J.HC[2],bd=(male||hs!=='bun')?'':circ(bn,6.4);
+ var bn=pt(J.BUN),front2=J.BUN[2]>J.HC[2],bd=(male||hs!=='bun')?'':circ(bn,5.8),bh='';
+ if(!male&&hs==='bun'&&front2)bh='M'+f1(bn[0]-3.7)+','+f1(bn[1]+.2)+'a3.9,3.9 0 0 1 3.3,-3.4';
  if(front2)hairF=bd;else hairB=bd;
  if(!male&&hs==='long'){
   /* lang los haar: een gordijn van het achterhoofd tot over de schouders, het volgt hoofd en romp en zwaait mee */
@@ -1234,8 +1286,8 @@ Fig.prototype.draw=function(p){
   /* staarten: twee staartjes opzij, hangen naar beneden en veren mee met sprongen en draaien */
   var sw3=this.fx,sw4=this.fy,tsd=[1,-1],ti;
   for(ti=0;ti<2;ti++){var s3=tsd[ti];
-   var a3=C.mv(J.Rh,[s3*.047,.008,-.014]),A3=[J.HC[0]+a3[0],J.HC[1]+a3[1],J.HC[2]+a3[2]];
-   var l3=C.mv(J.Rh,[s3*.026,0,-.024]),T3=[A3[0]+l3[0],A3[1]-.15+l3[1],A3[2]+l3[2]];
+   var a3=C.mv(J.Rh,[s3*.034,.014,-.04]),A3=[J.HC[0]+a3[0],J.HC[1]+a3[1],J.HC[2]+a3[2]];
+   var l3=C.mv(J.Rh,[s3*.022,0,-.026]),T3=[A3[0]+l3[0],A3[1]-.15+l3[1],A3[2]+l3[2]];
    var Aq=pt(A3),Tq=pt(T3),sxx=Aq[0]>=hc[0]?1:-1;
    Tq[0]+=sw3*1.1+2.6*Math.sin(ph*1.1+ti*1.7);Tq[1]+=sw4*.9+1.2*Math.sin(ph*1.7+ti);
    var ddx=Tq[0]-Aq[0],ddy=Tq[1]-Aq[1],LL=Math.sqrt(ddx*ddx+ddy*ddy)||1,ux2=ddx/LL,uy2=ddy/LL,nx2=-uy2,ny2=ux2;
@@ -1245,7 +1297,7 @@ Fig.prototype.draw=function(p){
    if(A3[2]>J.HC[2])hairF+=tdd;else hairB+=tdd;
   }
  }
- this.bunB.setAttribute('d',hairB);this.bunF.setAttribute('d',hairF);
+ this.bunB.setAttribute('d',hairB);this.bunF.setAttribute('d',hairF);this.bunH.setAttribute('d',bh);
  /* hair accessories */
  for(i=0;i<6;i++)this.accSet(i,'');
  var hairA=look.hair;
@@ -1310,16 +1362,36 @@ Fig.prototype.draw=function(p){
    pr0[2].setAttribute('d',jd);pr0[2].setAttribute('fill','#ffffff');pr0[2].setAttribute('stroke',INK);pr0[2].setAttribute('stroke-width',.6);
   }else if(look.prop==='ribbon'){
    /* lang, sierlijk, langzaam golvend lint: een vloeiende S-curve die uit de hand naar buiten en omlaag stroomt */
-   var NR=40,LEN=128,tm=now*.001,hx0=hd.Tp[0],hy0=hd.Tp[1],side=(hd.ux<-.15)?-1:1,pts=[],ri2;
-   var sway=Math.sin(tm*.55)*.10;
-   for(ri2=0;ri2<NR;ri2++){
-    var u=ri2/(NR-1),ang=-.15+sway+.62*u+.95*Math.sin(u*4.3-tm*.85)*Math.min(1,.25+u*1.1);
-    var stp=LEN/(NR-1);
-    if(ri2===0){pts.push([hx0,hy0]);}else{var pv=pts[ri2-1];pts.push([pv[0]+side*Math.cos(ang)*stp,pv[1]+Math.sin(ang)*stp]);}
+   /* lint: licht en lang, het hangt aan de hand en wordt door de lucht gedragen: sterke luchtweerstand, een zachte wind die golft, nauwelijks zwaartekracht. Geen zweep: de punt volgt traag en maakt wijde, luie S-bogen */
+   var NR=36,SEG=6.3,tm=now*.001,hx0=hd.Tp[0],hy0=hd.Tp[1],side=(hd.ux<-.15)?-1:1,ri2,rs=this.rbn;
+   var jump=rs?Math.sqrt(Math.pow(hx0-rs.p[0][0],2)+Math.pow(hy0-rs.p[0][1],2)):0;
+   if(!rs||stale||jump>110||rs.side!==side){
+    rs=this.rbn={p:[],q:[],side:side};
+    for(ri2=0;ri2<NR;ri2++){var ix=hx0+side*ri2*SEG*.92,iy=hy0+ri2*SEG*.38+Math.sin(ri2*.5)*3;rs.p.push([ix,iy]);rs.q.push([ix,iy]);}
    }
-   var rb2=pts;
-   var RL=[],RR=[];
-   for(ri2=0;ri2<NR;ri2++){var pa=rb2[Math.max(0,ri2-1)],pb2=rb2[Math.min(NR-1,ri2+1)],tx3=pb2[0]-pa[0],ty3=pb2[1]-pa[1],tl3=Math.sqrt(tx3*tx3+ty3*ty3)||1,hw3=(2.7-1.3*ri2/(NR-1));
+   var dts=Math.min(.034,dtp);
+   if(dts>.004){
+    var dm=Math.pow(.94,dts*60),dt2=dts*dts,it;
+    rs.p[0][0]=hx0;rs.p[0][1]=hy0;rs.q[0][0]=hx0;rs.q[0][1]=hy0;
+    for(ri2=1;ri2<NR;ri2++){
+     var pp=rs.p[ri2],qq=rs.q[ri2],u2=ri2/(NR-1),vx2=(pp[0]-qq[0])*dm,vy2=(pp[1]-qq[1])*dm;
+     var ax2=side*(125+60*Math.sin(tm*.42+u2*1.3))+75*u2*Math.cos(tm*.8-ri2*.2),ay2=190+95*u2*Math.sin(tm*.9-ri2*.24);
+     qq[0]=pp[0];qq[1]=pp[1];pp[0]+=vx2+ax2*dt2;pp[1]+=vy2+ay2*dt2;
+    }
+    for(it=0;it<3;it++)for(ri2=1;ri2<NR;ri2++){
+     var pa2=rs.p[ri2-1],pb3=rs.p[ri2],ddx=pb3[0]-pa2[0],ddy=pb3[1]-pa2[1],dl=Math.sqrt(ddx*ddx+ddy*ddy)||.001,df=(dl-SEG)/dl;
+     var kk2=ri2===1?1:.42;if(dl>SEG*1.55)kk2=1;
+     pb3[0]-=ddx*df*kk2;pb3[1]-=ddy*df*kk2;
+     if(ri2>1){var pz=rs.p[ri2-2],bx3=pa2[0]-pz[0],by3=pa2[1]-pz[1],bl3=Math.sqrt(bx3*bx3+by3*by3)||1;pb3[0]+=(pa2[0]+bx3/bl3*SEG-pb3[0])*.2;pb3[1]+=(pa2[1]+by3/bl3*SEG-pb3[1])*.2;}
+    }
+   }
+   var rb2=[],RL=[],RR=[];
+   for(ri2=0;ri2<NR;ri2++)rb2.push([rs.p[ri2][0],rs.p[ri2][1]]);
+   for(ri2=1;ri2<NR;ri2++){
+    var ua2=ri2/(NR-1),pa3=rb2[ri2-1],tq2=Math.sqrt(Math.pow(rb2[ri2][0]-pa3[0],2)+Math.pow(rb2[ri2][1]-pa3[1],2))||1,nx4=-(rb2[ri2][1]-pa3[1])/tq2,ny4=(rb2[ri2][0]-pa3[0])/tq2,wv=5*Math.pow(ua2,1.15)*Math.sin(tm*1.0-ri2*.22);
+    rb2[ri2][0]+=nx4*wv;rb2[ri2][1]+=ny4*wv;
+   }
+   for(ri2=0;ri2<NR;ri2++){var pa=rb2[Math.max(0,ri2-1)],pb2=rb2[Math.min(NR-1,ri2+1)],tx3=pb2[0]-pa[0],ty3=pb2[1]-pa[1],tl3=Math.sqrt(tx3*tx3+ty3*ty3)||1,hw3=(3.1-1.5*ri2/(NR-1));
     RL.push([rb2[ri2][0]-ty3/tl3*hw3,rb2[ri2][1]+tx3/tl3*hw3]);RR.push([rb2[ri2][0]+ty3/tl3*hw3,rb2[ri2][1]-tx3/tl3*hw3]);}
    var RRr=RR.slice().reverse();
    pr0[0].setAttribute('d','M'+f1(RL[0][0])+','+f1(RL[0][1])+curve(RL)+'L'+f1(RRr[0][0])+','+f1(RRr[0][1])+curve(RRr)+'Z');
@@ -2070,7 +2142,7 @@ function renderChars(){
 function renderHead(){var ch=CH[cur.ci];$('cname').textContent=L(ch.name);$('crole').textContent=L(ch.role);tikHint();
  if(isMH())$('t-intro').textContent=S.lang==='nl'?'Meta en Hans zijn marionetten: ze hangen aan touwtjes. Kies wie er danst (Meta, Hans of samen) en kies een dans.':'Meta and Hans are marionettes: they hang from strings. Choose who dances (Meta, Hans or together) and pick a dance.';}
 function tikHint(){var e=$('tikhint');if(!e)return;var nl=S.lang==='nl',lena=CH[cur.ci].id==='lena';e.hidden=lockedLena();
- e.textContent=isMH()?(nl?'🎭 Op “Samen” dansen Meta en Hans een soloverdans precies tegelijk; de walsen dansen ze altijd samen.':'🎭 On “Together”, Meta and Hans dance a solo dance at exactly the same time; the waltzes are always danced together.'):lena?(nl?'👆 Tik op Lena: kop = draaien, armen = glijden, buik = opzij, benen = springen. Kies hieronder kleding bij de spiegel.':'👆 Tap Lena: head = turn, arms = glide, belly = sideways, legs = jump. Choose clothes below, at the mirror.') :(nl?'👆 Tik op de danser (kop, buik of benen) voor een dansje. Geef de goede stof om nieuwe dansen te leren en kies kleding in de winkel.':'👆 Tap the dancer (head, belly or legs) for a dance. Give the right substance to learn new dances and choose clothes in the shop.');}
+ e.textContent=isMH()?(nl?'🎭 Op “Samen” dansen Meta en Hans een solodans precies tegelijk; de walsen dansen ze altijd samen.':'🎭 On “Together”, Meta and Hans dance a solo dance at exactly the same time; the waltzes are always danced together.'):lena?(nl?'👆 Tik op Lena: kop = draaien, armen = glijden, buik = opzij, benen = springen. Kies hieronder kleding bij de spiegel.':'👆 Tap Lena: head = turn, arms = glide, belly = sideways, legs = jump. Choose clothes below, at the mirror.') :(nl?'👆 Tik op de danser (kop, buik of benen) voor een dansje. Geef de goede stof om nieuwe dansen te leren en kies kleding in de winkel.':'👆 Tap the dancer (head, belly or legs) for a dance. Give the right substance to learn new dances and choose clothes in the shop.');}
 function renderDances(){
  var ch=CH[cur.ci],n=$('dances');n.innerHTML='';renderLQ();
  if(isMH()){renderMH(n);return;}
