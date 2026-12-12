@@ -70,6 +70,10 @@ nav.chars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;mar
 .mhrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mhrow button{background:#fff;border:3px solid var(--ink);min-height:52px;font-weight:900;font-size:17px;padding:6px;color:var(--ink)}
 .mhrow button[aria-pressed=true]{background:#ffd400;box-shadow:3px 3px 0 var(--ink)}
+.mhtog{display:block;width:100%;margin-top:10px;background:#fff;border:3px solid var(--ink);min-height:52px;font-weight:900;font-size:16px;padding:6px 10px;color:var(--ink);text-align:center}
+.mhtog[aria-pressed=true]{background:#ffd400;box-shadow:3px 3px 0 var(--ink)}
+#stage.mhdrag{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+#stage.mhdrag.mhgrab{cursor:grabbing}
 .dbtn{background:#fff;border:3px solid var(--ink);padding:6px 6px;min-height:58px;font-weight:800;font-size:14px;text-align:left;display:flex;gap:8px;align-items:center}
 .dbtn>span:last-child{min-width:0;overflow-wrap:anywhere}
 .dbtn .n{flex:none;width:26px;height:26px;background:var(--acc);color:var(--on);border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:900}
@@ -285,7 +289,7 @@ body.calm .burst i,body.calm .prod.hit{animation:none}
     <div class="tikfx" id="tikfx" aria-hidden="true"></div>
    </div>
    <p class="tikhint" id="tikhint"></p>
-   <div class="mhwho" id="mhwho" hidden><p class="mhl" id="mhlbl"></p><div class="mhrow" id="mhrow" role="group"></div></div>
+   <div class="mhwho" id="mhwho" hidden><p class="mhl" id="mhlbl"></p><div class="mhrow" id="mhrow" role="group"></div><button type="button" class="mhtog" id="mhstr" aria-pressed="false"></button></div>
    <div class="stmusrow" id="stmusrow"><button class="mpill" id="mpill" type="button" aria-haspopup="listbox" aria-expanded="false" hidden></button></div>
    <div class="wheelrow" id="wheelrow" hidden><div class="wheelbox" id="wheelbox" role="dialog"><div class="wheel" id="wheel" role="listbox" tabindex="0"></div><div class="wband" aria-hidden="true"></div></div></div>
    <div class="bubble" id="bubble" aria-live="polite"></div>
@@ -769,7 +773,7 @@ Track.prototype.at=function(t){
 
 /* ---------- skeleton (3D, metres-free units: body height = 1) ---------- */
 var BD={secw:[.07,.07,.048,.030,.042,.058,.068,.068,.054],hw:.036,thigh:.262,shin:.262,foot:.13,wst:.115,mid:.092,upr:.088,neck:.06,hr:.052,sw:.09,sd:.034,ua:.15,fa:.14,hand:.092,bw:1};
-var BM={secw:[.074,.076,.060,.044,.058,.096,.116,.120,.094],hw:.040,thigh:.285,shin:.285,foot:.125,wst:.12,mid:.10,upr:.10,neck:.038,hr:.056,sw:.15,sd:.05,ua:.17,fa:.152,hand:.115,bw:1.3};
+var BM={secw:[.084,.086,.066,.046,.060,.084,.100,.104,.084],hw:.043,thigh:.285,shin:.285,foot:.125,wst:.12,mid:.10,upr:.10,neck:.056,hr:.056,sw:.13,sd:.049,ua:.17,fa:.152,hand:.115,bw:1.3};
 function skel(p,Bx){
  var B=Bx||BD;
  var Rroot=mm(Ry(p.yaw),Rx(p.roll));
@@ -1017,10 +1021,10 @@ Layer.prototype.set=function(i,d,o){
  if(o.stroke){f.setAttribute('stroke',o.stroke);f.setAttribute('stroke-width',o.sw||.8);}else{f.removeAttribute('stroke');f.removeAttribute('stroke-width');}
 };
 Layer.prototype.clear=function(i){this.s[i].setAttribute('d','');this.f[i].setAttribute('d','');};
-var LEG=[.072,.050,.034,.029,.0155],LEGM=[.092,.074,.052,.050,.027];
+var LEG=[.072,.050,.034,.029,.0155],LEGM=[.084,.066,.048,.042,.026];
 /* arm profiles (full width as fraction of HP) along S', shoulder, elbow, wrist, tip: deltoid > upper arm > forearm > palm > fingertip */
-var ARM=[.028,.031,.032,.0255,.0195,.0165,.0118,.0193,.0053],ARMM=[.046,.054,.058,.047,.036,.030,.021,.031,.008];
-var NECKP=[.034,.0305,.0285],NECKM=[.066,.060,.054];
+var ARM=[.028,.031,.032,.0255,.0195,.0165,.0118,.0193,.0053],ARMM=[.040,.046,.051,.0415,.032,.027,.0195,.0305,.008];
+var NECKP=[.034,.0305,.0285],NECKM=[.056,.050,.042];
 /* ---------- the dancer figure ---------- */
 var FIGN=0;
 function Fig(parent,male){
@@ -2017,7 +2021,7 @@ function balletOpen(){if(LI||TEST||S.ballet||(S.lena&&S.lena.partner))return tru
 var cur={ci:LI?0:Math.max(0,Math.min(S.ci||0,CH.length-1)),lv:0,say:null,good:false},booted=false;
 if(CH[cur.ci].id==='lena'&&!balletOpen())cur.ci=Math.min(1,CH.length-1);
 function lockedLena(){return CH[cur.ci].id==='lena'&&!balletOpen();}
-function teaserText(){var nl=S.lang==='nl';if(gameGate())return nl?'Lena en haar heer wachten. Maak water (H₂O) in het spel, bijvoorbeeld H₂ met O, dan komt Lena dansen.':'Lena and her gentleman are waiting. Make water (H₂O) in the game, for example H₂ with O, and Lena will dance.';return nl?'Hoofdprijs: het ballet-duo Lena en haar heer. Haal '+BALLET_DREMPEL+' punten om hen te laten dansen. Je hebt er nu '+S.pts+'.':'Top prize: the ballet duo Lena and her gentleman. Collect '+BALLET_DREMPEL+' points to let them dance. You have '+S.pts+' now.';}
+function teaserText(){var nl=S.lang==='nl';if(gameGate())return nl?'Lena en Piotr wachten. Maak water (H₂O) in het spel, bijvoorbeeld H₂ met O, dan komt Lena dansen.':'Lena and Piotr are waiting. Make water (H₂O) in the game, for example H₂ with O, and Lena will dance.';return nl?'Hoofdprijs: het ballet-duo Lena en Piotr. Haal '+BALLET_DREMPEL+' punten om hen te laten dansen. Je hebt er nu '+S.pts+'.':'Top prize: the ballet duo Lena and Piotr. Collect '+BALLET_DREMPEL+' points to let them dance. You have '+S.pts+' now.';}
 function checkBallet(){
  if(TEST||LI||!booted)return;
  if(gameGate()&&waterKnown()&&!S.wSeen){
@@ -2031,7 +2035,7 @@ function checkBallet(){
  if(S.lena&&S.lena.partner)return;
  var nl=S.lang==='nl';renderChars();
  if(CH[cur.ci].id==='lena'){pick(cur.ci);}
- say(nl?'Hoofdprijs gewonnen! Lena en haar heer zijn open: tik op Lena.':'Top prize won! Lena and her gentleman are open: tap Lena.',true);burst();
+ say(nl?'Hoofdprijs gewonnen! Lena en Piotr zijn open: tik op Lena.':'Top prize won! Lena and Piotr are open: tap Lena.',true);burst();
 }
 var FIGS=[],SHADOWS=[],stage=$('stage'),figLayer=null,T0=performance.now(),FROZEN=null;
 
@@ -2075,7 +2079,7 @@ function lockStage(ch){
  mk('circle',{cx:0,cy:6,r:3,fill:'#ffffff'},lk);mk('rect',{x:-1.3,y:7,width:2.6,height:6,fill:'#ffffff'},lk);
  mk('rect',{x:36,y:196,width:328,height:58,rx:10,fill:'#ffffff',stroke:INK,'stroke-width':3},g);
  function tx(y,s,sz,col,wt,halo){var o={x:200,y:y,'text-anchor':'middle','font-size':sz,'font-weight':wt,fill:col,'font-family':'system-ui,-apple-system,Segoe UI,Roboto,sans-serif'};if(halo){o.stroke='#ffffff';o['stroke-width']=4;o['paint-order']='stroke';}var e=mk('text',o,g);e.textContent=s;}
- tx(220,nl?'Lena en haar heer':'Lena and her gentleman',18,INK,800);
+ tx(220,nl?'Lena en Piotr':'Lena and Piotr',18,INK,800);
  if(gameGate()){
   tx(242,nl?'Maak eerst water (H₂O) in het spel':'First make water (H₂O) in the game',14,'#b0005a',800);
   mk('rect',{x:36,y:264,width:328,height:20,rx:10,fill:'#ffffff',stroke:INK,'stroke-width':3},g);
@@ -2091,7 +2095,7 @@ function lockStage(ch){
 function buildStage(){
  var ch=CH[cur.ci];
  while(stage.firstChild)stage.removeChild(stage.firstChild);
- LS=null;
+ LS=null;stage.classList.remove('mhdrag','mhgrab');stage.style.touchAction='';if(typeof MHC!=='undefined')MHC.ptr=null;
  if(ch.id==='lena'&&lockedLena()){lockStage(ch);return;}
  if(ch.id==='lena'){
   stage.setAttribute('viewBox','0 0 400 300');
@@ -2102,12 +2106,14 @@ function buildStage(){
   return;
  }
  if(ch.puppet){
-  stage.setAttribute('viewBox','0 -34 360 334');
-  decorMH(ch,mk('g',{},stage));
-  SHADOWS=[];FIGS=[];PUPS=[];
-  var sg0=mk('g',{},stage);figLayer=mk('g',{},stage);strLayer=mk('g',{},stage);crossLayer=mk('g',{},stage);
-  var mst=mhState(),ids=mst.who==='meta'?[0]:mst.who==='hans'?[1]:[0,1],lks=looks(ch);
-  ids.forEach(function(fi){SHADOWS.push(mk('ellipse',{cx:180,cy:D.FLOOR+4,rx:34,ry:6,fill:'#14213d',opacity:.25},sg0));FIGS.push(E.build(lks[fi],figLayer));PUPS.push(mhMakePup(fi,0));});
+  var mst=mhState(),SO=mst.strings;
+  stage.setAttribute('viewBox',SO?'0 -34 360 334':'0 0 360 300');
+  stage.classList.toggle('mhdrag',!!SO);stage.style.touchAction=SO?'none':'';
+  decorMH(ch,mk('g',{},stage),SO);
+  SHADOWS=[];FIGS=[];PUPS=[];MHC.ptr=null;
+  var sg0=mk('g',{},stage);figLayer=mk('g',{},stage);strLayer=SO?mk('g',{},stage):null;crossLayer=SO?mk('g',{},stage):null;
+  var ids=mst.who==='meta'?[0]:mst.who==='hans'?[1]:[0,1],lks=looks(ch);
+  ids.forEach(function(fi){SHADOWS.push(mk('ellipse',{cx:180,cy:D.FLOOR+4,rx:34,ry:6,fill:'#14213d',opacity:.25},sg0));FIGS.push(E.build(lks[fi],figLayer));if(SO)PUPS.push(mhMakePup(fi,0));});
   lastDance=null;
   var st1=document.body.style;st1.setProperty('--acc',ch.acc);st1.setProperty('--on',ch.on);st1.setProperty('--tint',ch.tint);
   return;
@@ -2173,9 +2179,9 @@ function renderChars(){
  });
 }
 function renderHead(){var ch=CH[cur.ci];$('cname').textContent=L(ch.name);$('crole').textContent=L(ch.role);tikHint();
- if(isMH())$('t-intro').textContent=S.lang==='nl'?'Meta en Hans zijn marionetten: ze hangen aan touwtjes. Kies wie er danst (Meta, Hans of samen) en kies een dans.':'Meta and Hans are marionettes: they hang from strings. Choose who dances (Meta, Hans or together) and pick a dance.';}
+ if(isMH())$('t-intro').textContent=S.lang==='nl'?'Meta en Hans zijn twee houten poppen. Kies wie er danst (Meta, Hans of samen) en kies een dans. Zet de marionet aan om ze aan touwtjes zelf te bewegen.':'Meta and Hans are two wooden dolls. Choose who dances (Meta, Hans or together) and pick a dance. Switch the marionette on to move them yourself on strings.';}
 function tikHint(){var e=$('tikhint');if(!e)return;var nl=S.lang==='nl',lena=CH[cur.ci].id==='lena';e.hidden=lockedLena();
- e.textContent=isMH()?(nl?'🎭 Op “Samen” dansen Meta en Hans een solodans precies tegelijk; de walsen dansen ze altijd samen.':'🎭 On “Together”, Meta and Hans dance a solo dance at exactly the same time; the waltzes are always danced together.'):lena?(nl?'👆 Tik op Lena: kop = draaien, armen = glijden, buik = opzij, benen = springen. Kies hieronder kleding bij de spiegel.':'👆 Tap Lena: head = turn, arms = glide, belly = sideways, legs = jump. Choose clothes below, at the mirror.') :(nl?'👆 Tik op de danser (kop, buik of benen) voor een dansje. Geef de goede stof om nieuwe dansen te leren en kies kleding in de winkel.':'👆 Tap the dancer (head, belly or legs) for a dance. Give the right substance to learn new dances and choose clothes in the shop.');}
+ e.textContent=isMH()&&mhState().strings?(nl?'🎭 Sleep het houten kruis (of het podium) met je vinger of muis om zelf te spelen.':'🎭 Drag the wooden cross (or stage) with your finger or mouse to puppet them yourself.'):isMH()?(nl?'🎭 Op “Samen” dansen Meta en Hans een solodans precies tegelijk; de walsen dansen ze altijd samen.':'🎭 On “Together”, Meta and Hans dance a solo dance at exactly the same time; the waltzes are always danced together.'):lena?(nl?'👆 Tik op Lena: kop = draaien, armen = glijden, buik = opzij, benen = springen. Kies hieronder kleding bij de spiegel.':'👆 Tap Lena: head = turn, arms = glide, belly = sideways, legs = jump. Choose clothes below, at the mirror.') :(nl?'👆 Tik op de danser (kop, buik of benen) voor een dansje. Geef de goede stof om nieuwe dansen te leren en kies kleding in de winkel.':'👆 Tap the dancer (head, belly or legs) for a dance. Give the right substance to learn new dances and choose clothes in the shop.');}
 function renderDances(){
  var ch=CH[cur.ci],n=$('dances');n.innerHTML='';renderLQ();
  if(isMH()){renderMH(n);return;}
@@ -2188,7 +2194,7 @@ function renderDances(){
   b.innerHTML='<span class="n">'+(open?(i+1):'🔒')+'</span><span>'+(open?dname(ch,i):t('locked'))+'</span>';
   b.addEventListener('click',function(){play(i+1);});
   n.appendChild(b);})(i);}
- if(ch.id==='lena'&&partnerOpen()){var b4=document.createElement('button');b4.type='button';b4.className='dbtn';b4.setAttribute('data-l',4);b4.setAttribute('aria-pressed',cur.lv===4?'true':'false');b4.innerHTML='<span class="n">♥</span><span>Pas de deux</span>';b4.addEventListener('click',function(){play(4);});n.appendChild(b4);}
+ if(ch.id==='lena'&&partnerOpen()){var b4=document.createElement('button');b4.type='button';b4.className='dbtn';b4.setAttribute('data-l',4);b4.setAttribute('aria-pressed',cur.lv===4?'true':'false');b4.innerHTML='<span class="n">♥</span><span>'+(S.lang==='nl'?'Pas de deux (met Piotr)':'Pas de deux (with Piotr)')+'</span>';b4.addEventListener('click',function(){play(4);});n.appendChild(b4);}
 }
 function renderShop(){
  renderLena();
@@ -2226,7 +2232,7 @@ function burst(){
 function pick(i){if(CH[i].id!=='lena'&&musicOn)setMusic(false);cur.ci=i;S.ci=i;save();var ch=CH[i];cur.lv=lv(ch);T0=performance.now();FROZEN=FROZEN;buildStage();renderChars();renderHead();renderDances();renderShop();
  stage.setAttribute('aria-label',t('stage')+': '+L(ch.name));
  if(cur.lv>0&&!lockedLena())say(dline(ch,cur.lv-1),false);else say(idleText(),false);}
-function play(l){cur.lv=l;T0=performance.now();renderDances();say(l===4?(S.lang==='nl'?'Pas de deux: Lena en haar heer':'Pas de deux: Lena and her gentleman'):dline(CH[cur.ci],l-1),false);}
+function play(l){cur.lv=l;T0=performance.now();renderDances();say(l===4?(S.lang==='nl'?'Pas de deux: Lena en Piotr':'Pas de deux: Lena and Piotr'):dline(CH[cur.ci],l-1),false);}
 function lqPickNext(){
  var open=LQ.filter(function(q){return S.lqd.indexOf(q.p)<0;}),pool=open.length?open:LQ;
  var pr=function(q){return PRODS.filter(function(x){return x.id===q.p;})[0];};
@@ -2411,18 +2417,18 @@ function renderLShop(){
   });
   box.appendChild(d);
  });
- var pd=document.createElement('div');pd.className='lgroup';var ph=document.createElement('h4');ph.textContent=nl?'Danspartner':'Dance partner';pd.appendChild(ph);
- var pr=document.createElement('div');pr.className='lrow';var psw=document.createElement('span');psw.className='sw';psw.style.background='#dbe6f6';var pnm=document.createElement('span');pnm.className='nm';pnm.textContent=nl?'Heer voor de pas de deux':'Gentleman for the pas de deux';
+ var pd=document.createElement('div');pd.className='lgroup';var ph=document.createElement('h4');ph.textContent=nl?'Danspartner: Piotr':'Dance partner: Piotr';pd.appendChild(ph);
+ var pr=document.createElement('div');pr.className='lrow';var psw=document.createElement('span');psw.className='sw';psw.style.background='#dbe6f6';var pnm=document.createElement('span');pnm.className='nm';pnm.textContent=nl?'Piotr voor de pas de deux':'Piotr for the pas de deux';
  var pb=document.createElement('button');pb.type='button';pb.setAttribute('data-li','partner');
  if(partnerOwned()){pb.textContent=nl?'✓ Gekocht':'✓ Owned';pb.disabled=true;}
  else if(TESTFASE){pb.textContent=nl?'Kies':'Choose';}
  else if(!partnerReady()){pb.disabled=true;pb.textContent='🔒';}
  else if(S.pts<PARTNER_COST){pb.disabled=true;pb.textContent=(nl?'Te weinig':'Too few')+' ('+PARTNER_COST+')';}
  else pb.textContent=(nl?'Koop ':'Buy ')+PARTNER_COST;
- pb.addEventListener('click',function(){if(TESTFASE&&!partnerOwned()){play(4);return;}if(!partnerReady()||partnerOwned()||S.pts<PARTNER_COST)return;S.pts-=PARTNER_COST;LN().partner=true;save();renderPts();renderDances();renderLena();say(nl?'De heer is er! Nieuwe dans: pas de deux.':'The gentleman has arrived! New dance: pas de deux.',true);burst();});
+ pb.addEventListener('click',function(){if(TESTFASE&&!partnerOwned()){play(4);return;}if(!partnerReady()||partnerOwned()||S.pts<PARTNER_COST)return;S.pts-=PARTNER_COST;LN().partner=true;save();renderPts();renderDances();renderLena();say(nl?'Piotr is er! Nieuwe dans: pas de deux.':'Piotr has arrived! New dance: pas de deux.',true);burst();});
  pr.appendChild(psw);pr.appendChild(pnm);pr.appendChild(pb);pd.appendChild(pr);
  var hint=document.createElement('p');hint.className='lhint';
- hint.textContent=partnerOpen()?(nl?'Kies hierboven de dans Pas de deux.':'Choose the Pas de deux dance above.'):(nl?'Een heer koop je als Lena alle dansen kent en alle kleding heeft.':'You can buy a gentleman once Lena knows every dance and owns all clothing.');
+ hint.textContent=partnerOpen()?(nl?'Kies hierboven de dans Pas de deux.':'Choose the Pas de deux dance above.'):(nl?'Piotr kun je kopen als Lena alle dansen kent en alle kleding heeft.':'You can buy Piotr once Lena knows every dance and owns all clothing.');
  pd.appendChild(hint);box.appendChild(pd);
  if(fid){var nb=box.querySelector('[data-li="'+fid+'"]');if(nb&&!nb.disabled)try{nb.focus({preventScroll:true});}catch(e){}}
 }
@@ -2738,6 +2744,7 @@ function mhState(){
  if(['meta','hans','both'].indexOf(m.who)<0)m.who='both';
  var d=mhFind(m.d);if(!d){m.d='boxstap';d=mhFind('boxstap');}
  if(d.duo&&m.who!=='both')m.who='both';
+ m.strings=!!m.strings;
  return m;
 }
 function mhSay(){
@@ -2757,6 +2764,7 @@ function mhPlay(id){
  var m=mhState(),d=mhFind(id);if(!d)return;
  var chg=d.duo&&m.who!=='both';
  m.d=id;if(chg)m.who='both';
+ PUPS.forEach(function(P){P.free=false;P.active=false;});
  save();T0=performance.now();if(chg)buildStage();renderDances();say(mhSay(),false);
 }
 function mhDesc(){
@@ -2767,6 +2775,7 @@ function mhDesc(){
 function renderMH(n){
  var m=mhState(),nl=S.lang==='nl',row=$('mhrow');
  $('mhlbl').textContent=nl?'Wie danst?':'Who dances?';
+ var tg=$('mhstr');tg.setAttribute('aria-pressed',m.strings?'true':'false');tg.textContent=nl?(m.strings?'🎭 Marionet: Aan (sleep met vinger/muis)':'🎭 Marionet: Uit'):(m.strings?'🎭 Marionette: On (drag with finger/mouse)':'🎭 Marionette: Off');
  row.innerHTML='';
  [['meta','Meta'],['hans','Hans'],['both',nl?'Samen':'Together']].forEach(function(w){
   var b=document.createElement('button');b.type='button';b.setAttribute('data-w',w[0]);b.textContent=w[1];
@@ -2803,7 +2812,7 @@ function mhJoints(p,F){
  return o;
 }
 function mhMakePup(fi,off){
- var P={off:off,fi:fi,init:0,tl:0,cx:0,cy:0};
+ var P={off:off,fi:fi,init:0,tl:0,cx:0,cy:0,free:false,active:false,bw:0,x:0,lift:0,lv:0,plv:0,vxs:0,axs:0,ays:0,shake:0,tilt:0,crouch:0,ph:0,dt:.016,tx:0,tlift:0,ax:0,ay:0,dx:0,da:0,last:null};
  var cg=mk('g',{},crossLayer);
  P.cord=mk('line',{stroke:INKc,'stroke-width':1.6,'stroke-linecap':'round'},cg);
  P.g=mk('g',{},cg);
@@ -2818,10 +2827,10 @@ function mhMakePup(fi,off){
 var INKc='#14213d';
 function mhRig(P,p,F){
  var J=mhJoints(p,F),bx=D.CX+p.x+p.bx,hx=(J.hdL[0]+J.hdR[0])/2;
- var tx=bx+(hx-bx)*.5+P.off,ty=26-.55*p.air;
+ var tx=bx+(hx-bx)*.5+P.off,ty=26-(.55+.45*P.bw)*p.air+30*P.crouch*P.bw;
  if(!P.init){P.cx=tx;P.cy=ty;P.init=1;}
- P.cx+=(tx-P.cx)*.4;P.cy+=(ty-P.cy)*.4;
- var tt=(p.aL-p.aR)*.05+(p.tL-p.tR)*.05-p.lean*.3+p.head*.1;tt=tt<-12?-12:tt>12?12:tt;
+ var kk=.4+.35*P.bw;P.cx+=(tx-P.cx)*kk;P.cy+=(ty-P.cy)*kk;
+ var tt=(p.aL-p.aR)*.05+(p.tL-p.tR)*.05-p.lean*.3+p.head*.1;tt=tt<-12?-12:tt>12?12:tt;tt+=P.tilt*P.bw;
  P.tl+=(tt-P.tl)*.2;
  P.g.setAttribute('transform','translate('+P.cx.toFixed(2)+','+P.cy.toFixed(2)+') rotate('+P.tl.toFixed(2)+')');
  var a=P.tl*RADm,c=Math.cos(a),s=Math.sin(a);
@@ -2839,7 +2848,7 @@ function mhRig(P,p,F){
   });
  });
 }
-function decorMH(ch,g){
+function decorMH(ch,g,beam){
  var INK='#14213d';
  mk('rect',{x:0,y:-34,width:360,height:334,fill:ch.tint},g);
  mk('ellipse',{cx:180,cy:268,rx:150,ry:20,fill:'#ffffff',opacity:.7},g);
@@ -2851,9 +2860,108 @@ function decorMH(ch,g){
  mk('rect',{x:0,y:268,width:360,height:32,fill:'#e7c28b'},g);
  for(var i=1;i<9;i++)mk('line',{x1:i*40,y1:268,x2:i*40+((i-4.5)*10),y2:300,stroke:INK,'stroke-width':1.4,opacity:.35},g);
  mk('line',{x1:0,y1:268,x2:360,y2:268,stroke:INK,'stroke-width':4},g);
- mk('rect',{x:-4,y:-36,width:368,height:12,fill:'#c98a4b',stroke:INK,'stroke-width':3},g);
- mk('path',{d:'M0,-30 H360',stroke:INK,'stroke-width':1.2,opacity:.35},g);
+ if(beam){mk('rect',{x:-4,y:-36,width:368,height:12,fill:'#c98a4b',stroke:INK,'stroke-width':3},g);
+ mk('path',{d:'M0,-30 H360',stroke:INK,'stroke-width':1.2,opacity:.35},g);}
 }
+
+
+/* ===== ronde 15: de marionet als keuze (touwtjes + kruis) en zelf met vinger of muis bespelen ===== */
+var MHC={t:0,ptr:null,px:0,py:0};
+function mhSetStrings(on){
+ var m=mhState();on=!!on;if(m.strings===on)return;
+ m.strings=on;save();T0=performance.now();buildStage();renderDances();renderHead();
+ say(S.lang==='nl'?(on?'Marionet aan: sleep het houten kruis met je vinger of muis.':'Marionet uit: Meta en Hans dansen vrij, zonder touwtjes.'):(on?'Marionette on: drag the wooden cross with your finger or mouse.':'Marionette off: Meta and Hans dance freely, without strings.'),false);
+}
+function mhCtlInfo(){return PUPS.map(function(P){return {fi:P.fi,free:!!P.free,active:!!P.active,x:+P.x.toFixed(1),lift:+P.lift.toFixed(1),vx:+P.vxs.toFixed(1),bw:+P.bw.toFixed(3),tilt:+P.tilt.toFixed(2),shake:+P.shake.toFixed(2),cx:+P.cx.toFixed(1),cy:+P.cy.toFixed(1),tl:+P.tl.toFixed(2),pose:P.last?{aL:+P.last.aL.toFixed(1),aR:+P.last.aR.toFixed(1),tL:+P.last.tL.toFixed(1),tR:+P.last.tR.toFixed(1),kL:+P.last.kL.toFixed(1),kR:+P.last.kR.toFixed(1),air:+P.last.air.toFixed(1),x:+(P.last.x+P.last.bx).toFixed(1),lean:+P.last.lean.toFixed(1)}:null};});}
+function mhFreePose(P,tm,svx,ssh){
+ var lift=P.lift,raise=Math.max(0,Math.min(1,lift/55)),cr=Math.max(0,Math.min(1,-lift/26));
+ var vx=P.vxs+svx,wa=Math.min(1,Math.abs(vx)/150),sh=Math.min(1,P.shake+ssh);
+ P.ph+=P.dt*wa*(4+Math.abs(vx)*.035);
+ var ph=P.ph,sw=Math.sin(ph),sw2=-sw,idle=Math.sin(tm*1.7+P.fi*1.3),tilt=P.tilt+svx*.02,PI=Math.PI;
+ var wv=Math.sin(tm*15),wl=Math.sin(tm*12+1);
+ var q={x:P.x,bx:0,dy:0,air:Math.max(0,lift),pt:raise,z:P.fi===0?1:-1,
+  lean:Math.max(-12,Math.min(12,vx*.045))+tilt*.15+2*idle*(1-raise),
+  head:-Math.max(-8,Math.min(8,vx*.025))+10*cr+6*sh*Math.sin(tm*13)+tilt*.2,
+  aL:12+26*wa*(.5+.5*sw2)+120*raise+18*cr+36*sh*wv+tilt*1.6+3*idle,
+  aR:12+26*wa*(.5+.5*sw)+120*raise+18*cr-36*sh*wv-tilt*1.6-3*idle,
+  eL:-6-14*raise-40*cr-10*sh,eR:-6-14*raise-40*cr-10*sh,
+  tL:5+32*wa*sw+42*raise+52*cr+16*sh*wl,
+  tR:5+32*wa*sw2+42*raise+52*cr-16*sh*wl,
+  kL:-(40*wa*Math.max(0,Math.sin(ph+1.6))+52*raise+95*cr+8*raise*Math.sin(tm*5)),
+  kR:-(40*wa*Math.max(0,Math.sin(ph+1.6+PI))+52*raise+95*cr+8*raise*Math.sin(tm*5+1))};
+ var o=E.full(q);return isCalm()?gentle(o):o;
+}
+function mhCtlApply(pa,pb,tm,now,h){
+ var dt=Math.min(.05,Math.max(.001,(now-(MHC.t||now))/1000)),n=PUPS.length,i,P,ex=Math.exp;MHC.t=now;
+ for(i=0;i<n;i++){P=PUPS[i];P.dx=pa[i].x+pa[i].bx;P.da=pa[i].air;P.dt=dt;}
+ for(i=0;i<n;i++){P=PUPS[i];
+  if(P.free||P.bw>0){
+   var nx=P.x,k,c,tgt=0;
+   if(P.active){nx=P.x+(P.tx-P.x)*(1-ex(-dt*20));tgt=P.tlift;k=800;c=50;}else{k=90;c=13;}
+   var vxr=(nx-P.x)/dt;P.x=nx;
+   var pv=P.vxs;P.vxs+=(vxr-P.vxs)*(1-ex(-dt*12));
+   var ax=(P.vxs-pv)/dt;P.axs+=(ax-P.axs)*(1-ex(-dt*10));
+   var acc=k*(tgt-P.lift)-c*P.lv;P.lv+=acc*dt;P.lift+=P.lv*dt;
+   if(P.lift<-26){P.lift=-26;if(P.lv<0)P.lv=0;}if(P.lift>80){P.lift=80;if(P.lv>0)P.lv=0;}
+   var ay=(P.lv-P.plv)/dt;P.plv=P.lv;P.ays+=(ay-P.ays)*(1-ex(-dt*10));
+   var sh=Math.min(1,(Math.abs(P.axs)+Math.abs(P.ays)*.8)/2600);
+   P.shake+=(sh-P.shake)*(1-ex(-dt*(sh>P.shake?20:4)));
+   var tt=P.vxs*.05+P.axs*.0009;tt=tt<-22?-22:tt>22?22:tt;P.tilt+=(tt-P.tilt)*(1-ex(-dt*12));
+   P.crouch=Math.max(0,Math.min(1,-P.lift/26));
+  }
+ }
+ for(i=0;i<n;i++){P=PUPS[i];
+  var want=P.free?1:0;P.bw+=(want-P.bw)*(1-ex(-dt*(want?10:7)));if(!want&&P.bw<.003)P.bw=0;
+  if(P.bw>0){
+   var svx=0,ssh=0,j;
+   if(!P.active)for(j=0;j<n;j++)if(j!==i&&PUPS[j].active){svx+=PUPS[j].vxs*.3;ssh+=PUPS[j].shake*.4;}
+   var fp=mhFreePose(P,tm,svx,ssh);
+   pa[i]=E.mix(pa[i],fp,P.bw);pb[i]=Object.assign({},pa[i]);pb[i].x-=(P.vxs+svx)*h*P.bw;
+  }
+  P.last=pa[i];
+ }
+}
+function mhSvgPt(ev){var m=stage.getScreenCTM();if(!m)return null;var pt=stage.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;var q=pt.matrixTransform(m.inverse());return [q.x,q.y];}
+function mhStrOn(){return isMH()&&mhState().strings&&PUPS.length>0;}
+function mhGrab(q){
+ var grab=[],i,P,ds=[];
+ PUPS.forEach(function(P2,k){var bxp=D.CX+(P2.free?P2.x:(P2.dx||0));ds.push([Math.abs(q[0]-bxp),k]);});
+ ds.sort(function(a,b){return a[0]-b[0];});
+ if(PUPS.length===1||(ds[0][0]<=30&&ds[1][0]-ds[0][0]>10))grab=[PUPS[ds[0][1]]];else grab=PUPS.slice();
+ function startFree(P){if(!P.free){P.free=true;P.x=P.dx||0;P.lift=P.da||0;P.lv=0;P.plv=0;P.vxs=0;P.axs=0;P.ays=0;}}
+ if(mhFind(mhState().d).duo)PUPS.forEach(startFree);
+ grab.forEach(function(P){
+  startFree(P);
+  P.active=true;P.ax=q[0]-(D.CX+P.x);P.ay=q[1]-(26-P.lift);P.tx=P.x;P.tlift=P.lift;
+ });
+ return grab;
+}
+function mhDragTargets(){
+ PUPS.forEach(function(P){if(!P.active)return;
+  var tx=MHC.px-P.ax-D.CX,tl=26-(MHC.py-P.ay);
+  P.tx=tx<-122?-122:tx>122?122:tx;P.tlift=tl<-26?-26:tl>80?80:tl;});
+}
+function mhRelease(){PUPS.forEach(function(P){P.active=false;});MHC.ptr=null;stage.classList.remove('mhgrab');}
+(function(){
+ if(LI)return;
+ $('mhstr').addEventListener('click',function(){mhSetStrings(!mhState().strings);});
+ stage.addEventListener('pointerdown',function(ev){
+  if(!mhStrOn()||MHC.ptr!=null)return;
+  if(ev.pointerType==='mouse'&&ev.button!==0)return;
+  var q=mhSvgPt(ev);if(!q)return;
+  MHC.ptr=ev.pointerId;MHC.px=q[0];MHC.py=q[1];
+  mhGrab(q);mhDragTargets();stage.classList.add('mhgrab');
+  try{stage.setPointerCapture(ev.pointerId);}catch(e){}
+  ev.preventDefault();
+ });
+ stage.addEventListener('pointermove',function(ev){
+  if(MHC.ptr==null||ev.pointerId!==MHC.ptr)return;
+  var q=mhSvgPt(ev);if(!q)return;MHC.px=q[0];MHC.py=q[1];mhDragTargets();ev.preventDefault();
+ });
+ function up(ev){if(MHC.ptr==null||ev.pointerId!==MHC.ptr)return;try{stage.releasePointerCapture(ev.pointerId);}catch(e){}mhRelease();}
+ stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+ stage.addEventListener('lostpointercapture',function(ev){if(MHC.ptr!=null&&ev.pointerId===MHC.ptr)mhRelease();});
+})();
 
 function frame(now){
  if(isLena()&&LS){lenaFrame(now);requestAnimationFrame(frame);return;}
@@ -2861,6 +2969,7 @@ function frame(now){
  var d=mh?mhDesc():(cur.lv===0?{dur:4,fn:ch.idle}:ch.dances[cur.lv-1]);
  var tm=FROZEN!==null?FROZEN:((now-T0)/1000)*(isCalm()?.55:1);
  var h=1/30,pa=poses(d,tm),pb=poses(d,tm-h);
+ if(mh&&PUPS.length)mhCtlApply(pa,pb,tm,now,h);
  var order=[];
  for(var i=0;i<FIGS.length;i++){
   var r=E.updateFig(FIGS[i],pa[i],pb[i],h);
@@ -2884,7 +2993,7 @@ if(!LI&&/[?&]lena=1(&|$)/.test(location.search)&&CH[0].id==='lena'&&balletOpen()
 requestAnimationFrame(frame);
 
 window.__dans={
- mh:{state:function(){return JSON.parse(JSON.stringify(mhState()));},who:mhSetWho,play:mhPlay,figs:function(){return FIGS.length;},pups:function(){return PUPS.length;},dances:function(){return mhAll().map(function(d){return d.id;});},isMH:isMH},
+ mh:{strings:mhSetStrings,ctl:mhCtlInfo,state:function(){return JSON.parse(JSON.stringify(mhState()));},who:mhSetWho,play:mhPlay,figs:function(){return FIGS.length;},pups:function(){return PUPS.length;},dances:function(){return mhAll().map(function(d){return d.id;});},isMH:isMH},
  ballet:function(){return {open:balletOpen(),locked:lockedLena(),sticky:!!S.ballet,seen:!!S.bSeen,thr:BALLET_DREMPEL,pts:S.pts};},
  gate:function(){return gameGate();},lq:function(){return cur.lq&&cur.lq.p;},
  freeze:function(sec){FROZEN=sec;},
