@@ -334,7 +334,7 @@ function ss(x){x=c01(x);return x*x*(3-2*x);}
 function seg(u,a,b){return ss((u-a)/(b-a));}
 function lerp(a,b,t){return a+(b-a)*t;}
 function mx(a,b){return a>b?a:b;}
-var NEUTRAL={x:0,bx:0,dy:0,air:0,rot:0,spin:0,flare:0,lean:0,head:0,aL:10,eL:-6,aR:10,eR:-6,tL:5,kL:0,tR:5,kR:0,pt:0,sc:1,z:0,sway:0,mood:0};
+var NEUTRAL={fy:0,x:0,bx:0,dy:0,air:0,rot:0,spin:0,flare:0,lean:0,head:0,aL:10,eL:-6,aR:10,eR:-6,tL:5,kL:0,tR:5,kR:0,pt:0,sc:1,z:0,sway:0,mood:0};
 var GRP=[['a','aL','aR'],['e','eL','eR'],['t','tL','tR'],['k','kL','kR']];
 function ex(p){var o={},k;for(k in p)o[k]=p[k];GRP.forEach(function(g){if(g[0] in p){if(!(g[1] in p))o[g[1]]=p[g[0]];if(!(g[2] in p))o[g[2]]=p[g[0]];delete o[g[0]];}});return o;}
 function full(){var o=Object.assign({},NEUTRAL),i;for(i=0;i<arguments.length;i++)Object.assign(o,ex(arguments[i]||{}));return o;}
@@ -485,7 +485,7 @@ function updateFig(F,p,pv,h){
  var xv=((p.x+p.bx)-(pv.x+pv.bx))/h;
  var fl=p.flare+Math.min(.9,sv/450);
  var sway=p.sway+Math.max(-14,Math.min(14,-xv/9));
- var cv=Math.cos(p.spin*RAD),sx=Math.abs(cv)<.2?(cv<0?-.2:.2):cv;
+ var cv=Math.cos(p.spin*RAD),sx=Math.abs(cv)<.2?(cv<0?-.2:.2):cv;if(p.fy)sx=(sx<0?-1:1)*Math.max(Math.abs(sx),.66);
  var base=lowest(p)*p.sc;
  var ty=D.FLOOR-base-p.air+p.dy;
  F.g.setAttribute('transform','translate('+(D.CX+p.x+p.bx).toFixed(2)+','+ty.toFixed(2)+') rotate('+p.rot.toFixed(2)+') scale('+(sx*p.sc).toFixed(3)+','+p.sc.toFixed(3)+')');
@@ -494,6 +494,9 @@ function updateFig(F,p,pv,h){
  F.tg.setAttribute('transform','rotate('+p.lean.toFixed(2)+')');
  F.hh.setAttribute('transform','translate(0,-54) rotate('+p.head.toFixed(2)+')');
  F.face.style.display=cv>=-0.02?'':'none';
+ /* ronde 16: bij de wals kijken ze naar hun partner: het gezicht schuift naar de kant waar ze heen kijken (profiel/driekwart) */
+ if(p.fy){var fsn=Math.sin(p.spin*RAD),fbl=Math.max(0,Math.min(1,(Math.abs(fsn)-.2)/.5));F.face.setAttribute('transform','translate('+(fsn*5.2).toFixed(2)+',0) scale('+(1-.22*fbl).toFixed(3)+',1)');F.fsh=1;}
+ else if(F.fsh){F.face.removeAttribute('transform');F.fsh=0;}
  for(var i=0;i<2;i++){var L=i===0;
   F.th[i].setAttribute('transform','rotate('+(L?p.tL:p.tR).toFixed(2)+')');
   F.shn[i].setAttribute('transform','translate(0,'+D.thigh+') rotate('+(L?p.kL:p.kR).toFixed(2)+')');
@@ -639,12 +642,23 @@ function boxPair(u,fr){
  m.head=-5;m.lean=3;m.mood=1;w.head=-9;w.lean=-3;w.flare=.3;w.mood=1;
  return hold(m,w,{x:x});
 }
-function waltz1(u){return boxPair(u);}
+/* ronde 16: de wals draait echt om elkaar heen (baan in het vlak + diepte) en ze kijken elkaar aan */
+function orbitWaltz(pair,u,turns){
+ var th=TAU*u*(turns||1),c=Math.cos(th),s=Math.sin(th),w=pair[0],m=pair[1];
+ var cx=((w.x+w.bx)+(m.x+m.bx))/2,R=Math.abs((w.x+w.bx)-(m.x+m.bx))/2;
+ w.bx=cx-R*c-w.x;m.bx=cx+R*c-m.x;
+ w.z=-s;m.z=s;
+ w.sc=w.sc*(1-.07*s);m.sc=m.sc*(1+.07*s);
+ w.spin=.4*Math.atan2(c,-s)/RADN;m.spin=.4*Math.atan2(-c,s)/RADN;
+ w.fy=1;m.fy=1;w.mood=0;m.mood=0;
+ return pair;
+}
+function waltz1(u){return orbitWaltz(boxPair(u),u,1);}
 function waltz2(u){
  var s=sn(u,2),air=5*(.5-.5*cs(u,6)),st=sn(u,6),sp=22*s;
  var m={air:air,pt:air>2.5?1:0,tL:5+9*mx(0,st),tR:5+9*mx(0,-st),head:-5+4*s,lean:3+4*s,spin:sp,mood:1,x:0};
  var w={air:air,pt:air>2.5?1:0,tL:5+9*mx(0,-st),tR:5+9*mx(0,st),head:-9-4*s,lean:-3+4*s,spin:sp,flare:.4+.2*Math.abs(s),mood:1,sway:6*s};
- return hold(m,w,{x:26*s,gap:32-3*Math.abs(s)});
+ return orbitWaltz(hold(m,w,{x:26*s,gap:32-3*Math.abs(s)}),u,1);
 }
 function waltz3(u){
  var dip=seg(u,.52,.62)*(1-seg(u,.76,.86)),bow=seg(u,.9,.94)*(1-seg(u,.97,1)),walk=1-seg(u,.5,.54);
@@ -1375,11 +1389,17 @@ Fig.prototype.draw=function(p){
   else this.accSet(3,'');
  }
  var ea=look.ears;
- if(ea){
-  var ed='',es,side;
+ if(ea&&!male){
+  /* ronde 16: oorbellen op de echte 3D-oorlellen (zijkant van het hoofd, iets achter het midden, laag bij de kaak), zodat ze meedraaien met het hoofd en nooit als ogen ogen */
+  var ed='',side,rzE=rx*1.12,thE=-.60,phiE=2.05,dnE=C.mv(J.Rh,[0,-1,0]),dnx=dnE[0],dny=-dnE[1],dnl=Math.sqrt(dnx*dnx+dny*dny)||1;dnx/=dnl;dny/=dnl;
   for(side=-1;side<=1;side+=2){
-   var vv2=[-up[1],up[0]],cae=-.05,wl=rx*.9987*(1+.09*cae)*(1-jw*Math.pow(.05,1.4)),ex=hc[0]+vv2[0]*wl*side+up[0]*ry*cae,ey=hc[1]+vv2[1]*wl*side+up[1]*ry*cae;
-   if(ea==='hoop')ed+=circ([ex,ey+2.9],2.5);else ed+=circ([ex,ey+2.2],1.2);
+   var stE=Math.sin(thE),ctE=Math.cos(thE),phE=side*phiE,loE=Math.pow(-stE,1.4),wsE=(1+.09*stE)*(1-jw*loE);
+   var outE=1.16,lxE=rx*wsE*ctE*Math.sin(phE)*outE,lyE=ry*stE,lzE=rzE*wsE*ctE*Math.cos(phE)*outE;
+   var wE=C.mv(J.Rh,[lxE,lyE,lzE]),nE=C.mv(J.Rh,[side,0,-.1]);
+   if(nE[2]<-.3)continue;
+   var ex=hc[0]+wE[0],ey=hc[1]-wE[1];
+   if(ea==='hoop'){var hrE=2.3;ed+=circ([ex+dnx*hrE*.95,ey+dny*hrE*.95],hrE);}
+   else ed+=circ([ex,ey],1.3);
   }
   if(ea==='hoop')this.accSet(4,ed,'none',INK,.6);else this.accSet(4,ed,'#ffffff',INK,.6);
  }
@@ -2095,7 +2115,7 @@ function lockStage(ch){
 function buildStage(){
  var ch=CH[cur.ci];
  while(stage.firstChild)stage.removeChild(stage.firstChild);
- LS=null;stage.classList.remove('mhdrag','mhgrab');stage.style.touchAction='';if(typeof MHC!=='undefined')MHC.ptr=null;
+ LS=null;stage.classList.remove('mhdrag','mhgrab');stage.style.touchAction='';if(typeof MHC!=='undefined')MHC.ptr=null;MHC.pts={};MHC.mode=null;MHC.two=null;
  if(ch.id==='lena'&&lockedLena()){lockStage(ch);return;}
  if(ch.id==='lena'){
   stage.setAttribute('viewBox','0 0 400 300');
@@ -2110,7 +2130,7 @@ function buildStage(){
   stage.setAttribute('viewBox',SO?'0 -34 360 334':'0 0 360 300');
   stage.classList.toggle('mhdrag',!!SO);stage.style.touchAction=SO?'none':'';
   decorMH(ch,mk('g',{},stage),SO);
-  SHADOWS=[];FIGS=[];PUPS=[];MHC.ptr=null;
+  SHADOWS=[];FIGS=[];PUPS=[];MHC.ptr=null;MHC.pts={};MHC.mode=null;MHC.two=null;
   var sg0=mk('g',{},stage);figLayer=mk('g',{},stage);strLayer=SO?mk('g',{},stage):null;crossLayer=SO?mk('g',{},stage):null;
   var ids=mst.who==='meta'?[0]:mst.who==='hans'?[1]:[0,1],lks=looks(ch);
   ids.forEach(function(fi){SHADOWS.push(mk('ellipse',{cx:180,cy:D.FLOOR+4,rx:34,ry:6,fill:'#14213d',opacity:.25},sg0));FIGS.push(E.build(lks[fi],figLayer));if(SO)PUPS.push(mhMakePup(fi,0));});
@@ -2181,7 +2201,7 @@ function renderChars(){
 function renderHead(){var ch=CH[cur.ci];$('cname').textContent=L(ch.name);$('crole').textContent=L(ch.role);tikHint();
  if(isMH())$('t-intro').textContent=S.lang==='nl'?'Meta en Hans zijn twee houten poppen. Kies wie er danst (Meta, Hans of samen) en kies een dans. Zet de marionet aan om ze aan touwtjes zelf te bewegen.':'Meta and Hans are two wooden dolls. Choose who dances (Meta, Hans or together) and pick a dance. Switch the marionette on to move them yourself on strings.';}
 function tikHint(){var e=$('tikhint');if(!e)return;var nl=S.lang==='nl',lena=CH[cur.ci].id==='lena';e.hidden=lockedLena();
- e.textContent=isMH()&&mhState().strings?(nl?'🎭 Sleep het houten kruis (of het podium) met je vinger of muis om zelf te spelen.':'🎭 Drag the wooden cross (or stage) with your finger or mouse to puppet them yourself.'):isMH()?(nl?'🎭 Op “Samen” dansen Meta en Hans een solodans precies tegelijk; de walsen dansen ze altijd samen.':'🎭 On “Together”, Meta and Hans dance a solo dance at exactly the same time; the waltzes are always danced together.'):lena?(nl?'👆 Tik op Lena: kop = draaien, armen = glijden, buik = opzij, benen = springen. Kies hieronder kleding bij de spiegel.':'👆 Tap Lena: head = turn, arms = glide, belly = sideways, legs = jump. Choose clothes below, at the mirror.') :(nl?'👆 Tik op de danser (kop, buik of benen) voor een dansje. Geef de goede stof om nieuwe dansen te leren en kies kleding in de winkel.':'👆 Tap the dancer (head, belly or legs) for a dance. Give the right substance to learn new dances and choose clothes in the shop.');}
+ e.textContent=isMH()&&mhState().strings?(nl?'🎭 Sleep met 1 of 2 vingers (of muis) om te lopen, springen, kantelen en spreiden — bij Samen kun je beide poppen tegelijk bewegen.':'🎭 Drag with 1 or 2 fingers (or the mouse) to walk, jump, tilt and spread — with Together you can move both puppets at once.'):isMH()?(nl?'🎭 Op “Samen” dansen Meta en Hans een solodans precies tegelijk; de walsen dansen ze altijd samen.':'🎭 On “Together”, Meta and Hans dance a solo dance at exactly the same time; the waltzes are always danced together.'):lena?(nl?'👆 Tik op Lena: kop = draaien, armen = glijden, buik = opzij, benen = springen. Kies hieronder kleding bij de spiegel.':'👆 Tap Lena: head = turn, arms = glide, belly = sideways, legs = jump. Choose clothes below, at the mirror.') :(nl?'👆 Tik op de danser (kop, buik of benen) voor een dansje. Geef de goede stof om nieuwe dansen te leren en kies kleding in de winkel.':'👆 Tap the dancer (head, belly or legs) for a dance. Give the right substance to learn new dances and choose clothes in the shop.');}
 function renderDances(){
  var ch=CH[cur.ci],n=$('dances');n.innerHTML='';renderLQ();
  if(isMH()){renderMH(n);return;}
@@ -2812,7 +2832,7 @@ function mhJoints(p,F){
  return o;
 }
 function mhMakePup(fi,off){
- var P={off:off,fi:fi,init:0,tl:0,cx:0,cy:0,free:false,active:false,bw:0,x:0,lift:0,lv:0,plv:0,vxs:0,axs:0,ays:0,shake:0,tilt:0,crouch:0,ph:0,dt:.016,tx:0,tlift:0,ax:0,ay:0,dx:0,da:0,last:null};
+ var P={pair:false,spr:0,ut:0,off:off,fi:fi,init:0,tl:0,cx:0,cy:0,free:false,active:false,bw:0,x:0,lift:0,lv:0,plv:0,vxs:0,axs:0,ays:0,shake:0,tilt:0,crouch:0,ph:0,dt:.016,tx:0,tlift:0,ax:0,ay:0,dx:0,da:0,last:null};
  var cg=mk('g',{},crossLayer);
  P.cord=mk('line',{stroke:INKc,'stroke-width':1.6,'stroke-linecap':'round'},cg);
  P.g=mk('g',{},cg);
@@ -2866,7 +2886,7 @@ function decorMH(ch,g,beam){
 
 
 /* ===== ronde 15: de marionet als keuze (touwtjes + kruis) en zelf met vinger of muis bespelen ===== */
-var MHC={t:0,ptr:null,px:0,py:0};
+var MHC={t:0,ptr:null,px:0,py:0,pts:{},mode:null,two:null};
 function mhSetStrings(on){
  var m=mhState();on=!!on;if(m.strings===on)return;
  m.strings=on;save();T0=performance.now();buildStage();renderDances();renderHead();
@@ -2889,6 +2909,14 @@ function mhFreePose(P,tm,svx,ssh){
   tR:5+32*wa*sw2+42*raise+52*cr-16*sh*wl,
   kL:-(40*wa*Math.max(0,Math.sin(ph+1.6))+52*raise+95*cr+8*raise*Math.sin(tm*5)),
   kR:-(40*wa*Math.max(0,Math.sin(ph+1.6+PI))+52*raise+95*cr+8*raise*Math.sin(tm*5+1))};
+ if(P.pair){
+  var sp=P.spr,ut=P.ut;
+  q.aL+=58*sp+ut*1.7;q.aR+=58*sp-ut*1.7;
+  q.tL+=30*sp+ut*.8;q.tR-=30*sp-ut*.8;
+  if(sp<0){q.kL+=46*sp;q.kR+=46*sp;q.aL+=4*sp;q.aR+=4*sp;}
+  q.kL-=Math.max(0,ut)*.5;q.kR-=Math.max(0,-ut)*.5;
+  q.lean+=ut*.12;
+ }
  var o=E.full(q);return isCalm()?gentle(o):o;
 }
 function mhCtlApply(pa,pb,tm,now,h){
@@ -2906,7 +2934,7 @@ function mhCtlApply(pa,pb,tm,now,h){
    var ay=(P.lv-P.plv)/dt;P.plv=P.lv;P.ays+=(ay-P.ays)*(1-ex(-dt*10));
    var sh=Math.min(1,(Math.abs(P.axs)+Math.abs(P.ays)*.8)/2600);
    P.shake+=(sh-P.shake)*(1-ex(-dt*(sh>P.shake?20:4)));
-   var tt=P.vxs*.05+P.axs*.0009;tt=tt<-22?-22:tt>22?22:tt;P.tilt+=(tt-P.tilt)*(1-ex(-dt*12));
+   var tt=P.vxs*.05+P.axs*.0009;tt=tt<-22?-22:tt>22?22:tt;if(P.pair)tt=P.ut;P.tilt+=(tt-P.tilt)*(1-ex(-dt*(P.pair?18:12)));
    P.crouch=Math.max(0,Math.min(1,-P.lift/26));
   }
  }
@@ -2936,31 +2964,109 @@ function mhGrab(q){
  });
  return grab;
 }
+function mhClampX(x){return x<-122?-122:x>122?122:x;}
+function mhClampL(x){return x<-26?-26:x>80?80:x;}
 function mhDragTargets(){
- PUPS.forEach(function(P){if(!P.active)return;
-  var tx=MHC.px-P.ax-D.CX,tl=26-(MHC.py-P.ay);
-  P.tx=tx<-122?-122:tx>122?122:tx;P.tlift=tl<-26?-26:tl>80?80:tl;});
+ var ids=Object.keys(MHC.pts),n=ids.length;
+ if(MHC.mode==='pair'&&n>=2){
+  var A=MHC.pts[ids[0]],B=MHC.pts[ids[1]],mx=(A.x+B.x)/2,my=(A.y+B.y)/2;
+  var dx=B.x-A.x,dy=B.y-A.y,dist=Math.sqrt(dx*dx+dy*dy)||1,ang=Math.atan2(dy,dx)*180/Math.PI;
+  var T=MHC.two,da=ang-T.ang;while(da>180)da-=360;while(da<-180)da+=360;
+  var ut=T.tilt0+da;ut=ut<-42? -42:ut>42?42:ut;
+  var spr=Math.max(-.75,Math.min(1,(dist/T.dist-1)*1.6));
+  T.pup.forEach(function(P,k){
+   P.tx=mhClampX(T.x0+T.rel[k][0]+(mx-T.mx));P.tlift=mhClampL(T.l0+T.rel[k][1]-(my-T.my));
+   P.ut+=(ut-P.ut)*.6;P.spr+=(spr-P.spr)*.6;
+  });
+  return;
+ }
+ ids.forEach(function(id){var q=MHC.pts[id];q.grab.forEach(function(P){
+   if(P.pair)return;
+   P.tx=mhClampX(q.x-P.ax-D.CX);P.tlift=mhClampL(26-(q.y-P.ay));});});
 }
-function mhRelease(){PUPS.forEach(function(P){P.active=false;});MHC.ptr=null;stage.classList.remove('mhgrab');}
+function mhRelease(){PUPS.forEach(function(P){P.active=false;P.pair=false;});MHC.ptr=null;MHC.pts={};MHC.mode=null;MHC.two=null;MHC.pts={};MHC.mode=null;MHC.two=null;stage.classList.remove('mhgrab');}
+function mhAnchorSingle(id){
+ var q=MHC.pts[id];if(!q)return;
+ q.grab.forEach(function(P){P.ax=q.x-(D.CX+P.x);P.ay=q.y-(26-P.lift);P.tx=P.x;P.tlift=P.lift;P.pair=false;});
+}
+function mhStartPair(ids){
+ var A=MHC.pts[ids[0]],B=MHC.pts[ids[1]];
+ var pup=A.grab.length?A.grab.slice():PUPS.slice();
+ var mx=(A.x+B.x)/2,my=(A.y+B.y)/2,dx=B.x-A.x,dy=B.y-A.y;
+ pup.forEach(function(P){if(!P.free){P.free=true;P.x=P.dx||0;P.lift=P.da||0;}P.active=true;P.pair=true;P.spr=P.spr||0;P.ut=P.tl||0;});
+ MHC.mode='pair';
+ MHC.two={pup:pup,mx:mx,my:my,x0:pup[0].x,l0:pup[0].lift,dist:Math.sqrt(dx*dx+dy*dy)||1,ang:Math.atan2(dy,dx)*180/Math.PI,tilt0:pup[0].tl||0,rel:pup.map(function(P){return [P.x-pup[0].x,P.lift-pup[0].lift];})};
+}
+function mhNearest(x){
+ var best=0,bd=1e9;PUPS.forEach(function(P,k){var d=Math.abs(x-(D.CX+(P.free?P.x:(P.dx||0))));if(d<bd){bd=d;best=k;}});return best;
+}
+function mhDown(ev){
+ if(!mhStrOn())return;
+ if(ev.pointerType==='mouse'&&ev.button!==0)return;
+ var q=mhSvgPt(ev);if(!q)return;
+ var ids=Object.keys(MHC.pts);
+ if(ids.length>=2)return;
+ var rec={x:q[0],y:q[1],grab:[]};
+ if(ids.length===0){
+  MHC.pts[ev.pointerId]=rec;MHC.ptr=ev.pointerId;
+  rec.grab=mhGrab(q);MHC.mode='single';
+ }else{
+  var first=MHC.pts[ids[0]];
+  MHC.pts[ev.pointerId]=rec;
+  var dual=false;
+  if(PUPS.length===2){
+   var n1=mhNearest(first.x),n2=mhNearest(q[0]);
+   var c1=D.CX+(PUPS[n1].free?PUPS[n1].x:(PUPS[n1].dx||0)),c2=D.CX+(PUPS[n2].free?PUPS[n2].x:(PUPS[n2].dx||0));
+   if(n1!==n2&&Math.abs(first.x-c1)<70&&Math.abs(q[0]-c2)<70)dual=true;
+  }
+  if(dual){
+   MHC.mode='dual';
+   var n1b=mhNearest(first.x),n2b=mhNearest(q[0]);
+   function startFree(P){if(!P.free){P.free=true;P.x=P.dx||0;P.lift=P.da||0;P.lv=0;P.plv=0;P.vxs=0;P.axs=0;P.ays=0;}}
+   PUPS.forEach(startFree);
+   first.grab=[PUPS[n1b]];rec.grab=[PUPS[n2b]];
+   PUPS.forEach(function(P){P.active=true;P.pair=false;});
+   mhAnchorSingle(ids[0]);mhAnchorSingle(String(ev.pointerId));
+  }else{
+   rec.grab=first.grab;
+   mhStartPair([ids[0],String(ev.pointerId)]);
+  }
+ }
+ mhDragTargets();stage.classList.add('mhgrab');
+ try{stage.setPointerCapture(ev.pointerId);}catch(e){}
+ ev.preventDefault();
+}
+function mhMove(ev){
+ var q0=MHC.pts[ev.pointerId];if(!q0)return;
+ var q=mhSvgPt(ev);if(!q)return;q0.x=q[0];q0.y=q[1];mhDragTargets();ev.preventDefault();
+}
+function mhUp(ev){
+ if(!MHC.pts[ev.pointerId])return;
+ try{stage.releasePointerCapture(ev.pointerId);}catch(e){}
+ delete MHC.pts[ev.pointerId];
+ var ids=Object.keys(MHC.pts);
+ if(ids.length===0){mhRelease();return;}
+ if(ids.length===1){
+  /* een vinger over: ga verder als gewoon slepen, zonder sprong */
+  var q=MHC.pts[ids[0]];
+  if(MHC.mode==='pair'){
+   var pup=MHC.two?MHC.two.pup:PUPS;
+   pup.forEach(function(P){P.pair=false;});
+   q.grab=pup;
+  }
+  PUPS.forEach(function(P){if(q.grab.indexOf(P)<0)P.active=false;});
+  q.grab.forEach(function(P){P.active=true;});
+  MHC.mode='single';MHC.two=null;MHC.ptr=+ids[0];
+  mhAnchorSingle(ids[0]);
+ }
+}
 (function(){
  if(LI)return;
  $('mhstr').addEventListener('click',function(){mhSetStrings(!mhState().strings);});
- stage.addEventListener('pointerdown',function(ev){
-  if(!mhStrOn()||MHC.ptr!=null)return;
-  if(ev.pointerType==='mouse'&&ev.button!==0)return;
-  var q=mhSvgPt(ev);if(!q)return;
-  MHC.ptr=ev.pointerId;MHC.px=q[0];MHC.py=q[1];
-  mhGrab(q);mhDragTargets();stage.classList.add('mhgrab');
-  try{stage.setPointerCapture(ev.pointerId);}catch(e){}
-  ev.preventDefault();
- });
- stage.addEventListener('pointermove',function(ev){
-  if(MHC.ptr==null||ev.pointerId!==MHC.ptr)return;
-  var q=mhSvgPt(ev);if(!q)return;MHC.px=q[0];MHC.py=q[1];mhDragTargets();ev.preventDefault();
- });
- function up(ev){if(MHC.ptr==null||ev.pointerId!==MHC.ptr)return;try{stage.releasePointerCapture(ev.pointerId);}catch(e){}mhRelease();}
- stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
- stage.addEventListener('lostpointercapture',function(ev){if(MHC.ptr!=null&&ev.pointerId===MHC.ptr)mhRelease();});
+ stage.addEventListener('pointerdown',mhDown);
+ stage.addEventListener('pointermove',mhMove);
+ stage.addEventListener('pointerup',mhUp);stage.addEventListener('pointercancel',mhUp);
+ stage.addEventListener('lostpointercapture',function(ev){if(MHC.pts[ev.pointerId])mhUp(ev);});
 })();
 
 function frame(now){
