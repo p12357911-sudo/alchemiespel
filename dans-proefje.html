@@ -825,7 +825,7 @@ function skel(p,Bx){
  var Rh=mul(Rn,Rx(p.hp*.6),Rz(-p.hr*.6),Ry(p.hy*.5));
  var P0=[0,0,0],W=mv(Rpel,[0,B.wst,0]),C=pl(W,mv(Rw,[0,B.mid,0])),S=pl(C,mv(Rc,[0,B.upr,0]));
  var HB=pl(S,mv(Rn,[0,B.neck,0])),HC=pl(HB,mv(Rh,[0,B.hr,0])),BUN=pl(HC,mv(Rh,[0,.043,-.062]));
- var J={P:P0,W:W,C:C,S:S,HB:HB,HC:HC,BUN:BUN,Rpel:Rpel,Rw:Rw,Rc:Rc};
+ var J={P:P0,W:W,C:C,S:S,HB:HB,HC:HC,BUN:BUN,Rpel:Rpel,Rw:Rw,Rc:Rc,Rh:Rh};
  var sides=[1,-1],i;
  J.leg=[];J.arm=[];
  for(i=0;i<2;i++){
@@ -1033,7 +1033,7 @@ function Fig(parent,male){
  this.propG=mk('g',{'stroke-linejoin':'round','stroke-linecap':'round'},g);
  this.propP=[];for(i=0;i<5;i++)this.propP.push(mk('path',{fill:'none'},this.propG));
  this.hands=[];this.armA=[];this.rib=null;this.ribT=0;this.tbPrev=null;
- this.skirt='klassiek';this.color='#ffffff';this.look={hair:null,arms:null,legs:null,rings:null,neck:null,ears:null,prop:null};
+ this.skirt='klassiek';this.color='#ffffff';this.look={hair:null,hs:null,arms:null,legs:null,rings:null,neck:null,ears:null,prop:null};
  if(this.clipP)this.D.s[0].setAttribute('clip-path','url(#'+this.cid+')');
  this.flare=0;this.fx=0;this.fy=0;this.last=null;this.ph=0;this.vxs=0;this.geo=null;
 }
@@ -1184,11 +1184,11 @@ Fig.prototype.draw=function(p){
  var head=eggPts(hc,rx,ry,up,28,0,Math.PI*2,jw);
  this.C.set(4,closed(head),{fill:'#ffffff'});
  /* hair: pulled back, one smooth rounded shape; the hairline sweeps from the temples back along the ears (every corner is rounded by the round stroke) */
- var HA=Math.PI*(male?.39:.4),cap=eggPts(hc,rx*.985,ry*.985,up,13,-HA,HA,jw),inner=[],q2;
+ var qf=male||look.hs==='short',HA=Math.PI*(qf?.39:.4),cap=eggPts(hc,rx*.985,ry*.985,up,13,-HA,HA,jw),inner=[],q2;
  /* heer: korte zijkanten, een volle lok die schuin over het voorhoofd valt (quiff) */
- if(male)cap=cap.map(function(cq,qi){var sg=(qi/(cap.length-1))*2-1,fq=1+.23*Math.exp(-Math.pow((sg-.25)/.42,2));return [hc[0]+(cq[0]-hc[0])*fq,hc[1]+(cq[1]-hc[1])*fq];});
- for(q2=cap.length-1;q2>=0;q2--){var cpp=cap[q2],sg2=(q2/(cap.length-1))*2-1,ua=Math.abs(sg2),gq=(male?.78:.7)+(1-(male?.78:.7))*Math.pow(ua,3),lift=ry*(male?.04:.1)*(1-Math.pow(ua,2));
-  if(male){var wk=Math.max(0,Math.min(1,(sg2-.1)/.6)),wl=Math.max(0,Math.min(1,(-sg2-.1)/.6));lift+=-ry*.24*wk*wk*(1-.6*Math.max(0,sg2-.85)/.15)+ry*.1*wl;}
+ if(qf)cap=cap.map(function(cq,qi){var sg=(qi/(cap.length-1))*2-1,fq=1+.23*Math.exp(-Math.pow((sg-.25)/.42,2));return [hc[0]+(cq[0]-hc[0])*fq,hc[1]+(cq[1]-hc[1])*fq];});
+ for(q2=cap.length-1;q2>=0;q2--){var cpp=cap[q2],sg2=(q2/(cap.length-1))*2-1,ua=Math.abs(sg2),gq=(qf?.78:.7)+(1-(qf?.78:.7))*Math.pow(ua,3),lift=ry*(qf?.04:.1)*(1-Math.pow(ua,2));
+  if(qf){var wk=Math.max(0,Math.min(1,(sg2-.1)/.6)),wl=Math.max(0,Math.min(1,(-sg2-.1)/.6));lift+=-ry*.24*wk*wk*(1-.6*Math.max(0,sg2-.85)/.15)+ry*.1*wl;}
   inner.push([hc[0]+(cpp[0]-hc[0])*gq+up[0]*lift,hc[1]+(cpp[1]-hc[1])*gq+up[1]*lift]);}
  this.C.set(5,closed(cap.concat(inner.slice(1,-1))),{fill:INK,nb:1,stroke:INK,sw:3.4});
  /* tutu */
@@ -1256,8 +1256,41 @@ Fig.prototype.draw=function(p){
   else if(!(st.smooth&&gw<.45))this.C.clear(7);
  }else{var sq=pt(J.S);this.C.set(6,'M'+f1(sq[0]-4)+','+f1(sq[1]+.6)+'h8v7h-8Z',{fill:bodice,nb:1});this.C.clear(7);}
  /* hair bun / male none */
- var bn=pt(J.BUN),front2=J.BUN[2]>J.HC[2],bd=male?'':circ(bn,6.4);
- this.bunB.setAttribute('d',front2?'':bd);this.bunF.setAttribute('d',front2?bd:'');
+ var hs=look.hs||'bun',hairB='',hairF='';
+ var bn=pt(J.BUN),front2=J.BUN[2]>J.HC[2],bd=(male||hs!=='bun')?'':circ(bn,6.4);
+ if(front2)hairF=bd;else hairB=bd;
+ if(!male&&hs==='long'){
+  /* lang los haar: een gordijn van het achterhoofd tot over de schouders, het volgt hoofd en romp en zwaait mee */
+  var sw1=this.fx,sw2=this.fy,fl2=this.flare||0,Rh2=J.Rh,Rc2=J.Rc;
+  var lhp=function(s,tt,ex,dy,zb){
+   var e=tt*tt*(3-2*tt),bul=1+.16*Math.sin(Math.PI*tt)+fl2*.7*tt;
+   var a=C.mv(Rh2,[s*.043*bul,.036,-.044]),b=C.mv(Rc2,[s*ex*bul,-.112+(dy||0),(zb==null?(s>0?-.054:-.09):zb)]);
+   var A3=[J.HC[0]+a[0],J.HC[1]+a[1],J.HC[2]+a[2]],B3=[J.S[0]+b[0],J.S[1]+b[1],J.S[2]+b[2]];
+   var q=pt([A3[0]+(B3[0]-A3[0])*e,A3[1]+(B3[1]-A3[1])*e,A3[2]+(B3[2]-A3[2])*e]);
+   q[0]+=sw1*.55*tt*tt+1.6*Math.sin(ph*.9+tt*2.4+s*1.3)*tt;q[1]+=sw2*.3*tt*tt+.8*Math.sin(ph*1.3+s)*tt;
+   return q;};
+  var lp1=[],lp2=[],hemU=[[.92,.01],[.62,-.034],[.31,-.01],[0,-.05],[-.31,-.01],[-.62,-.034],[-.92,.01]],li;
+  for(li=0;li<6;li++){lp1.push(lhp(1,li/6,.066,0));lp2.push(lhp(-1,li/6,.066,0));}
+  var hmp=hemU.map(function(h2){return lhp(h2[0]>=0?1:-1,1,.066*Math.abs(h2[0]),h2[1],-.072-.018*h2[0]);});
+  var lall=lp1.concat(hmp,lp2.slice().reverse());
+  var ld='M'+f1(lall[0][0])+','+f1(lall[0][1])+curve(lall)+'Z';
+  if(front2)hairF+=ld;else hairB+=ld;
+ }else if(!male&&hs==='pigtails'){
+  /* staarten: twee staartjes opzij, hangen naar beneden en veren mee met sprongen en draaien */
+  var sw3=this.fx,sw4=this.fy,tsd=[1,-1],ti;
+  for(ti=0;ti<2;ti++){var s3=tsd[ti];
+   var a3=C.mv(J.Rh,[s3*.047,.008,-.014]),A3=[J.HC[0]+a3[0],J.HC[1]+a3[1],J.HC[2]+a3[2]];
+   var l3=C.mv(J.Rh,[s3*.026,0,-.024]),T3=[A3[0]+l3[0],A3[1]-.15+l3[1],A3[2]+l3[2]];
+   var Aq=pt(A3),Tq=pt(T3),sxx=Aq[0]>=hc[0]?1:-1;
+   Tq[0]+=sw3*1.1+2.6*Math.sin(ph*1.1+ti*1.7);Tq[1]+=sw4*.9+1.2*Math.sin(ph*1.7+ti);
+   var ddx=Tq[0]-Aq[0],ddy=Tq[1]-Aq[1],LL=Math.sqrt(ddx*ddx+ddy*ddy)||1,ux2=ddx/LL,uy2=ddy/LL,nx2=-uy2,ny2=ux2;
+   var c1=[Aq[0]+ddx*.36+sxx*3.2,Aq[1]+ddy*.36],c2=[Aq[0]+ddx*.8+sxx*1.4,Aq[1]+ddy*.8],wq=2.5;
+   var tp=[[Aq[0]-ux2*1.4+nx2*1.7,Aq[1]-uy2*1.4+ny2*1.7],[c1[0]+nx2*wq,c1[1]+ny2*wq],[c2[0]+nx2*wq*.7,c2[1]+ny2*wq*.7],[Tq[0]+ux2*1.5,Tq[1]+uy2*1.5],[c2[0]-nx2*wq*.7,c2[1]-ny2*wq*.7],[c1[0]-nx2*wq,c1[1]-ny2*wq],[Aq[0]-ux2*1.4-nx2*1.7,Aq[1]-uy2*1.4-ny2*1.7]];
+   var tdd=closed(tp)+circ([Aq[0],Aq[1]],3.1);
+   if(A3[2]>J.HC[2])hairF+=tdd;else hairB+=tdd;
+  }
+ }
+ this.bunB.setAttribute('d',hairB);this.bunF.setAttribute('d',hairF);
  /* hair accessories */
  for(i=0;i<6;i++)this.accSet(i,'');
  var hairA=look.hair;
@@ -1458,7 +1491,7 @@ function buildScene(svg,opts){
    if(u==null||u>=1){mir.style.display='none';mir.setAttribute('opacity',0);return;}
    mir.style.display='';var a=C.ss(u/.14)*(1-C.ss((u-.86)/.14))*(MIRF==null?1:MIRF);mir.setAttribute('opacity',f1(a));mir.setAttribute('transform','translate('+f1(18*(1-C.ss(u/.2))+(MIRX||0))+',0)');
    var sp=C.c01((u-.28)/.3);spark.setAttribute('r',f1(70*sp));spark.setAttribute('opacity',f1(.8*Math.sin(Math.PI*sp)));},
-  setLook:function(lk){fig.skirt=lk.style;fig.color=lk.color;fig.look={hair:lk.hair||null,arms:lk.arms||null,legs:lk.legs||null,rings:lk.rings||null,prop:lk.prop||null,neck:lk.neck||null,ears:lk.ears||null};},
+  setLook:function(lk){fig.skirt=lk.style;fig.color=lk.color;fig.look={hair:lk.hair||null,hs:lk.hs||null,arms:lk.arms||null,legs:lk.legs||null,rings:lk.rings||null,prop:lk.prop||null,neck:lk.neck||null,ears:lk.ears||null};},
   skirt:function(n){fig.skirt=n;},
   setPartner:function(on){this.hasPartner=!!on;partner.g.style.display=on?'':'none';mup.style.display=on?'':'none';if(!on)shadow2.setAttribute('opacity',0);},
   setIntro:function(u){this.intro=(u==null||u>=1)?null:u;if(this.intro==null){gh.style.display='none';fig.g.style.opacity=1;setLine(1);}},
@@ -1696,9 +1729,25 @@ var C=window.LenaCore,D=window.LenaDance,N=C.NEUTRAL,KEYS=C.KEYS,lerp=C.lerp,ss=
 var ADD={x:1,yaw:1,roll:1,air:1};
 function spotRel(yaw){var m=((yaw%360)+360)%360;if(m<70)return -m*(90/70);if(m<115)return lerp(-90,50,ss((m-70)/45));return lerp(50,0,ss((m-115)/245));}
 function wrap(d){return ((d+540)%360+360)%360-180;}
+/* ronde 11: dansen op de maat. De tunes hebben een gemeten beat-tabel (zie TUNES); tijdens muziek loopt de danstijd 'in pulsen' (1 puls = 1 danseconde) en wordt met een zachte fase-regeling vastgehouden aan de echte muziek-beat. */
+var QD={turn:4,jump:7,walk:5,glide:6,dress:5};
+function mkWarp(tr){
+ if(tr._w)return tr._w;
+ var T=tr.T,n=T.length,Pq=Math.max(1,Math.round(tr.dur)),qa=[0],ta=[0],last=0,i,s;
+ function ok(dT,dq){var rt=dT/dq;return rt>=.7&&rt<=1.45;}
+ for(i=1;i<n-1;i++){s=Math.round(T[i]*2)/2;if(s>=last+.5&&s<=Pq-.5&&ok(T[i]-ta[ta.length-1],s-last)){qa.push(s);ta.push(T[i]);last=s;}}
+ while(qa.length>1&&!ok(tr.dur-ta[ta.length-1],Pq-qa[qa.length-1])){qa.pop();ta.pop();}
+ qa.push(Pq);ta.push(tr.dur);
+ return (tr._w={q:qa,t:ta,P:Pq,d:tr.dur});
+}
+function warpT(tr,u){var w=mkWarp(tr),k=Math.floor(u/w.P),r=u-k*w.P,i=0,q=w.q;while(i<q.length-2&&r>=q[i+1])i++;
+ var f=(r-q[i])/(q[i+1]-q[i]);return k*w.d+w.t[i]+(w.t[i+1]-w.t[i])*f;}
+function bump(d){if(d<0)return d<-.16?0:ss((d+.16)/.16);return d>.4?0:1-ss(d/.4);}
 var DUR={turn:3.6,jump:7.2,walk:4.7,glide:6.4,dress:4.8},DX={turn:0,jump:.57,walk:.42,glide:.62,dress:0};
-function Dancer(){this.level=0;this.t=0;this.mv=null;this.mname=null;this.mt=0;this.dir=1;this.queue=null;this.sx=0;this.from=null;this.bt=9;this.out=null;}
-Dancer.prototype.setLevel=function(l){if(l===this.level)return;this.from=this.out;this.bt=0;this.level=l;this.t=0;};
+function Dancer(){this.level=0;this.t=0;this.mv=null;this.mname=null;this.mt=0;this.dir=1;this.queue=null;this.sx=0;this.from=null;this.bt=9;this.out=null;this.al=0;this.beat=null;}
+Dancer.prototype.setBeat=function(b){this.beat=b||null;};
+Dancer.prototype.tx=function(tr){var a=this.al;return a>.001?this.t+(warpT(tr,this.t)-this.t)*a:this.t;};
+Dancer.prototype.setLevel=function(l){if(l===this.level)return;this.from=this.out;this.bt=0;this.level=l;this.t=(this.beat&&this.al>.3)?(this.beat.phi-Math.floor(this.beat.phi)):0;};
 Dancer.prototype.pickDir=function(name,pref){
  var dx=DX[name],d=pref||this.dir;
  var lim=name==='glide'?.7:.5;
@@ -1714,12 +1763,18 @@ Dancer.prototype.start=function(name,pref){
  }else d=this.pickDir(key,pref);
  if(key==='turn'||key==='dress')d=1;
  this.dir=d||this.dir;this.mv=key;this.mname=name;this.mt=0;this.mdir=d||1;
+ if(this.beat&&this.al>.6&&key!=='dress'){var bp=this.beat.phi;this.mt=-(.5-(bp-Math.floor(bp*2)/2));} /* een nieuwe beweging begint op de volgende halve beat */
  return true;
 };
 Dancer.prototype.step=function(dt,calm){
- var sp=calm?.6:1;
- this.t+=dt*sp;if(this.bt<2)this.bt+=dt;
- if(this.mv){this.mt+=dt*sp;
+ var sp=calm?.6:1,b=calm?null:this.beat,rate=sp,ms=1;
+ this.al+=Math.max(-dt/1.4,Math.min(dt/1.8,(b?1:0)-this.al));
+ if(this.al>0){
+  if(b){var e=b.phi-this.t;e-=Math.round(e);var r=b.rate+1.2*e;if(r<.7)r=.7;if(r>1.35)r=1.35;rate=sp+(r-sp)*this.al;}
+  if(this.mv)ms=1+(DUR[this.mv]/QD[this.mv]-1)*this.al;
+ }
+ this.t+=dt*rate;if(this.bt<2)this.bt+=dt;
+ if(this.mv){this.mt+=dt*rate*ms;
   if(this.mt>=DUR[this.mv]){this.sx=this.mv==='dress'?0:this.sx+DX[this.mv]*this.mdir;this.mv=null;this.mt=0;
    if(this.queue){var q=this.queue;this.queue=null;this.start(q[0],q[1]);}}
  }
@@ -1727,7 +1782,7 @@ Dancer.prototype.step=function(dt,calm){
 Dancer.prototype.pose=function(calm){
  var tr=this.level===0?D.idle:D.L[this.level];
  var dressX=0;
- var base=tr.at(this.t),o={},k;
+ var base=tr.at(this.tx(tr)),o={},k;
  if(this.mv){
   var dur=DUR[this.mv],tau=this.mt,mp=D.moves[this.mv].at(tau);
   var w=ss(tau/.55)*(1-ss((tau-(dur-.7))/.7)),dir=this.mdir;
@@ -1759,17 +1814,29 @@ Dancer.prototype.pose=function(calm){
    else c[n]=N[n]+(v-N[n])*.64;}
   return c;
  }
- return r;
+ return (this.beat&&this.al>.002)?this.accent(r):r;
+};
+/* een zachte accent op elke beat: kleine plie (knieen), hoofdknik en iets buigende ellebogen; extra zacht op de tussenslagen */
+Dancer.prototype.accent=function(r){
+ var b=this.beat,ph=b.phi,n=Math.round(ph),A=1,p,j;
+ if(b.ppb>1){var m=(((n-b.dn)%b.ppb)+b.ppb)%b.ppb;A=m===0?1:.62;}
+ p=A*bump(ph-n);
+ if(b.sub>1){var u=ph-Math.floor(ph);for(j=1;j<b.sub;j++)p+=.28*bump(u-j/b.sub);}
+ p*=this.al*(1-C.c01(r.air*10));
+ if(p<.002)return r;
+ var o={},k;for(k in r)o[k]=r[k];
+ o.la+=3.2*p;o.ra+=3.2*p;o.lk+=4.2*p;o.rk+=4.2*p;o.hp+=1.4*p;o.tp+=.9*p;o.ale+=3.5*p;o.are+=3.5*p;
+ return o;
 };
 Dancer.prototype.partner=function(lp,calm){
- var base=D.DM.at(this.t),pp={},k;
+ var base=D.DM.at(this.tx(D.DM)),pp={},k;
  for(k=0;k<KEYS.length;k++)pp[KEYS[k]]=base[KEYS[k]];
  var a=C.skel(C.P(lp,{x:0}),C.B),b=C.skel(C.P(pp,{x:0}),C.BM);
  pp.lp=Math.min(pp.lp,.5);pp.rp=Math.min(pp.rp,.5); /* he dances flat or on demi-pointe, never on pointe */
  pp.x=lp.x+a.arm[0].T[0]-b.arm[1].T[0];
  return pp;
 };
-window.LenaDancer=Dancer;window.LenaDur=DUR;
+window.LenaWarp={warpT:warpT,mkWarp:mkWarp};window.LenaDancer=Dancer;window.LenaDur=DUR;
 })();
 (function(){
 'use strict';
@@ -2163,6 +2230,10 @@ var LITEMS=[
  {id:'c-lila',slot:'color',v:'#dcc8f2',nl:'Lila',en:'Lilac',cost:8,sw:'#dcc8f2'},
  {id:'c-blauw',slot:'color',v:'#c3dcf5',nl:'Hemelsblauw',en:'Sky blue',cost:8,sw:'#c3dcf5'},
  {id:'c-nacht',slot:'color',v:'#3b4a86',nl:'Nachtblauw',en:'Midnight blue',cost:12,sw:'#3b4a86'},
+ {id:'hs-knot',slot:'hs',v:'bun',nl:'Knotje',en:'Bun',cost:0,sw:'#2b2b2b'},
+ {id:'hs-lang',slot:'hs',v:'long',nl:'Lang los haar',en:'Long loose hair',cost:0,sw:'#2b2b2b'},
+ {id:'hs-staart',slot:'hs',v:'pigtails',nl:'Staarten',en:'Pigtails',cost:0,sw:'#2b2b2b'},
+ {id:'hs-kort',slot:'hs',v:'short',nl:'Kort kapsel (jongen)',en:'Short hair (boy)',cost:0,sw:'#2b2b2b'},
  {id:'h-tiara',slot:'hair',v:'tiara',nl:'Tiara',en:'Tiara',cost:15,sw:'#f6cd4c'},
  {id:'h-bloem',slot:'hair',v:'flower',nl:'Bloem in het haar',en:'Flower in her hair',cost:8,sw:'#f48fb9'},
  {id:'h-veer',slot:'hair',v:'feather',nl:'Veer',en:'Feather',cost:8,sw:'#fff7f0'},
@@ -2180,7 +2251,7 @@ var LITEMS=[
  {id:'p-tamb',slot:'prop',v:'tamb',nl:'Tamboerijn',en:'Tambourine',cost:12,sw:'#ffffff'},
  {id:'p-lint',slot:'prop',v:'ribbon',nl:'Wapperend lint',en:'Fluttering ribbon',cost:10,sw:'#ffffff'}
 ];
-var LGROUPS=[['style','Tutu of rok','Tutu or skirt',true],['color','Kleur','Colour',true],['hair','Haar','Hair',false],['ears','Oorbellen','Earrings',false],['neck','Ketting','Necklace',false],['arms','Armbanden','Bracelets',false],['rings','Ringen (aan de hand)','Rings (on the hand)',false],['prop','In de hand','In her hand',false],['legs','Benen','Legs',false]];
+var LGROUPS=[['style','Tutu of rok','Tutu or skirt',true],['color','Kleur','Colour',true],['hs','Kapsel','Hairstyle',true],['hair','Haarversiering','Hair accessories',false],['ears','Oorbellen','Earrings',false],['neck','Ketting','Necklace',false],['arms','Armbanden','Bracelets',false],['rings','Ringen (aan de hand)','Rings (on the hand)',false],['prop','In de hand','In her hand',false],['legs','Benen','Legs',false]];
 var PARTNER_COST=40;
 function LN(){
  var l=S.lena;
@@ -2193,21 +2264,22 @@ function LN(){
 }
 function lOwned(it){return TESTFASE||it.cost===0||LN().own.indexOf(it.id)>=0;}
 function lEq(slot){var id=LN().eq[slot],it=LITEMS.filter(function(x){return x.id===id&&x.slot===slot;})[0];
- if(!it&&(slot==='style'||slot==='color'))it=LITEMS.filter(function(x){return x.slot===slot&&x.cost===0;})[0];return it||null;}
-function currentLook(){var a=lEq('style'),b=lEq('color'),h=lEq('hair'),m=lEq('arms'),g=lEq('legs'),rg=lEq('rings'),nk=lEq('neck'),ea=lEq('ears'),pr=lEq('prop');
- return {style:a.v,color:b.v,hair:h?h.v:null,arms:m?m.v:null,legs:g?g.v:null,rings:rg?rg.v:null,neck:nk?nk.v:null,ears:ea?ea.v:null,prop:pr?pr.v:null};}
+ if(!it&&(slot==='style'||slot==='color'))it=LITEMS.filter(function(x){return x.slot===slot&&x.cost===0;})[0];
+ if(!it&&slot==='hs')it=LITEMS.filter(function(x){return x.slot==='hs'&&x.v==='bun';})[0];return it||null;}
+function currentLook(){var hsx=lEq('hs'),a=lEq('style'),b=lEq('color'),h=lEq('hair'),m=lEq('arms'),g=lEq('legs'),rg=lEq('rings'),nk=lEq('neck'),ea=lEq('ears'),pr=lEq('prop');
+ return {style:a.v,color:b.v,hs:hsx?hsx.v:'bun',hair:h?h.v:null,arms:m?m.v:null,legs:g?g.v:null,rings:rg?rg.v:null,neck:nk?nk.v:null,ears:ea?ea.v:null,prop:pr?pr.v:null};}
 function applyLook(){if(LS)LS.setLook(currentLook());}
 function allOwned(){return LITEMS.every(lOwned);}
 function partnerReady(){return lenaLv()>=3&&allOwned();}
 function partnerOwned(){return !!LN().partner;}
 function partnerOpen(){return TESTFASE||partnerOwned();}
 var TUNES=[
- {f:'lena-tune1.mp3',nl:'Suikerfee',en:'Sugar Plum Fairy',need:0,cn:'Dance of the Sugar Plum Fairy (Tsjaikovski), opname: Free Classical Music on YouTube, <a href="https://commons.wikimedia.org/wiki/File:Tchaikovsky_-_Dance_of_the_Sugar_Plum_Fairy_-_The_Nutcracker.ogg" target="_blank" rel="noopener">CC BY 3.0</a> (fragment, volume verhoogd)',ce:'Dance of the Sugar Plum Fairy (Tchaikovsky), recording: Free Classical Music on YouTube, <a href="https://commons.wikimedia.org/wiki/File:Tchaikovsky_-_Dance_of_the_Sugar_Plum_Fairy_-_The_Nutcracker.ogg" target="_blank" rel="noopener">CC BY 3.0</a> (excerpt, volume raised)'},
- {f:'lena-tune2.mp3',nl:'Bloemenwals',en:'Waltz of the Flowers',need:1,cn:'Waltz of the Flowers (Tsjaikovski), U.S. Air Force Band, <a href="https://commons.wikimedia.org/wiki/File:Waltz_of_the_Flowers_-_Concert_Band_-_United_States_Air_Force_Band.mp3" target="_blank" rel="noopener">publiek domein</a> (fragment, volume verhoogd)',ce:'Waltz of the Flowers (Tchaikovsky), U.S. Air Force Band, <a href="https://commons.wikimedia.org/wiki/File:Waltz_of_the_Flowers_-_Concert_Band_-_United_States_Air_Force_Band.mp3" target="_blank" rel="noopener">public domain</a> (excerpt, volume raised)'},
- {f:'lena-tune3.mp3',nl:'Zwanenmeer',en:'Swan Lake',need:2,cn:'Zwanenmeer, Scène (Tsjaikovski), HMV-opname via CHARM, <a href="https://commons.wikimedia.org/wiki/File:Tchaikovsky_Swan_Lake_Op.20_No.10._Sc%C3%A8ne.ogg" target="_blank" rel="noopener">publiek domein (Wikimedia Commons)</a> (fragment, volume verhoogd)',ce:'Swan Lake, Scene (Tchaikovsky), HMV recording via CHARM, <a href="https://commons.wikimedia.org/wiki/File:Tchaikovsky_Swan_Lake_Op.20_No.10._Sc%C3%A8ne.ogg" target="_blank" rel="noopener">public domain (Wikimedia Commons)</a> (excerpt, volume raised)'},
- {f:'lena-tune4.mp3',nl:'Kleine zwanen',en:'Little Swans',need:3,cn:'Dans van de kleine zwanen (Tsjaikovski), National Symphony Orchestra of London o.l.v. Sidney Beer, Decca, <a href="https://commons.wikimedia.org/wiki/File:PDP-CH_-_National_Symphony_Orchestra_of_London_-_Sidney_Beer_-_Swan_Lake,_Op._20_-_Tchaikovsky_-_Ballet_Suite_-_Scene_-_Dance_of_the_Little_Swans_-_Decca-ak1308-ar9114.flac" target="_blank" rel="noopener">publiek domein (Wikimedia Commons)</a> (fragment, volume verhoogd)',ce:'Dance of the Little Swans (Tchaikovsky), National Symphony Orchestra of London, cond. Sidney Beer, Decca, <a href="https://commons.wikimedia.org/wiki/File:PDP-CH_-_National_Symphony_Orchestra_of_London_-_Sidney_Beer_-_Swan_Lake,_Op._20_-_Tchaikovsky_-_Ballet_Suite_-_Scene_-_Dance_of_the_Little_Swans_-_Decca-ak1308-ar9114.flac" target="_blank" rel="noopener">public domain (Wikimedia Commons)</a> (excerpt, volume raised)'},
- {f:'lena-tune6.mp3',nl:'Rietfluiten',en:'Reed Flutes',need:2,cn:'Dans van de rietfluiten, uit De Notenkraker (Tsjaikovski), National Symphony Orchestra of London o.l.v. Stanford Robinson, Decca, <a href="https://commons.wikimedia.org/wiki/File:PDP-CH_-_National_Symphony_Orchestra_of_London_-_Stanford_Robinson,_conductor_-_The_Nutcracker_Suite,_Op._71_-_Chinese_Dance_-_The_Reed,_Pipe_Dance_-_Tchaikovsky_-_Decca-k1143-ar9081.flac" target="_blank" rel="noopener">publiek domein (Wikimedia Commons)</a> (fragment, volume verhoogd)',ce:'Dance of the Reed Flutes, from The Nutcracker (Tchaikovsky), National Symphony Orchestra of London, cond. Stanford Robinson, Decca, <a href="https://commons.wikimedia.org/wiki/File:PDP-CH_-_National_Symphony_Orchestra_of_London_-_Stanford_Robinson,_conductor_-_The_Nutcracker_Suite,_Op._71_-_Chinese_Dance_-_The_Reed,_Pipe_Dance_-_Tchaikovsky_-_Decca-k1143-ar9081.flac" target="_blank" rel="noopener">public domain (Wikimedia Commons)</a> (excerpt, volume raised)'},
- {f:'lena-tune5.mp3',nl:'Schone Slaapster',en:'Sleeping Beauty',need:3,pts:150,cn:'De Schone Slaapster, wals (Tsjaikovski), Marek Weber (piano), HMV, <a href=\"https://commons.wikimedia.org/wiki/File:PDP-CH_-_Marek_Weber,_piano_-_The_Sleeping_Beauty_Waltz_-_Tchaikovsky_-_Hmv-fkx110-2b4657.flac\" target=\"_blank\" rel=\"noopener\">publiek domein (Wikimedia Commons)</a> (fragment, volume verhoogd)',ce:'The Sleeping Beauty, Waltz (Tchaikovsky), Marek Weber (piano), HMV, <a href=\"https://commons.wikimedia.org/wiki/File:PDP-CH_-_Marek_Weber,_piano_-_The_Sleeping_Beauty_Waltz_-_Tchaikovsky_-_Hmv-fkx110-2b4657.flac\" target=\"_blank\" rel=\"noopener\">public domain (Wikimedia Commons)</a> (excerpt, volume raised)'}
+ {f:'lena-tune1.mp3',bpm:60.1,ppb:4,dn:1,sub:2,bt:[0.60,1.61,2.61,3.61,4.61,5.61,6.62,7.62,8.62,9.61,10.61,11.62,12.63,13.62,14.65,15.70,16.65,17.64,18.60,19.56,20.53,21.50,22.48,23.53,24.43,25.40,26.36,27.32,28.30,29.26,30.24,31.29,32.30,33.35,34.39,35.43,36.45,37.50,38.51],nl:'Suikerfee',en:'Sugar Plum Fairy',need:0,cn:'Dance of the Sugar Plum Fairy (Tsjaikovski), opname: Free Classical Music on YouTube, <a href="https://commons.wikimedia.org/wiki/File:Tchaikovsky_-_Dance_of_the_Sugar_Plum_Fairy_-_The_Nutcracker.ogg" target="_blank" rel="noopener">CC BY 3.0</a> (fragment, volume verhoogd)',ce:'Dance of the Sugar Plum Fairy (Tchaikovsky), recording: Free Classical Music on YouTube, <a href="https://commons.wikimedia.org/wiki/File:Tchaikovsky_-_Dance_of_the_Sugar_Plum_Fairy_-_The_Nutcracker.ogg" target="_blank" rel="noopener">CC BY 3.0</a> (excerpt, volume raised)'},
+ {f:'lena-tune2.mp3',bpm:60.1,ppb:1,dn:0,sub:3,bt:[0.57,1.66,2.61,3.61,4.55,5.54,6.56,7.56,8.56,9.52,10.41,11.29,12.27,13.34,14.35,15.37,16.43,17.46,18.43,19.41,20.46,21.54,22.46,23.57,24.52,25.58,26.62,27.56,28.61,29.62,30.67,31.73,32.70,33.60,34.48,35.52,36.47],nl:'Bloemenwals',en:'Waltz of the Flowers',need:1,cn:'Waltz of the Flowers (Tsjaikovski), U.S. Air Force Band, <a href="https://commons.wikimedia.org/wiki/File:Waltz_of_the_Flowers_-_Concert_Band_-_United_States_Air_Force_Band.mp3" target="_blank" rel="noopener">publiek domein</a> (fragment, volume verhoogd)',ce:'Waltz of the Flowers (Tchaikovsky), U.S. Air Force Band, <a href="https://commons.wikimedia.org/wiki/File:Waltz_of_the_Flowers_-_Concert_Band_-_United_States_Air_Force_Band.mp3" target="_blank" rel="noopener">public domain</a> (excerpt, volume raised)'},
+ {f:'lena-tune3.mp3',bpm:61.5,ppb:4,dn:2,sub:1,bt:[0.21,1.23,2.18,3.15,4.19,5.21,6.17,7.11,8.03,8.89,9.98,11.05,12.04,13.03,13.99,14.88,15.81,16.79,17.88,19.07,20.21,21.22,22.16,23.38,24.47,25.52,26.42,27.40,28.36,29.32,30.28,31.36,32.30,33.30],nl:'Zwanenmeer',en:'Swan Lake',need:2,cn:'Zwanenmeer, Scène (Tsjaikovski), HMV-opname via CHARM, <a href="https://commons.wikimedia.org/wiki/File:Tchaikovsky_Swan_Lake_Op.20_No.10._Sc%C3%A8ne.ogg" target="_blank" rel="noopener">publiek domein (Wikimedia Commons)</a> (fragment, volume verhoogd)',ce:'Swan Lake, Scene (Tchaikovsky), HMV recording via CHARM, <a href="https://commons.wikimedia.org/wiki/File:Tchaikovsky_Swan_Lake_Op.20_No.10._Sc%C3%A8ne.ogg" target="_blank" rel="noopener">public domain (Wikimedia Commons)</a> (excerpt, volume raised)'},
+ {f:'lena-tune4.mp3',bpm:60.8,ppb:1,dn:0,sub:2,bt:[0.31,1.39,2.43,3.40,4.43,5.41,6.40,7.50,8.49,9.48,10.51,11.49,12.53,13.55,14.57,15.56,16.58,17.53,18.36,19.31,20.32,21.35,22.29,23.16,24.11,25.04,25.98,26.95,27.92,29.01,29.95,30.91,32.18,33.05],nl:'Kleine zwanen',en:'Little Swans',need:3,cn:'Dans van de kleine zwanen (Tsjaikovski), National Symphony Orchestra of London o.l.v. Sidney Beer, Decca, <a href="https://commons.wikimedia.org/wiki/File:PDP-CH_-_National_Symphony_Orchestra_of_London_-_Sidney_Beer_-_Swan_Lake,_Op._20_-_Tchaikovsky_-_Ballet_Suite_-_Scene_-_Dance_of_the_Little_Swans_-_Decca-ak1308-ar9114.flac" target="_blank" rel="noopener">publiek domein (Wikimedia Commons)</a> (fragment, volume verhoogd)',ce:'Dance of the Little Swans (Tchaikovsky), National Symphony Orchestra of London, cond. Sidney Beer, Decca, <a href="https://commons.wikimedia.org/wiki/File:PDP-CH_-_National_Symphony_Orchestra_of_London_-_Sidney_Beer_-_Swan_Lake,_Op._20_-_Tchaikovsky_-_Ballet_Suite_-_Scene_-_Dance_of_the_Little_Swans_-_Decca-ak1308-ar9114.flac" target="_blank" rel="noopener">public domain (Wikimedia Commons)</a> (excerpt, volume raised)'},
+ {f:'lena-tune6.mp3',bpm:63.0,ppb:1,dn:0,sub:2,bt:[0.07,0.95,2.02,2.97,3.95,4.97,6.01,7.01,8.02,8.99,9.93,10.83,11.76,12.97,13.99,14.94,15.91,16.80,17.75,18.65,19.57,20.60,21.44,22.40,23.53,24.53,25.47,26.37,27.35,28.50,29.37,30.29,31.17,32.10,33.03],nl:'Rietfluiten',en:'Reed Flutes',need:2,cn:'Dans van de rietfluiten, uit De Notenkraker (Tsjaikovski), National Symphony Orchestra of London o.l.v. Stanford Robinson, Decca, <a href="https://commons.wikimedia.org/wiki/File:PDP-CH_-_National_Symphony_Orchestra_of_London_-_Stanford_Robinson,_conductor_-_The_Nutcracker_Suite,_Op._71_-_Chinese_Dance_-_The_Reed,_Pipe_Dance_-_Tchaikovsky_-_Decca-k1143-ar9081.flac" target="_blank" rel="noopener">publiek domein (Wikimedia Commons)</a> (fragment, volume verhoogd)',ce:'Dance of the Reed Flutes, from The Nutcracker (Tchaikovsky), National Symphony Orchestra of London, cond. Stanford Robinson, Decca, <a href="https://commons.wikimedia.org/wiki/File:PDP-CH_-_National_Symphony_Orchestra_of_London_-_Stanford_Robinson,_conductor_-_The_Nutcracker_Suite,_Op._71_-_Chinese_Dance_-_The_Reed,_Pipe_Dance_-_Tchaikovsky_-_Decca-k1143-ar9081.flac" target="_blank" rel="noopener">public domain (Wikimedia Commons)</a> (excerpt, volume raised)'},
+ {f:'lena-tune5.mp3',bpm:60.8,ppb:1,dn:0,sub:3,bt:[0.59,1.66,2.44,3.42,4.43,5.43,6.42,7.56,8.50,9.50,10.30,11.30,12.22,13.07,13.97,14.96,15.96,17.00,17.79,18.55,19.54,20.50,21.49,22.55,23.45,24.46,25.40,26.34,27.31],nl:'Schone Slaapster',en:'Sleeping Beauty',need:3,pts:150,cn:'De Schone Slaapster, wals (Tsjaikovski), Marek Weber (piano), HMV, <a href=\"https://commons.wikimedia.org/wiki/File:PDP-CH_-_Marek_Weber,_piano_-_The_Sleeping_Beauty_Waltz_-_Tchaikovsky_-_Hmv-fkx110-2b4657.flac\" target=\"_blank\" rel=\"noopener\">publiek domein (Wikimedia Commons)</a> (fragment, volume verhoogd)',ce:'The Sleeping Beauty, Waltz (Tchaikovsky), Marek Weber (piano), HMV, <a href=\"https://commons.wikimedia.org/wiki/File:PDP-CH_-_Marek_Weber,_piano_-_The_Sleeping_Beauty_Waltz_-_Tchaikovsky_-_Hmv-fkx110-2b4657.flac\" target=\"_blank\" rel=\"noopener\">public domain (Wikimedia Commons)</a> (excerpt, volume raised)'}
 ];
 function lenaLv(){return lv(CH[0]);}
 function introDur(){if(LI)return 9;return isCalm()?3.2:6.5;}
@@ -2240,7 +2312,7 @@ function startDress(){
 function lItemClick(it){
  var l=LN();if(!Spel.voldoet(it))return;
  if(!lOwned(it)){if(S.pts<it.cost)return;S.pts-=it.cost;l.own.push(it.id);l.eq[it.slot]=it.id;say((S.lang==='nl'?'Gekocht: ':'Bought: ')+(S.lang==='nl'?it.nl:it.en)+'!',true);}
- else{var radio=(it.slot==='style'||it.slot==='color');
+ else{var radio=(it.slot==='style'||it.slot==='color'||it.slot==='hs');
   if(l.eq[it.slot]===it.id){if(radio)return;delete l.eq[it.slot];}else l.eq[it.slot]=it.id;}
  save();renderPts();renderLena();startDress();
 }
@@ -2251,7 +2323,7 @@ function renderLShop(){
   var d=document.createElement('div');d.className='lgroup';var h=document.createElement('h4');h.textContent=nl?g[1]:g[2];d.appendChild(h);
   LITEMS.forEach(function(it){if(it.slot!==g[0])return;
    var row=document.createElement('div');row.className='lrow';
-   var own=lOwned(it),on=l.eq[it.slot]===it.id||(!l.eq[it.slot]&&it.cost===0&&(it.slot==='style'||it.slot==='color'));
+   var own=lOwned(it),on=l.eq[it.slot]===it.id||(!l.eq[it.slot]&&(it.slot==='hs'?it.v==='bun':it.cost===0&&(it.slot==='style'||it.slot==='color')));
    var sw=document.createElement('span');sw.className='sw';sw.style.background=it.sw;
    var nm=document.createElement('span');nm.className='nm';nm.textContent=nl?it.nl:it.en;
    var b=document.createElement('button');b.type='button';b.setAttribute('data-li',it.id);
@@ -2445,6 +2517,16 @@ document.addEventListener('keydown',function(e){
  if(flipOn&&(m==='left'||m==='right')){e.preventDefault();flipStep(m==='right'?1:-1);return;}
  if(m){e.preventDefault();if(!e.repeat)lenaMove(m);}
 });
+function beatInfo(){
+ if(!musicOn||!audio||audio.paused||mstate!=='playing'||isCalm()||flipOn||lenaFrozen)return null;
+ var T=TUNES[tuneI],bt=T.bt;if(!bt||audio.getAttribute('data-f')!=='assets-dans/'+T.f)return null;
+ var ct=audio.currentTime-.04,n=bt.length,k=0,phi;
+ if(ct<=bt[0])phi=(ct-bt[0])/(bt[1]-bt[0]);
+ else if(ct>=bt[n-1])phi=n-1+(ct-bt[n-1])/(bt[n-1]-bt[n-2]);
+ else{while(k<n-2&&ct>=bt[k+1])k++;phi=k+(ct-bt[k])/(bt[k+1]-bt[k]);}
+ var kc=Math.max(0,Math.min(n-1,k)),lo=Math.max(0,kc-2),hi=Math.min(n-1,kc+3),lr=(hi>lo)?(hi-lo)/(bt[hi]-bt[lo]):T.bpm/60;
+ return {phi:phi,rate:Math.max(.8,Math.min(1.25,lr)),ppb:T.ppb,dn:T.dn,sub:T.sub};
+}
 function lenaFrame(now){
  var dt=lastNow?Math.min(.1,(now-lastNow)/1000):0;lastNow=now;
  var calm=isCalm();
@@ -2463,6 +2545,7 @@ function lenaFrame(now){
  }
  if(!lenaFrozen){
   if(LD.level!==cur.lv){LD.setLevel(cur.lv);LD.ft=0;if(flipOn)renderFlipInfo(true);}
+  LD.setBeat(beatInfo());if(flipOn||lenaFrozen)LD.al=0;
   if(flipOn){var df=(LD.ft||0)-LD.t;LD.t=Math.abs(df)<.0008?LD.ft:LD.t+df*Math.min(1,dt*9);if(LD.bt<2)LD.bt+=dt;}
   else LD.step(dt,calm);
  }
@@ -2600,7 +2683,7 @@ window.__dans={
  freeze:function(sec){FROZEN=sec;},
  freezeU:function(u){var ch=CH[cur.ci];var d=cur.lv===0?{dur:4}:ch.dances[cur.lv-1];FROZEN=u*d.dur;},
  unfreeze:function(){FROZEN=null;T0=performance.now();},
- pts:{test:TEST,key:PKEY,read:Spel.lees},lena:{d:LD,mirror:function(){return {mv:LD.mv,mt:LD.mt,pend:pendLook};},night:function(){return nightOn;},skipIntro:function(){introDoneOnce=true;introT=99;if(LS)LS.setIntro(null);},tuneInfo:function(){return {tune:tuneI,lv:lenaLv()};},freeze:function(l,t,mv,mt){introDoneOnce=true;introT=99;if(LS)LS.setMirror(null);if(LS)LS.setIntro(null);lenaFrozen=true;LD.level=l;LD.from=null;LD.bt=9;LD.t=t;LD.mv=null;LD.sx=0;if(mv){LD.start(mv);LD.mt=mt||0;}},unfreeze:function(){lenaFrozen=false;},flip:function(on){flipSet(on);},flipState:function(){return {on:flipOn,ft:LD.ft,t:LD.t,idx:flipIdx(),n:flipPages().length};},music:function(){return {on:musicOn,paused:audio?audio.paused:true,t:audio?audio.currentTime:0,state:mstate,src:audio?audio.getAttribute('data-f'):null,vol:audio?audio.volume:null};},audio:function(){return audio;},look:currentLook,lstate:function(){return LN();},partnerReady:partnerReady,allOwned:allOwned,pendLook:function(){return pendLook;}},pick:pick,play:play,give:give,state:S,cur:cur,CH:CH
+ pts:{test:TEST,key:PKEY,read:Spel.lees},lena:{d:LD,mirror:function(){return {mv:LD.mv,mt:LD.mt,pend:pendLook};},night:function(){return nightOn;},skipIntro:function(){introDoneOnce=true;introT=99;if(LS)LS.setIntro(null);},tuneInfo:function(){return {tune:tuneI,lv:lenaLv()};},freeze:function(l,t,mv,mt){introDoneOnce=true;introT=99;if(LS)LS.setMirror(null);if(LS)LS.setIntro(null);lenaFrozen=true;LD.level=l;LD.from=null;LD.bt=9;LD.t=t;LD.mv=null;LD.sx=0;if(mv){LD.start(mv);LD.mt=mt||0;}},unfreeze:function(){lenaFrozen=false;},flip:function(on){flipSet(on);},flipState:function(){return {on:flipOn,ft:LD.ft,t:LD.t,idx:flipIdx(),n:flipPages().length};},beat:function(){return beatInfo();},music:function(){return {on:musicOn,paused:audio?audio.paused:true,t:audio?audio.currentTime:0,state:mstate,src:audio?audio.getAttribute('data-f'):null,vol:audio?audio.volume:null};},audio:function(){return audio;},look:currentLook,lstate:function(){return LN();},partnerReady:partnerReady,allOwned:allOwned,pendLook:function(){return pendLook;}},pick:pick,play:play,give:give,state:S,cur:cur,CH:CH
 };
 })();
 </script>
