@@ -1092,6 +1092,7 @@
   body.smal .terug-start{top:4px;right:8px;padding:2px 7px;min-height:24px;font-size:12px}
   .terug-kort{display:none}
   @media (max-width:359px){ body.smal .terug-lang{display:none} body.smal .terug-kort{display:inline} }
+body.pbt #zij-tab-bord{display:none}
 </style>
 </head>
 <body class="fase-1 niv-1">
@@ -1550,6 +1551,7 @@ function browserTaal(){
   return l.startsWith("nl") ? "nl" : "en";
 }
 function leesOpgeslagenTaal(){
+  try{ const u=new URLSearchParams(location.search||"").get("taal"); if(u==="en"||u==="nl") return u; }catch(e){}
   try{ const s=localStorage.getItem(TAAL_SLEUTEL); if(s==="en"||s==="nl") return s; }catch(e){}
   return heeftTaal(browserTaal())?browserTaal():"nl";
 }
@@ -2586,6 +2588,43 @@ const OPSLAG_SLEUTELS={
   oud:"alchemie-v2",
   feedback:"alchemie-feedback"
 };
+// ---------- Power Brain Trainer: ingebed spel (?pbt=1&lid=...) ----------
+// De site eromheen regelt naam en klas en bewaart de scores. Het spel bewaart de voortgang dan per leerling
+// lokaal (eigen sleutels per leerling-code), toont geen eigen naamvraag en stuurt de stand met postMessage naar de site.
+const PBT=(function(){
+  try{
+    const q=new URLSearchParams(location.search||"");
+    if(q.get("pbt")!=="1") return null;
+    const lid=String(q.get("lid")||"").replace(/[^a-z0-9-]/gi,"").slice(0,40);
+    return {lid:lid||"anoniem"};
+  }catch(e){ return null; }
+})();
+if(PBT){
+  OPSLAG_CONFIG.modus="lokaal";
+  ["profielen","actief","voortgang"].forEach(k=>{ OPSLAG_SLEUTELS[k]+="-pbt-"+PBT.lid; });
+  wachtendeOudeVoortgang=null;
+}
+let pbtTimer=null, pbtLaatst="";
+function pbtStand(){
+  return {score:state.score, saldo:Math.round(saldo()), niveau:niveau(), fase:(typeof huidigeFase==="function"?huidigeFase():1), ontdekt:state.ontdekt.length, totaal:Object.keys(ITEMS).length};
+}
+function pbtStuur(soort){
+  if(!PBT||window.parent===window||!actiefProfiel) return;
+  try{
+    const st=pbtStand(), k=JSON.stringify(st);
+    if(k===pbtLaatst&&soort==="voortgang") return;
+    pbtLaatst=k;
+    window.parent.postMessage({bron:"alleschemie", v:1, soort:soort, lid:PBT.lid, stand:st, taal:taal}, "*");
+  }catch(e){}
+}
+function pbtMeld(soort){
+  if(!PBT||pbtTimer) return;
+  pbtTimer=setTimeout(()=>{ pbtTimer=null; pbtStuur(soort||"voortgang"); }, 1200);
+}
+window.addEventListener("message",ev=>{
+  const d=ev&&ev.data;
+  if(PBT&&d&&d.bron==="pbt"&&d.vraag==="stand"&&ev.source===window.parent) pbtStuur("stand");
+});
 const TEST_SESSIE_SLEUTEL="alchemie-testmodus";
 const TEST_VOORTGANG_SLEUTEL="alchemie-test-voortgang";
 const TEST_PROFIEL_ID="test-lokaal";
@@ -2757,6 +2796,7 @@ function saveProgress(){
   if (!isTestModus()) state.puntenBasis=Math.round(saldo());
   const r=Opslag.saveProgress(actiefProfiel.id, state);
   puntenPubliceer();
+  pbtMeld("voortgang");
   return r;
 }
 function puntenVanDans(){
@@ -6112,6 +6152,7 @@ function checkViering(tot){
   return true;
 }
 function startSessie(){
+  if(PBT) document.body.classList.add("pbt");
   if (leesTestVlag()){ startTestSessie(); return; }
   zetTestUi(false);
   const id=Opslag.lees(OPSLAG_SLEUTELS.actief);
@@ -6119,6 +6160,12 @@ function startSessie(){
   if (prof){
     const vg=Opslag.leesJSON(OPSLAG_SLEUTELS.voortgang, {})[prof.id];
     startMetProfiel(prof, vg);
+    if(PBT) setTimeout(()=>pbtStuur("start"), 800);
+    return;
+  }
+  if(PBT){
+    startMetProfiel(maakProfiel("nee",""), legeState());
+    setTimeout(()=>pbtStuur("start"), 800);
     return;
   }
   openToestemming(false);
