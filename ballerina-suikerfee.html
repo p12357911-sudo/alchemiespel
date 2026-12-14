@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Eén lijn, één danseres – Dans van de Suikerfee</title>
+<title>Een danseres in lijnen – Dans van de Suikerfee</title>
 <link rel="icon" href="data:,">
-<meta name="description" content="Een ballerina uit één doorlopende lijn danst op de Dans van de Suikerfee van Tsjaikovski.">
+<meta name="description" content="Een ballerina getekend met een paar soepele lijnen danst op de Dans van de Suikerfee van Tsjaikovski.">
 <!--
 Muziek: "Dance of the Sugar Plum Fairy" (P.I. Tsjaikovski, uit De Notenkraker; compositie in het publiek domein).
 Opname: Free Classical Music (YouTube), licentie CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
@@ -30,7 +30,7 @@ header.top p{margin:2px 0 0;color:var(--soft);font-size:1.02rem}
 .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .stage{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:18px;height:clamp(340px,58vh,720px);overflow:hidden;box-shadow:0 1px 0 #fff inset,0 6px 22px rgba(70,55,30,.07)}
 .stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-#line{fill:none;stroke:#1f1d1b;stroke-linecap:round;stroke-linejoin:round}
+#line,#thin{fill:none;stroke:#1f1d1b;stroke-linecap:round;stroke-linejoin:round}#ink{fill:#1f1d1b}
 .hud{position:absolute;left:12px;top:10px;display:flex;gap:8px;align-items:center;color:var(--soft);font-size:.88rem;pointer-events:none}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--accent);opacity:.25;transform:scale(1)}
 .big{position:absolute;inset:auto 0 18px 0;display:flex;justify-content:center;pointer-events:none}
@@ -80,7 +80,7 @@ footer.cred{margin-top:18px;color:var(--soft);font-size:.86rem;line-height:1.45;
 <div class="wrap">
  <header class="top">
   <div>
-   <h1 id="t-h1">Eén lijn, één danseres</h1>
+   <h1 id="t-h1">Een danseres in lijnen</h1>
    <p id="t-sub">Dans van de Suikerfee · Tsjaikovski</p>
   </div>
   <div class="tools">
@@ -94,8 +94,8 @@ footer.cred{margin-top:18px;color:var(--soft);font-size:.86rem;line-height:1.45;
 
  <div class="layout">
   <div class="stage" id="stage">
-   <svg id="svg" viewBox="0 0 200 140" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Een ballerina getekend met één doorlopende lijn">
-    <path id="line" d=""/>
+   <svg id="svg" viewBox="0 0 200 140" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Een ballerina getekend met soepele lijnen">
+    <path id="ink" d=""/><path id="line" d=""/><path id="thin" d=""/>
    </svg>
    <div class="hud"><span class="dot" id="dot"></span><span id="hud-fps"></span></div>
   </div>
@@ -169,7 +169,7 @@ var NAMES=['px','lift','yaw','tilt','pitch','twist','lean','bend',
  'Lae','Laa','Leb','Lwb','Rae','Raa','Reb','Rwb',
  'hy','ht','hp','spot','sup','tutu','bour'];
 var BASE={px:0,lift:0,yaw:0,tilt:0,pitch:0,twist:0,lean:0,bend:0,
- Lf:0,La:-4.5,Lk:0,Lp:1,Rf:0,Ra:-4.5,Rk:0,Rp:1,
+ Lf:0,La:-3.0,Lk:0,Lp:1,Rf:0,Ra:-3.0,Rk:0,Rp:1,
  Lae:150,Laa:0,Leb:12,Lwb:18,Rae:150,Raa:0,Reb:12,Rwb:18,
  hy:0,ht:0,hp:0,spot:0,sup:0,tutu:1,bour:0};
 var MIRROR_SWAP=[['Lf','Rf'],['La','Ra'],['Lk','Rk'],['Lp','Rp'],['Lae','Rae'],['Laa','Raa'],['Leb','Reb'],['Lwb','Rwb']];
@@ -243,7 +243,7 @@ function poseAt(t){
 }
 
 /* ===== Maten van de danseres (modeleenheden; hele figuur ongeveer 115 hoog) ===== */
-var LEN={thigh:22,shin:22,foot:7.2,upper:15.5,fore:14,hand:7.4,hipW:4.4,shW:8.0,torso:26,waistY:10,neckY:28.5,headUp:10.6};
+var LEN={thigh:24,shin:23,foot:9.2,upper:14.5,fore:13,hand:6.3,hipW:3.0,shW:6.8,torso:24,waistY:7.5,neckY:25.0,headUp:8.2};
 var CAM=18*D2R; /* camera kijkt een tikje van boven: de rok wordt een ellips */
 
 function legFK(p,pre,s){ /* s=+1 links, -1 rechts; resultaat in bekken-coordinaten */
@@ -261,7 +261,7 @@ function legFK(p,pre,s){ /* s=+1 links, -1 rechts; resultaat in bekken-coordinat
   var flat=nrm3(add3(sc3(sh,0.5),sc3(ant,0.9)));
   var fd=nrm3(add3(sc3(flat,1-Math.min(pt,1)),sc3(sh,Math.min(pt,1))));
   var toe=add3(ank,sc3(fd,LEN.foot*(1+0.08*Math.max(0,pt-1))));
-  return {hip:hip,knee:knee,ank:ank,toe:toe,thighDir:u,shinDir:sh};
+  return {hip:hip,knee:knee,ank:ank,toe:toe,thighDir:u,shinDir:sh,post:Bs};
 }
 
 /* bekken-/romp-/hoofdtransformaties */
@@ -353,168 +353,210 @@ function armFK(pA,pB,pC,pre,s){
   return {u:u,fo:fo,hd:hd};
 }
 
-/* ===== De hele figuur als een enkele lijn ===== */
-function figurePath(t,view){
+
+
+/* ===== De tekening: losse, soepele lijnen met aanzwellende dikte ===== */
+function sampleCurve(P,per){
+  var n=P.length,i,k,Q=[P[0]];
+  for(i=1;i<n;i++){var dx=P[i][0]-Q[Q.length-1][0],dy=P[i][1]-Q[Q.length-1][1];if(dx*dx+dy*dy>1e-5)Q.push(P[i]);}
+  P=Q;n=P.length;if(n<2)return P;
+  function dir(a,b){var dx=b[0]-a[0],dy=b[1]-a[1],l=Math.sqrt(dx*dx+dy*dy)||1;return [dx/l,dy/l];}
+  var T=[];
+  for(i=0;i<n;i++)T.push(i===0?dir(P[0],P[1]):(i===n-1?dir(P[n-2],P[n-1]):dir(P[i-1],P[i+1])));
+  var out=[];
+  for(i=0;i<n-1;i++){
+    var a=P[i],b=P[i+1],L=Math.sqrt((b[0]-a[0])*(b[0]-a[0])+(b[1]-a[1])*(b[1]-a[1])),h=L/3;
+    var c1x=a[0]+T[i][0]*h,c1y=a[1]+T[i][1]*h,c2x=b[0]-T[i+1][0]*h,c2y=b[1]-T[i+1][1]*h;
+    for(k=0;k<per;k++){
+      var u=k/per,v=1-u,w0=v*v*v,w1=3*v*v*u,w2=3*v*u*u,w3=u*u*u;
+      out.push([w0*a[0]+w1*c1x+w2*c2x+w3*b[0],w0*a[1]+w1*c1y+w2*c2y+w3*b[1]]);
+    }
+  }
+  out.push(P[n-1]);
+  return out;
+}
+function inkPoly(S,sw){
+  var Q=sampleCurve(S.pts,4),n=Q.length,i;
+  if(n<2)return '';
+  var L=[0];for(i=1;i<n;i++)L.push(L[i-1]+Math.sqrt((Q[i][0]-Q[i-1][0])*(Q[i][0]-Q[i-1][0])+(Q[i][1]-Q[i-1][1])*(Q[i][1]-Q[i-1][1])));
+  var tot=L[n-1]||1,left=[],right=[],ta=Math.min(0.35,6/tot),tb=Math.min(0.4,9/tot);
+  for(i=0;i<n;i++){
+    var a=Q[Math.max(0,i-1)],b=Q[Math.min(n-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.sqrt(dx*dx+dy*dy)||1;
+    var nx=-dy/l,ny=dx/l,u=L[i]/tot;
+    var f=0.78+0.32*Math.sin(Math.PI*u);
+    if(S.t0)f*=0.12+0.88*smooth(u/ta);
+    if(S.t1)f*=0.12+0.88*smooth((1-u)/tb);
+    var hw=sw*(S.w||1)*0.5*f;
+    left.push((Q[i][0]+nx*hw).toFixed(2)+' '+(Q[i][1]+ny*hw).toFixed(2));
+    right.push((Q[i][0]-nx*hw).toFixed(2)+' '+(Q[i][1]-ny*hw).toFixed(2));
+  }
+  return 'M'+left.join('L')+'L'+right.reverse().join('L')+'Z';
+}
+function closedPath(P){
+  var n=P.length,i,T=[];
+  function dir(a,b){var dx=b[0]-a[0],dy=b[1]-a[1],l=Math.sqrt(dx*dx+dy*dy)||1;return [dx/l,dy/l];}
+  for(i=0;i<n;i++)T.push(dir(P[(i+n-1)%n],P[(i+1)%n]));
+  var d='M'+P[0][0].toFixed(2)+' '+P[0][1].toFixed(2);
+  for(i=0;i<n;i++){
+    var a=P[i],b=P[(i+1)%n],L=Math.sqrt((b[0]-a[0])*(b[0]-a[0])+(b[1]-a[1])*(b[1]-a[1])),h=L/3;
+    d+='C'+(a[0]+T[i][0]*h).toFixed(2)+' '+(a[1]+T[i][1]*h).toFixed(2)+' '+(b[0]-T[1===0?0:(i+1)%n][0]*h).toFixed(2)+' '+(b[1]-T[(i+1)%n][1]*h).toFixed(2)+' '+b[0].toFixed(2)+' '+b[1].toFixed(2);
+  }
+  return d+'Z';
+}
+/* knopen van het been: [deel, plek, breedte achterkant, breedte voorkant] */
+var LEGN=[['th',0,2.5,2.0],['th',0.3,2.6,2.1],['th',0.62,2.1,1.8],['th',0.88,1.55,1.45],
+ ['sh',0,1.4,1.3],['sh',0.2,2.5,1.4],['sh',0.4,2.8,1.4],['sh',0.7,1.7,1.1],['sh',0.93,0.95,0.85],
+ ['ft',0,0.9,0.85],['ft',0.14,1.25,0.95],['ft',0.34,0.95,1.3],['ft',0.62,0.65,0.8],['ft',0.86,0.28,0.38],['ft',1,0,0]];
+/* romp: [hoogte, zijdelings, voor, achter] */
+var TORN=[[1.6,5.4,3.0,-3.6],[3.6,4.9,2.6,-3.4],[6,3.9,2.2,-2.7],[8.8,3.0,1.9,-2.1],[12,3.6,2.4,-2.4],[15,4.5,3.1,-2.8],[17.8,5.2,3.9,-3.1],[20.2,4.8,3.2,-2.9],[22,4.8,2.5,-2.5]];
+var ARMN=[[0,1.4,1.3],[0.5,1.25,1.15],[1,1.0,0.95],[1.45,1.15,0.95],[2,0.6,0.56]];
+var HANDT=[[-0.4,0.62],[0.2,0.7],[2.0,0.95],[4.2,0.95],[6.0,0.66],[7.2,0.24]];
+var HANDP=[[7.6,-0.3],[6.2,-0.5],[4.2,-0.74],[2.2,-0.82],[0.2,-0.64],[-0.4,-0.6]];
+
+function figureStrokes(t,view){
   var p=poseAt(t),pB=poseAt(t-0.055),pC=poseAt(t-0.115);
-  var px=p.px*view.travel;
-  var py=pelvisBase(p);
-  var C=[px,py,0]; /* bekkenmidden in de wereld */
-  var W=function(v){return add3(C,pelX(p,v));};     /* bekkenlokaal -> wereld */
-  var WT=function(v){return add3(C,torX(p,v));};    /* romplokaal -> wereld */
+  var px=p.px*view.travel,py=pelvisBase(p),C=[px,py,0];
+  var sw=view.sw||0.55;
+  var W=function(v){return add3(C,pelX(p,v));};
+  var WT=function(v){return add3(C,torX(p,v));};
   var S2=function(v){return proj(v,view);};
-  function pt(v,c){var q=S2(v);return {x:q[0],y:q[1],c:c?1:0};}
   var Lg=legFK(p,'L',1),Rg=legFK(p,'R',-1);
   var ltY=pelX(p,Lg.toe)[1],rtY=pelX(p,Rg.toe)[1];
-  var sup=(ltY-rtY>1.2)?0:((rtY-ltY>1.2)?1:(p.sup>0.5?1:0));   /* 1 = links draagt: het laagste been staat op de grond */
-  var sS=sup?1:-1,sN=-sS;
-  var G=sup?Lg:Rg,N=sup?Rg:Lg;
-  var cy=Math.cos(p.yaw*D2R);
-  var sgnS=sS*(cy>=0?1:-1),sgnN=sN*(cy>=0?1:-1);
-  var pts=[];
-  /* -- 1. vloerlijn naar de teen van het steunbeen -- */
-  var toeW=W(G.toe),toe=S2(toeW);
-  var floorY=VB.floor;
-  var x0=Math.min(view.left+3,toe[0]-12);
-  var flatFoot=(sup?p.Lp:p.Rp)<0.55;
-  pts.push({x:x0,y:floorY+0.15});
-  pts.push({x:x0+(toe[0]-x0)*0.5,y:floorY+0.1});
-  pts.push({x:toe[0]-Math.min(7,(toe[0]-x0)*0.3),y:floorY});
-  pts.push({x:toe[0]-1.4,y:Math.min(floorY,toe[1]+0.6)});
-  pts.push({x:toe[0],y:toe[1],c:flatFoot});
-  /* -- 2. steunbeen omhoog (een lijn, met kuitbolling) -- */
+  var sup=(ltY-rtY>1.2)?0:((rtY-ltY>1.2)?1:(p.sup>0.5?1:0));
+  var G=sup?Lg:Rg;
+  var cy=Math.cos(p.yaw*D2R),flipS=cy>=0?1:-1;
+  var ink=[],loops=[];
   function mid(a,b,u){return add3(sc3(a,1-u),sc3(b,u));}
-  var wA=W(G.ank),wK=W(G.knee),wH=W(G.hip);
-  var legSide=function(a,b,u,off){var m=S2(mid(a,b,u));return {x:m[0]+off*sgnS,y:m[1]};};
-  pts.push(pt(mid(wA,toeW,0.1)));
-  pts.push(pt(wA));
-  var calf=mid(wA,wK,0.38),cs=S2(calf);pts.push({x:cs[0]+0.9*sgnS,y:cs[1]});
-  pts.push(pt(wK));
-  var th=mid(wK,wH,0.5),ts=S2(th);pts.push({x:ts[0]+0.9*sgnS,y:ts[1]});
-  var hipSs=S2(wH);
-  pts.push({x:hipSs[0],y:hipSs[1]});
-  /* -- 3. tutu: anderhalve zwaai rond de heupen -- */
-  var qx=simAt(SIM.qx,t),qy=simAt(SIM.qy,t),fl=simAt(SIM.fl,t);
-  var tw=p.tutu;
-  var R0=(16.5+3.5*fl)*(0.35+0.65*tw);
-  var aS=sS*90*D2R,sweep=540*D2R,NR=26,ph=t*5.2;
-  for(var i=0;i<=NR;i++){
-    var u=i/NR,al=aS+sS*sweep*u;
-    var env=smooth(u/0.16)*smooth((1-u)/0.16);
-    var rr=lerp(LEN.hipW+1.5,R0*(0.93+0.09*Math.sin(u*Math.PI*2*1.5)),env);
-    var wave=(1.7+0.8*fl)*Math.sin(al*3+ph)*env+0.8*Math.sin(al*5-ph*1.3)*env;
-    var loc=[rr*Math.sin(al),4.2+1.6-rr*0.27+wave+fl*2.2*env,rr*Math.cos(al)];
-    var wv=W(loc);
-    wv[0]+=qx*(rr/R0)*0.9;
-    wv[1]+=qy*(rr/R0)*0.9;
-    var q=S2(wv);pts.push({x:q[0],y:q[1]});
-  }
-  /* -- 4. werkbeen: lus naar beneden en terug -- */
-  var nA=W(N.ank),nK=W(N.knee),nH=W(N.hip),nT=W(N.toe);
-  function limbLoop(path,widths,sgn){ /* path: 3D-punten van heup naar teen; geeft buitenrand heen en binnenrand terug */
-    var sp=path.map(S2),m=sp.length,out=[],inn=[],j;
-    for(j=0;j<m;j++){
-      var a=sp[Math.max(0,j-1)],b=sp[Math.min(m-1,j+1)];
-      var dx=b[0]-a[0],dy=b[1]-a[1],l=Math.sqrt(dx*dx+dy*dy)||1;dx/=l;dy/=l;
-      var nx=sgn>0?dy:-dy,ny=sgn>0?-dx:dx;
-      out.push({x:sp[j][0]+nx*widths[j],y:sp[j][1]+ny*widths[j]});
-      inn.push({x:sp[j][0]-nx*widths[j],y:sp[j][1]-ny*widths[j]});
+  function nrmOf(a,b,sg){var dx=b[0]-a[0],dy=b[1]-a[1],l=Math.sqrt(dx*dx+dy*dy)||1;dx/=l;dy/=l;return sg>0?[dy,-dx]:[-dy,dx];}
+  /* -- vloerlijn naar de teen van het laagste been -- */
+  var toeS=S2(W(G.toe)),x0=Math.min(view.left+2,toeS[0]-14),FY=VB.floor;
+  ink.push({pts:[[x0,FY+0.1],[x0+(toeS[0]-x0)*0.45,FY+0.05],[toeS[0]-6,FY],[toeS[0]-1.6,Math.min(FY,toeS[1]+0.3)],[toeS[0],toeS[1]]],t0:1,t1:0,w:1});
+  /* -- been: twee randen met kuit, enkel, wreef en puntschoen -- */
+  function legEdges(Gx,sd){
+    var H=W(Gx.hip),K=W(Gx.knee),A=W(Gx.ank),T=W(Gx.toe);
+    var seg={th:[H,K],sh:[K,A],ft:[A,T]},cs=[],i;
+    for(i=0;i<LEGN.length;i++){var nd=LEGN[i],sg=seg[nd[0]];cs.push(S2(mid(sg[0],sg[1],nd[1])));}
+    var sgn=sd*flipS,pv=pelX(p,Gx.post),pscr=[pv[0],-(pv[1]*Math.cos(CAM)-pv[2]*Math.sin(CAM))];
+    var ks=S2(K),as=S2(A),nsh=nrmOf(ks,as,sgn);
+    var bm=clamp(0.35+0.65*clamp(2.5*(pscr[0]*nsh[0]+pscr[1]*nsh[1]),-1,1),-1,1),m=(1+bm)/2;
+    var Ae=[],Be=[];
+    for(i=0;i<cs.length;i++){
+      var a=cs[Math.max(0,i-1)],b=cs[Math.min(cs.length-1,i+1)],nn=nrmOf(a,b,sgn),nd2=LEGN[i];
+      var wa=lerp(nd2[3],nd2[2],m),wb=lerp(nd2[2],nd2[3],m);
+      Ae.push([cs[i][0]+nn[0]*wa,cs[i][1]+nn[1]*wa]);
+      Be.push([cs[i][0]-nn[0]*wb,cs[i][1]-nn[1]*wb]);
     }
-    return {out:out,inn:inn};
+    return {A:Ae,B:Be};
   }
-  var legPath=[nH,mid(nH,nK,0.5),nK,mid(nK,nA,0.4),nA,mid(nA,nT,0.55)];
-  var legW=[0.8,2.2,1.5,1.8,0.9,0.45];
-  var LL=limbLoop(legPath,legW,sgnN);
-  for(i=0;i<LL.out.length;i++)pts.push(LL.out[i]);
-  var tp=S2(nT);pts.push({x:tp[0],y:tp[1],c:1});
-  for(i=LL.inn.length-1;i>=0;i--)pts.push(LL.inn[i]);
-  /* -- 5. romp: kruis -> taille -> borst -> oksel (kant van het werkbeen) -- */
-  var wz=0.62;
-  function edge(y,w,sd,fr){ /* punt op de romp-ellips; sd = kant, fr=+1 voor, -1 achter */
-    return WT([sd*w*0.86,y,fr*w*wz*0.55]);
-  }
-  var tHalf=function(y){return y<10?lerp(4.3,3.2,y/10):(y<20?lerp(3.2,4.3,(y-10)/10):lerp(4.3,4.9,(y-20)/6));};
-  var ys=[0.5,6,11,17,22.5];
-  /* de ene romprand voor, de andere achter, zodat het in profiel twee lijnen blijven */
-  for(i=0;i<ys.length;i++){var q1=S2(edge(ys[i],tHalf(ys[i]),sN,1));pts.push({x:q1[0],y:q1[1]});}
-  /* -- 6. arm aan de kant van het werkbeen -- */
-  function armLoop(sd,sgn){
-    var pre=sd>0?'L':'R';
-    var A0=armFK(p,pB,pC,pre,sd);var A={u:torX(p,A0.u),fo:torX(p,A0.fo),hd:torX(p,A0.hd)};
-    var shj=WT([sd*LEN.shW,25.2,0]);
-    var elb=add3(shj,sc3(A.u,LEN.upper));
-    var wr=add3(elb,sc3(A.fo,LEN.fore));
-    var path=[shj,mid(shj,elb,0.5),elb,mid(elb,wr,0.5),wr];
-    var wd=[2.3,2.2,1.7,1.5,1.0];
-    var Lp=limbLoop(path,wd,sgn);
-    /* hand: waaier van vingers in schermruimte */
-    var w2=S2(wr),h2=S2(add3(wr,sc3(A.hd,LEN.hand)));
+  var legL=legEdges(Lg,1),legR=legEdges(Rg,-1);
+  var crotch=S2(W([0,-3.2,0]));
+  var neckBase=WT([0,LEN.neckY,0]);
+  /* -- romp, arm en been per kant -- */
+  function armSide(sd){
+    var pre=sd>0?'L':'R',A0=armFK(p,pB,pC,pre,sd),A={u:torX(p,A0.u),fo:torX(p,A0.fo),hd:torX(p,A0.hd)};
+    var shj=WT([sd*LEN.shW,23.6,0]),elb=add3(shj,sc3(A.u,LEN.upper)),wr=add3(elb,sc3(A.fo,LEN.fore));
+    var nodes=[shj,mid(shj,elb,0.5),elb,mid(elb,wr,0.45),wr].map(S2);
+    var sgn=sd*flipS,top=[],und=[],i,nn=[];
+    for(i=0;i<5;i++){
+      var a=nodes[Math.max(0,i-1)],b=nodes[Math.min(4,i+1)];nn.push(nrmOf(a,b,sgn));
+    }
+    for(i=0;i<5;i++){
+      var an=ARMN[i];
+      top.push([nodes[i][0]+nn[i][0]*an[1],nodes[i][1]+nn[i][1]*an[1]]);
+      und.push([nodes[i][0]-nn[i][0]*an[2],nodes[i][1]-nn[i][1]*an[2]]);
+    }
+    /* romplijn */
+    var tor=[];
+    for(i=0;i<TORN.length;i++){var tn=TORN[i];tor.push(S2(WT([sd*tn[1],tn[0],sd>0?tn[2]:tn[3]])));}
+    /* schouder: de halslijn glijdt door in de bovenarm */
+    var u0=S2(WT([0,0,0])),u1=S2(WT([0,1,0])),upv=[u1[0]-u0[0],u1[1]-u0[1]];
+    var rz=clamp((p[pre+'ae']-95)/55,0,1);
+    var neckTop=S2(add3(neckBase,headX(p,[sd*1.8,LEN.headUp-4.2,0]))),neckMid=S2(WT([sd*2.2,LEN.neckY+0.2,0]));
+    var trap=[lerp(neckMid[0],top[0][0],0.55)+upv[0]*(0.9-1.9*rz),lerp(neckMid[1],top[0][1],0.55)+upv[1]*(0.9-1.9*rz)];
+    var cap=trap;
+    var tt0=tor[tor.length-1];
+    und[0]=[lerp(tt0[0],und[1][0],0.4)+upv[0]*0.9*(1-rz),lerp(tt0[1],und[1][1],0.4)+upv[1]*0.9*(1-rz)];
+    /* hand */
+    var w2=nodes[4],h3=add3(wr,sc3([A.fo[0]*0.4+A.hd[0]*0.6,A.fo[1]*0.4+A.hd[1]*0.6,A.fo[2]*0.4+A.hd[2]*0.6],LEN.hand)),h2=S2(h3);
     var hx=h2[0]-w2[0],hy=h2[1]-w2[1],hl=Math.sqrt(hx*hx+hy*hy);
-    var minL=2.6;if(hl<minL){var ex=S2(add3(wr,sc3(A.fo,LEN.hand)));hx=ex[0]-w2[0];hy=ex[1]-w2[1];hl=Math.sqrt(hx*hx+hy*hy)||1;if(hl<minL){hx=0;hy=-1;hl=1;}}
-    var k=LEN.hand/ (hl<LEN.hand*0.55? LEN.hand*0.55 : hl);
-    hx=hx/hl;hy=hy/hl;var sc=Math.max(hl/LEN.hand,0.45);
-    var nx=sgn>0?hy:-hy,ny=sgn>0?-hx:hx;
-    var spread=1+0.0*p[pre+'wb'];
-    function hp(a,b){a*=sc;b*=sc;return {x:w2[0]+hx*a+nx*b,y:w2[1]+hy*a+ny*b};}
-    var hand=[hp(0.8,1.35),hp(3.2,3.0),hp(3.6,1.9),hp(6.6,2.3),hp(5.0,1.0),hp(7.9,0.9),hp(5.2,-0.1),hp(7.7,-0.8),hp(4.9,-1.0),hp(6.1,-2.2),hp(0.8,-1.3)];
-    return {out:Lp.out,inn:Lp.inn,hand:hand,shj:shj};
+    if(hl<2.0){var e2=S2(add3(wr,sc3(A.fo,LEN.hand)));hx=e2[0]-w2[0];hy=e2[1]-w2[1];hl=Math.sqrt(hx*hx+hy*hy);}
+    if(hl<0.5){hx=0;hy=-1;hl=1;}
+    hx/=hl;hy/=hl;
+    var hs=Math.max(Math.min(hl/LEN.hand,1),0.55);
+    var hn=nrmOf([0,0],[hx,hy],sgn); /* kant van de bovenrand */
+    function hp(a,b){a*=hs;b*=hs;return [w2[0]+hx*a+hn[0]*b,w2[1]+hy*a+hn[1]*b];}
+    var handPts=[];
+    for(i=0;i<HANDT.length;i++)handPts.push(hp(HANDT[i][0],HANDT[i][1]));
+    for(i=0;i<HANDP.length;i++)handPts.push(hp(HANDP[i][0],HANDP[i][1]));
+    var fing=[hp(4.0,0.25),hp(5.7,0.15),hp(7.1,-0.12)];
+    var thumb=[hp(1.0,-0.7),hp(2.4,-1.3),hp(4.0,-1.35),hp(5.0,-0.7)];
+    return {top:top,und:und,cap:cap,trap:trap,neckMid:neckMid,neckTop:neckTop,hand:handPts,fing:fing,thumb:thumb,tor:tor,wr:nodes[4]};
   }
-  function loopPts(L,rev){
-    var a=[],i;
-    for(i=0;i<L.out.length;i++)a.push(L.out[i]);
-    for(i=0;i<L.hand.length;i++)a.push(L.hand[i]);
-    for(i=L.inn.length-1;i>=0;i--)a.push(L.inn[i]);
-    if(rev)a.reverse();return a;
+  var AL=armSide(1),AR=armSide(-1);
+  function side(Aa,leg){
+    /* hand-onderkant -> oksel -> romp -> heup -> buitenrand van het been -> teen */
+    var s=[],i;
+    for(i=4;i>=0;i--)s.push(Aa.und[i]);
+    for(i=Aa.tor.length-1;i>=0;i--)s.push(Aa.tor[i]);
+    for(i=0;i<leg.A.length;i++)s.push(leg.A[i]);
+    ink.push({pts:s,t0:0,t1:1,w:1});
+    /* bovenkant van de arm met de hals */
+    var tp=[Aa.neckTop,Aa.neckMid,Aa.trap];
+    for(i=0;i<5;i++)tp.push(Aa.top[i]);
+    ink.push({pts:tp,t0:0,t1:0,w:1});
+    /* hand */
+    ink.push({pts:Aa.hand,t0:0,t1:1,w:0.85});
+    ink.push({pts:Aa.fing,t0:1,t1:1,w:0.55});
+    ink.push({pts:Aa.thumb,t0:1,t1:1,w:0.55});
+    /* binnenrand van het been, vanaf het kruis */
+    var b=[];for(i=0;i<leg.B.length;i++)b.push(leg.B[i]);
+    ink.push({pts:b,t0:1,t1:1,w:0.95});
   }
-  var AN=armLoop(sN,sN*(cy>=0?1:-1));
-  /* kant-regel: buitenrand eerst */
-  var armN=loopPts(AN,false);
-  for(i=0;i<armN.length;i++)pts.push(armN[i]);
-  /* -- 7. nek en hoofd -- */
-  var nb=WT([0,LEN.neckY,0]);
-  var hc=add3(nb,headX(p,[0,LEN.headUp,0]));
-  var hcs=S2(hc),nbs=S2(nb);
-  var nekN=S2(WT([sN*1.6,LEN.neckY+0.6,0])),nekS=S2(WT([sS*1.6,LEN.neckY+0.6,0]));
-  pts.push({x:nekN[0],y:nekN[1]});
-  var rx=5.4,ry=6.4;
+  side(AL,legL);side(AR,legR);
+  /* -- hoofd -- */
+  var hc=add3(neckBase,headX(p,[0,LEN.headUp,0])),hcs=S2(hc),nbs=S2(neckBase);
+  var rx=4.0,ry=4.7;
   var dnx=nbs[0]-hcs[0],dny=nbs[1]-hcs[1],dnl=Math.sqrt(dnx*dnx+dny*dny)||1;dnx/=dnl;dny/=dnl;
   var phi=Math.atan2(-dnx,dny),cph=Math.cos(phi),sph=Math.sin(phi);
-  var dirW=(nekN[0]<nekS[0])?1:-1;
   var faceV=headX(p,[0,0,1]);
-  var nb2=(faceV[2]>-0.35?1:0)*smooth((Math.abs(faceV[0])-0.3)/0.6)*1.5;
-  var noseSide=faceV[0]>=0?1:-1;
-  var bunLoc=headX(p,[0,LEN.headUp+4.6,-3.6]);
-  var bunS=S2(add3(nb,bunLoc));
+  var nb2=(faceV[2]>-0.35?1:0)*smooth((Math.abs(faceV[0])-0.3)/0.6)*1.2,noseSide=faceV[0]>=0?1:-1;
+  var ring=[],j,NH=22;
+  for(j=0;j<NH;j++){
+    var th2=Math.PI+2*Math.PI*j/NH,ex=Math.sin(th2),ey=-Math.cos(th2);
+    var wx=ex*cph-ey*sph,wy=ex*sph+ey*cph,k=1;
+    if(ey>0.6)k*=1-0.06*(ey-0.6)/0.4; /* kin iets smaller */
+    if(nb2>0){var dd=wx*noseSide*0.97+wy*(-0.2);k+=nb2*0.2*Math.exp(-Math.pow((1-dd)/0.075,2));}
+    ring.push([hcs[0]+wx*rx*k,hcs[1]+wy*ry*k]);
+  }
+  loops.push(closedPath(ring));
+  var bunLoc=headX(p,[0,LEN.headUp+3.9,-2.6]),bunS=S2(add3(neckBase,bunLoc));
   var bdx=bunS[0]-hcs[0],bdy=bunS[1]-hcs[1],bdl=Math.sqrt(bdx*bdx+bdy*bdy)||1;bdx/=bdl;bdy/=bdl;
-  var NH=20,ring=[],j,bi=1,bb=-9;
-  for(j=0;j<=NH;j++){
-    var th2=Math.PI+dirW*(2*Math.PI*j/NH);
-    var ex=Math.sin(th2),ey=-Math.cos(th2);
-    var wx=ex*cph-ey*sph,wy=ex*sph+ey*cph; /* eenheidsrichting op scherm */
-    var k=1;
-    if(nb2>0){var dd=wx*noseSide*0.97+wy*(-0.2);var g=Math.exp(-Math.pow((1-dd)/0.075,2));k+=nb2*0.22*g;}
-    ring.push({x:hcs[0]+wx*rx*k,y:hcs[1]+wy*ry*k,wx:wx,wy:wy});
-    var dt2=wx*bdx+wy*bdy;if(j>1&&j<NH-1&&dt2>bb){bb=dt2;bi=j;}
+  var bc=[hcs[0]+bdx*(ry*0.95+1.5),hcs[1]+bdy*(ry*0.95+1.5)],bp=[];
+  for(j=0;j<10;j++){var a2=2*Math.PI*j/10;bp.push([bc[0]+Math.cos(a2)*2.0,bc[1]+Math.sin(a2)*1.7]);}
+  loops.push(closedPath(bp));
+  /* -- tutu: volle rok met golvende zoom -- */
+  var qx=simAt(SIM.qx,t),qy=simAt(SIM.qy,t),fl=simAt(SIM.fl,t),tw=p.tutu;
+  var R0=(19+4*fl)*(0.35+0.65*tw),ph=t*4.6;
+  function ringPt(al,rf,y0,waveA,phs,lift){
+    var rr=R0*rf*(1+0.05*Math.sin(al*3+phs*0.7));
+    var wave=waveA*(Math.sin(al*3+ph+phs)+0.55*Math.sin(al*5-ph*1.3+phs)+0.3*Math.sin(al*8+ph*0.7))+lift*Math.pow(Math.sin(al),2)*2.4+fl*2.0;
+    var wv=W([rr*Math.sin(al),y0-rr*0.1+wave,rr*Math.cos(al)]);wv[0]+=qx*rf*0.9;wv[1]+=qy*rf*0.9;
+    return S2(wv);
   }
-  for(j=0;j<=NH;j++){
-    pts.push({x:ring[j].x,y:ring[j].y});
-    if(j===bi){
-      var br=2.4,ux=ring[j].wx,uy=ring[j].wy,vx=-uy,vy=ux;
-      var cx=hcs[0]+ux*(ry+br*0.7),cy2=hcs[1]+uy*(ry+br*0.7);
-      pts.push({x:cx-ux*br*0.9+vx*br*0.7,y:cy2-uy*br*0.9+vy*br*0.7});
-      pts.push({x:cx+vx*br*1.05,y:cy2+vy*br*1.05});
-      pts.push({x:cx+ux*br*1.0,y:cy2+uy*br*1.0});
-      pts.push({x:cx-vx*br*1.05,y:cy2-vy*br*1.05});
-      pts.push({x:cx-ux*br*0.9-vx*br*0.7,y:cy2-uy*br*0.9-vy*br*0.7});
-    }
-  }
-  pts.push({x:nekS[0],y:nekS[1]});
-  /* -- 8. de andere arm, daarna romp omlaag naar de taille -- */
-  var AS=armLoop(sS,sS*(cy>=0?1:-1));
-  var armS=loopPts(AS,true);
-  for(i=0;i<armS.length;i++)pts.push(armS[i]);
-  for(i=ys.length-1;i>=0;i--){var q2=S2(edge(ys[i],tHalf(ys[i]),sS,-1));pts.push({x:q2[0],y:q2[1]});}
-  var endq=S2(WT([sS*8.5,4,-2]));pts.push({x:endq[0],y:endq[1]+0.5});
-  return {d:smoothPath(pts),p:p,pts:pts};
+  function ringPts(rf,y0,waveA,phs,N,lift){var o=[],i;for(i=0;i<N;i++)o.push(ringPt(2*Math.PI*i/N,rf,y0,waveA,phs,lift));return o;}
+  var loopsThin=[];
+  loops.push(closedPath(ringPts(1,-3.6,1.5,0,36,1)));
+  loopsThin.push(closedPath(ringPts(0.86,-1.4,0.9,2.1,30,0.7)));
+  var band=[];
+  for(j=0;j<14;j++){var al3=2*Math.PI*j/14;band.push(S2(W([4.6*Math.sin(al3),3.8,4.0*Math.cos(al3)])));}
+  loops.push(closedPath(band));
+  [Math.PI/2,-Math.PI/2].forEach(function(al){
+    var a1=W([4.6*Math.sin(al),3.8,4.0*Math.cos(al)]);
+    var a2=W([R0*0.5*Math.sin(al),2.6,R0*0.5*Math.cos(al)]);
+    ink.push({pts:[S2(a1),S2(a2),ringPt(al,1,-3.6,1.5,0,1)],t0:0,t1:0,w:0.8});
+  });
+  var d1='';for(var q2=0;q2<ink.length;q2++)d1+=inkPoly(ink[q2],sw);
+  return {ink:d1,loops:loops.join(''),thin:loopsThin.join(''),fx:toeS[0],fy:toeS[1],p:p};
 }
 
 
@@ -534,8 +576,8 @@ var ARM={
  devH:  {Lae:150,Laa:6,Leb:30,Rae:96,Raa:0,Reb:14}
 };
 var LEG={
- cinq:{f:0,a:-4.5,k:0,p:1},
- plat:{f:0,a:-4.5,k:0,p:0},
+ cinq:{f:0,a:-3.0,k:0,p:1},
+ plat:{f:0,a:-3.0,k:0,p:0},
  plie:{f:28,a:7,k:58,p:0},
  cou:{f:-6,a:-3,k:78,p:1},
  couV:{f:20,a:-2,k:110,p:1},
@@ -561,7 +603,7 @@ function P(o){
   if(o.sup==='L'){var yw=r.yaw,pxx=r.px,sp=r.spot,bo=r.bour,tu=r.tutu;r=mirror(r);r.yaw=yw;r.px=pxx;r.spot=sp;r.bour=bo;r.tutu=tu;}
   return r;
 }
-var DRAW=P({arms:'V',w:'cou',x:{ht:6,lean:2,tilt:-1,Rae:150,Lae:150}});
+var DRAW=P({arms:'V',s:'cinq',w:'cinq',x:{La:2.2,Ra:2.2,Lae:172,Laa:2,Leb:12,Rae:134,Raa:0,Reb:30,ht:5,lean:4,tilt:-1}});
 var END_POSE=DRAW;
 
 /* ===== De dans, in pulsen (4 pulsen = 1 maat, ongeveer 2 s) ===== */
@@ -596,7 +638,7 @@ function pirouette(p0,n,y0,sg,px,sp,arms){
 
 /* -- Inleiding (maat 0-3): de tekening komt tot leven -- */
 key(0,DRAW,'c');
-key(3,ext(DRAW,{Lae:153,Rae:153,ht:-3,lean:-2}),'rest');
+key(3,ext(DRAW,{Lae:DRAW.Lae-4,Rae:DRAW.Rae+6,ht:3,lean:6}),'rest');
 A(6.3,{arms:'bas',x:{ht:3}},'rest');
 A(8.5,{arms:'eerste',x:{ht:-3}});
 A(9.6,{arms:'bas',s:'plie',w:'plie'},'rest');
@@ -722,29 +764,29 @@ key(216,DRAW,'c');
 "use strict";
 (function(){
 var TXT={
- nl:{h1:"Eén lijn, één danseres",sub:"Dans van de Suikerfee · Tsjaikovski",back:"← Alleschemie",
-  lead:"Deze ballerina is getekend met één doorlopende lijn, zonder dat de pen ooit loskomt. De computer beweegt haar skelet en tekent de lijn opnieuw bij elk beeld, zodat ze vloeiend op de maat van de muziek danst.",
+ nl:{h1:"Een danseres in lijnen",sub:"Dans van de Suikerfee · Tsjaikovski",back:"← Alleschemie",
+  lead:"Deze ballerina is getekend met een paar soepele lijnen, dun en dik zoals met een penseel. De computer beweegt haar skelet en tekent de lijnen opnieuw bij elk beeld, zodat ze vloeiend op de maat van de muziek danst.",
   play:"Dans",pause:"Pauze",again:"Nog eens",restart:"Opnieuw",flip:"Flipboek",fpslabel:"Tekeningen per seconde",
   flipnote:function(n){return n>=24?"Zo veel tekeningen gebruikt film: 24 per seconde. Dat ziet er vloeiend uit.":(n>=12?"Een tekenfilm gebruikt ongeveer "+n+" tekeningen per seconde. Het beweegt, maar je ziet nog net de losse plaatjes.":"Bij "+n+" tekeningen per seconde zie je losse plaatjes: het wordt houterig. Schuif naar rechts voor meer plaatjes.");},
   hud:function(n){return "flipboek: "+n+" tekeningen per seconde";},
   howh:"Hoe doet de computer dat?",
-  how:["<b>Sleutelstanden.</b> We leggen een paar houdingen vast, zoals relevé (op de tenen), arabesque en pirouette.","<b>Tweenen.</b> De computer rekent alle standen ertussen zelf uit, wel 60 keer per seconde, met een zachte start en stop (easing). Dat heet tweenen, van het Engelse <i>in between</i>.","<b>Op de maat.</b> De dans volgt de tijd van de muziek, niet de klok van je telefoon. Zet je de muziek stil, dan staat ook de danseres stil.","<b>Eén lijn.</b> Elk beeld wordt de lijn opnieuw getekend door de gewrichten heen: vloer, been, rok, been, romp, armen, hoofd. Zonder de pen op te tillen."],
+  how:["<b>Sleutelstanden.</b> We leggen een paar houdingen vast, zoals relevé (op de tenen), arabesque en pirouette.","<b>Tweenen.</b> De computer rekent alle standen ertussen zelf uit, wel 60 keer per seconde, met een zachte start en stop (easing). Dat heet tweenen, van het Engelse <i>in between</i>.","<b>Op de maat.</b> De dans volgt de tijd van de muziek, niet de klok van je telefoon. Zet je de muziek stil, dan staat ook de danseres stil.","<b>Lijnen.</b> Elk beeld worden de lijnen opnieuw getekend rond het skelet: de contour van arm, romp en been, de rok en het hoofd. Dikker waar de lijn drukt, dunner aan de uiteinden."],
   cred:'Muziek: <i>Dance of the Sugar Plum Fairy</i> (P.I. Tsjaikovski, <i>De Notenkraker</i>; de compositie is van rechten vrij). Opname: Free Classical Music, licentie <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, bron: <a href="https://commons.wikimedia.org/wiki/File:Tchaikovsky_-_Dance_of_the_Sugar_Plum_Fairy_-_The_Nutcracker.ogg" target="_blank" rel="noopener">Wikimedia Commons</a>. Omgezet naar mp3, verder niet aangepast.',
-  aria:"Een ballerina getekend met één doorlopende lijn",seek:"Tijd in de muziek",silent:"Geluid kon niet geladen worden. De dans loopt nu zonder muziek."},
- en:{h1:"One line, one dancer",sub:"Dance of the Sugar Plum Fairy · Tchaikovsky",back:"← Alleschemie",
-  lead:"This ballerina is drawn with one continuous line, and the pen never leaves the paper. The computer moves her skeleton and redraws the line every frame, so she dances smoothly in time with the music.",
+  aria:"Een ballerina getekend met soepele lijnen",seek:"Tijd in de muziek",silent:"Geluid kon niet geladen worden. De dans loopt nu zonder muziek."},
+ en:{h1:"A dancer in lines",sub:"Dance of the Sugar Plum Fairy · Tchaikovsky",back:"← Alleschemie",
+  lead:"This ballerina is drawn with a few smooth lines, thick and thin like a brush. The computer moves her skeleton and redraws the lines every frame, so she dances smoothly in time with the music.",
   play:"Dance",pause:"Pause",again:"Once more",restart:"Restart",flip:"Flipbook",fpslabel:"Drawings per second",
   flipnote:function(n){return n>=24?"This is what film uses: 24 drawings a second. It looks smooth.":(n>=12?"A cartoon uses about "+n+" drawings a second. It moves, but you can just see the separate pictures.":"At "+n+" drawings a second you see separate pictures, so it looks stiff. Slide right for more drawings.");},
   hud:function(n){return "flipbook: "+n+" drawings per second";},
   howh:"How does the computer do that?",
-  how:["<b>Key poses.</b> We fix a few poses, such as relevé (on the toes), arabesque and pirouette.","<b>Tweening.</b> The computer calculates every pose in between, up to 60 times a second, with a soft start and stop (easing). That is called tweening, short for <i>in-betweening</i>.","<b>In time.</b> The dance follows the time of the music, not the clock of your phone. Pause the music and the dancer stops too.","<b>One line.</b> Every frame the line is redrawn through the joints: floor, leg, skirt, leg, torso, arms, head. Without lifting the pen."],
+  how:["<b>Key poses.</b> We fix a few poses, such as relevé (on the toes), arabesque and pirouette.","<b>Tweening.</b> The computer calculates every pose in between, up to 60 times a second, with a soft start and stop (easing). That is called tweening, short for <i>in-betweening</i>.","<b>In time.</b> The dance follows the time of the music, not the clock of your phone. Pause the music and the dancer stops too.","<b>Lines.</b> Every frame the lines are redrawn around the skeleton: the outline of arm, torso and leg, the skirt and the head. Thicker where the line presses, thinner at the ends."],
   cred:'Music: <i>Dance of the Sugar Plum Fairy</i> (P.I. Tchaikovsky, <i>The Nutcracker</i>; the composition is in the public domain). Recording: Free Classical Music, licence <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, source: <a href="https://commons.wikimedia.org/wiki/File:Tchaikovsky_-_Dance_of_the_Sugar_Plum_Fairy_-_The_Nutcracker.ogg" target="_blank" rel="noopener">Wikimedia Commons</a>. Converted to mp3, otherwise unchanged.',
-  aria:"A ballerina drawn with one continuous line",seek:"Time in the music",silent:"The sound could not be loaded. The dance now runs without music."}
+  aria:"A ballerina drawn with smooth lines",seek:"Time in the music",silent:"The sound could not be loaded. The dance now runs without music."}
 };
 var $=function(id){return document.getElementById(id);};
 var lang="nl";try{var sl=localStorage.getItem("ballerina_lang");if(sl==="en"||sl==="nl")lang=sl;}catch(e){}
 var q=new URLSearchParams(location.search);
-var aud=$("aud"),svg=$("svg"),line=$("line"),stage=$("stage");
+var aud=$("aud"),svg=$("svg"),line=$("line"),ink=$("ink"),thin=$("thin"),stage=$("stage");
 var playing=false,flip=false,fps=12,vbW=200,travel=1,dur=108.1,fallback=false,fbT0=0,fbBase=0;
 var lastAud=0,lastAudWall=0,shown=0;
 
@@ -816,13 +858,14 @@ function resize(){
   svg.setAttribute("viewBox","0 0 "+vbW+" "+VB.h);
   travel=clamp((vbW/2-34)/30,0.2,1);
   var sw=clamp(1.5*VB.h/Math.max(200,r.height),0.34,0.8);
-  line.setAttribute("stroke-width",sw.toFixed(3));
+  if(typeof view==="object"&&view)view.sw=sw;
+  line.setAttribute("stroke-width",sw.toFixed(3));thin.setAttribute("stroke-width",(sw*0.6).toFixed(3));
 }
 window.addEventListener("resize",resize);
 if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);
 
 /* ===== tekenen ===== */
-var view={cx:100,left:0,travel:1};
+var view={cx:100,left:0,travel:1,sw:0.5};
 var idleOffset=0;
 function frame(){
   var now=performance.now(),t=curT();
@@ -831,8 +874,8 @@ function frame(){
   if(flip&&playing){tt=Math.floor(t*fps)/fps;}
   else if(flip){tt=Math.floor(t*fps)/fps;}
   view.cx=vbW/2;view.travel=travel;view.left=0;
-  var d=figurePath(Math.min(tt,dur),view).d;
-  if(d!==shown){line.setAttribute("d",d);shown=d;}
+  var fr=figureStrokes(Math.min(tt,dur),view),d=fr.ink+"|"+fr.loops+"|"+fr.thin;
+  if(d!==shown){ink.setAttribute("d",fr.ink);line.setAttribute("d",fr.loops);thin.setAttribute("d",fr.thin);shown=d;}
   if(!seek.matches(":active")){seek.value=String(Math.round(clamp(t/dur,0,1)*1000));}
   $("clock").textContent=fmt(t)+" / "+fmt(dur);
   var ph=timeToPulse(t),f=ph-Math.floor(ph);
