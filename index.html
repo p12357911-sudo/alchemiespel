@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="nl" data-versie="8.25">
 <head>
+<script>/* kale link zonder keuze: eerst de welkomstpagina (één keer per tabblad) */
+(function(){ try{
+  if(location.search||location.hash||window.parent!==window) return;
+  if(sessionStorage.getItem("alchemie-start-gezien")) return;
+  location.replace("welkom.html");
+}catch(e){} })();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="versie" content="8.25">
@@ -1092,7 +1099,101 @@
   body.smal .terug-start{top:4px;right:8px;padding:2px 7px;min-height:24px;font-size:12px}
   .terug-kort{display:none}
   @media (max-width:359px){ body.smal .terug-lang{display:none} body.smal .terug-kort{display:inline} }
-body.pbt #zij-tab-bord{display:none}
+body.pbt #zij-tab-bord{display:none} body.pbt #knop-terug-start,body.pbt #knop-welkom{display:none !important}
+
+  /* v8.28: schermindeling. body.breed = laptop/groot scherm; --u is de schaal (1 tot 2), gezet door pasSchermindeling() */
+  #menu-lijst{max-height:calc(100dvh - var(--header-h,64px) - 12px);overflow:auto}
+  #menu-lijst .menu-groep{margin:4px 0;padding:6px 8px 8px;border-top:1.5px solid #C5CDD6;border-bottom:1.5px solid #C5CDD6;background:#F7F9FB;border-radius:6px}
+  #menu-lijst .menu-groep-kop{font-size:12px;font-weight:bold;color:var(--kop);letter-spacing:.04em;text-transform:uppercase;margin:4px 2px 4px}
+  #menu-lijst .menu-keuze{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 4px}
+  #menu-lijst .menu-keuze button{flex:1 1 auto;width:auto;text-align:center;border:1.5px solid var(--kop);padding:7px 6px;font-size:13px;min-height:36px}
+  #menu-lijst .menu-groep > button{border:1.5px solid var(--kop);text-align:center;margin-top:2px;min-height:36px}
+  body.knoppen-groot:not(.breed) header button,body.knoppen-groot:not(.breed) #meng-dock button,body.knoppen-groot:not(.breed) #menu-lijst button{min-height:44px;font-size:16px}
+  @media (pointer:coarse){ #menu-lijst .menu-keuze button,#menu-lijst .menu-groep > button{min-height:44px} }
+  body.breed header{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title actions" "stat stat";align-items:center;padding:calc(6px*var(--u)) calc(16px*var(--u));gap:calc(4px*var(--u)) calc(14px*var(--u))}
+  body.breed h1{grid-area:title;flex:none}
+  body.breed .kop-acties{grid-area:actions;margin-left:0}
+  body.breed .stat{grid-area:stat;flex:none}
+  body.breed #meng-dock .meng-blok{display:flex;flex-direction:column;flex:1 1 auto}
+  body.breed #meng-dock .meng-blok #uitslag{flex:1 1 auto}
+  body.breed h1{font-size:calc(20px*var(--u))}
+  body.breed .stat{font-size:calc(16px*var(--u));gap:calc(8px*var(--u)) calc(14px*var(--u))}
+  body.breed .punt-groot{padding:calc(4px*var(--u)) calc(12px*var(--u)) calc(4px*var(--u)) calc(8px*var(--u));border-radius:calc(10px*var(--u))}
+  body.breed .punt-groot .munt{font-size:calc(22px*var(--u))}
+  body.breed .punt-groot .punt-getal{font-size:calc(26px*var(--u))}
+  body.breed .punt-groot .punt-label{font-size:calc(13px*var(--u))}
+  body.breed .niveau-badge{font-size:calc(17px*var(--u));padding:calc(6px*var(--u)) calc(14px*var(--u))}
+  body.breed .fase-badge{font-size:calc(15px*var(--u));padding:calc(5px*var(--u)) calc(12px*var(--u)) calc(5px*var(--u)) calc(10px*var(--u))}
+  body.breed .voortgang-balk{width:calc(130px*var(--u));height:calc(16px*var(--u))}
+  body.breed .voortgang-tekst{font-size:calc(13px*var(--u))}
+  body.breed #speler-kop{font-size:calc(14px*var(--u))}
+  body.breed .kop-acties{gap:calc(8px*var(--u))}
+  body.breed #knop-tip,body.breed #knop-winkel-snel,body.breed #knop-gereedschap{font-size:calc(21px*var(--u));min-width:calc(46px*var(--u));min-height:calc(42px*var(--u));padding:calc(6px*var(--u)) calc(12px*var(--u))}
+  body.breed #meng-dock{padding-left:calc(var(--zij-tab) + calc(8px*var(--u)))}
+  body.breed .ps-rooster{grid-auto-rows:calc(50px*var(--u));--ps-gap:calc(3px*var(--u))}
+  body.breed .ps-cel .s{font-size:calc(19px*var(--u));margin-top:calc(8px*var(--u))}
+  body.breed .ps-cel .z{font-size:calc(10px*var(--u))}
+  body.breed .ps-cel.ghost .s{font-size:calc(14px*var(--u))}
+  body.breed .ps-cel .btn-3d,body.breed .ps-cel .btn-info{width:calc(18px*var(--u));height:calc(15px*var(--u));font-size:calc(8px*var(--u))}
+  body.breed .te-besteden{font-size:calc(14px*var(--u))}
+  body.breed #uitdaging-banner p,body.breed #uitdaging-banner button{font-size:calc(14px*var(--u))}
+  body.breed .kop-acties button{font-size:calc(18px*var(--u));min-height:calc(40px*var(--u));min-width:calc(44px*var(--u));padding:calc(4px*var(--u)) calc(12px*var(--u))}
+  body.breed #knop-menu{font-size:calc(16px*var(--u));min-width:calc(96px*var(--u))}
+  body.breed #menu-lijst{min-width:calc(250px*var(--u))}
+  body.breed #menu-lijst button,body.breed #menu-lijst a[role="menuitem"]{font-size:calc(15px*var(--u));padding:calc(9px*var(--u)) calc(14px*var(--u))}
+  body.breed #menu-lijst .menu-keuze button{font-size:calc(14px*var(--u));padding:calc(7px*var(--u)) calc(6px*var(--u));min-height:calc(40px*var(--u))}
+  body.breed #menu-lijst .menu-groep-kop{font-size:calc(12px*var(--u))}
+  body.breed #menu-lijst .menu-groep > button{font-size:calc(15px*var(--u));min-height:calc(40px*var(--u))}
+  body.breed{--kaart-w:calc(96px*var(--u));--kaart-h:calc(112px*var(--u));--kaart-struct:calc(52px*var(--u));--zij-tab:calc(30px*var(--u));--zij-w:calc(340px*var(--u));--pt-tab:calc(34px*var(--u))}
+  body.breed .item .f{font-size:calc(14px*var(--u))}
+  body.breed .item .n{font-size:calc(10.5px*var(--u))}
+  body.breed .item .struct-tekst,body.breed .item .ion{font-size:calc(10px*var(--u))}
+  body.breed .item.zonder-struct .f,body.breed .item.atoom-kaart .f{font-size:calc(22px*var(--u))}
+  body.breed .item.zonder-struct .n{font-size:calc(11px*var(--u))}
+  body.breed .item .btn-3d,body.breed .item .btn-atoom,body.breed .item .btn-ionen{width:calc(22px*var(--u));height:calc(22px*var(--u));font-size:calc(9px*var(--u));line-height:calc(20px*var(--u))}
+  body.breed .item .isotoop-badge{font-size:calc(8px*var(--u))}
+  body.breed .item .item-hiermee{font-size:calc(8px*var(--u))}
+  body.breed .reactie .item{width:calc(72px*var(--u));min-width:calc(72px*var(--u));max-width:calc(72px*var(--u));height:calc(88px*var(--u));min-height:calc(88px*var(--u));max-height:calc(88px*var(--u));--kaart-struct:calc(40px*var(--u))}
+  body.breed .reactie .item .f{font-size:calc(12px*var(--u))}
+  body.breed .reactie .item .n{font-size:calc(10px*var(--u))}
+  body.breed #sleep-geest.item{width:calc(96px*var(--u));height:calc(112px*var(--u))}
+  body.breed .lijst{gap:calc(8px*var(--u))}
+  body.breed #stoffen{padding:calc(10px*var(--u)) calc(18px*var(--u)) calc(24px*var(--u))}
+  body.breed #stoffen h2.ontdekt-titel{font-size:calc(20px*var(--u))}
+  body.breed .zelf-bouw{font-size:calc(13px*var(--u))}
+  body.breed #ontdekt .groep{font-size:calc(16px*var(--u))}
+  body.breed #cat-tabblad button.cat-tab{font-size:calc(13px*var(--u));min-height:calc(30px*var(--u));padding:calc(5px*var(--u)) calc(12px*var(--u)) calc(6px*var(--u))}
+  body.breed #meng-dock{padding-top:calc(10px*var(--u));padding-right:calc(12px*var(--u));padding-bottom:calc(16px*var(--u))}
+  body.breed #meng-dock .meng-blok{padding:calc(12px*var(--u));border-radius:calc(12px*var(--u))}
+  body.breed #meng-dock .meng-blok h2,body.breed #meng-dock h2.fase-label{font-size:clamp(16px,6.2cqi,calc(22px*var(--u)))}
+  body.breed #meng-dock .mengbak{gap:clamp(4px,2cqi,calc(12px*var(--u)))}
+  body.breed #meng-dock .slot{width:clamp(64px,28cqi,calc(170px*var(--u)));min-height:clamp(56px,26cqi,calc(150px*var(--u)));border-radius:calc(14px*var(--u))}
+  body.breed #meng-dock .slot .slot-leeg{font-size:clamp(11px,4.4cqi,calc(17px*var(--u)))}
+  body.breed #meng-dock .slot .item .f{font-size:clamp(13px,5.6cqi,calc(24px*var(--u)))}
+  body.breed #meng-dock .slot .item .n{font-size:clamp(10px,4cqi,calc(14px*var(--u)))}
+  body.breed #meng-dock .slot-label{font-size:clamp(11px,4.2cqi,calc(15px*var(--u)))}
+  body.breed #meng-dock .plus{font-size:clamp(18px,9cqi,calc(40px*var(--u)))}
+  body.breed #meng-dock #uitslag{min-height:clamp(64px,28cqi,calc(130px*var(--u)));font-size:clamp(13px,5cqi,calc(19px*var(--u)));padding:calc(10px*var(--u)) calc(14px*var(--u))}
+  body.breed #meng-dock .reactie-plus,body.breed #meng-dock .reactie-pijl{font-size:clamp(16px,6.5cqi,calc(30px*var(--u)))}
+  body.breed #meng-dock .meng-acties button{font-size:clamp(13px,4.6cqi,calc(17px*var(--u)));padding:calc(7px*var(--u)) calc(16px*var(--u));min-height:calc(40px*var(--u))}
+  body.breed #meng-dock .meng-acties .hint{font-size:calc(14px*var(--u))}
+  body.breed .terug-start{font-size:calc(14px*var(--u));min-height:calc(30px*var(--u));padding:calc(4px*var(--u)) calc(11px*var(--u));top:calc(12px*var(--u));right:calc(12px*var(--u))}
+  body.breed #meng-scheid{flex-basis:calc(10px*var(--u));width:calc(10px*var(--u))}
+  body.breed .zij-tab{font-size:calc(12px*var(--u))}
+  body.breed .zij-tab .zij-ico{font-size:calc(16px*var(--u))}
+  body.breed .zij-tab .zij-lab{font-size:calc(12px*var(--u))}
+  body.breed #zij-lade .zij-kop h2{font-size:calc(16px*var(--u))}
+  body.breed #zij-lade .zij-kop button{min-width:calc(34px*var(--u));min-height:calc(34px*var(--u));font-size:calc(15px*var(--u))}
+  body.breed #zij-lade .zij-body{font-size:calc(15px*var(--u))}
+  body.breed #zij-lade .zij-body button{font-size:calc(15px*var(--u));min-height:calc(38px*var(--u))}
+  body.breed #pt-greep{font-size:calc(13px*var(--u))}
+  body.breed .pt-cel{min-height:calc(28px*var(--u))}
+  body.breed .pt-cel .z{font-size:calc(8px*var(--u))}
+  body.breed .pt-cel .s{font-size:calc(11px*var(--u))}
+  body.breed .pt-cel .nuclide{font-size:calc(11px*var(--u))}
+  body.breed.pt-aanwijs .pt-cel{min-height:22px}
+  body.breed.pt-aanwijs .pt-cel .z{font-size:7px}
+  body.breed.pt-aanwijs .pt-cel .s{font-size:9px}
 </style>
 </head>
 <body class="fase-1 niv-1">
@@ -1130,6 +1231,20 @@ body.pbt #zij-tab-bord{display:none}
         <button type="button" role="menuitem" id="knop-route" data-i18n="ui.route_afspelen">Mijn route afspelen</button>
         <button type="button" role="menuitem" id="knop-bord" data-i18n="ui.bord">Scorebord</button>
         <button type="button" role="menuitem" id="knop-uitleg" data-i18n="ui.uitleg">Uitleg</button>
+        <div class="menu-groep" role="group" aria-labelledby="menu-scherm-kop">
+          <div class="menu-groep-kop" id="menu-scherm-kop" data-i18n="ui.scherm_kop">Schermindeling</div>
+          <div class="menu-keuze" id="menu-scherm-modus">
+            <button type="button" data-scherm="auto" aria-pressed="true" data-i18n="ui.scherm_auto">Automatisch</button>
+            <button type="button" data-scherm="laptop" aria-pressed="false" data-i18n="ui.scherm_laptop">Laptop / groot scherm</button>
+            <button type="button" data-scherm="telefoon" aria-pressed="false" data-i18n="ui.scherm_telefoon">Telefoon / compact</button>
+          </div>
+          <div class="menu-groep-kop" data-i18n="ui.knoppen_kop">Knopgrootte</div>
+          <div class="menu-keuze" id="menu-scherm-knoppen">
+            <button type="button" data-knoppen="normaal" aria-pressed="true" data-i18n="ui.knoppen_normaal">Normaal</button>
+            <button type="button" data-knoppen="groot" aria-pressed="false" data-i18n="ui.knoppen_groot">Groot</button>
+          </div>
+          <button type="button" id="knop-volledig" hidden data-i18n="ui.volledig_scherm">Volledig scherm</button>
+        </div>
         <a role="menuitem" id="knop-welkom" href="welkom.html" data-i18n="ui.welkom_pagina">Welkomstpagina</a>
         <a role="menuitem" id="knop-dans" href="dans-proefje.html?van=spel" data-i18n="ui.dans_open">Dansproefje (ballet)</a>
         <button type="button" role="menuitem" id="knop-feedback" data-i18n="ui.feedback">Tip / verbetering</button>
@@ -3984,7 +4099,7 @@ function maakPS(){
   const wrap=document.createElement("div"); wrap.className="ps-wrap";
   const gr=document.createElement("div"); gr.className="ps-rooster";
   gr.style.setProperty("--ps-k",String(kol));
-  gr.style.setProperty("--ps-min",(smal && kol>=18)?"42px":"38px");
+  gr.style.setProperty("--ps-min",(smal && kol>=18)?"42px":psMinBreedte(kol)+"px");
   const rijen=[]; for(let r=1;r<=rijMax;r++) rijen.push(r===8?"10px":(smal?"48px":"44px"));
   gr.style.gridTemplateRows=rijen.join(" ");
   const isoM=isotopenMap();
@@ -5229,6 +5344,7 @@ function openMenu(aan){
   $("knop-menu").setAttribute("aria-expanded", open?"true":"false");
   $("menu-lijst").hidden=!open;
   if(open && typeof tekenNaamKnop==="function") tekenNaamKnop();
+  if(open && typeof zetVolledigKnop==="function") zetVolledigKnop();
 }
 $("knop-menu").addEventListener("click",ev=>{ ev.stopPropagation(); openMenu(); });
 $("menu-lijst").addEventListener("click",ev=>ev.stopPropagation());
@@ -5292,7 +5408,7 @@ function openWinkel(aan){
   if(open){ zetWinkelGeom(leesWinkelGeom()); tekenWinkel(); }
   else bewaarWinkelGeom();
 }
-function ptStandaardBreedte(){ return Math.max(320, Math.min(560, Math.round(innerWidth*0.45))); }
+function ptStandaardBreedte(){ return document.body.classList.contains("breed") ? Math.max(480, Math.min(1000, Math.round(innerWidth - (($("meng-dock")||{}).offsetWidth||460) - Math.round(34*uSchaal()) - 440))) : Math.max(320, Math.min(560, Math.round(innerWidth*0.45))); }
 function ptMaxBreedte(){
   if(typeof isSmalScherm==="function" && isSmalScherm()) return Math.max(160, innerWidth-22-6);
   const dock=$("meng-dock");
@@ -5302,16 +5418,16 @@ function ptMaxBreedte(){
     const css=parseFloat(getComputedStyle(document.body).getPropertyValue("--meng-w"));
     if(css>=200) meng=css;
   }
-  const tab=34, rand=6, lucht=8, scheid=8, lijstMin=160;
+  const tab=Math.round(34*(typeof uSchaal==="function"?uSchaal():1)), rand=6, lucht=8, scheid=8, lijstMin=160;
   const zonderLijst=innerWidth - meng - tab - rand - lucht;
   const metLijst=zonderLijst - scheid - lijstMin;
   return Math.max(280, Math.round(metLijst>=280 ? metLijst : zonderLijst));
 }
 function leesPTBreedte(){
-  try{ const n=Number(localStorage.getItem("alchemie-pt-breedte")); if(n>=280) return n; }catch(e){}
+  try{ const n=Number(localStorage.getItem("alchemie-pt-breedte-hand")); if(n>=280) return n; }catch(e){}
   return ptStandaardBreedte();
 }
-function zetPTBreedte(px){
+function zetPTBreedte(px,hand){
   if(typeof isSmalScherm==="function" && isSmalScherm()){
     const tab=22, w=Math.max(160, innerWidth-tab-6);
     document.body.style.setProperty("--pt-w", w+"px");
@@ -5321,7 +5437,7 @@ function zetPTBreedte(px){
   const max=ptMaxBreedte();
   const w=Math.round(Math.max(280, Math.min(max, px)));
   document.body.style.setProperty("--pt-w", w+"px");
-  try{ localStorage.setItem("alchemie-pt-breedte", String(w)); }catch(e){}
+  if(hand){ try{ localStorage.setItem("alchemie-pt-breedte-hand", String(w)); }catch(e){} }
   return w;
 }
 function openPT(aan){
@@ -5466,7 +5582,8 @@ function mengGrenzen(){
   return {min:260, max};
 }
 function leesMengBreedte(){
-  try{ const n=Number(localStorage.getItem("alchemie-meng-breedte")); if(n>=260) return n; }catch(e){}
+  try{ const n=Number(localStorage.getItem("alchemie-meng-breedte-hand")); if(n>=260) return n; }catch(e){}
+  if(document.body.classList.contains("breed")) return Math.round(Math.max(360, Math.min(760, window.innerWidth*0.35)));
   return 320;
 }
 function isSmalScherm(){ return window.innerWidth < 700; }
@@ -5477,7 +5594,7 @@ function werkPtScrollHint(){
   vak.classList.toggle("pt-meer-rechts", max>8 && wrap.scrollLeft<max-4);
   vak.classList.toggle("pt-meer-links", wrap.scrollLeft>4);
 }
-function zetMengBreedte(px){
+function zetMengBreedte(px,hand){
   const dock=$("meng-dock");
   if(isSmalScherm()){
     document.body.classList.add("smal");
@@ -5489,12 +5606,83 @@ function zetMengBreedte(px){
   const w=Math.round(Math.max(min, Math.min(max, px)));
   document.body.style.setProperty("--meng-w", w+"px");
   if(dock){ dock.style.flexBasis=w+"px"; dock.style.width=w+"px"; }
-  try{ localStorage.setItem("alchemie-meng-breedte", String(w)); }catch(e){}
+  if(hand){ try{ localStorage.setItem("alchemie-meng-breedte-hand", String(w)); }catch(e){} }
   const u=$("uitslag"); if(u && typeof pasReactieSchaal==="function") pasReactieSchaal(u);
   return w;
 }
+// ---------- v8.28: schermindeling (laptop/groot scherm, telefoon/compact), knopgrootte, volledig scherm ----------
+const SCHERM_SLEUTEL="alchemie-scherm";
+const schermVoorkeur={modus:"auto", knoppen:"normaal"};
+try{
+  const o=JSON.parse(localStorage.getItem(SCHERM_SLEUTEL)||"null");
+  if(o&&typeof o==="object"){
+    if(["auto","laptop","telefoon"].includes(o.modus)) schermVoorkeur.modus=o.modus;
+    if(["normaal","groot"].includes(o.knoppen)) schermVoorkeur.knoppen=o.knoppen;
+  }
+}catch(e){}
+function schermIsBreed(){
+  if(window.innerWidth<700) return false;
+  if(schermVoorkeur.modus==="telefoon") return false;
+  if(schermVoorkeur.modus==="laptop") return true;
+  return window.innerWidth>=1000;
+}
+function uSchaal(){
+  if(!document.body.classList.contains("breed")) return 1;
+  let u=Math.min(window.innerWidth/1100, window.innerHeight/560);
+  u=Math.max(1, Math.min(1.7, u));
+  try{ if(window.matchMedia("(pointer:coarse)").matches) u=Math.max(u,1.1); }catch(e){}
+  if(schermVoorkeur.knoppen==="groot") u=Math.min(2, u*1.2);
+  return Math.round(u*100)/100;
+}
+function psMinBreedte(kol){
+  const basis=38, gewenst=Math.round(basis*uSchaal());
+  if(gewenst<=basis) return basis;
+  const st=$("stoffen"); const av=st?st.clientWidth:0;
+  if(!av) return basis;
+  const past=Math.floor((av-110-(kol-1)*Math.ceil(3*uSchaal()))/kol);
+  return Math.max(basis, Math.min(gewenst, past));
+}
+function pasSchermindeling(){
+  const b=document.body;
+  b.classList.toggle("breed", schermIsBreed());
+  b.classList.toggle("knoppen-groot", schermVoorkeur.knoppen==="groot");
+  b.style.setProperty("--u", String(uSchaal()));
+  document.querySelectorAll("#menu-scherm-modus button").forEach(k=>{ const aan=k.dataset.scherm===schermVoorkeur.modus; k.setAttribute("aria-pressed",aan?"true":"false"); k.classList.toggle("aan",aan); });
+  document.querySelectorAll("#menu-scherm-knoppen button").forEach(k=>{ const aan=k.dataset.knoppen===schermVoorkeur.knoppen; k.setAttribute("aria-pressed",aan?"true":"false"); k.classList.toggle("aan",aan); });
+}
+function bewaarSchermVoorkeur(){ try{ localStorage.setItem(SCHERM_SLEUTEL, JSON.stringify(schermVoorkeur)); }catch(e){} }
+function pasSchermEnHerteken(){
+  pasSchermindeling();
+  zetMengBreedte(leesMengBreedte());
+  zetPTBreedte(leesPTBreedte());
+  zetKopHoogte();
+  try{ tekenPT(); tekenLijst(); const uu=$("uitslag"); if(uu && typeof pasReactieSchaal==="function") pasReactieSchaal(uu); }catch(e){}
+  zetVolledigKnop();
+}
+function zetVolledigKnop(){
+  const k=$("knop-volledig"); if(!k) return;
+  const kan=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+  k.hidden=!kan;
+  k.textContent=t(document.fullscreenElement?"ui.volledig_sluiten":"ui.volledig_scherm");
+}
+document.querySelectorAll("#menu-scherm-modus button").forEach(k=>k.addEventListener("click",()=>{
+  schermVoorkeur.modus=k.dataset.scherm; bewaarSchermVoorkeur(); pasSchermEnHerteken();
+}));
+document.querySelectorAll("#menu-scherm-knoppen button").forEach(k=>k.addEventListener("click",()=>{
+  schermVoorkeur.knoppen=k.dataset.knoppen; bewaarSchermVoorkeur(); pasSchermEnHerteken();
+}));
+$("knop-volledig").addEventListener("click",()=>{
+  try{
+    if(document.fullscreenElement||document.webkitFullscreenElement){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); }
+    else { const e=document.documentElement; (e.requestFullscreen||e.webkitRequestFullscreen).call(e); }
+  }catch(err){}
+});
+document.addEventListener("fullscreenchange",zetVolledigKnop);
+pasSchermindeling();
+window.addEventListener("resize",pasSchermindeling);
 zetMengBreedte(leesMengBreedte());
 zetPTBreedte(leesPTBreedte());
+zetVolledigKnop();
 verbergTip(true);
 let wasSmalScherm=isSmalScherm();
 window.addEventListener("resize",()=>{
@@ -5526,7 +5714,7 @@ window.addEventListener("resize",()=>{
   });
   s.addEventListener("pointermove",ev=>{
     if(!sleep) return;
-    zetMengBreedte(sleep.w + (ev.clientX-sleep.x));
+    zetMengBreedte(sleep.w + (ev.clientX-sleep.x), true);
   });
   s.addEventListener("pointerup",()=>{ sleep=null; s.classList.remove("aan"); });
 })();
@@ -5548,12 +5736,12 @@ window.addEventListener("resize",()=>{
     if(!sleep.open){
       if(dx>16){
         document.body.classList.add("pt-open");
-        zetPTBreedte(Math.max(280, dx+40));
+        zetPTBreedte(Math.max(280, dx+40), true);
       }
     } else {
       const nw=sleep.w+dx;
       if(nw<200){ /* trekt dicht, wacht op pointerup */ }
-      else zetPTBreedte(nw);
+      else zetPTBreedte(nw, true);
     }
   });
   greep.addEventListener("pointerup",ev=>{
@@ -5576,7 +5764,7 @@ window.addEventListener("resize",()=>{
     });
     rand.addEventListener("pointermove",ev=>{
       if(!sleep||sleep.soort!=="rand") return;
-      zetPTBreedte(sleep.w + (sleep.x-ev.clientX));
+      zetPTBreedte(sleep.w + (sleep.x-ev.clientX), true);
     });
     rand.addEventListener("pointerup",()=>{
       if(sleep&&sleep.soort==="rand"){ lade.classList.remove("slepen"); rand.classList.remove("aan"); sleep=null; }
@@ -8058,7 +8246,7 @@ function zetZijPositie(){
   const d=$("meng-dock"); if(!d) return;
   const r=d.getBoundingClientRect();
   let top=Math.ceil(r.bottom)+8;
-  top=Math.min(top, Math.max(90, window.innerHeight-290)); /* v8.26: ruimte voor drie tabs */
+  top=Math.min(top, Math.max(90, window.innerHeight-Math.round(290*(typeof uSchaal==="function"?uSchaal():1)))); /* v8.26: ruimte voor drie tabs */
   document.body.style.setProperty("--zij-top", top+"px");
   const h=document.querySelector("header");
   const pt=h?Math.ceil(h.getBoundingClientRect().bottom)+8:top;
@@ -9086,6 +9274,7 @@ if(sTip) sTip.addEventListener("click",()=>{ sTip.hidden=true; });
     <button type="button" id="viering-verder" data-i18n="ui.viering_verder">Verder spelen</button>
   </div>
 </div>
+<script>try{ sessionStorage.setItem("alchemie-start-gezien","1"); }catch(e){}</script>
 <script>if(typeof pasTekstenToe==="function") pasTekstenToe();</script>
 </body>
 </html>

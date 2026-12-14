@@ -447,7 +447,16 @@
     "sp_hint_L": "Schil L is vol bij 8. Zet de rest in schil M.",
     "sp_hint_M": "Schil M vul je eerst tot 8. Dan komen er 2 in schil N. Pas daarna kan M verder.",
     "sp_hint_N": "Schil N krijgt eerst maar 2 elektronen. Zet je extra elektronen terug in M.",
-    "sp_totaal_1": "Totaal: 1 elektron"
+    "sp_totaal_1": "Totaal: 1 elektron",
+    "scherm_kop": "Schermindeling",
+    "scherm_auto": "Automatisch",
+    "scherm_laptop": "Laptop / groot scherm",
+    "scherm_telefoon": "Telefoon / compact",
+    "knoppen_kop": "Knopgrootte",
+    "knoppen_normaal": "Normaal",
+    "knoppen_groot": "Groot",
+    "volledig_scherm": "Volledig scherm",
+    "volledig_sluiten": "Volledig scherm sluiten"
   },
   "leertip": {
     "alkalimetalen": {

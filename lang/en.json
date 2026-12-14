@@ -447,7 +447,16 @@
     "sp_hint_L": "Shell L is full at 8. Put the rest in shell M.",
     "sp_hint_M": "Fill shell M up to 8 first. Then 2 go into shell N. Only after that can M fill further.",
     "sp_hint_N": "Shell N first only gets 2 electrons. Move your extra electrons back to M.",
-    "sp_totaal_1": "Total: 1 electron"
+    "sp_totaal_1": "Total: 1 electron",
+    "scherm_kop": "Screen layout",
+    "scherm_auto": "Automatic",
+    "scherm_laptop": "Laptop / large screen",
+    "scherm_telefoon": "Phone / compact",
+    "knoppen_kop": "Button size",
+    "knoppen_normaal": "Normal",
+    "knoppen_groot": "Large",
+    "volledig_scherm": "Full screen",
+    "volledig_sluiten": "Exit full screen"
   },
   "leertip": {
     "alkalimetalen": {
