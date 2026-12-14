@@ -72,6 +72,13 @@ nav.chars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;mar
 .mhrow button[aria-pressed=true]{background:#ffd400;box-shadow:3px 3px 0 var(--ink)}
 .mhtog{display:block;width:100%;margin-top:10px;background:#fff;border:3px solid var(--ink);min-height:52px;font-weight:900;font-size:16px;padding:6px 10px;color:var(--ink);text-align:center}
 .mhtog[aria-pressed=true]{background:#ffd400;box-shadow:3px 3px 0 var(--ink)}
+.bubble.leer-on{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+.bubble .leer{display:block;font-size:13px;font-weight:700;color:#2a3558;line-height:1.3}
+.flipbox{margin-top:10px;background:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:6px 10px}
+.flipbox[hidden]{display:none}
+.flipbox .flipr{display:flex;align-items:center;gap:10px;font-weight:900;font-size:14px;color:var(--ink)}
+.flipbox input[type=range]{flex:1;min-width:0;min-height:32px;accent-color:#0b4fd1}
+.flipbox .flipx{margin:2px 0 0;font-size:12.5px;font-weight:700;color:#2a3558;line-height:1.3}
 #stage.mhdrag{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
 #stage.mhdrag.mhgrab{cursor:grabbing}
 .dbtn{background:#fff;border:3px solid var(--ink);padding:6px 6px;min-height:58px;font-weight:800;font-size:14px;text-align:left;display:flex;gap:8px;align-items:center}
@@ -185,9 +192,10 @@ body.calm .stmus.nudge{animation:none}
 body.nohelp .intro,body.nohelp .tikhint,body.nohelp #t-givehint,body.nohelp #t-shophint,body.nohelp .lhint{display:none}
 body.nohelp .introrow{justify-content:flex-end;margin-top:6px}
 .dtog{background:#ffd400;border:3px solid var(--ink);padding:6px 12px;min-height:44px;font-weight:900;font-size:15px;box-shadow:3px 3px 0 var(--ink)}
-.dpill{position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;z-index:45;display:none}
-body.dscroll .dpill{display:inline-flex;align-items:center}
+.stagewrap .dpill{position:absolute;top:6px;left:6px;z-index:30;display:inline-flex;align-items:center;min-height:38px;padding:3px 10px;font-size:14px;box-shadow:2px 2px 0 var(--ink)}
 body.dopen .dpill{display:none}
+header.top #drawerbtn{display:none}
+html.li .dpill{display:none!important}
 #drawer{position:fixed;top:0;left:0;bottom:0;width:min(310px,86vw);background:#fff;border-right:4px solid var(--ink);box-shadow:8px 0 0 rgba(20,33,61,.2);z-index:60;transform:translateX(-106%);visibility:hidden;transition:transform .28s ease,visibility 0s .28s;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 12px 12px}
 body.dopen #drawer{transform:none;visibility:visible;transition:transform .28s ease,visibility 0s}
 .drawerhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
@@ -282,41 +290,47 @@ html.breed.mh .wrap>.grid>section:not(#stagecard){display:none}
 html.breed.mh #stagecard{position:static;max-height:none;overflow:visible;height:100%;min-height:0;margin:0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,1fr);grid-template-rows:minmax(0,1fr);gap:0 18px;padding:10px 12px 12px}
 html.breed.mh #dbl,html.breed.mh #dbr{min-width:0;min-height:0;display:flex;flex-direction:column}
 html.breed.mh #dbl .stagehead{padding-top:0;margin-bottom:6px;flex:none}
-html.breed.mh #dbl #stagewrap{position:static;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size}
+html.breed.mh #dbl #stagewrap{position:relative;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size}
 html.breed.mh #dbl #stagewrap #stage{height:100%;width:auto;max-width:100%;max-height:100%;margin:0 auto}
 @supports (width:1cqw){html.breed.mh #dbl #stagewrap #stage{height:min(100cqh,calc(100cqw * 300 / 360));width:auto}}
 html.breed.mh #dbl .tikhint{margin:6px 0 0;flex:none}
+html.breed.mh #dbl .flipbox{margin-top:6px;flex:none}
+html.breed.mh.flipon #dbl #tikhint{display:none}
 html.breed.mh #dbl #bubble{margin-top:6px;min-height:48px;flex:none}
 html.breed.mh #dbr #mhwho{margin-top:0;flex:none}
-html.breed.mh #dbr #mhwho .mhl{margin-bottom:3px}
-html.breed.mh #dbr .mhrow button{min-height:42px;font-size:16px}
-html.breed.mh #dbr .mhtog{min-height:42px;margin-top:6px;font-size:15px}
-html.breed.mh #dbr #dances{margin-top:6px;flex:0 1 auto;min-height:0;align-content:start;grid-auto-rows:max-content;overflow:auto;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
-html.breed.mh #dbr #dances .dbtn{min-height:40px;padding:3px 6px;font-size:13px;gap:6px}
-html.breed.mh #dbr #dances .dbtn .n{width:22px;height:22px}
-html.breed.mh #dbr #dances .dgrp{margin-top:2px;font-size:13px}
-html.breed.mh #dbr .fbk-plek{margin-top:auto!important;margin-bottom:0!important}
-html.breed.mh #dbr #demo{margin-top:4px}
-html.breed.mh #dbr #demo button{min-height:36px;padding:4px 10px}
-html.breed.mh #dbr .fbk-plek{margin-top:auto;flex:none}
-html.breed.mh #dbr #demo{margin-top:6px;flex:none}
-/* lage vensters (bijv. het spel in Klein scherm op de Power Brain Trainer): uitlegregel weg, 'Wie danst?' en Marionet naast elkaar,
-   'Wie danst?' en Marionet naast elkaar */
+html.breed.mh #dbr #mhwho:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px 8px}
+html.breed.mh #dbr #mhwho .mhl{grid-column:1/-1;margin:0}
+html.breed.mh #dbr #mhwho .mhrow{grid-column:1/-1;gap:6px}
+html.breed.mh #dbr .mhrow button{min-height:40px;font-size:16px;padding:3px}
+html.breed.mh #dbr .mhtog{margin-top:0;min-height:38px;font-size:14px;padding:3px 6px}
+html.breed.mh #dbr #dances{margin-top:6px;flex:0 1 auto;min-height:0;align-content:start;grid-auto-rows:max-content;overflow:auto;gap:5px;grid-template-columns:repeat(4,minmax(0,1fr))}
+html.breed.mh #dbr #dances .dgrp{margin:2px 0 0;font-size:13px}
+html.breed.mh #dbr #dances .dbtn{flex-direction:column;justify-content:center;text-align:center;gap:2px;padding:3px;font-size:12.5px;min-height:46px;hyphens:auto}
+html.breed.mh #dbr #dances .dbtn>span:last-child{overflow-wrap:break-word}
+html.breed.mh #dbr #dances .dbtn .n{width:19px;height:19px;font-size:11px}
+html.breed.mh #dbr #dbfoot{margin-top:auto;flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding-top:6px}
+html.breed.mh #dbfoot .fbk-plek{margin:0!important}
+html.breed.mh #dbfoot .fbk-knop{width:38px;height:38px;font-size:19px}
+html.breed.mh #dbfoot #demo{margin:0;gap:6px}
+html.breed.mh #dbfoot #demo button{min-height:38px;padding:4px 10px;font-size:13px}
+/* lage vensters (bijv. het spel in Klein scherm op de Power Brain Trainer): uitlegregel weg */
 @media (max-height:600px){
  html.breed.mh .introrow{display:none}
  html.breed.mh .wrap{padding-top:8px}
  html.breed.mh #stagecard{padding-top:8px}
- html.breed.mh #dbr #mhwho{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);column-gap:8px;align-items:end}
- html.breed.mh #dbr #mhwho .mhl{grid-column:1/-1}
- html.breed.mh #dbr #mhwho .mhtog{margin-top:0}
  html.breed.mh #dbl .tikhint{margin-top:4px}
  html.breed.mh header.top{padding-top:6px;padding-bottom:6px}
+ html.breed.mh #dbr #mhwho .mhl{display:none}
+ html.breed.mh #dbr .mhrow button{min-height:36px}
+ html.breed.mh #dbr .mhtog{min-height:34px}
+ html.breed.mh #dbr #dances{gap:4px}
+ html.breed.mh #dbr #dances .dbtn{min-height:32px;padding:2px 3px}
+ html.breed.mh #dbr #dances .dbtn .n{display:none}
+ html.breed.mh #dbr #dbfoot{padding-top:4px}
 }
-/* smal én laag (Klein scherm op een laptop van 1024 breed): de bediening rechts krijgt meer breedte, zodat de dansnamen op minder regels passen */
+/* smal én laag (Klein scherm op een laptop van 1024 breed): de bediening rechts krijgt meer breedte */
 @media (max-height:600px) and (max-width:1000px){
  html.breed.mh #stagecard{grid-template-columns:minmax(0,1fr) minmax(400px,1.2fr);gap:0 12px}
- html.breed.mh #dbr #dances{margin-top:3px}
- html.breed.mh #dbr #demo{margin-top:3px}
 }
 html.breed.mh #stagecard #lenapanel,html.breed.mh #stagecard #lq,html.breed.mh #stagecard #stmusrow,html.breed.mh #stagecard #wheelrow{display:none}
 </style>
@@ -335,12 +349,14 @@ html.breed.mh #stagecard #lenapanel,html.breed.mh #stagecard #lq,html.breed.mh #
   <section class="card" id="stagecard">
    <div class="stagehead"><h2 id="cname"></h2><span class="role" id="crole"></span></div>
    <div class="stagewrap" id="stagewrap">
+     <button class="dtog dpill" id="drawerpill" type="button" aria-controls="drawer" aria-expanded="false"></button>
     <svg id="stage" viewBox="0 0 360 300" role="img" aria-label="Dansende karakters"></svg>
     <div class="burst" id="burst"></div>
     <div class="tikfx" id="tikfx" aria-hidden="true"></div>
    </div>
    <p class="tikhint" id="tikhint"></p>
-   <div class="mhwho" id="mhwho" hidden><p class="mhl" id="mhlbl"></p><div class="mhrow" id="mhrow" role="group"></div><button type="button" class="mhtog" id="mhstr" aria-pressed="false"></button></div>
+    <div class="flipbox" id="mhflipbox" hidden><div class="flipr"><label for="mhfps" id="mhfpsl"></label><input type="range" id="mhfps" min="4" max="24" step="1" value="12"><b id="mhfpsv">12</b></div><p class="flipx" id="mhflipx"></p></div>
+   <div class="mhwho" id="mhwho" hidden><p class="mhl" id="mhlbl"></p><div class="mhrow" id="mhrow" role="group"></div><button type="button" class="mhtog" id="mhstr" aria-pressed="false"></button><button type="button" class="mhtog" id="mhflip" aria-pressed="false"></button></div>
    <div class="stmusrow" id="stmusrow"><button class="mpill" id="mpill" type="button" aria-haspopup="listbox" aria-expanded="false" hidden></button></div>
    <div class="wheelrow" id="wheelrow" hidden><div class="wheelbox" id="wheelbox" role="dialog"><div class="wheel" id="wheel" role="listbox" tabindex="0"></div><div class="wband" aria-hidden="true"></div></div></div>
    <div class="bubble" id="bubble" aria-live="polite"></div>
@@ -370,7 +386,6 @@ html.breed.mh #stagecard #lenapanel,html.breed.mh #stagecard #lq,html.breed.mh #
 </div>
 <footer id="t-foot"></footer>
 <div id="drawerbg" aria-hidden="true"></div>
-<button class="dtog dpill" id="drawerpill" type="button" aria-controls="drawer" aria-expanded="false"></button>
 <script>
 (function(){
 'use strict';
@@ -674,10 +689,12 @@ function hold(m,w,o){
  m.bx=(m.bx||0)-G/2+xs;w.bx=(w.bx||0)+G/2+xs;
  m.sc=m.sc===1?1:m.sc;if(o.sw!==false&&w.sc===1)w.sc=.95;
  m.z=-1;w.z=1;
+ if(o.orb)orbitApply(w,m,o.orb[0],o.orb[1]);
  var pm=plc(m),pw=plc(w);
  var Jx=o.J?o.J[0]:-36,Jy=o.J?o.J[1]:-10;
  var shM=toW(m,pm,-SHM,-48);
- var J=o.Jw||[shM[0]+Jx,shM[1]+Jy];
+ var shW=toW(w,pw,-SHW,-48);
+ var J=o.Jw||[Math.min(shM[0],shW[0])+Jx*.4,(shM[1]+shW[1])/2+Jy]; /* de verbonden handen: links van allebei, altijd binnen bereik van beide linkerarmen */
  if(!o.noJoin){reach(m,pm,1,SHM,J,'down');reach(w,pw,1,SHW,J,o.pw||'up');}
  if(!o.noBack)reach(m,pm,-1,SHM,toW(w,pw,o.back?o.back[0]:11,o.back?o.back[1]:-34),'down');
  if(!o.noFree){w.aR=o.free?o.free[0]:40;w.eR=o.free?o.free[1]:-30;}
@@ -685,31 +702,32 @@ function hold(m,w,o){
 }
 function swapLR(p){var o=Object.assign({},p);o.tL=p.tR;o.tR=p.tL;o.kL=p.kR;o.kR=p.kL;return o;}
 var BOXF=[{},{tL:13,kL:-8},{x:9,tR:18,air:3,pt:1},{x:9,t:4,air:5,pt:1},{x:9,tR:13,kR:-8},{tL:18,air:3,pt:1}];
-function boxPair(u,fr){
+function boxPair(u,fr,orb){
  var A=fr||BOXF,n=A.length,q=((u%1)+1)%1*n,i=Math.floor(q)%n,j=(i+1)%n,s=E.ss(q-Math.floor(q));
  var a=E.full(A[i]),b=E.full(A[j]),m=E.mix(a,b,s);
  var x=m.x;m.x=0;
  var w=swapLR(m);
  m.head=-5;m.lean=3;m.mood=1;w.head=-9;w.lean=-3;w.flare=.3;w.mood=1;
- return hold(m,w,{x:x});
+ return hold(m,w,{x:x,orb:orb});
 }
 /* ronde 16: de wals draait echt om elkaar heen (baan in het vlak + diepte) en ze kijken elkaar aan */
-function orbitWaltz(pair,u,turns){
- var th=TAU*u*(turns||1),c=Math.cos(th),s=Math.sin(th),w=pair[0],m=pair[1];
+function orbitApply(w,m,u,turns){
+ var th=TAU*u*(turns||1),c=Math.cos(th),s=Math.sin(th);
  var cx=((w.x+w.bx)+(m.x+m.bx))/2,R=Math.abs((w.x+w.bx)-(m.x+m.bx))/2;
- w.bx=cx-R*c-w.x;m.bx=cx+R*c-m.x;
+ var f=(.55+.45*Math.abs(c))*Math.tanh(4*c)/Math.tanh(4); /* ze wisselen snel van kant, zodat ze zo kort mogelijk over elkaar heen staan */
+ w.bx=cx-R*f-w.x;m.bx=cx+R*f-m.x;
+ w.bx-=13*Math.max(0,s);m.bx-=13*Math.max(0,-s); /* wie op dat moment achter staat, schuift naar links, zodat hij of zij zichtbaar blijft */
  w.z=-s;m.z=s;
  w.sc=w.sc*(1-.07*s);m.sc=m.sc*(1+.07*s);
- w.spin=.4*Math.atan2(c,-s)/RADN;m.spin=.4*Math.atan2(-c,s)/RADN;
+ w.spin=.16*Math.atan2(c,-s)/RADN;m.spin=.16*Math.atan2(-c,s)/RADN;
  w.fy=1;m.fy=1;w.mood=0;m.mood=0;
- return pair;
 }
-function waltz1(u){return orbitWaltz(boxPair(u),u,1);}
+function waltz1(u){return boxPair(u,null,[u,1]);}
 function waltz2(u){
  var s=sn(u,2),air=5*(.5-.5*cs(u,6)),st=sn(u,6),sp=22*s;
  var m={air:air,pt:air>2.5?1:0,tL:5+9*mx(0,st),tR:5+9*mx(0,-st),head:-5+4*s,lean:3+4*s,spin:sp,mood:1,x:0};
  var w={air:air,pt:air>2.5?1:0,tL:5+9*mx(0,-st),tR:5+9*mx(0,st),head:-9-4*s,lean:-3+4*s,spin:sp,flare:.4+.2*Math.abs(s),mood:1,sway:6*s};
- return orbitWaltz(hold(m,w,{x:26*s,gap:32-3*Math.abs(s)}),u,1);
+ return hold(m,w,{x:26*s,gap:32-3*Math.abs(s),orb:[u,1]});
 }
 function waltz3(u){
  var dip=seg(u,.52,.62)*(1-seg(u,.76,.86)),bow=seg(u,.9,.94)*(1-seg(u,.97,1)),walk=1-seg(u,.5,.54);
@@ -764,18 +782,43 @@ var CH=[
   {male:true,base:{male:true,puppet:true,skin:'#e0b088',hair:{style:'short',color:'#3b2a1e'},top:{style:'vest',color:'#2f7d6d'},skirt:{style:'none',color:'#fff'},legs:{style:'pants',color:'#3a3f63'},shoes:{style:'dress',color:'#1f2a44'},head:{style:'none',color:'#fff'}}}],
  needs:[],need:[],dances:[],items:[],idle:idle1}
 ];
+/* ===== ronde 17: dansjes in game-stijl, eigen versies met eigen namen ===== */
+/* Heupzwaai: de armen zwaaien één kant op, de heupen de andere kant op (net als een slinger) */
+function heup(u){var s=sn(u,4),c=.5-.5*cs(u,8);
+ return {aL:12+50*s,eL:-4,aR:12-50*s,eR:-4,x:7*s,lean:-7*s,head:6*s,t:8+12*c,k:-16*c,sway:7*s,mood:1};}
+/* Hupselhop: hop, hop op de maat, ellebogen naar buiten, schouders wisselen */
+function hupsel(u){var h=Math.abs(sn(u,4)),c=1-h,s4=sn(u,4,.25),s2=sn(u,2);
+ return {air:8*h,t:6+14*c,k:-18*c,aL:68+18*s4,eL:-105,aR:68-18*s4,eR:-105,x:8*s2,lean:5*s2,head:5*s2,spin:14*s2,mood:1};}
+/* Robot: losse, scherpe standen met korte stops; zonder tussenbeelden lijkt het houterig, en dat is hier de bedoeling */
+var ROBP=[{aL:5,eL:0,aR:5,eR:0},{aL:90,eL:90,aR:90,eR:90,head:0},{aL:90,eL:-90,aR:90,eR:-90,tL:12,x:-6},
+ {aL:90,eL:90,aR:5,eR:0,head:22,tR:12,x:6},{aL:5,eL:0,aR:90,eR:90,head:-22,tL:12,x:-6},{aL:45,eL:-110,aR:45,eR:-110,head:0,tR:12,x:6},
+ {aL:135,eL:0,aR:135,eR:0,head:10},{aL:5,eL:0,aR:5,eR:0,head:0}].map(function(p){return E.full(p);});
+function robot(u){var n=ROBP.length,q=u*n,i=Math.floor(q)%n,f=q-Math.floor(q);return E.mix(ROBP[(i+n-1)%n],ROBP[i],seg(f,0,.2));}
+/* Juichsprong: door de knieën, omhoog met de armen in de lucht, landen en even juichen */
+function cjDown(lu){var d=seg(lu,0,1);return {t:6+20*d,k:-38*d,aL:10-30*d,eL:-6,aR:10-30*d,eR:-6,lean:6*d,head:6*d,mood:1};}
+function cjUp(lu){var e=seg(lu,0,.25),tk=Math.sin(PI*seg(lu,.25,1)),a=lerp(-20,160,seg(lu,0,.3));
+ return {air:56*Math.sin(PI*lu),t:26-22*e+18*tk,k:-38*(1-e)-40*tk,aL:a,eL:-6,aR:a,eR:-6,pt:Math.sin(PI*lu)>.3?1:0,head:-8*Math.sin(PI*lu),mood:1};}
+function cjLand(lu){var pl=Math.sin(PI*lu);return {t:4+18*pl,k:-28*pl,aL:lerp(160,150,lu),eL:-6,aR:lerp(160,150,lu),eR:-6,head:-6*lu,mood:1};}
+function cjCheer(lu){var a=150+8*sn(lu,3)*(1-seg(lu,.55,1));a=lerp(a,10,seg(lu,.55,1));
+ return {t:lerp(4,6,seg(lu,.55,1)),k:0,aL:a,eL:lerp(-10,-6,seg(lu,.55,1)),aR:a,eR:lerp(-10,-6,seg(lu,.55,1)),head:-6*(1-seg(lu,.55,1)),lean:2*sn(lu,2),mood:1};}
+var juich=chain([[.28,cjDown],[.62,cjUp],[.78,cjLand],[1,cjCheer]],.03);
+
 /* ronde 12: de dansjes van Meta & Hans. Solo (Meta, Hans, of samen precies tegelijk) en duo (alleen samen). */
 window.MHD={
  solo:[
-  {id:'saute',nl:'Sauté (sprongetjes)',en:'Sauté (small jumps)',dur:3.2,fn:sasha1},
-  {id:'pirouette',nl:'Dubbele pirouette',en:'Double pirouette',dur:3.2,fn:pirouette({a:84,e:-8},{a:46,e:-75},2,78)},
-  {id:'jete',nl:'Grand jeté',en:'Grand jeté',dur:4,fn:sashaL3},
-  {id:'bounce',nl:'Bounce',en:'Bounce',dur:2,fn:zoe1},
-  {id:'toprock',nl:'Toprock',en:'Toprock',dur:2.4,fn:rico1},
-  {id:'freeze',nl:'Freeze',en:'Freeze',dur:4.4,fn:ricoL3}],
+  {id:'saute',nl:'Sauté (sprongetjes)',en:'Sauté (small jumps)',dur:3.2,fn:sasha1,leer:{nl:'Ritme: spring op elke tel, dan houd je de maat vast.',en:'Rhythm: jump on every count and you keep the beat.'}},
+  {id:'pirouette',nl:'Dubbele pirouette',en:'Double pirouette',dur:3.2,fn:pirouette({a:84,e:-8},{a:46,e:-75},2,78),leer:{nl:'Draaien: armen dicht bij je lijf laten je sneller draaien.',en:'Spinning: arms held close make you turn faster.'}},
+  {id:'jete',nl:'Grand jeté',en:'Grand jeté',dur:4,fn:sashaL3,leer:{nl:'Boog: een sprong volgt een vloeiende boog omhoog en omlaag.',en:'Arc: a jump follows a smooth arc up and down.'}},
+  {id:'bounce',nl:'Bounce',en:'Bounce',dur:2,fn:zoe1,leer:{nl:'Periodieke beweging: dezelfde beweging komt steeds terug, even snel.',en:'Periodic motion: the same move comes back again and again at the same speed.'}},
+  {id:'toprock',nl:'Toprock',en:'Toprock',dur:2.4,fn:rico1,leer:{nl:'Ritme: voeten en armen wisselen links en rechts op de beat.',en:'Rhythm: feet and arms swap left and right on the beat.'}},
+  {id:'freeze',nl:'Freeze',en:'Freeze',dur:4.4,fn:ricoL3,leer:{nl:'Evenwicht: stilstaan in een lastige houding kost kracht en balans.',en:'Balance: holding a tricky pose takes strength and balance.'}},
+  {id:'heupzwaai',game:true,nl:'Heupzwaai',en:'Hip swing',dur:2.4,fn:heup,leer:{nl:'Slinger: armen en heupen zwaaien heen en weer op een vaste maat, net als een slinger.',en:'Pendulum: arms and hips swing back and forth on a steady beat, like a pendulum.'}},
+  {id:'hupselhop',game:true,nl:'Hupselhop',en:'Hop-hop',dur:3.2,fn:hupsel,leer:{nl:'Patroon: hop, hop, schouder, schouder. Een patroon dat steeds terugkomt, maak je makkelijk na.',en:'Pattern: hop, hop, shoulder, shoulder. A pattern that keeps coming back is easy to copy.'}},
+  {id:'robot',game:true,nl:'Robotstap',en:'Robot step',dur:4,fn:robot,leer:{nl:'Losse beelden: elke stand is een eigen plaatje met een korte stop. Met te weinig plaatjes lijkt het houterig.',en:'Separate pictures: every pose is its own picture with a short stop. With too few pictures it looks wooden.'}},
+  {id:'juichsprong',game:true,nl:'Juichsprong',en:'Cheer jump',dur:3.2,fn:juich,leer:{nl:'Zwaartekracht: bovenin de sprong sta je even bijna stil, daarom lijkt het of je zweeft.',en:'Gravity: at the top of the jump you almost stop for a moment, so it looks like you float.'}}],
  duo:[
-  {id:'boxstap',duo:true,nl:'Boxstap',en:'Box step',dur:4,fn:waltz1},
-  {id:'draaiwals',duo:true,nl:'Draaiwals',en:'Turning waltz',dur:4.8,fn:waltz2}]
+  {id:'boxstap',duo:true,nl:'Boxstap',en:'Box step',dur:4,fn:waltz1,leer:{nl:'Maat: een wals telt 1-2-3, drie tellen in elke maat. Ze houden elkaar vast en blijven in de pas.',en:'Beat: a waltz counts 1-2-3, three beats in every bar. They hold each other and stay in step.'}},
+  {id:'draaiwals',duo:true,nl:'Draaiwals',en:'Turning waltz',dur:4.8,fn:waltz2,leer:{nl:'Draaien om een middelpunt: samen draaien ze om één punt, hand in hand.',en:'Turning around a centre: together they circle one point, hand in hand.'}}]
 };
 window.WALTZ={hold:hold,boxPair:boxPair,BOXF:BOXF,reach:reach,plc:plc,toW:toW,swapLR:swapLR,waltz3:waltz3};
 window.CH=CH;
@@ -2197,7 +2240,13 @@ function buildStage(){
  lk.forEach(function(l,i){SHADOWS.push(mk('ellipse',{cx:180,cy:D.FLOOR+4,rx:34,ry:6,fill:'#14213d',opacity:.25},sg));FIGS.push(E.build(l,figLayer));});
  var st=document.body.style;st.setProperty('--acc',ch.acc);st.setProperty('--on',ch.on);st.setProperty('--tint',ch.tint);
 }
-function say(txt,good){cur.say=txt;cur.good=!!good;var b=$('bubble');b.textContent=txt;b.className='bubble'+(good?' good':'');}
+function say(txt,good){cur.say=txt;cur.good=!!good;var b=$('bubble');b.textContent=txt;b.className='bubble'+(good?' good':'');
+ try{ if(typeof isMH==='function'&&isMH()&&txt===mhSay()){var dd=mhFind(mhState().d);if(dd&&dd.leer){
+  var lt=L(dd.leer),k=lt.indexOf(':'),sm=document.createElement('small'),sp=document.createElement('span');sp.textContent=txt;
+  sm.className='leer';sm.appendChild(document.createTextNode('💡 '));
+  if(k>0){var bb=document.createElement('b');bb.textContent=lt.slice(0,k+1);sm.appendChild(bb);sm.appendChild(document.createTextNode(lt.slice(k+1)));}else sm.appendChild(document.createTextNode(lt));
+  b.textContent='';b.appendChild(sp);b.appendChild(sm);b.className+=' leer-on';}}}catch(e){}
+}
 function idleText(){if(isMH())return mhSay();if(lockedLena())return teaserText();var ch=CH[cur.ci],l=lv(ch);if(l>=3)return t('max',{n:L(ch.name)});return t('idleTip')+L(ch.need[l]);}
 function dname(ch,i){return L(ch.dances[i]);}
 function dline(ch,i){if(ch.puppet)return mhSay();var p=PRODS.filter(function(x){return x.id===ch.needs[i];})[0];return L(ch.dances[i])+' ('+t('thanks')+' '+L(p)+')';}
@@ -2538,7 +2587,7 @@ function mText(){
  return '';
 }
 function renderLena(){
- var on=isLena(),mh=isMH();$('lenapanel').hidden=!on;$('mhwho').hidden=!mh;$('shopcard').hidden=on||mh||lockedLena();$('givecard').hidden=mh||lockedLena();$('mpill').hidden=!on;
+ var on=isLena(),mh=isMH();$('lenapanel').hidden=!on;$('mhwho').hidden=!mh;if(typeof mhFlipUi==='function')mhFlipUi();$('shopcard').hidden=on||mh||lockedLena();$('givecard').hidden=mh||lockedLena();$('mpill').hidden=!on;
  if(!on)return;
  var nl=S.lang==='nl';
  var c=$('ctl');
@@ -2587,7 +2636,7 @@ function openDrawer(){document.body.classList.add('dopen');['drawerbtn','drawerp
 function closeDrawer(){if(!document.body.classList.contains('dopen'))return;document.body.classList.remove('dopen');['drawerbtn','drawerpill'].forEach(function(i){$(i).setAttribute('aria-expanded','false');});}
 function toggleDrawer(){if(document.body.classList.contains('dopen'))closeDrawer();else openDrawer();}
 $('drawerbtn').addEventListener('click',toggleDrawer);$('drawerpill').addEventListener('click',toggleDrawer);
-$('drawerx').addEventListener('click',function(){closeDrawer();try{$('drawerbtn').focus({preventScroll:true});}catch(e){}});
+$('drawerx').addEventListener('click',function(){closeDrawer();try{$('drawerpill').focus({preventScroll:true});}catch(e){}});
 $('drawerbg').addEventListener('click',closeDrawer);
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer();});
 $('helptog').addEventListener('click',function(){try{localStorage.setItem(HELPK,helpHidden()?'0':'1');}catch(e){}renderChrome();});
@@ -2616,13 +2665,16 @@ function dbrBouw(){
  DBR_PLEK=[];
  [].slice.call(sc.children).forEach(function(c){DBR_PLEK.push(c);});
  sc.appendChild(L); sc.appendChild(R);
- [sc.querySelector('.stagehead'),$('stagewrap'),$('tikhint'),$('bubble')].forEach(function(e){ if(e)L.appendChild(e);});
+ [sc.querySelector('.stagehead'),$('stagewrap'),$('tikhint'),$('mhflipbox'),$('bubble')].forEach(function(e){ if(e)L.appendChild(e);});
  ['mhwho','dances'].forEach(function(id){var e=$(id); if(e)R.appendChild(e);});
- var fb=sc.querySelector('.fbk-plek'); if(fb)R.appendChild(fb);
+ var vt=document.createElement('div'); vt.id='dbfoot'; R.appendChild(vt);
+ var fb=sc.querySelector('.fbk-plek'); if(fb)vt.appendChild(fb);
 }
 function dbrAfbreken(){
  var sc=$('stagecard'),L=$('dbl'),R=$('dbr'); if(!sc||!L)return;
+ var fb2=R.querySelector('.fbk-plek');
  DBR_PLEK.forEach(function(c){sc.appendChild(c);});
+ if(fb2&&fb2.parentNode===R||fb2&&DBR_PLEK.indexOf(fb2)<0){var dn=$('dances');sc.insertBefore(fb2,dn?dn.nextSibling:null);}
  sc.removeChild(L); sc.removeChild(R); DBR_PLEK=[];
 }
 function dbrPas(){
@@ -2632,7 +2684,7 @@ function dbrPas(){
  h.classList.toggle('mh',aan&&typeof isMH==='function'&&isMH());
  var d=$('demo'),sc=$('stagecard');
  if(d&&sc){
-  if(aan&&isMH()){ dbrBouw(); if(d.parentNode!==$('dbr'))$('dbr').appendChild(d); }
+  if(aan&&isMH()){ dbrBouw(); var fb3=document.querySelector('.fbk-plek'),vt3=$('dbfoot'); if(fb3&&vt3&&fb3.parentNode!==vt3)vt3.insertBefore(fb3,vt3.firstChild); if(d.parentNode!==$('dbfoot'))$('dbfoot').appendChild(d); }
   else { dbrAfbreken(); var w=document.querySelector('.wrap'); if(w&&d.parentNode!==w)w.appendChild(d); }
  }
  }catch(e){ document.documentElement.setAttribute('data-dbrfout', String(e && e.message || e)); }
@@ -2712,6 +2764,8 @@ function firstGesture(e){
 document.addEventListener('click',firstGesture,true);
 document.addEventListener('keydown',function(e){if(e.key&&e.key.length===1||e.key==='ArrowLeft'||e.key==='ArrowRight')firstGesture(e);},true);
 $('flip').addEventListener('click',function(){flipSet(!flipOn);});
+$('mhflip').addEventListener('click',function(){mhFlipZet(!mhState().flip);});
+$('mhfps').addEventListener('input',function(){var m=mhState();m.fps=Math.max(4,Math.min(24,Math.round(+this.value||12)));$('mhfpsv').textContent=m.fps;save();});
 $('fprev').addEventListener('click',function(){flipStep(-1);});
 $('fnext').addEventListener('click',function(){flipStep(1);});
 $('fslide').addEventListener('input',function(){LD.ft=(+this.value/1000)*flipTrack().dur;renderFlipInfo(false);});
@@ -2869,6 +2923,7 @@ function mhState(){
  var d=mhFind(m.d);if(!d){m.d='boxstap';d=mhFind('boxstap');}
  if(d.duo&&m.who!=='both')m.who='both';
  m.strings=!!m.strings;
+ m.flip=!!m.flip;m.fps=Math.max(4,Math.min(24,Math.round(+m.fps||12)));
  return m;
 }
 function mhSay(){
@@ -2900,6 +2955,8 @@ function renderMH(n){
  var m=mhState(),nl=S.lang==='nl',row=$('mhrow');
  $('mhlbl').textContent=nl?'Wie danst?':'Who dances?';
  var tg=$('mhstr');tg.setAttribute('aria-pressed',m.strings?'true':'false');tg.textContent=nl?(m.strings?'🎭 Marionet: Aan (sleep met vinger/muis)':'🎭 Marionet: Uit'):(m.strings?'🎭 Marionette: On (drag with finger/mouse)':'🎭 Marionette: Off');
+ var fl=$('mhflip');fl.setAttribute('aria-pressed',m.flip?'true':'false');fl.textContent='▤ '+(nl?(m.flip?'Flipboek: aan':'Flipboek: uit'):(m.flip?'Flipbook: on':'Flipbook: off'));
+ mhFlipUi();
  row.innerHTML='';
  [['meta','Meta'],['hans','Hans'],['both',nl?'Samen':'Together']].forEach(function(w){
   var b=document.createElement('button');b.type='button';b.setAttribute('data-w',w[0]);b.textContent=w[1];
@@ -2918,6 +2975,14 @@ function renderMH(n){
  grp(nl?'Samen: wals':'Together: waltz');
  window.MHD.duo.forEach(function(d,i){btn(d,window.MHD.solo.length+i+1);});
 }
+function mhFlipUi(){
+ var m=mhState(),nl=S.lang==='nl',bx=$('mhflipbox');if(!bx)return;
+ bx.hidden=!(isMH()&&m.flip);document.documentElement.classList.toggle('flipon',isMH()&&m.flip);
+ $('mhfpsl').textContent=nl?'Plaatjes per seconde':'Pictures per second';
+ $('mhfps').value=m.fps;$('mhfpsv').textContent=m.fps;
+ $('mhflipx').textContent=nl?'Een tekenfilm gebruikt ongeveer 12 tekeningen per seconde, een film 24. Met te weinig plaatjes ziet het er houterig uit.':'Cartoons use about 12 drawings per second and film 24. With too few pictures, motion looks wooden.';
+}
+function mhFlipZet(on){var m=mhState();m.flip=!!on;save();$('mhflip').setAttribute('aria-pressed',m.flip?'true':'false');renderDances();}
 function mhW(p,x,y){
  var cv=Math.cos(p.spin*RADm),sx=Math.abs(cv)<.2?(cv<0?-.2:.2):cv,sc=p.sc,ty=D.FLOOR-E.lowest(p)*sc-p.air+p.dy,r=E.rp(x*sx*sc,y*sc,p.rot);
  return [D.CX+p.x+p.bx+r[0],ty+r[1]];
@@ -3178,7 +3243,8 @@ function frame(now){
  var ch=CH[cur.ci],mh=isMH(),duoNow=mh&&mhFind(mhState().d).duo;
  var d=mh?mhDesc():(cur.lv===0?{dur:4,fn:ch.idle}:ch.dances[cur.lv-1]);
  var tm=FROZEN!==null?FROZEN:((now-T0)/1000)*(isCalm()?.55:1);
- var h=1/30,pa=poses(d,tm),pb=poses(d,tm-h);
+ var h=1/30,fm=mh?mhState():null,pa,pb;
+ if(fm&&fm.flip){var fq=Math.floor(tm*fm.fps+1e-6)/fm.fps;h=1/fm.fps;pa=poses(d,fq);pb=poses(d,fq-h);}else{pa=poses(d,tm);pb=poses(d,tm-h);}
  if(mh&&PUPS.length)mhCtlApply(pa,pb,tm,now,h);
  var order=[];
  for(var i=0;i<FIGS.length;i++){
