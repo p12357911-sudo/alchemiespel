@@ -5653,6 +5653,7 @@ function pasSchermindeling(){
 function bewaarSchermVoorkeur(){ try{ localStorage.setItem(SCHERM_SLEUTEL, JSON.stringify(schermVoorkeur)); }catch(e){} }
 function pasSchermEnHerteken(){
   pasSchermindeling();
+  if(typeof dansSchermMelden==="function") dansSchermMelden();
   zetMengBreedte(leesMengBreedte());
   zetPTBreedte(leesPTBreedte());
   zetKopHoogte();
@@ -8281,6 +8282,10 @@ function dansUrl(){
   const naarLena=dansNaarLena; dansNaarLena=false;
   return "dans-proefje.html?van=spel&embed=1"+(isTestModus()?"&test=1":"")+(naarLena?"&lena=1":"");
 }
+function dansSchermMelden(){
+  const fr=$("dans-frame"); if(!fr||!fr.contentWindow) return;
+  try{ fr.contentWindow.postMessage({bron:"alleschemie", soort:"scherm", modus:schermVoorkeur.modus}, location.origin); }catch(e){}
+}
 function dansTaalZetten(){
   // de dansmodule bewaart haar eigen taal; zet die gelijk aan de taal van het spel
   try{
@@ -8314,6 +8319,7 @@ function dansFunkel(open){
   }
 }
 function dansFrameKlaar(){
+  dansSchermMelden();
   const fr=$("dans-frame"); if(!fr||!dansOpen) return;
   try{
     const d=fr.contentDocument;

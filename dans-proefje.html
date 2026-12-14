@@ -268,6 +268,57 @@ footer{max-width:1100px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font
 @media(max-width:400px){.prod{padding:6px}.pts{font-size:17px;min-width:76px}}
 @media(prefers-reduced-motion:reduce){.burst i,.prod.hit{animation:none}.tab[aria-pressed=true]{transform:none}}
 body.calm .burst i,body.calm .prod.hit{animation:none}
+
+/* danspaneel op laptop/groot scherm (html.breed, via de schermindeling van het spel of de eigen breedte):
+   bij Meta & Hans staat het podium links en groot, de bediening rechts ernaast, zonder scrollen in de kolom */
+html.breed.mh,html.breed.mh body{height:100%;overflow:hidden}
+html.breed.mh body{display:flex;flex-direction:column;min-height:0}
+html.breed.mh .strip,html.breed.mh header.top,html.breed.mh .introrow{flex:none}
+html.breed.mh .introrow{margin-top:8px;margin-bottom:4px}
+html.breed.mh footer{display:none}
+html.breed.mh .wrap{flex:1;min-height:0;width:100%;max-width:none;display:flex;flex-direction:column;padding:0 16px 10px}
+html.breed.mh .wrap>.grid{flex:1;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0}
+html.breed.mh .wrap>.grid>section:not(#stagecard){display:none}
+html.breed.mh #stagecard{position:static;max-height:none;overflow:visible;height:100%;min-height:0;margin:0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,1fr);grid-template-rows:minmax(0,1fr);gap:0 18px;padding:10px 12px 12px}
+html.breed.mh #dbl,html.breed.mh #dbr{min-width:0;min-height:0;display:flex;flex-direction:column}
+html.breed.mh #dbl .stagehead{padding-top:0;margin-bottom:6px;flex:none}
+html.breed.mh #dbl #stagewrap{position:static;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size}
+html.breed.mh #dbl #stagewrap #stage{height:100%;width:auto;max-width:100%;max-height:100%;margin:0 auto}
+@supports (width:1cqw){html.breed.mh #dbl #stagewrap #stage{height:min(100cqh,calc(100cqw * 300 / 360));width:auto}}
+html.breed.mh #dbl .tikhint{margin:6px 0 0;flex:none}
+html.breed.mh #dbl #bubble{margin-top:6px;min-height:48px;flex:none}
+html.breed.mh #dbr #mhwho{margin-top:0;flex:none}
+html.breed.mh #dbr #mhwho .mhl{margin-bottom:3px}
+html.breed.mh #dbr .mhrow button{min-height:42px;font-size:16px}
+html.breed.mh #dbr .mhtog{min-height:42px;margin-top:6px;font-size:15px}
+html.breed.mh #dbr #dances{margin-top:6px;flex:0 1 auto;min-height:0;align-content:start;grid-auto-rows:max-content;overflow:auto;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+html.breed.mh #dbr #dances .dbtn{min-height:40px;padding:3px 6px;font-size:13px;gap:6px}
+html.breed.mh #dbr #dances .dbtn .n{width:22px;height:22px}
+html.breed.mh #dbr #dances .dgrp{margin-top:2px;font-size:13px}
+html.breed.mh #dbr .fbk-plek{margin-top:auto!important;margin-bottom:0!important}
+html.breed.mh #dbr #demo{margin-top:4px}
+html.breed.mh #dbr #demo button{min-height:36px;padding:4px 10px}
+html.breed.mh #dbr .fbk-plek{margin-top:auto;flex:none}
+html.breed.mh #dbr #demo{margin-top:6px;flex:none}
+/* lage vensters (bijv. het spel in Klein scherm op de Power Brain Trainer): uitlegregel weg, 'Wie danst?' en Marionet naast elkaar,
+   'Wie danst?' en Marionet naast elkaar */
+@media (max-height:600px){
+ html.breed.mh .introrow{display:none}
+ html.breed.mh .wrap{padding-top:8px}
+ html.breed.mh #stagecard{padding-top:8px}
+ html.breed.mh #dbr #mhwho{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);column-gap:8px;align-items:end}
+ html.breed.mh #dbr #mhwho .mhl{grid-column:1/-1}
+ html.breed.mh #dbr #mhwho .mhtog{margin-top:0}
+ html.breed.mh #dbl .tikhint{margin-top:4px}
+ html.breed.mh header.top{padding-top:6px;padding-bottom:6px}
+}
+/* smal én laag (Klein scherm op een laptop van 1024 breed): de bediening rechts krijgt meer breedte, zodat de dansnamen op minder regels passen */
+@media (max-height:600px) and (max-width:1000px){
+ html.breed.mh #stagecard{grid-template-columns:minmax(0,1fr) minmax(400px,1.2fr);gap:0 12px}
+ html.breed.mh #dbr #dances{margin-top:3px}
+ html.breed.mh #dbr #demo{margin-top:3px}
+}
+html.breed.mh #stagecard #lenapanel,html.breed.mh #stagecard #lq,html.breed.mh #stagecard #stmusrow,html.breed.mh #stagecard #wheelrow{display:none}
 </style>
 </head>
 <body>
@@ -2179,6 +2230,7 @@ function renderStatic(){
   b.addEventListener('click',x[1]);d.appendChild(b);
  });
  renderChars();renderHead();renderDances();renderShop();renderPts();renderChrome();
+ if(typeof dbrPas==='function')dbrPas();
  document.body.classList.toggle('calm',isCalm());
  if(!cur.say||cur.lv===0||lockedLena())say(idleText(),false);
 }
@@ -2198,7 +2250,7 @@ function renderChars(){
   n.appendChild(b);
  });
 }
-function renderHead(){var ch=CH[cur.ci];$('cname').textContent=L(ch.name);$('crole').textContent=L(ch.role);tikHint();
+function renderHead(){var ch=CH[cur.ci];if(typeof dbrPas==='function')dbrPas();$('cname').textContent=L(ch.name);$('crole').textContent=L(ch.role);tikHint();
  if(isMH())$('t-intro').textContent=S.lang==='nl'?'Meta en Hans zijn twee houten poppen. Kies wie er danst (Meta, Hans of samen) en kies een dans. Zet de marionet aan om ze aan touwtjes zelf te bewegen.':'Meta and Hans are two wooden dolls. Choose who dances (Meta, Hans or together) and pick a dance. Switch the marionette on to move them yourself on strings.';}
 function tikHint(){var e=$('tikhint');if(!e)return;var nl=S.lang==='nl',lena=CH[cur.ci].id==='lena';e.hidden=lockedLena();
  e.textContent=isMH()&&mhState().strings?(nl?'🎭 Sleep met 1 of 2 vingers (of muis) om te lopen, springen, kantelen en spreiden — bij Samen kun je beide poppen tegelijk bewegen.':'🎭 Drag with 1 or 2 fingers (or the mouse) to walk, jump, tilt and spread — with Together you can move both puppets at once.'):isMH()?(nl?'🎭 Op “Samen” dansen Meta en Hans een solodans precies tegelijk; de walsen dansen ze altijd samen.':'🎭 On “Together”, Meta and Hans dance a solo dance at exactly the same time; the waltzes are always danced together.'):lena?(nl?'👆 Tik op Lena: kop = draaien, armen = glijden, buik = opzij, benen = springen. Kies hieronder kleding bij de spiegel.':'👆 Tap Lena: head = turn, arms = glide, belly = sideways, legs = jump. Choose clothes below, at the mirror.') :(nl?'👆 Tik op de danser (kop, buik of benen) voor een dansje. Geef de goede stof om nieuwe dansen te leren en kies kleding in de winkel.':'👆 Tap the dancer (head, belly or legs) for a dance. Give the right substance to learn new dances and choose clothes in the shop.');}
@@ -2541,11 +2593,63 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer(
 $('helptog').addEventListener('click',function(){try{localStorage.setItem(HELPK,helpHidden()?'0':'1');}catch(e){}renderChrome();});
 function onScrollChrome(){document.body.classList.toggle('dscroll',(window.pageYOffset||0)>90);}
 window.addEventListener('scroll',onScrollChrome,{passive:true});onScrollChrome();
+
+/* danspaneel op laptop/groot scherm: volgt de schermindeling van het spel (Menu > Schermindeling) of, los geopend, de eigen breedte */
+var DBR_VAN=null;
+function dbrKeuze(){
+ var m='auto';try{var o=JSON.parse(localStorage.getItem('alchemie-scherm')||'null');if(o&&(o.modus==='laptop'||o.modus==='telefoon'))m=o.modus;}catch(e){}
+ if(DBR_VAN==='laptop'||DBR_VAN==='telefoon')m=DBR_VAN;
+ return m;
+}
+function dbrBreed(){
+ if(LI)return false;
+ var m=dbrKeuze(),w=window.innerWidth,inSpel=false;try{inSpel=window.parent!==window;}catch(e){inSpel=true;}
+ if(inSpel){ if(w<700)return false; if(m==='telefoon')return false; if(m==='laptop')return true; return w>=860; }
+ if(w<700)return false; if(m==='telefoon')return false; if(m==='laptop')return true; return w>=1000;
+}
+
+/* twee kolommen in het podiumvak: links het podium, rechts de bediening. De onderdelen gaan terug naar hun plek als de brede indeling uit staat. */
+var DBR_PLEK=[];
+function dbrBouw(){
+ var sc=$('stagecard'); if(!sc||$('dbl'))return;
+ var L=document.createElement('div'); L.id='dbl'; var R=document.createElement('div'); R.id='dbr';
+ DBR_PLEK=[];
+ [].slice.call(sc.children).forEach(function(c){DBR_PLEK.push(c);});
+ sc.appendChild(L); sc.appendChild(R);
+ [sc.querySelector('.stagehead'),$('stagewrap'),$('tikhint'),$('bubble')].forEach(function(e){ if(e)L.appendChild(e);});
+ ['mhwho','dances'].forEach(function(id){var e=$(id); if(e)R.appendChild(e);});
+ var fb=sc.querySelector('.fbk-plek'); if(fb)R.appendChild(fb);
+}
+function dbrAfbreken(){
+ var sc=$('stagecard'),L=$('dbl'),R=$('dbr'); if(!sc||!L)return;
+ DBR_PLEK.forEach(function(c){sc.appendChild(c);});
+ sc.removeChild(L); sc.removeChild(R); DBR_PLEK=[];
+}
+function dbrPas(){
+ try{
+ var h=document.documentElement,aan=dbrBreed();
+ h.classList.toggle('breed',aan);
+ h.classList.toggle('mh',aan&&typeof isMH==='function'&&isMH());
+ var d=$('demo'),sc=$('stagecard');
+ if(d&&sc){
+  if(aan&&isMH()){ dbrBouw(); if(d.parentNode!==$('dbr'))$('dbr').appendChild(d); }
+  else { dbrAfbreken(); var w=document.querySelector('.wrap'); if(w&&d.parentNode!==w)w.appendChild(d); }
+ }
+ }catch(e){ document.documentElement.setAttribute('data-dbrfout', String(e && e.message || e)); }
+}
+window.addEventListener('message',function(ev){
+ if(ev.origin!==location.origin)return;var d=ev.data;
+ if(d&&d.bron==='alleschemie'&&d.soort==='scherm'){DBR_VAN=(d.modus==='laptop'||d.modus==='telefoon'||d.modus==='auto')?d.modus:null;dbrPas();}
+});
+window.addEventListener('resize',dbrPas);
+window.addEventListener('storage',function(ev){if(!ev.key||ev.key==='alchemie-scherm')dbrPas();});
+
 /* op smalle schermen zit de stage vast bovenaan (sticky); daarvoor staat hij in #stickm */
 function placeStage(){
  if(LI)return;var w=$('stagewrap'),sm=$('stickm'),sc=$('stagecard');if(!w||!sm||!sc)return;
  var narrow=window.matchMedia&&window.matchMedia('(max-width:860px)').matches;
  if(narrow){if(w.parentNode!==sm)sm.appendChild(w);}
+ else if($('dbl')){ if(w.parentNode!==$('dbl'))$('dbl').insertBefore(w,$('tikhint')); }
  else if(w.parentNode!==sc)sc.insertBefore(w,$('tikhint'));
 }
 if(window.matchMedia){var mqS=window.matchMedia('(max-width:860px)');if(mqS.addEventListener)mqS.addEventListener('change',placeStage);else if(mqS.addListener)mqS.addListener(placeStage);}
