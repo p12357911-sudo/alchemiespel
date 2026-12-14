@@ -1099,6 +1099,7 @@
   body.smal .terug-start{top:4px;right:8px;padding:2px 7px;min-height:24px;font-size:12px}
   .terug-kort{display:none}
   @media (max-width:359px){ body.smal .terug-lang{display:none} body.smal .terug-kort{display:inline} }
+.zeeslag-merk{display:inline-block;background:#ffd400;color:#14213d;border:2px solid #14213d;padding:0 5px;font-size:.78em;font-weight:bold;letter-spacing:1px;text-transform:uppercase;margin-left:4px}
 body.pbt #zij-tab-bord{display:none} body.pbt #knop-terug-start,body.pbt #knop-welkom{display:none !important}
 
   /* v8.28: schermindeling. body.breed = laptop/groot scherm; --u is de schaal (1 tot 2), gezet door pasSchermindeling() */
@@ -1247,6 +1248,7 @@ body.pbt #zij-tab-bord{display:none} body.pbt #knop-terug-start,body.pbt #knop-w
         </div>
         <a role="menuitem" id="knop-welkom" href="welkom.html" data-i18n="ui.welkom_pagina">Welkomstpagina</a>
         <a role="menuitem" id="knop-dans" href="dans-proefje.html?van=spel" data-i18n="ui.dans_open">Dansproefje (ballet)</a>
+        <a role="menuitem" id="knop-zeeslag" href="zeeslag-proefje.html?van=spel"><span data-i18n="ui.zeeslag_open">Zeeslag-proefje (mijnenveger, beta)</span> <span class="zeeslag-merk" data-i18n="ui.zeeslag_merk">Nieuw</span></a>
         <button type="button" role="menuitem" id="knop-feedback" data-i18n="ui.feedback">Tip / verbetering</button>
         <button type="button" role="menuitem" id="knop-wissel" data-i18n="ui.wissel">Wisselen van speler</button>
         <button type="button" role="menuitem" id="knop-naam-toevoegen" data-i18n="ui.naam_toevoegen" hidden>Naam toevoegen</button>
@@ -2881,6 +2883,20 @@ const Opslag={
     return this.stuur({actie:"wis", id:gebruikerId});
   }
 };
+// ---------- Ingang naar het Zeeslag-proefje (zeeslag-proefje.html) ----------
+// Opent in hetzelfde venster of frame (ook in de Power Brain Trainer); de taal gaat mee, en in PBT ook pbt en lid, zodat de terugknop daar weer uitkomt.
+(function(){
+  const a=document.getElementById("knop-zeeslag"); if(!a) return;
+  function bij(){
+    const p=new URLSearchParams(); p.set("van","spel");
+    if(taal==="en") p.set("lang","en");
+    if(PBT){ p.set("pbt","1"); p.set("lid",PBT.lid); }
+    a.href="zeeslag-proefje.html?"+p.toString();
+    a.target="_self";
+  }
+  a.addEventListener("pointerdown",bij); a.addEventListener("click",bij); a.addEventListener("focus",bij);
+  bij();
+})();
 // ---------- Koppeling met de dansmodule (dans-proefje.html) ----------
 // Enige koppeling: het puntensaldo in één localStorage-sleutel:
 //   alleschemie_punten_v1 = {"v":1,"saldo":n,"t":ms,"bron":"spel"|"dans","speler":profielId}

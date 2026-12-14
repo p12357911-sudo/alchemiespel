@@ -166,7 +166,7 @@ function bewaar(){try{localStorage.setItem(KEY,JSON.stringify(ST));}catch(e){}}
 
 /* ===== teksten (NL en EN altijd samen aanpassen) ===== */
 var TX={
-nl:{titel:'Zeeslag',badge:'PROEFJE',home:'← Startpagina',
+nl:{titel:'Zeeslag',badge:'PROEFJE',home:'← Startpagina',terugSpel:'← Terug naar het spel',
  intro:'Lena zit gevangen op een eiland in de mist. Drie schepen bewaken de zee en er liggen mijnen. Ruim de mist op, puzzel met de getallen waar mijnen en schepen liggen, en maak in het lab de stoffen waarmee je de schepen laat zinken.',
  kopZee:'Zee in de mist',kopLeer:'Wat leer je?',kopAlles:'Alle leerkoppelingen in dit spel',kopLab:'Lab: maak je lading',kopKnal:'1. Knalgas',kopBus:'2. Buskruit',kopHoe:'Hoe speel je?',
  romp:'Romp',beurt:'Beurten',schepen:'Schepen over',mijnen:'Mijnen',
@@ -217,7 +217,7 @@ nl:{titel:'Zeeslag',badge:'PROEFJE',home:'← Startpagina',
  voet:'Zeeslag-proefje (eerste versie, 1 level). Alles in dit spel is verzonnen en bedoeld om te leren; maak nooit zelf explosieve stoffen.',
  cel:{fog:'mist',zee:'open water, {n} mijnen eromheen',land:'eiland',boot:'jouw boot',mijn:'mijn',boom:'ontplofte mijn',schip:'schip',zonk:'gezonken schip',vlag:'vlag',lena:'gevangeniseiland van Lena',vrij:'Lena is vrij',sonar:', {n} scheepsdelen eromheen'}
 },
-en:{titel:'Sea Battle',badge:'PROTOTYPE',home:'← Home',
+en:{titel:'Sea Battle',badge:'PROTOTYPE',home:'← Home',terugSpel:'← Back to the game',
  intro:'Lena is held prisoner on an island in the fog. Three ships guard the sea and there are mines. Clear the fog, use the numbers to work out where mines and ships are, and make the substances in the lab that sink the ships.',
  kopZee:'Sea in the fog',kopLeer:'What do you learn?',kopAlles:'All learning links in this game',kopLab:'Lab: make your charge',kopKnal:'1. Oxyhydrogen',kopBus:'2. Black powder',kopHoe:'How to play',
  romp:'Hull',beurt:'Turns',schepen:'Ships left',mijnen:'Mines',
@@ -516,7 +516,9 @@ function toon(k,t,goed){$('ov-kop').textContent=k;$('ov-tekst').textContent=t;$(
 function statisch(){
  document.documentElement.lang=ST.lang;$('lang').textContent=ST.lang==='nl'?'EN':'NL';
  document.title=(ST.lang==='nl'?'Zeeslag-proefje':'Sea Battle prototype')+' - Alleschemie';
- $('titel').textContent=T('titel');$('badge').textContent=T('badge');$('home').textContent=T('home');$('intro').textContent=T('intro');
+ $('titel').textContent=T('titel');$('badge').textContent=T('badge');$('home').textContent=T('home');
+ /* gekomen vanuit het spel: terug naar het spel, in PBT met dezelfde pbt- en lid-waarden, in hetzelfde frame */
+ (function(){var h=$('home');if(q.get('van')==='spel'){var r=new URLSearchParams();if(q.get('pbt')==='1'){r.set('pbt','1');if(q.get('lid'))r.set('lid',String(q.get('lid')).replace(/[^a-z0-9-]/gi,'').slice(0,40));}r.set('taal',ST.lang);h.href='index.html?'+r.toString();h.target='_self';h.textContent=T('terugSpel');}else{h.href='welkom.html';}})();$('intro').textContent=T('intro');
  $('kop-zee').textContent=T('kopZee');$('kop-leer').textContent=T('kopLeer');$('kop-alles').textContent=T('kopAlles');$('kop-lab').textContent=T('kopLab');
  $('kop-knal').textContent=T('kopKnal');$('kop-bus').textContent=T('kopBus');$('kop-hoe').textContent=T('kopHoe');
  $('knal-vraag').textContent=T('knalVraag');$('knal-go').textContent=T('knalGo');$('bus-slot').textContent=T('busSlot');$('bus-vraag').textContent=T('busVraag');$('bus-go').textContent=T('busGo');

@@ -36,6 +36,8 @@
   .dans-ingang{margin:20px 0 0;font-size:1rem}
   .dans-ingang a{color:var(--zwart);font-weight:bold;text-decoration:underline;text-underline-offset:3px;padding:8px 6px;display:inline-block}
   .dans-ingang a:hover{color:var(--blauw)}
+  .zeeslag-ingang{margin-top:4px}
+  .nieuw-merk{display:inline-block;background:#ffd400;color:var(--zwart);border:2px solid var(--zwart);padding:0 6px;font-size:.8em;font-weight:bold;letter-spacing:1px;text-transform:uppercase;text-decoration:none;transform:rotate(-3deg);margin-left:4px}
   .start-keuzes #start-moleculen{background:var(--groen);color:#FFFFFF;border-color:var(--zwart)}
   .start-keuzes #start-moleculen:hover{background:#006128}
   .start-keuzes #start-bio{background:var(--oranje);color:#FFFFFF;border-color:var(--zwart)}
@@ -169,6 +171,7 @@
       <a class="speel start-hoger" id="start-bio" href="index.html?start=bio"><span class="start-icoon" aria-hidden="true">🧬</span><span id="start-bio-tekst">Begin bij biomoleculen en medicijnen</span></a>
     </div>
     <p class="dans-ingang"><a id="dans-link" href="dans-proefje.html"><span aria-hidden="true">🩰</span> <span id="dans-link-tekst">Dansproefje</span></a></p>
+    <p class="dans-ingang zeeslag-ingang"><a id="zeeslag-link" href="zeeslag-proefje.html"><span aria-hidden="true">🚢</span> <span id="zeeslag-link-tekst">Zeeslag-proefje: mijnenveger op zee (beta)</span> <span class="nieuw-merk" id="zeeslag-merk">Nieuw</span></a></p>
   </section>
 
   <section class="vak vak-regels" aria-labelledby="kop-regels">
@@ -239,6 +242,7 @@ const TEKSTEN = {
     start_moleculen: "Begin bij de moleculen",
     start_bio: "Begin bij biomoleculen en medicijnen",
     dans_link: "Dansproefje: ballet, met de punten die je verdiende",
+    zeeslag_link: "Zeeslag-proefje: mijnenveger op zee (beta)", zeeslag_merk: "Nieuw",
     regels: "Spelregels",
     regel_1: "Meng twee stoffen in de vakjes. Ze reageren vanzelf.",
     regel_2: "Nieuwe stoffen geven punten. Zo ga je omhoog in niveau en fase.",
@@ -274,6 +278,7 @@ const TEKSTEN = {
     start_moleculen: "Start with molecules",
     start_bio: "Start with biomolecules and medicines",
     dans_link: "Dance prototype: ballet, with the points you earned",
+    zeeslag_link: "Sea Battle prototype: minesweeper at sea (beta)", zeeslag_merk: "New",
     regels: "How to play",
     regel_1: "Mix two substances in the slots. They react by themselves.",
     regel_2: "New substances give points. That's how you go up in level and phase.",
@@ -315,7 +320,7 @@ function T(k, vars){
 }
 const $ = id => document.getElementById(id);
 const VELDEN = {
-  "balk-naam":"naam", "pitch":"pitch", "start-atomen-tekst":"start_atomen", "start-moleculen-tekst":"start_moleculen", "start-bio-tekst":"start_bio", "dans-link-tekst":"dans_link",
+  "balk-naam":"naam", "pitch":"pitch", "start-atomen-tekst":"start_atomen", "start-moleculen-tekst":"start_moleculen", "start-bio-tekst":"start_bio", "dans-link-tekst":"dans_link", "zeeslag-link-tekst":"zeeslag_link", "zeeslag-merk":"zeeslag_merk",
   "kop-regels":"regels", "regel-1":"regel_1", "regel-2":"regel_2", "regel-3":"regel_3", "regel-4":"regel_4",
   "kop-achtergrond":"achtergrond", "achter-1":"achter_1", "achter-2":"achter_2", "achter-3":"achter_3",
   "kop-bord":"bord", "bord-opnieuw":"bord_opnieuw",
@@ -342,6 +347,7 @@ function zetTaal(code, bewaar){
     img.alt = T("shot_" + img.dataset.shot);
   });
   if(bewaar!==false){ try{ localStorage.setItem(TAAL_SLEUTEL, taal); }catch(e){} }
+  $("zeeslag-link").href = "zeeslag-proefje.html" + (taal==="en" ? "?lang=en" : "");
   tekenVerder();
   tekenBord();
 }
