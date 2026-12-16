@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Zeeslag-proefje - Alleschemie</title>
+<style>
+:root{--ink:#14213d;--paper:#fff8e7;--card:#ffffff;--acc:#0b5fd1;--mute:#3d4a6b;--c:46px;--fog:#e4e9f0;--sea:#cfe8ff;--sand:#f6dc8c}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Trebuchet MS",Verdana,system-ui,sans-serif;line-height:1.35;min-height:100vh}
+.strip{display:flex;height:10px}.strip i{flex:1}
+header.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0px));background:#fff;border-bottom:4px solid var(--ink)}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(22px,5vw,32px);letter-spacing:.5px;text-transform:uppercase;font-weight:900}
+.badge{background:#ffd400;color:var(--ink);border:3px solid var(--ink);padding:3px 10px;font-weight:900;letter-spacing:2px;font-size:14px;transform:rotate(-3deg);display:inline-block}
+.homelink{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:3px solid var(--ink);background:#fff;color:var(--ink);font-weight:900;font-size:15px;text-decoration:none;white-space:nowrap}
+button{font:inherit;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:4px solid #0057d9;outline-offset:2px}
+.lang{background:#fff;border:3px solid var(--ink);padding:8px 14px;font-weight:900;min-height:44px;min-width:56px}
+.introrow{max-width:1200px;margin:12px auto 6px;padding:0 16px}
+.intro{margin:0;font-size:16px;font-weight:700}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px 24px}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"zee ctrl" "zee rest";grid-template-rows:auto 1fr;column-gap:18px;align-items:start}
+#ctrl{grid-area:ctrl}#zeekaart{grid-area:zee}#rest{grid-area:rest}
+#zeekaart h2{font-size:17px;margin-bottom:6px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"ctrl" "zee" "rest";grid-template-rows:auto}#ctrl{margin-bottom:12px}}
+@media(min-width:901px){.introrow{margin-top:8px}.intro{font-size:15px}}
+.card{background:var(--card);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:12px;margin-bottom:18px}
+.card h2,.card h3{margin:0 0 8px;font-size:19px;font-weight:900;text-transform:uppercase;letter-spacing:.5px}
+.stat{display:flex;flex-wrap:wrap;gap:6px 8px;margin-bottom:8px}
+.stat span{background:#f2f5fa;border:2px solid var(--ink);padding:3px 8px;font-weight:800;font-size:14px;white-space:nowrap}
+.toolsrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.tool{background:#fff;border:3px solid var(--ink);min-height:48px;font-weight:900;font-size:14px;padding:4px 6px;line-height:1.15}
+.tool[aria-pressed=true]{background:#ffd400;box-shadow:3px 3px 0 var(--ink)}
+.tool:disabled{background:#eceef3;color:#4a5575;border-style:dashed;cursor:not-allowed}
+.tool small{display:block;font-size:12px;font-weight:700}
+.msg{background:#fff;border:3px solid var(--ink);border-left:12px solid var(--acc);padding:8px 12px;font-weight:800;font-size:15px;min-height:52px;margin-bottom:8px}
+.msg.bad{border-left-color:#c8102e;background:#fff0f0}
+.msg.good{border-left-color:#008a4a;background:#effaf1}
+.seawrap{overflow:auto;max-height:max(320px,calc(100vh - 150px));border:4px solid var(--ink);background:#b9dcf7;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sea{position:relative;display:grid;grid-template-columns:repeat(var(--w),var(--c));grid-auto-rows:var(--c);gap:2px;padding:6px;width:max-content}
+.cel{position:relative;border:2px solid #7f95ad;background:var(--fog);padding:0;font-weight:900;font-size:20px;display:flex;align-items:center;justify-content:center;line-height:1;overflow:hidden}
+.cel.fog{background:repeating-linear-gradient(135deg,#eef2f7 0 7px,#dfe6ef 7px 14px)}
+.cel.zee{background:var(--sea);border-color:#8fb8dc}
+.cel.land{background:var(--sand);border-color:#b8913a}
+.cel.reach{outline:3px dashed #0b5fd1;outline-offset:-5px}
+.cel.target{outline:4px solid #c8102e;outline-offset:-5px;background-color:#fff3c4}
+.cel .n{font-size:21px}
+.n1{color:#0b3d91}.n2{color:#006b2e}.n3{color:#b00020}.n4{color:#5a2d82}.n5{color:#7a3b00}
+.cel .s{position:absolute;right:1px;top:1px;font-size:10px;font-weight:900;background:#fff;border:1.5px solid var(--ink);border-radius:8px;padding:0 3px;line-height:14px;color:var(--ink)}
+.cel .e{font-size:24px}
+.cel.boom{background:#ffd6d6;border-color:#c8102e}
+.cel.schip{background:#fff1c9;border-color:#a87800}
+.cel.zonk{background:#dfe5ee;border-color:#7f95ad}
+.cel.boot{background:#c9f5d4;border:3px solid #008a4a;box-shadow:inset 0 0 0 2px #fff}
+.cel.hs .n{transform:translate(-5px,5px)}
+.cel.hs .e{transform:translate(-3px,4px)}
+.cel .hit{position:absolute;left:1px;bottom:0;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;font-weight:700;margin-top:8px;color:var(--mute)}
+.lab h3{margin-top:2px}
+.labrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.cnt{display:inline-flex;align-items:center;border:3px solid var(--ink);background:#fff}
+.cnt b{min-width:64px;text-align:center;font-size:16px}
+.cnt button{border:0;background:#eef3fa;min-width:44px;min-height:44px;font-size:22px;font-weight:900}
+.mol{display:flex;flex-wrap:wrap;gap:4px;min-height:30px;align-items:center;margin:4px 0}
+.mol i{display:inline-flex}
+.mol i u{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);margin-right:-3px}
+.mol .h u{background:#ffffff}.mol .o u{background:#ff6b6b;width:18px;height:18px}
+.act{background:#0b5fd1;color:#fff;border:3px solid var(--ink);min-height:46px;font-weight:900;font-size:15px;padding:6px 14px}
+.act:disabled{background:#c9d2e0;color:#3d4a6b;cursor:not-allowed}
+.chip{background:#fff;border:3px solid var(--ink);min-height:46px;padding:4px 10px;font-weight:800;font-size:14px}
+.chip[data-r=brand]{background:#ffe1c4}.chip[data-r=ox]{background:#d6f0ff}
+.uitleg{background:#f4f8ff;border:2px solid #9fb3c8;padding:8px 10px;font-size:14px;font-weight:700;margin-top:6px}
+.uitleg[hidden]{display:none}
+.slot{font-size:14px;font-weight:800;color:var(--mute);border:3px dashed #8a97b4;padding:8px;background:#f7f8fb}
+.learn{border-left:12px solid #ffd400}
+.learn h3{display:flex;gap:6px;align-items:center}
+#lt{font-weight:900;font-size:16px;margin:0 0 4px}
+#lx{margin:0;font-size:15px;font-weight:700}
+details{margin-top:10px}
+summary{font-weight:900;cursor:pointer;min-height:36px;display:flex;align-items:center}
+details ul{margin:6px 0 0;padding-left:20px;font-size:14px}
+details li{margin:4px 0}
+.over{position:fixed;inset:0;background:rgba(20,33,61,.35);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.over[hidden]{display:none}
+.over .card{max-width:440px;width:100%;margin:0}
+.over p{font-size:16px;font-weight:700}
+.rowb{display:flex;gap:8px;flex-wrap:wrap}
+footer{max-width:1200px;margin:0 auto;padding:0 16px 30px;font-size:13px;color:var(--mute);font-weight:700}
+@media(max-width:520px){
+ :root{--c:40px}
+ header.top{padding:6px 8px;gap:6px;flex-wrap:nowrap}
+ .badge{display:none}
+ .homelink{min-height:40px;font-size:13px;padding:4px 8px}
+ .wrap{padding:0 10px 24px}
+ .tool{font-size:13px}
+ .cel{font-size:18px}.cel .n{font-size:19px}.cel .e{font-size:21px}
+ .seawrap{max-height:62vh}
+}
+
+/* grotere, eenvoudige pictogrammen (alleen weergave) */
+.cel .e{display:flex;width:88%;height:88%;align-items:center;justify-content:center;font-size:0}
+.cel .e svg,.cel .hit svg,.cel .s svg,.ti svg,.lg svg{width:100%;height:100%;display:block;overflow:visible}
+.cel .s{display:inline-flex;align-items:center;gap:1px;font-size:13px;line-height:16px;padding:0 3px 0 2px;border-width:2px;border-radius:9px}
+.cel .s svg{width:14px;height:14px;flex:none}
+.cel .hit{width:46%;height:46%;left:0;bottom:0}
+.cel .nb{position:absolute;left:1px;top:1px;font-size:15px;line-height:16px;font-weight:900;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:0 3px}
+.cel.boot .e{width:92%;height:92%}
+.cel.hs .e{transform:translate(-3px,3px)}
+.ti{display:inline-flex;width:1.55em;height:1.55em;vertical-align:-.38em;margin-right:.12em}
+.lg{display:inline-flex;width:22px;height:22px;vertical-align:-6px;margin-right:2px}
+.stat .lg{width:19px;height:19px;vertical-align:-4px;margin-right:0}
+.lg svg,.ti svg{width:100%;height:100%}
+.stat .lg svg{width:19px;height:19px}
+.stat .lg{padding:0;border:0;background:none;width:19px}
+.legend{font-size:14px;color:var(--ink)}
+@media(max-width:520px){
+ .cel .e{width:90%;height:90%}
+ .cel .s{font-size:12px}
+ .cel .s svg{width:12px;height:12px}
+ .cel .nb{font-size:13px;line-height:14px}
+ .ti{width:1.5em;height:1.5em}
+}
+</style>
+</head>
+<body>
+<div class="strip" aria-hidden="true"><i style="background:#d6006f"></i><i style="background:#0b4fd1"></i><i style="background:#ff6a00"></i><i style="background:#008a4a"></i><i style="background:#ffd400"></i><i style="background:#c8102e"></i></div>
+<header class="top">
+ <div class="brand"><a class="homelink" id="home" href="welkom.html"></a><h1 id="titel"></h1><span class="badge" id="badge"></span></div>
+ <button class="lang" id="lang" type="button" aria-label="Language">EN</button>
+</header>
+<div class="introrow"><p class="intro" id="intro"></p></div>
+<div class="wrap">
+ <div class="grid">
+  <section class="card" id="ctrl">
+   <div class="stat" id="stat" aria-live="polite"></div>
+   <div class="toolsrow" id="tools" role="group"></div>
+   <div class="msg" id="msg" aria-live="polite"></div>
+  </section>
+  <section class="card" id="zeekaart">
+   <h2 id="kop-zee"></h2>
+   <div class="seawrap" id="seawrap"><div class="sea" id="sea" role="grid"></div></div>
+   <div class="legend" id="legend"></div>
+  </section>
+  <section id="rest">
+   <div class="card learn" id="learn">
+    <h3><span aria-hidden="true">💡</span><span id="kop-leer"></span></h3>
+    <p id="lt"></p><p id="lx"></p>
+    <details id="alles"><summary id="kop-alles"></summary><ul id="alleslijst"></ul></details>
+   </div>
+   <div class="card lab" id="lab">
+    <h2 id="kop-lab"></h2>
+    <h3 id="kop-knal"></h3>
+    <p id="knal-vraag" style="margin:0;font-weight:700"></p>
+    <div class="labrow">
+     <span class="cnt"><button type="button" id="h-min" aria-label="H2 min">−</button><b id="h-n"></b><button type="button" id="h-plus" aria-label="H2 plus">+</button></span>
+     <span class="cnt"><button type="button" id="o-min" aria-label="O2 min">−</button><b id="o-n"></b><button type="button" id="o-plus" aria-label="O2 plus">+</button></span>
+    </div>
+    <div class="mol" id="mol" aria-hidden="true"></div>
+    <div class="labrow"><button type="button" class="act" id="knal-go"></button></div>
+    <div class="uitleg" id="knal-uit" hidden></div>
+    <h3 id="kop-bus" style="margin-top:14px"></h3>
+    <div id="bus-slot" class="slot"></div>
+    <div id="bus-box" hidden>
+     <p id="bus-vraag" style="margin:0;font-weight:700"></p>
+     <div class="labrow" id="bus-chips"></div>
+     <div class="labrow"><button type="button" class="act" id="bus-go"></button></div>
+    </div>
+    <div class="uitleg" id="bus-uit" hidden></div>
+   </div>
+   <div class="card">
+    <details id="hoe" open><summary id="kop-hoe"></summary><ul id="hoelijst"></ul></details>
+    <div class="rowb" style="margin-top:10px"><button type="button" class="chip" id="opnieuw"></button></div>
+   </div>
+  </section>
+ </div>
+</div>
+<footer id="voet"></footer>
+<div class="over" id="over" hidden><div class="card"><h2 id="ov-kop"></h2><p id="ov-tekst"></p><div class="rowb"><button type="button" class="act" id="ov-knop"></button><button type="button" class="chip" id="ov-sluit"></button></div></div></div>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i);};
+var KEY='zeeslag_proefje_v1';
+var ST={lang:'nl',best:null};try{var o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o&&typeof o==='object'){if(o.lang==='en'||o.lang==='nl')ST.lang=o.lang;if(typeof o.best==='number')ST.best=o.best;}}catch(e){}
+var q=new URLSearchParams(location.search);if(q.get('lang')==='en'||q.get('lang')==='nl')ST.lang=q.get('lang');
+function bewaar(){try{localStorage.setItem(KEY,JSON.stringify(ST));}catch(e){}}
+
+/* ===== teksten (NL en EN altijd samen aanpassen) ===== */
+var TX={
+nl:{titel:'Zeeslag',badge:'PROEFJE',home:'← Startpagina',terugSpel:'← Terug naar het spel',
+ intro:'Lena zit gevangen op een eiland in de mist. Drie schepen bewaken de zee en er liggen mijnen. Ruim de mist op, puzzel met de getallen waar mijnen en schepen liggen, en maak in het lab de stoffen waarmee je de schepen laat zinken.',
+ kopZee:'Zee in de mist',kopLeer:'Wat leer je?',kopAlles:'Alle leerkoppelingen in dit spel',kopLab:'Lab: maak je lading',kopKnal:'1. Knalgas',kopBus:'2. Buskruit',kopHoe:'Hoe speel je?',
+ romp:'Romp',beurt:'Beurten',schepen:'Schepen over',mijnen:'Mijnen',
+ tVerken:'🧭 Varen',tVerkenS:'en verkennen',tWind:'🌬️ Wind',tStoom:'♨️ Stoom',tVlag:'🚩 Vlag',tKnal:'🎈 Knalgas',tBus:'💥 Buskruit',over:'nog',slot:'op slot',
+ start:'Je stoomboot ⛴️ ligt in de haven linksonder. Tik op een mistvak naast je boot om te verkennen, of op open water om te varen.',
+ teVer:'Te ver weg. Je lamp schijnt maar 1 vak ver: vaar eerst dichterbij.',
+ geenPad:'Daar kun je niet heen varen: er is nog geen open water naartoe.',
+ gevaren:'Gevaren: {n} vak(ken).',
+ veilig:'Veilig! Het getal vertelt hoeveel mijnen er in de 8 vakken eromheen liggen.',
+ nul:'Geen mijnen in de buurt: de mist trekt vanzelf verder open.',
+ boem:'BOEM! Een mijn. Je romp is beschadigd. Kijk goed naar de getallen voordat je verkent.',
+ schipZien:'Schip gevonden: {s}! Maak lading in het lab en val aan.',
+ windKies:'Kies een vak (tot 3 vakken van je boot). De wind blaast daar 3×3 vakken mistvrij.',
+ windKlaar:'De wind blaast de mist weg. Mijnen die je zo ziet, zijn veilig gemarkeerd.',
+ stoomKlaar:'Warme stoom uit je ketel verdampt de mist rond je boot.',
+ leegTool:'Deze is op.',
+ vlagUit:'Vlag weg.',vlagAan:'Vlag geplaatst: hier denk jij dat een mijn ligt.',
+ vlagKies:'Tik op een mistvak om er een vlag op te zetten (of weg te halen).',
+ knalKies:'Tik op een gevonden schip naast je boot.',busKies:'Tik op een gevonden schip in een rechte lijn (recht of schuin), tot 3 vakken ver, zonder eiland ertussen.',
+ geenLading:'Je hebt geen {s}. Maak het eerst in het lab.',
+ geenDoel:'Daar ligt geen gevonden schip dat je kunt raken.',
+ knalIjzer:'Pof! Knalgas is te zwak voor de ijzeren romp van het fregat. Je ballon is niet verbruikt. Hier heb je buskruit voor nodig.',
+ raak:'Raak! {s} is geraakt.',gezonken:'{s} is gezonken!',
+ busOpen:'Buskruit is vrijgespeeld in het lab. Daarmee kun je het fregat aan.',
+ lenaWacht:'Lena zit hier gevangen. Het fregat bewaakt haar: laat eerst het fregat zinken.',
+ lenaVer:'Vaar naast het gevangeniseiland en tik erop om Lena te bevrijden.',
+ lenaVrij:'Lena is vrij! Ze krijgt meteen een glas water: water is precies wat er bij de knalgasreactie ontstaat (2 H₂ + O₂ → 2 H₂O).',
+ eiland:'Een eiland: hier kun je niet varen, en een kanonskogel kan er niet doorheen.',
+ schip1:'de sloep',schip2:'de kotter',schip3:'het fregat',
+ knalVraag:'Kies hoeveel moleculen waterstof (H₂) en zuurstof (O₂) je laat reageren. Lukt het zonder dat er iets overblijft? Dan krijg je ballonnen knalgas.',
+ hN:'{n} × H₂',oN:'{n} × O₂',knalGo:'Laat reageren',
+ knalGoed:'Goed! 2 H₂ + O₂ → 2 H₂O. Links staan {h} H-atomen en {o} O-atomen, rechts ook. Atomen verdwijnen niet; ze wisselen van partner. Er komt veel energie vrij: dat is de knal. Je krijgt {b} ballon(nen). (Knalgas is echt gevaarlijk: in het echt doe je dit nooit zelf.)',
+ knalTeveelH:'Er blijft waterstof over: er is te weinig zuurstof. Per O₂-molecuul reageren precies 2 H₂-moleculen.',
+ knalTeveelO:'Er blijft zuurstof over: er is te weinig waterstof. Per O₂-molecuul heb je 2 H₂-moleculen nodig.',
+ knalLeeg:'Kies eerst moleculen.',knalVol:'Je ruim is vol: je kunt maximaal {n} ballonnen meenemen.',
+ busSlot:'🔒 Laat eerst 2 schepen zinken met knalgas. Dan leer je buskruit maken voor het ijzeren fregat.',
+ busVraag:'Buskruit is een mengsel. Tik op elke stof om te kiezen: is het brandstof, of levert het zuurstof?',
+ rol0:'?',rolB:'🔥 brandstof',rolO:'💨 zuurstofgever',
+ stofC:'Koolstof (houtskool)',stofS:'Zwavel',stofK:'Kaliumnitraat (salpeter)',busGo:'Mengen',
+ busGoed:'Goed! Koolstof en zwavel zijn de brandstof. Kaliumnitraat levert zelf zuurstof, daarom brandt buskruit heel snel, ook zonder lucht. Er ontstaan in korte tijd veel gassen (zoals koolstofdioxide en stikstof) die uitzetten: die duwen de kanonskogel weg. Je krijgt {b} schoten.',
+ busFout:'Nog niet goed. Denk aan de vuurdriehoek: iets moet branden (brandstof) en iets moet zuurstof leveren. Welke stof heeft zuurstofatomen in zijn formule (KNO₃)?',
+ busNog:'Kies voor elke stof een rol.',
+ winKop:'Alle schepen gezonken!',winTekst:'Je hebt de zee veilig gemaakt in {n} beurten. {lena}',winLena:'En Lena is vrij! 💃',winNogLena:'Lena zit nog gevangen: vaar naar haar eiland en bevrijd haar.',
+ verliesKop:'Je boot moet naar de werf',verliesTekst:'Drie mijnen geraakt. Probeer het opnieuw en reken eerst met de getallen voordat je verkent.',
+ opnieuw:'Opnieuw beginnen',sluit:'Verder kijken',best:'Beste: {n} beurten',
+ legenda:['⛴️ jouw stoomboot','1 2 3 = mijnen eromheen','🚢2 = scheepsdelen eromheen (sonar)','🚩 jouw vlag','🏝️🔒 Lena\'s gevangenis'],
+ hoe:['Tik op een mistvak naast je boot om te verkennen. Het getal is het aantal mijnen in de 8 vakken eromheen; het kleine 🚢-getal telt de scheepsdelen eromheen.','Tik op open water om te varen. Elke stap of actie is één beurt.','Twijfel je? Zet een 🚩 vlag. Wind (3×) en Stoom (2×) ruimen mist veilig op.','Maak in het lab knalgas: daarmee laat je de sloep en de kotter zinken (schip naast je boot).','Na 2 schepen leer je buskruit maken. Het kanon schiet recht of schuin, tot 3 vakken ver, en is sterk genoeg voor het ijzeren fregat.','Extra doel: bevrijd Lena van het eiland in de mist.'],
+ voet:'Zeeslag-proefje (eerste versie, 1 level). Alles in dit spel is verzonnen en bedoeld om te leren; maak nooit zelf explosieve stoffen.',
+ cel:{fog:'mist',zee:'open water, {n} mijnen eromheen',land:'eiland',boot:'jouw boot',mijn:'mijn',boom:'ontplofte mijn',schip:'schip',zonk:'gezonken schip',vlag:'vlag',lena:'gevangeniseiland van Lena',vrij:'Lena is vrij',sonar:', {n} scheepsdelen eromheen'}
+},
+en:{titel:'Sea Battle',badge:'PROTOTYPE',home:'← Home',terugSpel:'← Back to the game',
+ intro:'Lena is held prisoner on an island in the fog. Three ships guard the sea and there are mines. Clear the fog, use the numbers to work out where mines and ships are, and make the substances in the lab that sink the ships.',
+ kopZee:'Sea in the fog',kopLeer:'What do you learn?',kopAlles:'All learning links in this game',kopLab:'Lab: make your charge',kopKnal:'1. Oxyhydrogen',kopBus:'2. Black powder',kopHoe:'How to play',
+ romp:'Hull',beurt:'Turns',schepen:'Ships left',mijnen:'Mines',
+ tVerken:'🧭 Sail',tVerkenS:'and explore',tWind:'🌬️ Wind',tStoom:'♨️ Steam',tVlag:'🚩 Flag',tKnal:'🎈 Oxyhydrogen',tBus:'💥 Powder',over:'left',slot:'locked',
+ start:'Your steamboat ⛴️ is in the harbour at the bottom left. Tap a fog square next to your boat to explore, or open water to sail.',
+ teVer:'Too far away. Your lamp only reaches 1 square: sail closer first.',
+ geenPad:'You cannot sail there: there is no open water leading to it yet.',
+ gevaren:'Sailed: {n} square(s).',
+ veilig:'Safe! The number tells you how many mines are in the 8 squares around it.',
+ nul:'No mines nearby: the fog opens up further by itself.',
+ boem:'BOOM! A mine. Your hull is damaged. Look carefully at the numbers before you explore.',
+ schipZien:'Ship found: {s}! Make a charge in the lab and attack.',
+ windKies:'Choose a square (up to 3 squares from your boat). The wind clears 3×3 squares there.',
+ windKlaar:'The wind blows the fog away. Mines you see this way are marked safely.',
+ stoomKlaar:'Warm steam from your boiler evaporates the fog around your boat.',
+ leegTool:'This one is used up.',
+ vlagUit:'Flag removed.',vlagAan:'Flag placed: this is where you think a mine is.',
+ vlagKies:'Tap a fog square to place (or remove) a flag.',
+ knalKies:'Tap a found ship next to your boat.',busKies:'Tap a found ship in a straight line (straight or diagonal), up to 3 squares away, with no island in between.',
+ geenLading:'You have no {s}. Make it in the lab first.',
+ geenDoel:'There is no found ship there that you can hit.',
+ knalIjzer:'Pop! Oxyhydrogen is too weak for the iron hull of the frigate. Your balloon was not used. You need black powder for this.',
+ raak:'Hit! {s} has been hit.',gezonken:'{s} has sunk!',
+ busOpen:'Black powder is unlocked in the lab. With it you can take on the frigate.',
+ lenaWacht:'Lena is held prisoner here. The frigate guards her: sink the frigate first.',
+ lenaVer:'Sail next to the prison island and tap it to free Lena.',
+ lenaVrij:'Lena is free! She gets a glass of water right away: water is exactly what the oxyhydrogen reaction makes (2 H₂ + O₂ → 2 H₂O).',
+ eiland:'An island: you cannot sail here, and a cannonball cannot pass through it.',
+ schip1:'the sloop',schip2:'the cutter',schip3:'the frigate',
+ knalVraag:'Choose how many molecules of hydrogen (H₂) and oxygen (O₂) react. Can you do it with nothing left over? Then you get balloons of oxyhydrogen.',
+ hN:'{n} × H₂',oN:'{n} × O₂',knalGo:'Let them react',
+ knalGoed:'Well done! 2 H₂ + O₂ → 2 H₂O. On the left there are {h} H atoms and {o} O atoms, on the right as well. Atoms do not disappear; they swap partners. A lot of energy is released: that is the bang. You get {b} balloon(s). (Oxyhydrogen is really dangerous: never do this yourself.)',
+ knalTeveelH:'Hydrogen is left over: there is too little oxygen. Each O₂ molecule reacts with exactly 2 H₂ molecules.',
+ knalTeveelO:'Oxygen is left over: there is too little hydrogen. Each O₂ molecule needs 2 H₂ molecules.',
+ knalLeeg:'Choose molecules first.',knalVol:'Your hold is full: you can carry at most {n} balloons.',
+ busSlot:'🔒 First sink 2 ships with oxyhydrogen. Then you learn to make black powder for the iron frigate.',
+ busVraag:'Black powder is a mixture. Tap each substance to choose: is it a fuel, or does it supply oxygen?',
+ rol0:'?',rolB:'🔥 fuel',rolO:'💨 oxygen supplier',
+ stofC:'Carbon (charcoal)',stofS:'Sulfur',stofK:'Potassium nitrate (saltpetre)',busGo:'Mix',
+ busGoed:'Well done! Carbon and sulfur are the fuel. Potassium nitrate supplies its own oxygen, so black powder burns very fast, even without air. In a short time a lot of gas forms (such as carbon dioxide and nitrogen) and expands: that pushes the cannonball away. You get {b} shots.',
+ busFout:'Not quite. Think of the fire triangle: something must burn (fuel) and something must supply oxygen. Which substance has oxygen atoms in its formula (KNO₃)?',
+ busNog:'Choose a role for every substance.',
+ winKop:'All ships sunk!',winTekst:'You made the sea safe in {n} turns. {lena}',winLena:'And Lena is free! 💃',winNogLena:'Lena is still a prisoner: sail to her island and free her.',
+ verliesKop:'Your boat must go to the shipyard',verliesTekst:'You hit three mines. Try again and use the numbers before you explore.',
+ opnieuw:'Start again',sluit:'Keep looking',best:'Best: {n} turns',
+ legenda:['⛴️ your steamboat','1 2 3 = mines around it','🚢2 = ship parts around it (sonar)','🚩 your flag','🏝️🔒 Lena\'s prison'],
+ hoe:['Tap a fog square next to your boat to explore. The number is how many mines are in the 8 squares around it; the small 🚢 number counts the ship parts around it.','Tap open water to sail. Every step or action is one turn.','Not sure? Place a 🚩 flag. Wind (3×) and Steam (2×) clear fog safely.','Make oxyhydrogen in the lab: use it to sink the sloop and the cutter (ship next to your boat).','After 2 ships you learn to make black powder. The cannon fires straight or diagonally, up to 3 squares, and is strong enough for the iron frigate.','Bonus goal: free Lena from the island in the fog.'],
+ voet:'Sea Battle prototype (first version, 1 level). Everything in this game is made up and meant for learning; never make explosive substances yourself.',
+ cel:{fog:'fog',zee:'open water, {n} mines around',land:'island',boot:'your boat',mijn:'mine',boom:'exploded mine',schip:'ship',zonk:'sunken ship',vlag:'flag',lena:'Lena\'s prison island',vrij:'Lena is free',sonar:', {n} ship parts around'}
+}};
+/* leerkoppelingen: elk spelonderdeel hoort bij iets wat je leert */
+var LEER={
+nl:{
+ mist:['Mist','Mist bestaat uit heel kleine waterdruppeltjes die in de lucht zweven. Ze ontstaan als waterdamp afkoelt en condenseert.'],
+ verken:['Getallen en redeneren','Je ziet de mijnen niet, maar de getallen geven bewijs. Net zoals wetenschappers atomen niet zien, maar uit metingen afleiden hoe ze zijn: dat heet redeneren uit waarnemingen.'],
+ sonar:['Sonar','Het kleine 🚢-getal werkt als sonar: geluid kaatst terug tegen een scheepsromp. Zo meet je iets wat je niet kunt zien.'],
+ nul:['Kettingreactie','Bij een nul gaat de mist vanzelf verder open, vak na vak. Zo werkt ook een kettingreactie: de ene stap zet de volgende in gang.'],
+ varen:['Stoomboot','In de ketel wordt water verwarmd tot stoom. De stoom zet uit en duwt een zuiger: warmte wordt beweging (energie-omzetting).'],
+ wind:['Wind','Wind is bewegende lucht. De luchtdeeltjes duwen de mistdruppeltjes weg, zodat je weer ver kunt kijken.'],
+ stoom:['Verdampen','Warmte laat de mistdruppeltjes verdampen: vloeibaar water wordt onzichtbare waterdamp. Daarom trekt mist op als de zon gaat schijnen.'],
+ vlag:['Hypothese','Een vlag is jouw hypothese: een verwachting die je nog moet testen. Klopt het later, dan had je goed geredeneerd.'],
+ mijn:['Mijn','Een mijn ontploft door een snelle reactie: in heel korte tijd ontstaan veel heet gas en druk. Die drukgolf beschadigt de romp.'],
+ eiland:['Rechte lijn','Een kanonskogel vliegt in een rechte lijn door tot er iets in de weg staat. Een eiland houdt hem tegen.'],
+ knal:['Knalgas: 2 H₂ + O₂ → 2 H₂O','Waterstof en zuurstof reageren tot water. Aan beide kanten van de pijl staan evenveel atomen van elke soort: atomen verdwijnen niet. De reactie geeft veel energie in één keer.'],
+ hout:['Hout of ijzer','De sloep en de kotter hebben een houten romp. Het fregat heeft een ijzeren romp: die is veel sterker, dus er is meer kracht nodig.'],
+ bus:['Buskruit: brandstof + zuurstofgever','Koolstof en zwavel zijn brandstof. Kaliumnitraat (KNO₃) levert zelf zuurstof. Daardoor brandt buskruit heel snel, ook zonder lucht, en ontstaat er veel gas dat uitzet.'],
+ lena:['Water uit een reactie','Bij de knalgasreactie ontstaat water. Lena heeft dorst: het water dat je kunt maken is precies wat zij nodig heeft.'],
+ romp:['Romp','Elke ontploffing geeft een drukgolf in het water. Na drie klappen is de romp te zwak en moet je boot naar de werf.']},
+en:{
+ mist:['Fog','Fog is made of tiny water droplets floating in the air. They form when water vapour cools down and condenses.'],
+ verken:['Numbers and reasoning','You cannot see the mines, but the numbers give evidence. Just like scientists cannot see atoms but work out what they are like from measurements: reasoning from observations.'],
+ sonar:['Sonar','The small 🚢 number works like sonar: sound bounces back off a ship\'s hull. That way you measure something you cannot see.'],
+ nul:['Chain reaction','With a zero, the fog opens up further by itself, square by square. A chain reaction works the same way: one step starts the next.'],
+ varen:['Steamboat','In the boiler water is heated into steam. The steam expands and pushes a piston: heat becomes motion (energy conversion).'],
+ wind:['Wind','Wind is moving air. The air particles push the fog droplets away, so you can see far again.'],
+ stoom:['Evaporation','Heat makes the fog droplets evaporate: liquid water becomes invisible water vapour. That is why fog lifts when the sun comes out.'],
+ vlag:['Hypothesis','A flag is your hypothesis: an expectation you still have to test. If it turns out right, your reasoning was good.'],
+ mijn:['Mine','A mine explodes through a fast reaction: in a very short time a lot of hot gas and pressure forms. That pressure wave damages the hull.'],
+ eiland:['Straight line','A cannonball flies on in a straight line until something is in the way. An island stops it.'],
+ knal:['Oxyhydrogen: 2 H₂ + O₂ → 2 H₂O','Hydrogen and oxygen react to form water. On both sides of the arrow there are equal numbers of each kind of atom: atoms do not disappear. The reaction releases a lot of energy at once.'],
+ hout:['Wood or iron','The sloop and the cutter have wooden hulls. The frigate has an iron hull: it is much stronger, so more force is needed.'],
+ bus:['Black powder: fuel + oxygen supplier','Carbon and sulfur are fuel. Potassium nitrate (KNO₃) supplies its own oxygen. So black powder burns very fast, even without air, and a lot of expanding gas forms.'],
+ lena:['Water from a reaction','The oxyhydrogen reaction makes water. Lena is thirsty: the water you can make is exactly what she needs.'],
+ romp:['Hull','Every explosion sends a pressure wave through the water. After three hits the hull is too weak and your boat must go to the shipyard.']}
+};
+function T(k,p){var s=TX[ST.lang][k];if(s==null)s=TX.nl[k];if(typeof s==='string'&&p)s=s.replace(/\{(\w+)\}/g,function(m,n){return p[n]!=null?p[n]:m;});return s;}
+
+
+/* ===== pictogrammen: eenvoudige tekeningen met dikke donkere lijnen ===== */
+var SK='#14213d';
+function SV(inner){return '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">'+inner+'</svg>';}
+var PICT={
+ boot:SV('<path d="M3 19h26l-4 8H7z" fill="#0b5fd1" stroke="'+SK+'" stroke-width="2.2" stroke-linejoin="round"/><path d="M8 12h16v7H8z" fill="#fff" stroke="'+SK+'" stroke-width="2.2" stroke-linejoin="round"/><path d="M11 5h3.5v7H11zM18 5h3.5v7H18z" fill="#e0312b" stroke="'+SK+'" stroke-width="2" stroke-linejoin="round"/><path d="M11 15.5h2.5M18.5 15.5H21" stroke="'+SK+'" stroke-width="2.2" stroke-linecap="round"/>'),
+ sloep:SV('<path d="M2 17c4 9 24 9 28 0z" fill="#b5651d" stroke="'+SK+'" stroke-width="2.2" stroke-linejoin="round"/><path d="M6 18h20" stroke="#f6dc8c" stroke-width="2.2"/><path d="M16 3v14" stroke="'+SK+'" stroke-width="2.2" stroke-linecap="round"/><path d="M17.5 4l8 11h-8z" fill="#fff" stroke="'+SK+'" stroke-width="2" stroke-linejoin="round"/>'),
+ kotter:SV('<path d="M2 20c4 8 24 8 28 0z" fill="#8a4b12" stroke="'+SK+'" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 2v18" stroke="'+SK+'" stroke-width="2.2" stroke-linecap="round"/><path d="M14.5 3L5 18h9.5z" fill="#fff" stroke="'+SK+'" stroke-width="2" stroke-linejoin="round"/><path d="M17.5 5l9 13h-9z" fill="#ffd400" stroke="'+SK+'" stroke-width="2" stroke-linejoin="round"/>'),
+ fregat:SV('<path d="M1 20c4 9 26 9 30 0z" fill="#5b6b82" stroke="'+SK+'" stroke-width="2.2" stroke-linejoin="round"/><path d="M10 2v18M22 4v16" stroke="'+SK+'" stroke-width="2.2" stroke-linecap="round"/><path d="M4 6h12v5H4zM4 13h12v5H4z" fill="#fff" stroke="'+SK+'" stroke-width="1.8"/><path d="M17 8h10v9H17z" fill="#fff" stroke="'+SK+'" stroke-width="1.8"/><path d="M10 2l6 2-6 2z" fill="#e0312b" stroke="'+SK+'" stroke-width="1.2"/>'),
+ mijn:SV('<path d="M16 2v28M2 16h28M6 6l20 20M26 6L6 26" stroke="'+SK+'" stroke-width="3.4" stroke-linecap="round"/><circle cx="16" cy="16" r="9" fill="#1d2433" stroke="'+SK+'" stroke-width="2"/><circle cx="12.8" cy="12.8" r="2.4" fill="#fff"/><path d="M22 4l2-2" stroke="#e0312b" stroke-width="2.4" stroke-linecap="round"/>'),
+ boem:SV('<path d="M16 1l3.4 7.2L27 5l-2.6 7.4L31 16l-6.6 3.6L27 27l-7.6-3.2L16 31l-3.4-7.2L5 27l2.6-7.4L1 16l6.6-3.6L5 5l7.6 3.2z" fill="#ff8a00" stroke="#b00020" stroke-width="2" stroke-linejoin="round"/><path d="M16 8l1.8 4.6L22.5 12l-3.2 3.6L21 20l-5-2.4L11 20l1.7-4.4L9.5 12l4.7.6z" fill="#ffd400" stroke="#b00020" stroke-width="1.4" stroke-linejoin="round"/>'),
+ vlag:SV('<path d="M8 2v28" stroke="'+SK+'" stroke-width="3" stroke-linecap="round"/><path d="M9.5 3h18l-4.5 6 4.5 6h-18z" fill="#e0312b" stroke="'+SK+'" stroke-width="2" stroke-linejoin="round"/>'),
+ palm:SV('<path d="M15 30c0-8 1-13 3-17" stroke="#8a4b12" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="M18 12C13 6 6 7 3 12c5-2 9-1 15 0zM18 12c5-6 12-5 12 1-4-2-8-2-12-1zM18 12c-2-7 3-11 8-9-4 2-6 5-8 9zM18 12c-6-3-12 0-13 5 4-3 8-4 13-5z" fill="#1f9d4d" stroke="#0b5a2a" stroke-width="1.6" stroke-linejoin="round"/><circle cx="17" cy="13" r="2" fill="#8a4b12"/>'),
+ slot:SV('<path d="M9 14V10a7 7 0 0 1 14 0v4" fill="none" stroke="'+SK+'" stroke-width="3.4"/><rect x="5" y="14" width="22" height="16" rx="2.5" fill="#ffd400" stroke="'+SK+'" stroke-width="2.4"/><circle cx="16" cy="21" r="2.6" fill="'+SK+'"/><path d="M16 22v4.5" stroke="'+SK+'" stroke-width="2.6" stroke-linecap="round"/>'),
+ lena:SV('<circle cx="16" cy="6.5" r="4.5" fill="#f7c9a3" stroke="'+SK+'" stroke-width="2"/><path d="M16 11l-8 13h16z" fill="#d6006f" stroke="'+SK+'" stroke-width="2" stroke-linejoin="round"/><path d="M12 24l-2 6M20 24l2 6" stroke="'+SK+'" stroke-width="2.4" stroke-linecap="round"/><path d="M12 14L5 10M20 14l7-4" stroke="'+SK+'" stroke-width="2.4" stroke-linecap="round"/>'),
+ zonk:SV('<path d="M6 8l3 12h14l3-12-6 3H12z" fill="#7b8aa3" stroke="#14213d" stroke-width="2.2" stroke-linejoin="round"/><path d="M15 8V2" stroke="#14213d" stroke-width="2.4" stroke-linecap="round"/><path d="M2 19c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 5-2.5 7.5 0 4 2 5.5 0" fill="none" stroke="#0b5fd1" stroke-width="2.8" stroke-linecap="round"/><path d="M2 26c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 5-2.5 7.5 0 4 2 5.5 0" fill="none" stroke="#0b5fd1" stroke-width="2.8" stroke-linecap="round"/>'),
+ sonar:SV('<path d="M2 19c3 7 19 7 22 0z" fill="#0b5fd1" stroke="'+SK+'" stroke-width="2" stroke-linejoin="round"/><path d="M12 4v15" stroke="'+SK+'" stroke-width="2"/><path d="M13.5 5l7 12h-7z" fill="#fff" stroke="'+SK+'" stroke-width="1.6" stroke-linejoin="round"/>'),
+ kompas:SV('<circle cx="16" cy="16" r="13" fill="#fff" stroke="'+SK+'" stroke-width="2.4"/><path d="M16 4l4 12-4 12-4-12z" fill="#e0312b" stroke="'+SK+'" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 16l-4 12 4-3z" fill="#fff"/>'),
+ wind:SV('<path d="M3 11h17a3.5 3.5 0 1 0-3.5-3.5" fill="none" stroke="#0b5fd1" stroke-width="3" stroke-linecap="round"/><path d="M3 17h23a3.5 3.5 0 1 1-3.5 3.5" fill="none" stroke="#0b5fd1" stroke-width="3" stroke-linecap="round"/><path d="M3 23h11" fill="none" stroke="#0b5fd1" stroke-width="3" stroke-linecap="round"/>'),
+ stoom:SV('<path d="M5 27h22l-2-7H7z" fill="#5b6b82" stroke="'+SK+'" stroke-width="2.2" stroke-linejoin="round"/><path d="M10 16c-3-3 3-5 0-9M16 16c-3-3 3-5 0-9M22 16c-3-3 3-5 0-9" fill="none" stroke="#0b5fd1" stroke-width="2.6" stroke-linecap="round"/>'),
+ ballon:SV('<path d="M16 2c6 0 9 4.5 9 9 0 5-4.5 9-9 9s-9-4-9-9c0-4.5 3-9 9-9z" fill="#e0312b" stroke="'+SK+'" stroke-width="2.2"/><path d="M14 20h4l-1 2.5h-2z" fill="'+SK+'"/><path d="M16 22.5c-2 3 2 5 0 8" fill="none" stroke="'+SK+'" stroke-width="1.8"/><path d="M11 7c1-1.5 2.5-2.3 4-2.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'),
+ hart:SV('<path d="M16 28S3 20 3 11.5A6.5 6.5 0 0 1 16 8a6.5 6.5 0 0 1 13 3.5C29 20 16 28 16 28z" fill="#e0312b" stroke="#8a0016" stroke-width="2" stroke-linejoin="round"/>'),
+ hartleeg:SV('<path d="M16 28S3 20 3 11.5A6.5 6.5 0 0 1 16 8a6.5 6.5 0 0 1 13 3.5C29 20 16 28 16 28z" fill="#fff" stroke="#6b7590" stroke-width="2.2" stroke-linejoin="round"/>')
+};
+PICT.bus=PICT.boem;
+function ic(n,k){return '<span class="'+(k||'e')+'">'+PICT[n]+'</span>';}
+function grootIconen(el){
+ var t=el.firstChild;if(!t||t.nodeType!==3)return;
+ var m=t.nodeValue.match(/^(\S+)\s+([\s\S]*)$/);if(!m)return;
+ var kaart={'🧭':'kompas','🌬️':'wind','♨️':'stoom','🚩':'vlag','🎈':'ballon','💥':'bus','⛴️':'boot','🚢':'sonar','🏝️':'palm','🔒':'slot','❤️':'hart','🤍':'hartleeg'};
+ var k=kaart[m[1]]||kaart[m[1].replace(/\uFE0F/g,'')];if(!k)return;
+ t.nodeValue=m[2];var sp=document.createElement('span');sp.className=el.classList.contains('tool')?'ti':'lg';sp.setAttribute('aria-hidden','true');sp.innerHTML=PICT[k];el.insertBefore(sp,t);
+}
+/* ===== level 1 =====  . zee  I eiland  M mijn  P gevangenis  a sloep(1)  b kotter(2)  c fregat(3)  H haven */
+var KAART=[
+'..MII...M...',
+'.M.I..ccc.M.',
+'....M.....I.',
+'..I..M..M.PI',
+'M.I.....b..M',
+'....M...b.M.',
+'M.....M.....',
+'...a..II..M.',
+'....M.I..M..',
+'HHH......M..'];
+var W=12,H=10,SCHIP={a:{n:1,soort:'schip1',ijzer:false,e:'🛶'},b:{n:2,soort:'schip2',ijzer:false,e:'⛵'},c:{n:3,soort:'schip3',ijzer:true,e:'🚢'}};
+var MAXB=4,MAXK=3;
+var G;
+function nieuw(){
+ G={c:[],boot:{x:0,y:9},romp:3,beurt:0,wind:3,stoom:2,ballon:0,kogel:0,mode:'verken',sunk:{},nsunk:0,busOpen:false,lena:false,klaar:false,dood:false,h:2,o:1,rol:{C:0,S:0,K:0},gezien:{}};
+ for(var y=0;y<H;y++)for(var x=0;x<W;x++){var ch=KAART[y][x];
+  G.c.push({x:x,y:y,t:ch==='I'?'land':ch==='P'?'lena':'zee',mijn:ch==='M',schip:SCHIP[ch]?ch:null,haven:ch==='H',rev:false,vlag:false,boom:false,hit:false});}
+ G.c.forEach(function(c){var m=0,s=0;buren(c.x,c.y).forEach(function(b){if(b.mijn)m++;if(b.schip)s++;});c.m=m;c.s=s;});
+ for(var yy=7;yy<10;yy++)for(var xx=0;xx<3;xx++)onthul(cel(xx,yy),true,true);
+ onthul(cel(10,3),true,true);
+ bericht(T('start'),'');leer('mist');
+}
+function cel(x,y){return (x<0||y<0||x>=W||y>=H)?null:G.c[y*W+x];}
+function buren(x,y){var r=[];for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;var c=cel(x+dx,y+dy);if(c)r.push(c);}return r;}
+function afst(a,b){return Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));}
+function vaarbaar(c){return c&&c.rev&&c.t==='zee'&&!c.mijn&&(!c.schip||G.sunk[c.schip]);}
+/* onthullen; veilig=true: geen schade (wind, stoom, haven, kettingreactie) */
+function onthul(c,veilig,stil){
+ if(!c||c.rev)return 0;c.rev=true;c.vlag=false;var n=1;
+ if(c.mijn){if(!veilig){c.boom=true;G.romp--;}return n;}
+ if(c.schip&&!G.gezien[c.schip]){G.gezien[c.schip]=1;if(!stil)G.nieuwSchip=c.schip;}
+ if(c.m===0&&c.s===0&&c.t==='zee'&&!c.schip)buren(c.x,c.y).forEach(function(b){if(!b.rev&&!b.mijn)n+=onthul(b,true,stil);});
+ return n;
+}
+function pad(doel){
+ var start=G.boot,seen={},Q=[[start.x,start.y,0]];seen[start.x+','+start.y]=1;
+ while(Q.length){var p=Q.shift();if(p[0]===doel.x&&p[1]===doel.y)return p[2];
+  buren(p[0],p[1]).forEach(function(b){var k=b.x+','+b.y;if(!seen[k]&&vaarbaar(b)){seen[k]=1;Q.push([b.x,b.y,p[2]+1]);}});}
+ return -1;
+}
+function rechteLijn(a,b){
+ var dx=b.x-a.x,dy=b.y-a.y,n=Math.max(Math.abs(dx),Math.abs(dy));
+ if(n<1||n>3)return false;if(dx!==0&&dy!==0&&Math.abs(dx)!==Math.abs(dy))return false;
+ var sx=Math.sign(dx),sy=Math.sign(dy);
+ for(var i=1;i<n;i++){var c=cel(a.x+sx*i,a.y+sy*i);if(!c.rev||c.t!=='zee'||(c.schip&&!G.sunk[c.schip]))return false;}
+ return true;
+}
+function beurt(){G.beurt++;}
+function tik(c){
+ if(G.dood)return;
+ var m=G.mode;
+ if(c.t==='lena'&&m==='verken'&&c.rev){return lenaTik(c);}
+ if(m==='vlag'){if(c.rev){bericht(T('vlagKies'),'');return;}c.vlag=!c.vlag;bericht(T(c.vlag?'vlagAan':'vlagUit'),'');leer('vlag');return teken();}
+ if(m==='wind'){
+  if(G.wind<1){bericht(T('leegTool'),'bad');return;}
+  if(afst(c,G.boot)>3){bericht(T('windKies'),'bad');return;}
+  G.wind--;beurt();G.nieuwSchip=null;
+  for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++)onthul(cel(c.x+dx,c.y+dy),true);
+  bericht(T('windKlaar'),'good');leer('wind');kies('verken');na();return;
+ }
+ if(m==='knal'||m==='bus'){return schiet(c,m);}
+ /* verken / varen */
+ if(c.x===G.boot.x&&c.y===G.boot.y)return;
+ if(!c.rev){
+  if(c.vlag){bericht(T('vlagAan'),'');return;}
+  if(afst(c,G.boot)>1){bericht(T('teVer'),'bad');leer('varen');return;}
+  beurt();G.nieuwSchip=null;var voor=G.romp,n=onthul(c,false);
+  if(G.romp<voor){bericht(T('boem'),'bad');leer('mijn');}
+  else if(c.t==='land'){bericht(T('eiland'),'');leer(n>1?'nul':'eiland');}
+  else if(c.t==='lena'){bericht(T('lenaWacht'),'');leer('lena');}
+  else if(c.schip){/* via na() */}
+  else if(n>1){bericht(T('nul'),'good');leer('nul');}
+  else{bericht(T('veilig'),'good');leer(c.s>0?'sonar':'verken');}
+  return na();
+ }
+ if(c.t==='land'){bericht(T('eiland'),'');leer('eiland');return;}
+ if(c.schip&&!G.sunk[c.schip]){bericht(T('schipZien',{s:T(SCHIP[c.schip].soort)}),'');leer('hout');return;}
+ if(c.mijn){bericht(T('boem'),'');leer('mijn');return;}
+ var d=pad(c);if(d<0){bericht(T('geenPad'),'bad');return;}
+ G.boot={x:c.x,y:c.y};G.beurt+=d;bericht(T('gevaren',{n:d}),'');leer('varen');na();
+}
+function lenaTik(c){
+ if(!G.sunk.c){bericht(T('lenaWacht'),'');leer('lena');return;}
+ if(afst(c,G.boot)>1){bericht(T('lenaVer'),'');return;}
+ if(!G.lena){G.lena=true;beurt();bericht(T('lenaVrij'),'good');leer('lena');na();}
+}
+function schiet(c,m){
+ var nm=m==='knal'?T('tKnal'):T('tBus');
+ if(m==='knal'&&G.ballon<1){bericht(T('geenLading',{s:nm}),'bad');leer('knal');return;}
+ if(m==='bus'&&G.kogel<1){bericht(T('geenLading',{s:nm}),'bad');leer('bus');return;}
+ if(!c.rev||!c.schip||G.sunk[c.schip]||c.hit){bericht(T('geenDoel'),'bad');return;}
+ if(m==='knal'&&afst(c,G.boot)!==1){bericht(T('knalKies'),'bad');return;}
+ if(m==='bus'&&!rechteLijn(G.boot,c)){bericht(T('busKies'),'bad');leer('eiland');return;}
+ var S=SCHIP[c.schip];
+ if(m==='knal'&&S.ijzer){bericht(T('knalIjzer'),'bad');leer('hout');return;}
+ beurt();if(m==='knal')G.ballon--;else G.kogel--;
+ c.hit=true;
+ var rest=G.c.filter(function(z){return z.schip===c.schip&&!z.hit;});
+ if(rest.length===0){G.sunk[c.schip]=1;G.nsunk++;
+  G.c.forEach(function(z){if(z.schip===c.schip)z.rev=true;});
+  var t=T('gezonken',{s:cap(T(S.soort))});
+  if(G.nsunk>=2&&!G.busOpen){G.busOpen=true;t+=' '+T('busOpen');}
+  bericht(t,'good');leer(m==='knal'?'knal':'bus');
+ }else{bericht(T('raak',{s:cap(T(S.soort))}),'good');leer(m==='knal'?'knal':'bus');}
+ na();
+}
+function ster(){return G.beurt<=40?'⭐⭐⭐':G.beurt<=60?'⭐⭐':'⭐';}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function na(){
+ if(G.nieuwSchip){var s=SCHIP[G.nieuwSchip];bericht(T('schipZien',{s:T(s.soort)}),'good');leer('hout');G.nieuwSchip=null;}
+ if(G.romp<=0){G.dood=true;teken();toon(T('verliesKop'),T('verliesTekst'),false);leer('romp');return;}
+ teken();
+ if(G.nsunk===3&&!G.klaar){G.klaar=true;if(ST.best==null||G.beurt<ST.best){ST.best=G.beurt;bewaar();}
+  toon(ster()+' '+T('winKop'),T('winTekst',{n:G.beurt,lena:G.lena?T('winLena'):T('winNogLena')}),true);}
+ else if(G.klaar&&G.lena&&!G.lenaGemeld){G.lenaGemeld=true;toon(ster()+' '+T('winKop'),T('winTekst',{n:G.beurt,lena:T('winLena')}),true);}
+}
+function bericht(t,k){var m=$('msg');m.textContent=t;m.className='msg'+(k?' '+k:'');}
+var LAATST='mist';
+function leer(k){LAATST=k;var L=LEER[ST.lang][k];$('lt').textContent=L[0];$('lx').textContent=L[1];}
+function kies(m){G.mode=m;teken();
+ if(m==='wind')bericht(T('windKies'),'');else if(m==='vlag')bericht(T('vlagKies'),'');else if(m==='knal')bericht(G.ballon?T('knalKies'):T('geenLading',{s:T('tKnal')}),G.ballon?'':'bad');else if(m==='bus')bericht(G.kogel?T('busKies'):T('geenLading',{s:T('tBus')}),G.kogel?'':'bad');
+ if(m!=='verken')leer(m==='wind'?'wind':m==='vlag'?'vlag':m);}
+function stoom(){
+ if(G.dood)return;if(G.stoom<1){bericht(T('leegTool'),'bad');return;}
+ G.stoom--;beurt();G.nieuwSchip=null;
+ for(var dy=-2;dy<=2;dy++)for(var dx=-2;dx<=2;dx++)onthul(cel(G.boot.x+dx,G.boot.y+dy),true);
+ bericht(T('stoomKlaar'),'good');leer('stoom');kies('verken');na();
+}
+
+/* ===== tekenen ===== */
+function geldig(c){
+ var m=G.mode;
+ if(m==='verken')return !c.rev&&afst(c,G.boot)===1;
+ if(m==='wind')return afst(c,G.boot)<=3&&G.wind>0;
+ if(m==='knal')return G.ballon>0&&c.rev&&c.schip&&!c.hit&&!G.sunk[c.schip]&&afst(c,G.boot)===1&&!SCHIP[c.schip].ijzer;
+ if(m==='bus')return G.kogel>0&&c.rev&&c.schip&&!c.hit&&!G.sunk[c.schip]&&rechteLijn(G.boot,c);
+ return false;
+}
+function teken(){
+ var sea=$('sea'),C=TX[ST.lang].cel;sea.style.setProperty('--w',W);
+ if(!sea.children.length){G.c.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='cel';b.addEventListener('click',function(){tik(G.c[c.y*W+c.x]);});sea.appendChild(b);});}
+ G.c.forEach(function(c,i){
+  var b=sea.children[i],cls='cel',h='',lab='';
+  var boot=G.boot.x===c.x&&G.boot.y===c.y;
+  if(!c.rev){cls+=' fog';lab=C.fog;if(c.vlag){h=ic('vlag');lab=C.vlag;}}
+  else if(c.mijn){cls+=c.boom?' boom':' zee';h=ic(c.boom?'boem':'mijn');lab=c.boom?C.boom:C.mijn;}
+  else if(c.schip){var S=SCHIP[c.schip];if(G.sunk[c.schip]){cls+=' zonk';h=ic('zonk');lab=C.zonk;}else{cls+=' schip';h=ic({a:'sloep',b:'kotter',c:'fregat'}[c.schip])+(c.hit?'<span class="hit">'+PICT.boem+'</span>':'');lab=C.schip+' ('+T(S.soort)+')';}}
+  else if(c.t==='lena'){cls+=' land';h=ic(G.lena?'lena':'slot');lab=G.lena?C.vrij:C.lena;}
+  else{cls+=c.t==='land'?' land':' zee';
+   if(c.t==='land'&&!c.m)h=ic('palm');
+   if(c.m)h='<span class="n n'+Math.min(c.m,5)+'">'+c.m+'</span>';
+   lab=c.t==='land'?C.land:C.zee.replace('{n}',c.m);
+   if(c.s){h+='<span class="s">'+PICT.sonar+c.s+'</span>';lab+=C.sonar.replace('{n}',c.s);}}
+  if(boot){h=ic('boot')+(c.s?'<span class="s">'+PICT.sonar+c.s+'</span>':'');lab=C.boot+(c.m?', '+C.zee.replace('{n}',c.m):'');if(c.m)h=ic('boot')+'<span class="nb n'+Math.min(c.m,5)+'">'+c.m+'</span>'+(c.s?'<span class="s">'+PICT.sonar+c.s+'</span>':'');}
+  if(boot)cls=cls.replace(/ (fog|zee|land)/,'')+' boot';
+  if(c.rev&&c.s&&!(c.schip&&!G.sunk[c.schip]))cls+=' hs';
+  if(!G.dood&&geldig(c))cls+=G.mode==='verken'?' reach':' target';
+  if(b.className!==cls)b.className=cls;
+  if(b._h!==h){b.innerHTML=h;b._h=h;}
+  var al=lab+' ('+(c.x+1)+','+(c.y+1)+')';if(b.getAttribute('aria-label')!==al)b.setAttribute('aria-label',al);
+ });
+ volg();
+ var mijnen=G.c.filter(function(c){return c.mijn;}).length,ruim=G.c.filter(function(c){return c.mijn&&c.rev;}).length,vl=G.c.filter(function(c){return c.vlag;}).length;
+ $('stat').innerHTML='';
+ [[T('romp'),'❤️'.repeat(Math.max(0,G.romp))+'🤍'.repeat(3-Math.max(0,G.romp))],[T('beurt'),G.beurt],[T('schepen'),(3-G.nsunk)+' / 3'],[T('mijnen'),(mijnen-ruim-vl)+' ?']].forEach(function(s){var e=document.createElement('span');e.textContent=s[0]+': ';s[1].toString().split(/(❤️|🤍)/).forEach(function(q){if(q==='❤️'||q==='🤍'){var sp=document.createElement('span');sp.className='lg';sp.setAttribute('aria-hidden','true');sp.innerHTML=PICT[q==='❤️'?'hart':'hartleeg'];e.appendChild(sp);}else if(q)e.appendChild(document.createTextNode(q));});$('stat').appendChild(e);});
+ if(ST.best!=null){var e=document.createElement('span');e.textContent=T('best',{n:ST.best});$('stat').appendChild(e);}
+ var tl=$('tools');tl.innerHTML='';
+ [['verken',T('tVerken'),T('tVerkenS')],['wind',T('tWind'),G.wind+' '+T('over')],['stoom',T('tStoom'),G.stoom+' '+T('over')],['vlag',T('tVlag'),''],['knal',T('tKnal'),G.ballon+' / '+MAXB],['bus',T('tBus'),G.busOpen?G.kogel+' / '+MAXK:T('slot')]].forEach(function(t){
+  var b=document.createElement('button');b.type='button';b.className='tool';b.setAttribute('data-t',t[0]);
+  b.innerHTML='';b.appendChild(document.createTextNode(t[1]));grootIconen(b);if(t[2]){var s=document.createElement('small');s.textContent=t[2];b.appendChild(s);}
+  if(t[0]!=='stoom')b.setAttribute('aria-pressed',G.mode===t[0]?'true':'false');
+  if((t[0]==='bus'&&!G.busOpen)||(t[0]==='wind'&&G.wind<1)||(t[0]==='stoom'&&G.stoom<1)||G.dood)b.disabled=true;
+  b.addEventListener('click',function(){if(t[0]==='stoom')stoom();else kies(t[0]);});tl.appendChild(b);});
+ labTeken();
+}
+var LBOOT='';
+function volg(){var k=G.boot.x+','+G.boot.y;if(k===LBOOT)return;LBOOT=k;var sw=$('seawrap'),b=$('sea').children[G.boot.y*W+G.boot.x];if(!sw||!b)return;
+ var x=b.offsetLeft,y=b.offsetTop,cw=b.offsetWidth,m=cw*1.5;
+ if(x-m<sw.scrollLeft)sw.scrollLeft=Math.max(0,x-m);else if(x+cw+m>sw.scrollLeft+sw.clientWidth)sw.scrollLeft=x+cw+m-sw.clientWidth;
+ if(y-m<sw.scrollTop)sw.scrollTop=Math.max(0,y-m);else if(y+cw+m>sw.scrollTop+sw.clientHeight)sw.scrollTop=y+cw+m-sw.clientHeight;}
+function molTeken(){var m=$('mol');m.innerHTML='';for(var i=0;i<G.h;i++){var a=document.createElement('i');a.className='h';a.innerHTML='<u></u><u></u>';m.appendChild(a);}for(var j=0;j<G.o;j++){var b=document.createElement('i');b.className='o';b.innerHTML='<u></u><u></u>';m.appendChild(b);}}
+function labTeken(){
+ $('h-n').textContent=T('hN',{n:G.h});$('o-n').textContent=T('oN',{n:G.o});molTeken();
+ $('bus-slot').hidden=G.busOpen;$('bus-box').hidden=!G.busOpen;
+ var ch=$('bus-chips');ch.innerHTML='';
+ [['C','stofC'],['S','stofS'],['K','stofK']].forEach(function(s){var b=document.createElement('button');b.type='button';b.className='chip';var r=G.rol[s[0]];
+  b.setAttribute('data-r',r===1?'brand':r===2?'ox':'');b.textContent=T(s[1])+': '+(r===1?T('rolB'):r===2?T('rolO'):T('rol0'));
+  b.addEventListener('click',function(){G.rol[s[0]]=(G.rol[s[0]]+1)%3;labTeken();});ch.appendChild(b);});
+}
+function knalGo(){
+ var u=$('knal-uit');u.hidden=false;leer('knal');
+ if(!G.h&&!G.o){u.textContent=T('knalLeeg');return;}
+ if(G.h>2*G.o){u.textContent=T('knalTeveelH');return;}
+ if(G.h<2*G.o){u.textContent=T('knalTeveelO');return;}
+ if(G.ballon>=MAXB){u.textContent=T('knalVol',{n:MAXB});return;}
+ var b=Math.min(G.o,MAXB-G.ballon);G.ballon+=b;
+ u.textContent=T('knalGoed',{h:2*G.h,o:2*G.o,b:b});teken();
+}
+function busGo(){
+ if(!G.busOpen)return;
+ var u=$('bus-uit');u.hidden=false;leer('bus');
+ if(!G.rol.C||!G.rol.S||!G.rol.K){u.textContent=T('busNog');return;}
+ if(G.rol.C===1&&G.rol.S===1&&G.rol.K===2){var b=Math.min(2,MAXK-G.kogel);G.kogel+=b;u.textContent=T('busGoed',{b:b});teken();}
+ else u.textContent=T('busFout');
+}
+function toon(k,t,goed){$('ov-kop').textContent=k;$('ov-tekst').textContent=t;$('ov-knop').textContent=T('opnieuw');$('ov-sluit').textContent=T('sluit');$('ov-sluit').hidden=!goed;$('over').hidden=false;try{$('ov-knop').focus();}catch(e){}}
+function statisch(){
+ document.documentElement.lang=ST.lang;$('lang').textContent=ST.lang==='nl'?'EN':'NL';
+ document.title=(ST.lang==='nl'?'Zeeslag-proefje':'Sea Battle prototype')+' - Alleschemie';
+ $('titel').textContent=T('titel');$('badge').textContent=T('badge');$('home').textContent=T('home');
+ /* gekomen vanuit het spel: terug naar het spel, in PBT met dezelfde pbt- en lid-waarden, in hetzelfde frame */
+ (function(){var h=$('home');if(q.get('van')==='spel'){var r=new URLSearchParams();if(q.get('pbt')==='1'){r.set('pbt','1');if(q.get('lid'))r.set('lid',String(q.get('lid')).replace(/[^a-z0-9-]/gi,'').slice(0,40));}r.set('taal',ST.lang);h.href='index.html?'+r.toString();h.target='_self';h.textContent=T('terugSpel');}else{h.href='welkom.html';}})();$('intro').textContent=T('intro');
+ $('kop-zee').textContent=T('kopZee');$('kop-leer').textContent=T('kopLeer');$('kop-alles').textContent=T('kopAlles');$('kop-lab').textContent=T('kopLab');
+ $('kop-knal').textContent=T('kopKnal');$('kop-bus').textContent=T('kopBus');$('kop-hoe').textContent=T('kopHoe');
+ $('knal-vraag').textContent=T('knalVraag');$('knal-go').textContent=T('knalGo');$('bus-slot').textContent=T('busSlot');$('bus-vraag').textContent=T('busVraag');$('bus-go').textContent=T('busGo');
+ $('opnieuw').textContent=T('opnieuw');$('voet').textContent=T('voet');
+ $('legend').innerHTML='';T('legenda').forEach(function(s){var e=document.createElement('span');var mm=s.match(/^(\S+)\s*([\s\S]*)$/),rest=mm?mm[2]:s;
+  function lg(n){var sp=document.createElement('span');sp.className='lg';sp.setAttribute('aria-hidden','true');sp.innerHTML=PICT[n];e.appendChild(sp);}
+  if(/^\uD83D\uDEA2/.test(s)){lg('sonar');rest=s.replace(/^\uD83D\uDEA2/,'');}
+  else if(/^\uD83C\uDFDD/.test(s)){lg('palm');lg('slot');rest=s.replace(/^\uD83C\uDFDD\uFE0F?\uD83D\uDD12\uFE0F?/,'');}
+  else {e.textContent=s;grootIconen(e);$('legend').appendChild(e);return;}
+  e.appendChild(document.createTextNode(rest));$('legend').appendChild(e);});
+ $('hoelijst').innerHTML='';T('hoe').forEach(function(s){var e=document.createElement('li');e.textContent=s;$('hoelijst').appendChild(e);});
+ var al=$('alleslijst');al.innerHTML='';var L=LEER[ST.lang];
+ [['mist','🌫️'],['wind','🌬️'],['stoom','♨️'],['verken','🔢'],['sonar','🚢'],['nul','⛓️'],['vlag','🚩'],['varen','⛴️'],['mijn','💣'],['romp','❤️'],['eiland','🏝️'],['hout','🪵'],['knal','🎈'],['bus','💥'],['lena','💃']].forEach(function(k){var li=document.createElement('li');var b=document.createElement('b');b.textContent=k[1]+' '+L[k[0]][0]+': ';li.appendChild(b);li.appendChild(document.createTextNode(L[k[0]][1]));al.appendChild(li);});
+ $('knal-uit').hidden=true;$('bus-uit').hidden=true;
+ leer(LAATST);teken();
+}
+$('lang').addEventListener('click',function(){ST.lang=ST.lang==='nl'?'en':'nl';bewaar();statisch();bericht(T('start'),'');});
+$('h-plus').addEventListener('click',function(){if(G.h<8)G.h++;labTeken();});
+$('h-min').addEventListener('click',function(){if(G.h>0)G.h--;labTeken();});
+$('o-plus').addEventListener('click',function(){if(G.o<4)G.o++;labTeken();});
+$('o-min').addEventListener('click',function(){if(G.o>0)G.o--;labTeken();});
+$('knal-go').addEventListener('click',knalGo);$('bus-go').addEventListener('click',busGo);
+function herstart(){LBOOT='';$('over').hidden=true;var s=$('sea');s.innerHTML='';LAATST='mist';nieuw();statisch();bericht(T('start'),'');}
+$('opnieuw').addEventListener('click',herstart);$('ov-knop').addEventListener('click',herstart);
+$('ov-sluit').addEventListener('click',function(){$('over').hidden=true;});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('over').hidden&&!$('ov-sluit').hidden)$('over').hidden=true;});
+nieuw();statisch();bericht(T('start'),'');
+/* bij de start de haven in beeld (op de telefoon scrollt de zee) */
+try{var sw=$('seawrap');sw.scrollTop=sw.scrollHeight;}catch(e){}
+window.__zeeslag={G:function(){return G;},tik:function(x,y){tik(cel(x,y));},kies:kies,stoom:stoom,knal:function(h,o){G.h=h;G.o=o;knalGo();},bus:function(c,s,k){G.rol={C:c,S:s,K:k};busGo();}};
+})();
+</script>
+<script src="feedback.js?v=1" data-fb-pagina="zeeslag" data-fb-plek="#learn" data-fb-wijze="na" data-fb-onderdeel="zeeslag" data-fb-versie="2026-12-14" defer></script>
+</body>
+</html>
