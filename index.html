@@ -325,6 +325,10 @@
   .tip-kaart.leertip{background:#EEF4FA;border-color:#0072B2;color:#10324A;cursor:default;font-size:13.5px;line-height:1.35}
   .tip-kaart.leertip .leertip-kop{font-weight:800;margin:0 0 3px;font-size:13px;color:#003D6B}
   #bohr .bohr-acties{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .pv-knop{background:#E8F3FB;color:#003D6B;border:1.5px solid #003D6B;font-weight:700}
+  .pv-knop:hover,.pv-knop:focus-visible{background:#D3E8F6}
+  .pv-knop[hidden]{display:none !important}
+  .mol3d-pv-regel{margin:0;text-align:center}
   .item.sleep-klaar,.ps-cel.sleep-klaar{transform:scale(1.06);box-shadow:0 4px 12px rgba(0,0,0,.22);transition:transform .12s ease}
   #sleep-geest{position:fixed;left:0;top:0;transform:translate(-50%,-60%);z-index:90;pointer-events:none;margin:0;opacity:.95;box-shadow:0 8px 20px rgba(0,0,0,.25);display:block}
   #sleep-geest[hidden]{display:none !important}
@@ -1400,6 +1404,7 @@ body.pbt #zij-tab-bord{display:none} body.pbt #knop-terug-start,body.pbt #knop-w
       <button type="button" id="bohr-overslaan" hidden data-i18n="ui.overslaan">Overslaan</button>
       <button type="button" id="bohr-iso" hidden data-i18n="ui.isotopen">Isotopen</button>
       <button type="button" id="bohr-route" hidden data-i18n="ui.route_naar_knop">Route naar dit item</button>
+      <button type="button" id="bohr-pv" class="pv-knop" hidden>&#9654; <span data-i18n="ui.periodic_videos">Periodic Videos</span></button>
     </div>
     <p class="klein" id="bohr-legenda" data-i18n="ui.atoommodel_legenda">Protonen rood, neutronen grijs, elektronen blauw. Maximaal per schil: K 2, L 8, M 18, N 32. De M-schil vult eerst tot 8; vanaf scandium tot 18.</p>
   </div>
@@ -1488,6 +1493,7 @@ body.pbt #zij-tab-bord{display:none} body.pbt #knop-terug-start,body.pbt #knop-w
     </div>
     <div id="mol3d-viewer"></div>
     <p class="klein" id="mol3d-status" data-i18n="ui.mol3d_muis">Draai het model met de muis.</p>
+    <p class="mol3d-pv-regel" id="mol3d-pv-regel" hidden><button type="button" id="mol3d-pv" class="pv-knop">&#9654; <span data-i18n="ui.periodic_videos">Periodic Videos</span></button></p>
     <p><a id="mol3d-link" href="#" target="_blank" rel="noopener noreferrer" data-i18n="ui.moldraw">Verder knutselen in MolDraw</a></p>
   </div>
 </div>
@@ -5268,6 +5274,7 @@ function toonTip(id){
   if(heeft3d(it)) knoppen.push(`<button type="button" id="knop-bekijk-3d">${t("ui.bekijk_3d")}</button>`);
   if(it.cat==="atoom" && typeof isotopenVan==="function" && isotopenVan(id).length) knoppen.push(`<button type="button" id="knop-bekijk-iso">${t("ui.isotopen")}</button>`);
   if(typeof routeNaar==="function" && routeNaar(id).length) knoppen.push(`<button type="button" id="knop-bekijk-route">${t("ui.route_naar_knop")}</button>`);
+  if((it.cat==="atoom" || PV_DIATOMISCH[id]) && typeof periodicVideoId==="function" && periodicVideoId(id)) knoppen.push(`<button type="button" id="knop-bekijk-pv" class="pv-knop">&#9654; ${esc(t("ui.periodic_videos"))}</button>`);
   vak.innerHTML=`<div class="stof-blad-kop">${iso}<span id="stof-blad-naam">${esc(it.naam)}</span> ${kern}</div>`+
     (tekening?`<div class="stof-blad-struct">${tekening}</div>`:"")+
     (knoppen.length?`<div class="stof-blad-knoppen">${knoppen.join("")}</div>`:"");
@@ -5281,6 +5288,7 @@ function toonTip(id){
     requestAnimationFrame(()=>requestAnimationFrame(()=>openIsoPop(id, tegel||null)));
   });
   const knR=$("knop-bekijk-route"); if (knR) knR.addEventListener("click",()=>openRouteNaar(id));
+  const knPv=$("knop-bekijk-pv"); if (knPv) knPv.addEventListener("click",()=>openPeriodicVideo(id));
   blad.hidden=false;
   bladOpenT=Date.now();
   document.body.classList.add("stof-blad-open");
@@ -5305,6 +5313,7 @@ function openMol3d(id){
   clearTimeout(tipTimer);
   const it=ITEMS[id]; if(!it) return;
   $("mol3d-titel").textContent=t("ui.structuur_3d",{naam:it.naam});
+  zetPvKnop("mol3d", id);
   const a=$("mol3d-link");
   if (it.smiles){ a.href=moldrawUrl(it.smiles); a.hidden=false; }
   else { a.href="https://www.moldraw.com/"; a.hidden=!it.smiles; }
@@ -6565,7 +6574,7 @@ function bohrKaartOpen(titel, tekst, svg, opt){
   sluitMenu();
   sluitAndereVensters("bohr");
   bohrId=null;
-  ["bohr-iso","bohr-route"].forEach(k=>{ const b=$(k); if(b) b.hidden=true; });
+  ["bohr-iso","bohr-route","bohr-pv"].forEach(k=>{ const b=$(k); if(b) b.hidden=true; });
   clearTimeout(tipTimer);
   const titelEl=$("bohr-titel"), tekstEl=$("bohr-tekst"), view=$("bohr-viewer"), skip=$("bohr-overslaan");
   if(titelEl) titelEl.textContent=titel;
@@ -6603,6 +6612,7 @@ function openBohr(id, opt){
     const bi=$("bohr-iso"); if(bi) bi.hidden=!(typeof isotopenVan==="function" && isotopenVan(id).length);
     const br=$("bohr-route"); if(br) br.hidden=!(typeof routeNaar==="function" && routeNaar(id).length);
   }
+  zetPvKnop("bohr", id);
 }
 
 function ionUitleg(data){
@@ -7084,8 +7094,14 @@ function elementNaamEn(id){
   const naam=(raw && typeof raw==="object"?raw.naam:raw)||(ITEMS[el]&&ITEMS[el].naam)||el;
   return naam?naam.charAt(0).toUpperCase()+naam.slice(1):el;
 }
+// Periodic Videos ook bij de tweeatomaire gassen: filmpje van het bijbehorende element
+const PV_DIATOMISCH={H2:"H",F2:"F",Cl2:"Cl",Br2:"Br",I2:"I",N2:"N",O2:"O"};
+function pvBronId(id){
+  if(PV_DIATOMISCH[id] && ITEMS[PV_DIATOMISCH[id]]) return PV_DIATOMISCH[id];
+  return typeof infoElementId==="function"?infoElementId(id):id;
+}
 function periodicVideoId(id){
-  const el=typeof infoElementId==="function"?infoElementId(id):id;
+  const el=pvBronId(id);
   const z=ITEMS[el]&&ITEMS[el].Z;
   const vid=z&&PV_VIDEO[z];
   return (vid && /^[A-Za-z0-9_-]{11}$/.test(vid))?vid:null;
@@ -7114,7 +7130,7 @@ function openPeriodicVideo(id){
   sluitAndereVensters("pvvideo");
   sluitPsInfoMenu();
   const titel=$("pv-video-titel");
-  if(titel) titel.textContent=t("ui.periodic_videos")+" — "+((ITEMS[infoElementId(id)]&&ITEMS[infoElementId(id)].naam)||id);
+  if(titel) titel.textContent=t("ui.periodic_videos")+" — "+((ITEMS[pvBronId(id)]&&ITEMS[pvBronId(id)].naam)||id);
   const kader=$("pv-video-kader");
   if(kader){
     kader.replaceChildren();
@@ -7166,6 +7182,18 @@ function bindPsInfoHover(cel, id){
   });
   cel.addEventListener("pointerleave", ()=>psInfoHoverSluit(220));
 }
+function zetPvKnop(waar, id){
+  const knop=$(waar+"-pv"); if(!knop) return;
+  const tonen=!!(id && periodicVideoId(id));
+  knop.hidden=!tonen;
+  knop.dataset.id=tonen?id:"";
+  const regel=$(waar+"-pv-regel"); if(regel) regel.hidden=!tonen;
+}
+["bohr","mol3d"].forEach(waar=>{
+  const knop=$(waar+"-pv"); if(!knop) return;
+  knop.addEventListener("click", ev=>{ ev.preventDefault(); ev.stopPropagation(); const id=knop.dataset.id; if(id) openPeriodicVideo(id); });
+});
+
 function openPsInfoMenu(id, anker, opt){
   const p=$("ps-info-menu"); if(!p || !ITEMS[id]) return;
   if(anker && anker.closest && anker.closest("#pt-lade") && anker.scrollIntoView){
@@ -7213,6 +7241,13 @@ function openPsInfoMenu(id, anker, opt){
       voegLink(periodicVideoZoekUrl(id), t("ui.periodic_videos"));
     }
   } else {
+    if(PV_DIATOMISCH[id] && typeof periodicVideoId==="function" && periodicVideoId(id)){
+      const vid=document.createElement("button");
+      vid.type="button";
+      vid.textContent=t("ui.periodic_videos");
+      vid.addEventListener("click", ev=>{ ev.preventDefault(); ev.stopPropagation(); sluitPsInfoMenu(); openPeriodicVideo(id); });
+      lijst.appendChild(vid);
+    }
     voegLink(pubchemUrl(id), t("ui.pubchem"));
   }
   if(isAtoom && typeof isKernIso==="function" && isKernIso(id)) voegLink(pubchemUrl(id), t("ui.pubchem"));
