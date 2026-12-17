@@ -1931,9 +1931,20 @@ var M_TJ=new Track([
  K(1.85,P(FIFTH,B2L,plie(.7),{hp:2,tp:5,yaw:360})),
  K(2.4,P(FIFTH,BB,{hp:3,yaw:360}))
 ],false,.3);
+/* zijwaarts: pas de bourrée suivi - heel kleine, snelle pasjes op de spitzen in vijfde positie, lijf glijdt gelijkmatig opzij */
+function suiviKeys(){
+ var out=[],n=16,t0=.75,t1=3.75,i;
+ for(i=0;i<=n;i++){var u=i/n,a=(i%2)?1:-1;
+  var o=P(FIFTH,B2L,{x:lerp(0,.42,u),yaw:62*Math.sin(Math.PI*Math.min(1,u*1.0+.0))*.0+62,lp:1,rp:1,
+   lf:3+2.2*a,rf:-3-2.2*a,la:-5,ra:-5,lk:a>0?1:4,rk:a>0?4:1,lr:15,rr:15,hp:-4,tp:-1,ts:1.2*a,hy:0,air:0});
+  out.push(K(t0+(t1-t0)*u,o));}
+ return out;
+}
 var M_WALK=new Track([
- K(0,P(FIRST,BB))
-].concat(stepKeys(.7,3,.9,0,.42,62,B2L,{hy:0})).concat([K(3.9,P(FIFTH,B2L,{yaw:0,x:.42,hp:2})),K(4.7,P(FIFTH,BB,{x:.42,hp:4}))]),false,.3);
+ K(0,P(FIFTH,BB,{hp:3})),
+ K(.45,P(FIFTH,B2L,{lp:1,rp:1,yaw:30,hp:-2}))
+].concat(suiviKeys()).concat([K(4.15,P(FIFTH,B2L,{yaw:30,x:.42,lp:1,rp:1,hp:-2})),K(4.7,P(FIFTH,BB,{x:.42,hp:3}))]),false,.15);
+
 
 
 /* glide: Balanchine-style, perfectly still arabesque on one pointe travelling smoothly */
