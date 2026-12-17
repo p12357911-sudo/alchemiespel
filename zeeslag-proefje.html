@@ -39,7 +39,7 @@ button:focus-visible,a:focus-visible{outline:4px solid #0057d9;outline-offset:2p
 .msg{background:#fff;border:3px solid var(--ink);border-left:12px solid var(--acc);padding:8px 12px;font-weight:800;font-size:15px;min-height:52px;margin-bottom:8px}
 .msg.bad{border-left-color:#c8102e;background:#fff0f0}
 .msg.good{border-left-color:#008a4a;background:#effaf1}
-.seawrap{overflow:auto;max-height:max(320px,calc(100vh - 150px));max-width:100%;touch-action:pan-x pan-y;border:4px solid var(--ink);background:#b9dcf7;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.seawrap{overflow:auto;max-height:max(320px,calc(100vh - 150px));max-width:100%;touch-action:none;border:4px solid var(--ink);background:#b9dcf7;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .sea{position:relative;display:grid;grid-template-columns:repeat(var(--w),var(--c));grid-auto-rows:var(--c);gap:2px;padding:6px;width:max-content}
 .cel{position:relative;border:2px solid #7f95ad;background:var(--fog);padding:0;font-weight:900;font-size:20px;display:flex;align-items:center;justify-content:center;line-height:1;overflow:hidden}
 .cel.fog{background:repeating-linear-gradient(135deg,#eef2f7 0 7px,#dfe6ef 7px 14px)}
@@ -164,6 +164,13 @@ footer{max-width:1200px;margin:0 auto;padding:0 16px 30px;font-size:13px;color:v
 @media(max-width:520px){.introrow{margin:8px auto 4px;padding:0 10px}.pp p{font-size:16px}}
 .cel .e{width:96%;height:96%}
 .cel.boot .e{width:98%;height:98%}
+/* aanraken: telefoon en tablet */
+.seawrap,.seawrap *{-webkit-touch-callout:none}
+.toon{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:80;background:#ffd400;color:var(--ink);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:10px 18px;font-weight:900;font-size:18px;max-width:92vw;text-align:center;pointer-events:none}
+.toon[hidden]{display:none}
+.toon.flits{animation:toonop .18s ease-out}
+@keyframes toonop{from{transform:translateX(-50%) scale(.9)}to{transform:translateX(-50%) scale(1)}}
+@media(prefers-reduced-motion:reduce){.toon.flits{animation:none}}
 .cel.hs .e{transform:none}
 .cel .s{font-size:14px}
 .cel .s svg{width:16px;height:16px}
@@ -227,6 +234,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 16px 30px;font-size:13px;color:v
  </div>
 </div>
 <footer id="voet"></footer>
+<div class="toon" id="toon" role="status" aria-live="polite" hidden></div>
 <div class="pp" id="pp-start" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="st-kop">
  <div id="st-doel"><h2 id="st-kop"></h2><p id="st-1"></p><p id="st-2"></p><div class="rowb"><button type="button" class="act" id="st-direct"></button><button type="button" class="chip groot" id="st-extra"></button></div></div>
  <div id="st-meer" hidden><h2 id="sx-kop"></h2><ol id="sx-lijst"></ol><div class="rowb"><button type="button" class="act" id="sx-speel"></button></div></div>
@@ -296,7 +304,7 @@ nl:{titel:'Zeeslag',badge:'PROEFJE',home:'← Startpagina',terugSpel:'← Terug 
  overLena:'Over {naam}',meerUitleg:'Meer uitleg',
  doelKop:'Het doel',doel1:'Maak stoffen in het lab. Daarmee ontdek je meer van de kaart en laat je de schepen zinken.',doel2:'Met de getallen kun je uitpuzzelen waar een bom ligt.',
  direct:'Direct spelen',extra:'Extra uitleg',extraKop:'Zo speel je',
- extraStappen:['Tik op een mistvak: je boot vaart erheen en kijkt wat er ligt.','Kijk naar de getallen: zo zie je waar bommen liggen.','Maak knalgas in het lab en tik op een schip ernaast.','Zijn alle schepen weg? Bevrijd {naam} van het eiland.'],
+ extraStappen:['Tik op een mistvak: je boot vaart erheen en kijkt wat er ligt.','Kijk naar de getallen: zo zie je waar bommen liggen.','Maak knalgas in het lab en tik op een schip ernaast.','Zijn alle schepen weg? Bevrijd {naam} van het eiland.','Op telefoon of tablet: 1 vinger = tikken. 2 vingers = kaart schuiven of zoomen. 3 vingers = bom markeren aan of uit.'],
  extraSpeel:'Spelen',
  labKop:'Dit zijn de stoffen die je kunt maken',labKnal:'Knalgas: laat de houten schepen zinken.',labBus:'Buskruit: nog op slot. Nodig voor het ijzeren fregat.',
  labBegin:'Je begint met: wind {w}×, stoom {s}× en 3 keer een sterke romp.',labStart:'Aan de slag',
@@ -307,9 +315,10 @@ nl:{titel:'Zeeslag',badge:'PROEFJE',home:'← Startpagina',terugSpel:'← Terug 
  fregatWeg:'Het fregat is weg! Vaar naast {naam}\'s eiland en tik erop om {naam} te bevrijden.',
  dankKop:'🎉 {naam} is vrij!',dank1:'Dank je! Maar er zitten nog meer vrienden gevangen, verderop in de mist... Wie wil je nu bevrijden?', bevrijdWie:'Bevrijd {wie}',blijfKijken:'Verder kijken',
  vrijTeller:'Bevrijd: {n}',
+ aanraken:'Op telefoon of tablet: 1 vinger = tikken. 2 vingers = kaart schuiven of zoomen. 3 vingers = bom markeren aan of uit.',vlagModusAan:'🚩 Bom markeren aan',vlagModusUit:'Bom markeren uit',
  opnieuw:'Opnieuw beginnen',sluit:'Verder kijken',best:'Beste: {n} beurten',formaat:'Formaat:',f9:'Klein 9×9',f12:'Middel 12×12',f20:'Groot 20×20',
  legenda:['⛴️ jouw stoomboot','1 2 3 = bommen eromheen','🚢2 = scheepsdelen eromheen (sonar)','🚩 jouw vlag','🏝️🔒 Lena\'s gevangenis'],
- hoe:['Tik op een mistvak naast je boot om te verkennen. Het getal is het aantal bommen in de 8 vakken eromheen; het kleine 🚢-getal telt de scheepsdelen eromheen.','Tik op open water om te varen. Elke stap of actie is één beurt.','Twijfel je? Zet een 🚩 vlag. Wind (3×) en Stoom (2×) ruimen mist veilig op.','Maak in het lab knalgas: daarmee laat je de sloep en de kotter zinken (schip naast je boot).','Na 2 schepen leer je buskruit maken. Het kanon schiet recht of schuin, tot 3 vakken ver, en is sterk genoeg voor het ijzeren fregat.','Extra doel: bevrijd Lena van het eiland in de mist.'],
+ hoe:['Tik op een mistvak naast je boot om te verkennen. Het getal is het aantal bommen in de 8 vakken eromheen; het kleine 🚢-getal telt de scheepsdelen eromheen.','Tik op open water om te varen. Elke stap of actie is één beurt.','Twijfel je? Zet een 🚩 vlag. Wind (3×) en Stoom (2×) ruimen mist veilig op.','Maak in het lab knalgas: daarmee laat je de sloep en de kotter zinken (schip naast je boot).','Na 2 schepen leer je buskruit maken. Het kanon schiet recht of schuin, tot 3 vakken ver, en is sterk genoeg voor het ijzeren fregat.','Extra doel: bevrijd Lena van het eiland in de mist.','Op telefoon of tablet: 1 vinger = tikken. 2 vingers = kaart schuiven of zoomen. 3 vingers = bom markeren aan of uit.'],
  voet:'Zeeslag-proefje (eerste versie, 1 level). Alles in dit spel is verzonnen en bedoeld om te leren; maak nooit zelf explosieve stoffen.',
  cel:{fog:'mist',zee:'open water, {n} bommen eromheen',land:'eiland',boot:'jouw boot',mijn:'bom',boom:'ontplofte bom',schip:'schip',zonk:'gezonken schip',vlag:'vlag',lena:'gevangeniseiland van Lena',vrij:'Lena is vrij',sonar:', {n} scheepsdelen eromheen'}
 },
@@ -363,7 +372,7 @@ en:{titel:'Sea Battle',badge:'PROTOTYPE',home:'← Home',terugSpel:'← Back to 
  overLena:'About {naam}',meerUitleg:'More explanation',
  doelKop:'The goal',doel1:'Make substances in the lab. With them you explore more of the map and sink the ships.',doel2:'The numbers help you work out where a bomb is.',
  direct:'Play now',extra:'More help',extraKop:'How to play',
- extraStappen:['Tap a fog square: your boat sails there and looks what is there.','Look at the numbers: they show where bombs are.','Make oxyhydrogen in the lab and tap a ship next to it.','All ships gone? Free {naam} from the island.'],
+ extraStappen:['Tap a fog square: your boat sails there and looks what is there.','Look at the numbers: they show where bombs are.','Make oxyhydrogen in the lab and tap a ship next to it.','All ships gone? Free {naam} from the island.','On a phone or tablet: 1 finger = tap. 2 fingers = move or zoom the map. 3 fingers = mark bomb on or off.'],
  extraSpeel:'Play',
  labKop:'These are the substances you can make',labKnal:'Oxyhydrogen: sinks the wooden ships.',labBus:'Black powder: still locked. Needed for the iron frigate.',
  labBegin:'You start with: wind {w}×, steam {s}× and a strong hull 3 times.',labStart:'Let\'s go',
@@ -374,9 +383,10 @@ en:{titel:'Sea Battle',badge:'PROTOTYPE',home:'← Home',terugSpel:'← Back to 
  fregatWeg:'The frigate is gone! Sail next to {naam}\'s island and tap it to free {naam}.',
  dankKop:'🎉 {naam} is free!',dank1:'Thank you! But more friends are held prisoner, further into the fog... Who do you want to free now?', bevrijdWie:'Free {wie}',blijfKijken:'Keep looking',
  vrijTeller:'Freed: {n}',
+ aanraken:'On a phone or tablet: 1 finger = tap. 2 fingers = move or zoom the map. 3 fingers = mark bomb on or off.',vlagModusAan:'🚩 Mark bomb on',vlagModusUit:'Mark bomb off',
  opnieuw:'Start again',sluit:'Keep looking',best:'Best: {n} turns',formaat:'Size:',f9:'Small 9×9',f12:'Medium 12×12',f20:'Large 20×20',
  legenda:['⛴️ your steamboat','1 2 3 = bombs around it','🚢2 = ship parts around it (sonar)','🚩 your flag','🏝️🔒 Lena\'s prison'],
- hoe:['Tap a fog square next to your boat to explore. The number is how many bombs are in the 8 squares around it; the small 🚢 number counts the ship parts around it.','Tap open water to sail. Every step or action is one turn.','Not sure? Place a 🚩 flag. Wind (3×) and Steam (2×) clear fog safely.','Make oxyhydrogen in the lab: use it to sink the sloop and the cutter (ship next to your boat).','After 2 ships you learn to make black powder. The cannon fires straight or diagonally, up to 3 squares, and is strong enough for the iron frigate.','Bonus goal: free Lena from the island in the fog.'],
+ hoe:['Tap a fog square next to your boat to explore. The number is how many bombs are in the 8 squares around it; the small 🚢 number counts the ship parts around it.','Tap open water to sail. Every step or action is one turn.','Not sure? Place a 🚩 flag. Wind (3×) and Steam (2×) clear fog safely.','Make oxyhydrogen in the lab: use it to sink the sloop and the cutter (ship next to your boat).','After 2 ships you learn to make black powder. The cannon fires straight or diagonally, up to 3 squares, and is strong enough for the iron frigate.','Bonus goal: free Lena from the island in the fog.','On a phone or tablet: 1 finger = tap. 2 fingers = move or zoom the map. 3 fingers = mark bomb on or off.'],
  voet:'Sea Battle prototype (first version, 1 level). Everything in this game is made up and meant for learning; never make explosive substances yourself.',
  cel:{fog:'fog',zee:'open water, {n} bombs around',land:'island',boot:'your boat',mijn:'bomb',boom:'exploded bomb',schip:'ship',zonk:'sunken ship',vlag:'flag',lena:'Lena\'s prison island',vrij:'Lena is free',sonar:', {n} ship parts around'}
 }};
@@ -670,7 +680,7 @@ function geldig(c){
 }
 function teken(){
  var sea=$('sea'),C=TX[ST.lang].cel;sea.style.setProperty('--w',W);
- if(!sea.children.length){G.c.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='cel';b.addEventListener('click',function(){if(NEGEER){NEGEER=false;return;}tik(G.c[c.y*W+c.x]);});
+ if(!sea.children.length){G.c.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='cel';b.addEventListener('click',function(){if(AANRAAK_BLOK){AANRAAK_BLOK=false;return;}if(NEGEER){NEGEER=false;return;}tik(G.c[c.y*W+c.x]);});
    b.addEventListener('contextmenu',function(e){e.preventDefault();if(LPKLAAR){LPKLAAR=false;return;}markeer(G.c[c.y*W+c.x]);});
    b.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse')return;LPKLAAR=false;clearTimeout(LPT);var x0=e.clientX,y0=e.clientY;LPT=setTimeout(function(){LPKLAAR=true;NEGEER=true;markeer(G.c[c.y*W+c.x]);if(navigator.vibrate)try{navigator.vibrate(30);}catch(er){}},500);
     b._lp=[x0,y0];});
@@ -715,7 +725,7 @@ function teken(){
  var fm=$('formaat');fm.innerHTML='';fm.setAttribute('aria-label',T('formaat'));var fk=document.createElement('span');fk.className='fk';fk.textContent=T('formaat');fm.appendChild(fk);
  [['9','f9'],['12','f12'],['20','f20']].forEach(function(f){var b=document.createElement('button');b.type='button';b.className='fbtn';b.setAttribute('data-f',f[0]);b.textContent=T(f[1]);b.setAttribute('aria-pressed',ST.maat===f[0]?'true':'false');b.addEventListener('click',function(){if(ST.maat===f[0]&&!G.klaar&&!G.dood&&G.beurt===0)return;kiesMaat(f[0]);bewaar();herstart();});fm.appendChild(b);});
 }
-var LBOOT='',LPT=null,NEGEER=false,LPKLAAR=false;
+var LBOOT='',LPT=null,NEGEER=false,LPKLAAR=false,AANRAAK_BLOK=false;
 function markeer(c){if(G.dood||!c||c.rev)return;c.vlag=!c.vlag;bericht(T(c.vlag?'vlagAan':'vlagUit'),'');leer('vlag');if(G.mode==='vlag')G.mode='verken';teken();}
 function volg(){var k=G.boot.x+','+G.boot.y;if(k===LBOOT)return;LBOOT=k;var sw=$('seawrap'),b=$('sea').children[G.boot.y*W+G.boot.x];if(!sw||!b)return;
  var x=b.offsetLeft,y=b.offsetTop,cw=b.offsetWidth,m=cw*1.5;
@@ -801,6 +811,70 @@ nieuw();statisch();bericht(T('start'),'');
 $('pp-start').hidden=false;try{$('st-direct').focus({preventScroll:true});}catch(e){}
 /* bij de start de haven in beeld (op de telefoon scrollt de zee) */
 try{var sw=$('seawrap');sw.scrollTop=sw.scrollHeight;}catch(e){}
+/* ===== aanraken: 1 vinger = tikken (lang indrukken = markeren), 2 vingers = schuiven en zoomen, 3 vingers tikken = bom markeren aan/uit ===== */
+var ZOOM=1;
+function basisC(){return window.matchMedia('(max-width:520px)').matches?44:51;}
+function huidigeC(){var v=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--c'));return v>0?v:basisC();}
+function zetZoom(z,cx,cy){
+ var sw=$('seawrap'),oud=huidigeC();
+ ZOOM=Math.max(0.6,Math.min(2,z));
+ var nieuw=Math.round(basisC()*ZOOM*10)/10;
+ var r=sw.getBoundingClientRect(),mx=cx-r.left-sw.clientLeft,my=cy-r.top-sw.clientTop;
+ var px=(sw.scrollLeft+mx)/oud,py=(sw.scrollTop+my)/oud;
+ if(Math.abs(ZOOM-1)<0.001)document.documentElement.style.removeProperty('--c');else document.documentElement.style.setProperty('--c',nieuw+'px');
+ nieuw=huidigeC();
+ sw.scrollLeft=px*nieuw-mx;sw.scrollTop=py*nieuw-my;
+}
+var TOONT=null;
+function toonKort(t){var e=$('toon');e.textContent=t;e.hidden=false;e.classList.remove('flits');void e.offsetWidth;e.classList.add('flits');clearTimeout(TOONT);TOONT=setTimeout(function(){e.hidden=true;},1600);}
+function vlagModusWissel(){if(G.dood)return;var aan=G.mode!=='vlag';if(aan)kies('vlag');else kies('verken');toonKort(T(aan?'vlagModusAan':'vlagModusUit'));}
+(function(){
+ var sw=$('seawrap');if(!sw||!window.TouchEvent)return;
+ var aan=new Map(),meer=false,g2=null,g3=null,t0=0,bewogen=false,x0=0,y0=0,negeerWas=false;
+ function stopLang(){clearTimeout(LPT);LPT=null;}
+ function twee(){var a=[...aan.values()];if(a.length<2)return null;var dx=a[0].x-a[1].x,dy=a[0].y-a[1].y;return {mx:(a[0].x+a[1].x)/2,my:(a[0].y+a[1].y)/2,d:Math.hypot(dx,dy)};}
+ function startTwee(){var t=twee();g2=t?{mx:t.mx,my:t.my,d:t.d,z:ZOOM,sl:sw.scrollLeft,st:sw.scrollTop,c:huidigeC()}:null;}
+ sw.addEventListener('touchstart',function(e){
+  if(aan.size===0){meer=false;g3=null;g2=null;bewogen=false;t0=Date.now();negeerWas=NEGEER;AANRAAK_BLOK=false;
+   if(e.touches[0]){x0=e.touches[0].clientX;y0=e.touches[0].clientY;}}
+  for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];aan.set(t.identifier,{x:t.clientX,y:t.clientY,sx:t.clientX,sy:t.clientY});}
+  if(aan.size>=2){meer=true;stopLang();startTwee();}
+  if(aan.size>=3&&!g3){var p=[...aan.values()];g3={t:Date.now(),ok:true,p:p.map(function(q){return {sx:q.sx,sy:q.sy};})};}
+ },{passive:true});
+ sw.addEventListener('touchmove',function(e){
+  if(e.cancelable)e.preventDefault();
+  for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i],a=aan.get(t.identifier);if(!a)continue;a.x=t.clientX;a.y=t.clientY;
+   if(Math.hypot(a.x-a.sx,a.y-a.sy)>12)bewogen=true;
+   if(g3&&Math.hypot(a.x-a.sx,a.y-a.sy)>16)g3.ok=false;}
+  if(aan.size===1&&!meer){var b=[...aan.values()][0];if(Math.hypot(b.x-x0,b.y-y0)>10){bewogen=true;stopLang();}}
+  if(aan.size===2&&g2){
+   var n=twee();if(!n)return;
+   if(g2.d>0&&n.d>0){var z=Math.max(0.6,Math.min(2,g2.z*n.d/g2.d));
+    if(Math.abs(z-ZOOM)>0.002)zetZoom(z,n.mx,n.my);}
+   /* schuiven en zoomen samen: het punt van de kaart onder het midden van de vingers bij de start
+      blijft onder het huidige midden van de vingers */
+   var schaal=huidigeC()/g2.c,r=sw.getBoundingClientRect(),ox=r.left+sw.clientLeft,oy=r.top+sw.clientTop;
+   sw.scrollLeft=(g2.sl+g2.mx-ox)*schaal-(n.mx-ox);
+   sw.scrollTop=(g2.st+g2.my-oy)*schaal-(n.my-oy);
+  }
+ },{passive:false});
+ function eind(e){
+  for(var i=0;i<e.changedTouches.length;i++)aan.delete(e.changedTouches[i].identifier);
+  if(meer)AANRAAK_BLOK=true;
+  if(aan.size===0){
+   if(g3&&g3.ok&&!bewogen&&Date.now()-g3.t<600){vlagModusWissel();AANRAAK_BLOK=true;}
+   else if(!meer&&bewogen)AANRAAK_BLOK=true;
+   if(AANRAAK_BLOK)setTimeout(function(){AANRAAK_BLOK=false;NEGEER=false;},400);
+   meer=false;g3=null;g2=null;
+  }else if(aan.size===2){startTwee();}
+  else if(aan.size===1){g2=null;}
+ }
+ sw.addEventListener('touchend',eind,{passive:true});
+ sw.addEventListener('touchcancel',eind,{passive:true});
+ /* iPad/Safari: eigen knijpgebaren van de pagina tegenhouden op de kaart */
+ ['gesturestart','gesturechange','gestureend'].forEach(function(n){sw.addEventListener(n,function(e){e.preventDefault();},{passive:false});});
+ window.addEventListener('resize',function(){if(Math.abs(ZOOM-1)>0.001)document.documentElement.style.setProperty('--c',Math.round(basisC()*ZOOM*10)/10+'px');});
+})();
 window.__zeeslag={G:function(){return G;},tik:function(x,y){tik(cel(x,y));},kies:kies,stoom:stoom,knal:function(h,o){G.h=h;G.o=o;knalGo();},bus:function(c,s,k){G.rol={C:c,S:s,K:k};busGo();}};
 })();
 </script>
