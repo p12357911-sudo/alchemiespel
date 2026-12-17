@@ -87,7 +87,7 @@ nav.chars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;mar
 .dbtn[aria-pressed=true]{background:#ffd400;box-shadow:3px 3px 0 var(--ink)}
 .dbtn[disabled]{background:#e8e8ee;color:#4a5575;border-style:dashed;cursor:not-allowed}
 .dbtn[disabled] .n{background:#c4c8d8;color:var(--ink)}
-.prods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.prods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
 .prod{background:#fff;border:3px solid var(--ink);padding:8px;text-align:left;min-height:84px;display:block;position:relative}
 .prod:active{transform:translate(2px,2px)}
 .prod .t{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-weight:900;font-size:16px}
@@ -366,6 +366,12 @@ body.calm .mspk.nudge{animation:none}
 .lfoldtop>.lfold{margin:8px}
 .lfold .lrow{margin:0 10px}
 .lfold .lhint{margin:6px 10px 8px}
+.prodwrap{position:relative;display:flex;flex-direction:column}
+.prodwrap .prod{flex:1;width:100%;padding-right:44px}
+.pinfo{position:absolute;top:4px;right:4px;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:50%;border:2px solid var(--ink);background:#e6edff;color:var(--ink);font-weight:900;font-style:italic;font-family:Georgia,serif;font-size:20px;line-height:1;box-shadow:2px 2px 0 var(--ink);z-index:2}
+.pinfo[aria-expanded=true]{background:#ffd400}
+.pinfobox{grid-column:1/-1;margin-top:6px;background:#fffbe6;border:3px solid var(--ink);border-left:10px solid #0b4fd1;padding:8px 10px;font-size:15px;font-weight:700;line-height:1.35;color:var(--ink)}
+.pinfox{display:inline-block;margin:6px 0 0;min-height:40px;padding:4px 12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:800;font-size:14px}
 </style>
 </head>
 <body>
@@ -1771,8 +1777,8 @@ function stepKeys(t0,n,dt,x0,x1,yaw,arms,tweak){
  for(i=0;i<=n*2;i++){
   var t=t0+i*dt/2,u=i/(n*2),even=(i%2===0),step=Math.floor(i/2),front=(step%2===0)?'r':'l',back=(front==='r')?'l':'r';
   var o=P(arms,{x:lerp(x0,x1,ss(u)*.4+u*.6),yaw:yaw,tp:2,hp:-2});
-  if(even){o[front+'f']=26;o[back+'f']=-18;o[back+'p']=.75;o[front+'p']=0;o[front+'r']=62;o[back+'r']=62;o.air=0;}
-  else{o[front+'f']=5;o[back+'f']=-4;o[back+'k']=34;o[back+'p']=.6;o[front+'p']=.9;o.air=0.0;}
+  if(even){o[front+'f']=26;o[back+'f']=-18;o[back+'p']=.9;o[front+'p']=.9; /* op de tenen (relevé) */o[front+'r']=62;o[back+'r']=62;o.air=0;}
+  else{o[front+'f']=5;o[back+'f']=-4;o[back+'k']=34;o[back+'p']=.9;o[front+'p']=.95; /* op de tenen (relevé) */o.air=0.0;}
   if(tweak)for(var k in tweak)o[k]=tweak[k];
   out.push([t,o]);
  }
@@ -2104,6 +2110,20 @@ var Spel={
  /* het spel publiceert welke stoffen de speler gemaakt heeft: {v:1,ont:[ids],test:bool} */
  game:function(){try{var o=JSON.parse(localStorage.getItem(GKEY));if(o&&o.v===1&&Array.isArray(o.ont))return o;}catch(e){}return null;}
 };
+/* hoe maak je de stof in Alleschemie: uit de recepten R(...) in index.html */
+var INFO_OPEN=null;
+var MAAK={
+ water:{nl:'In Alleschemie: waterstof (H₂) + zuurstofatoom (O). Of: OH + waterstofatoom (H).',en:'In Allchemistry: hydrogen (H₂) + oxygen atom (O). Or: OH + hydrogen atom (H).'},
+ glucose:{nl:'In Alleschemie: koolzuur (H₂CO₃) + licht. Koolzuur maak je van koolstofdioxide (CO₂) + water.',en:'In Allchemistry: carbonic acid (H₂CO₃) + light. You make carbonic acid from carbon dioxide (CO₂) + water.'},
+ vitc:{nl:'In Alleschemie: glucose + zuurstofatoom (O).',en:'In Allchemistry: glucose + oxygen atom (O).'},
+ atp:{nl:'In Alleschemie: eerst adenine + ribose. Dat geeft adenosine. Dan adenosine + trifosfaatgroep = ATP.',en:'In Allchemistry: first adenine + ribose. That gives adenosine. Then adenosine + triphosphate group = ATP.'},
+ eiwit:{nl:'In Alleschemie: peptide + peptide. Een peptide is een korte keten van aminozuren. Peptiden maak je uit aminozuren, zoals glycine.',en:'In Allchemistry: peptide + peptide. A peptide is a short chain of amino acids. You make peptides from amino acids, such as glycine.'},
+ cafeine:{nl:'Cafeïne kun je in Alleschemie nog niet maken. Je kunt het hier wel geven.',en:'You cannot make caffeine in Allchemistry yet. You can still give it here.'},
+ zuurstof:{nl:'In Alleschemie: zuurstofatoom (O) + zuurstofatoom (O) = zuurstof (O₂). Ook bij het maken van glucose komt zuurstof vrij.',en:'In Allchemistry: oxygen atom (O) + oxygen atom (O) = oxygen (O₂). Making glucose also releases oxygen.'},
+ zout:{nl:'In Alleschemie: natrium (Na) + chloor (Cl). Of: zout water indampen.',en:'In Allchemistry: sodium (Na) + chlorine (Cl). Or: evaporate salt water.'},
+ kalk:{nl:'In Alleschemie: calciumhydroxide (kalkwater) + koolstofdioxide (CO₂). Kalkwater maak je van calciumoxide (CaO) + water.',en:'In Allchemistry: calcium hydroxide (limewater) + carbon dioxide (CO₂). You make limewater from calcium oxide (CaO) + water.'},
+ suiker:{nl:'In Alleschemie: glucose + fructose. Fructose maak je van glyceraldehyde + glyceraldehyde.',en:'In Allchemistry: glucose + fructose. You make fructose from glyceraldehyde + glyceraldehyde.'}
+};
 var PRODS=[
  {id:'water',g:'H2O',ico:'💧',f:'H₂O',nl:'Water',en:'Water',ln:'Water: bijna 60% van je lijf. Zonder water werken spieren niet.',le:'Water: about 60% of your body. Muscles need it.'},
  {id:'glucose',g:'glucose',ico:'🍬',f:'C₆H₁₂O₆',nl:'Glucose',en:'Glucose',ln:'Glucose geeft energie: je cellen verbranden het.',le:'Glucose gives energy: your cells burn it.'},
@@ -2325,7 +2345,14 @@ function renderStatic(){
   var lkp=!gameHas(p.g);b.classList.toggle('lockd',lkp);b.setAttribute('aria-disabled',lkp?'true':'false');
   b.innerHTML='<span class="t"><span aria-hidden="true">'+(lkp?'🔒':p.ico)+'</span> '+L(p)+' <em>'+(S.lang==='en'&&p.fe?p.fe:p.f)+'</em></span><p>'+(lkp?(S.lang==='nl'?'Maak eerst '+p.nl.toLowerCase()+' in het spel.':'First make '+p.en.toLowerCase()+' in the game.'):(S.lang==='nl'?p.ln:p.le))+'</p>';
   b.addEventListener('click',function(){give(p.id,b);});
-  pr.appendChild(b);
+  var w=document.createElement('div');w.className='prodwrap';w.appendChild(b);
+  var ib=document.createElement('button');ib.type='button';ib.className='pinfo';ib.textContent='i';ib.setAttribute('data-pi',p.id);
+  ib.setAttribute('aria-label',(S.lang==='nl'?'Hoe maak je ':'How do you make ')+L(p).toLowerCase()+'?');ib.setAttribute('aria-expanded',INFO_OPEN===p.id?'true':'false');
+  ib.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();INFO_OPEN=(INFO_OPEN===p.id)?null:p.id;renderStatic();var nb=pr.querySelector('[data-pi="'+p.id+'"]');if(nb)try{nb.focus({preventScroll:true});}catch(x){}});
+  w.appendChild(ib);
+  pr.appendChild(w);
+  if(INFO_OPEN===p.id){var ip=document.createElement('div');ip.className='pinfobox';ip.setAttribute('role','note');ip.innerHTML='<b>'+(S.lang==='nl'?'Hoe maak je ':'How do you make ')+L(p).toLowerCase()+'?</b> '+(S.lang==='nl'?MAAK[p.id].nl:MAAK[p.id].en)+'<br><button type="button" class="pinfox">'+(S.lang==='nl'?'Sluiten':'Close')+'</button>';
+   ip.querySelector('.pinfox').addEventListener('click',function(){INFO_OPEN=null;renderStatic();});pr.appendChild(ip);}
  });
  var d=$('demo');d.innerHTML='';
  (TESTFASE?[['tf',tfToggle]]:[]).concat(TEST?[['plus',function(){S.pts+=25;save();renderPts();renderShop();}],['all',unlockAll],['reset',resetAll]]:[]).concat([['calm',function(){S.calm=!isCalm();save();renderStatic2();}]]).forEach(function(x){
