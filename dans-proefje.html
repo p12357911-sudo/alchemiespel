@@ -333,6 +333,25 @@ html.breed.mh #dbfoot #demo button{min-height:38px;padding:4px 10px;font-size:13
  html.breed.mh #stagecard{grid-template-columns:minmax(0,1fr) minmax(400px,1.2fr);gap:0 12px}
 }
 html.breed.mh #stagecard #lenapanel,html.breed.mh #stagecard #lq,html.breed.mh #stagecard #stmusrow,html.breed.mh #stagecard #wheelrow{display:none}
+
+/* muziekkeuze: keuzelijst (op de iPhone het wieltje) met luidsprekerknop ernaast */
+.stmusrow:has(>button[hidden]){display:flex}
+#mpill{display:none!important}
+#wheelrow{display:none!important}
+.musbar{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px}
+.musbar[hidden]{display:none}
+.musbar label{flex:none;font-weight:800;font-size:15px;color:var(--ink)}
+.musbar select{flex:1 1 auto;min-width:0;min-height:44px;font:inherit;font-size:16px;font-weight:800;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:6px 8px;box-shadow:2px 2px 0 var(--ink)}
+.musbar select:focus-visible,.mspk:focus-visible{outline:4px solid #0057d9;outline-offset:2px}
+.mspk{flex:none;width:48px;height:48px;min-width:44px;min-height:44px;padding:0;font-size:24px;line-height:1;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+.mspk[aria-pressed=true]{background:#ffd400}
+.mspk.nudge{animation:stpulse 1.3s ease-in-out infinite}
+body.calm .mspk.nudge{animation:none}
+@media(prefers-reduced-motion:reduce){.mspk.nudge{animation:none}}
+#stickm .stmusrow{margin-top:6px}
+#stickm .musbar{margin-top:0}
+#lbltn,#tunes{display:none}
+@media(min-width:861px){#stagecard>.stmusrow{position:sticky;top:var(--muskop,400px);z-index:19;background:#fff;padding:2px 0 6px;margin-top:6px}#stagecard>.stmusrow .musbar{margin-top:0}}
 </style>
 </head>
 <body>
@@ -357,7 +376,7 @@ html.breed.mh #stagecard #lenapanel,html.breed.mh #stagecard #lq,html.breed.mh #
    <p class="tikhint" id="tikhint"></p>
     <div class="flipbox" id="mhflipbox" hidden><div class="flipr"><label for="mhfps" id="mhfpsl"></label><input type="range" id="mhfps" min="4" max="24" step="1" value="12"><b id="mhfpsv">12</b></div><p class="flipx" id="mhflipx"></p></div>
    <div class="mhwho" id="mhwho" hidden><p class="mhl" id="mhlbl"></p><div class="mhrow" id="mhrow" role="group"></div><button type="button" class="mhtog" id="mhstr" aria-pressed="false"></button><button type="button" class="mhtog" id="mhflip" aria-pressed="false"></button></div>
-   <div class="stmusrow" id="stmusrow"><button class="mpill" id="mpill" type="button" aria-haspopup="listbox" aria-expanded="false" hidden></button></div>
+   <div class="stmusrow" id="stmusrow"><button class="mpill" id="mpill" type="button" aria-haspopup="listbox" aria-expanded="false" hidden></button><div class="musbar" id="musbar" hidden><label for="msel" id="msellbl">Muziek</label><select id="msel"></select><button type="button" class="mspk" id="mspk" aria-pressed="false"></button></div></div>
    <div class="wheelrow" id="wheelrow" hidden><div class="wheelbox" id="wheelbox" role="dialog"><div class="wheel" id="wheel" role="listbox" tabindex="0"></div><div class="wband" aria-hidden="true"></div></div></div>
    <div class="bubble" id="bubble" aria-live="polite"></div>
    <div class="lq" id="lq" hidden aria-live="polite"></div>
@@ -2420,7 +2439,7 @@ function poses(d,t){
  return ps.map(function(p){p=E.full(p);return isCalm()?gentle(p):p;});
 }
 /* ---------- Lena: line figure, controls, dressing room, music ---------- */
-var LS=null,LD=new window.LenaDancer(),lastNow=0,lenaFrozen=false,musicOn=false,audio=null,introT=0,tuneI=0,nightOn=false,introDoneOnce=false,pendLook=false,mstate='',audioTried=false,autoTried=false;
+var LS=null,LD=new window.LenaDancer(),lastNow=0,lenaFrozen=false,musicOn=false,audio=null,introT=0,tuneI=(typeof S.tune==='number'&&S.tune>=0&&S.tune<6)?Math.floor(S.tune):0,nightOn=false,introDoneOnce=false,pendLook=false,mstate='',audioTried=false,autoTried=false;
 var LC=window.LenaCore,LDN=window.LenaDance;
 var LITEMS=[
  {id:'st-klassiek',slot:'style',v:'klassiek',nl:'Klassiek tutu',en:'Classical tutu',cost:0,sw:'#ffffff'},
@@ -2587,7 +2606,7 @@ function mText(){
  return '';
 }
 function renderLena(){
- var on=isLena(),mh=isMH();$('lenapanel').hidden=!on;$('mhwho').hidden=!mh;if(typeof mhFlipUi==='function')mhFlipUi();$('shopcard').hidden=on||mh||lockedLena();$('givecard').hidden=mh||lockedLena();$('mpill').hidden=!on;
+ var on=isLena(),mh=isMH();$('lenapanel').hidden=!on;$('mhwho').hidden=!mh;if(typeof mhFlipUi==='function')mhFlipUi();$('shopcard').hidden=on||mh||lockedLena();$('givecard').hidden=mh||lockedLena();$('mpill').hidden=true;$('musbar').hidden=!on;
  if(!on)return;
  var nl=S.lang==='nl';
  var c=$('ctl');
@@ -2605,9 +2624,9 @@ function renderLena(){
  $('mstat').textContent=mText();
  renderLShop();
  $('lblsk').textContent=nl?'Kleedkamer (je trekt het aan bij de spiegel)':'Dressing room (you put it on at the mirror)';$('lbltn').textContent=nl?'Muziek':'Music';
- var tn=$('tunes');if(!tn.firstChild){TUNES.forEach(function(x,i){var b=document.createElement('button');b.type='button';b.setAttribute('data-t',i);b.addEventListener('click',function(){if(b.disabled)return;tuneI=i;if(i>=2&&!nightOn){nightOn=true;if(LS)LS.setNight(true);}setMusic(true,true);});tn.appendChild(b);});}
+ var tn=$('tunes');if(!tn.firstChild){TUNES.forEach(function(x,i){var b=document.createElement('button');b.type='button';b.setAttribute('data-t',i);b.addEventListener('click',function(){if(b.disabled)return;tuneI=i;S.tune=i;save();if(i>=2&&!nightOn){nightOn=true;if(LS)LS.setNight(true);}setMusic(true,true);});tn.appendChild(b);});}
  TUNES.forEach(function(x,i){var b=tn.children[i],open=TESTFASE||(lenaLv()>=x.need&&S.pts>=(x.pts||0));b.disabled=!open;b.setAttribute('aria-pressed',(i===tuneI)?'true':'false');b.textContent=open?('♪ '+(nl?x.nl:x.en)):('🔒 '+(lenaLv()<x.need?((nl?'Niveau ':'Level ')+x.need):(x.pts+' '+t('pts'))));});
- renderWheel();
+ renderWheel();renderMusbar();
  var nb=$('night');nb.setAttribute('aria-pressed',nightOn?'true':'false');nb.textContent='☾ '+(nl?(nightOn?'Nachtpodium: aan':'Nachtpodium: uit'):(nightOn?'Night stage: on':'Night stage: off'));
  $('intro').textContent='✎ '+(nl?'Intro opnieuw':'Replay intro');
  $('credit').innerHTML=(nl
@@ -2620,6 +2639,28 @@ $('night').addEventListener('click',function(){nightOn=!nightOn;if(LS)LS.setNigh
 $('intro').addEventListener('click',function(){startIntro();});
 $('music').addEventListener('click',function(){setMusic(!musicOn,true);});
 $('mpill').addEventListener('click',function(e){e.stopPropagation();toggleWPop();});
+/* keuzelijst + luidsprekerknop */
+function renderMusbar(){
+ var nl=S.lang==='nl',sel=$('msel'),k=$('mspk');
+ $('msellbl').textContent=nl?'Muziek':'Music';
+ sel.setAttribute('aria-label',nl?'Kies een muziekstuk':'Choose a tune');
+ var key=TUNES.map(function(x){return tuneOpen(x)?1:0;}).join('')+(nl?'n':'e');
+ if(sel.getAttribute('data-k')!==key){sel.setAttribute('data-k',key);
+  sel.innerHTML='';
+  TUNES.forEach(function(x,i){var o=document.createElement('option'),open=tuneOpen(x);o.value=String(i);o.disabled=!open;
+   o.textContent=open?(nl?x.nl:x.en):('\ud83d\udd12 '+(lenaLv()<x.need?((nl?'Niveau ':'Level ')+x.need):(x.pts+' '+t('pts'))));
+   sel.appendChild(o);});}
+ if(!tuneOpen(TUNES[tuneI])){for(var j=0;j<TUNES.length;j++){if(tuneOpen(TUNES[j])){tuneI=j;break;}}}
+ sel.value=String(tuneI);
+ k.setAttribute('aria-pressed',musicOn?'true':'false');
+ k.setAttribute('aria-label',nl?'Muziek aan/uit':'Music on/off');
+ k.setAttribute('title',nl?(musicOn?'Muziek uit':'Muziek aan'):(musicOn?'Music off':'Music on'));
+ k.textContent=musicOn?'\ud83d\udd0a':'\ud83d\udd07';
+ k.classList.toggle('nudge',!musicOn&&!audioTried);
+}
+function kiesTune(i){tuneI=i;S.tune=i;save();if(i>=2&&!nightOn){nightOn=true;if(LS)LS.setNight(true);}}
+$('msel').addEventListener('change',function(){var i=parseInt(this.value,10);if(!(i>=0&&i<TUNES.length)||!tuneOpen(TUNES[i])){renderMusbar();return;}kiesTune(i);setMusic(true,true);});
+$('mspk').addEventListener('click',function(e){e.stopPropagation();setMusic(!musicOn,true);});
 
 /* ---------- r10: dansers-lade, vaste stage, uitleg verbergen, muziekwiel ---------- */
 var HELPK='dansproefje_help_v1';
@@ -2700,12 +2741,16 @@ window.addEventListener('storage',function(ev){if(!ev.key||ev.key==='alchemie-sc
 function placeStage(){
  if(LI)return;var w=$('stagewrap'),sm=$('stickm'),sc=$('stagecard');if(!w||!sm||!sc)return;
  var narrow=window.matchMedia&&window.matchMedia('(max-width:860px)').matches;
- if(narrow){if(w.parentNode!==sm)sm.appendChild(w);}
+ if(narrow){if(w.parentNode!==sm)sm.appendChild(w);var mr=$('stmusrow');if(mr&&mr.parentNode!==sm)sm.appendChild(mr);}
  else if($('dbl')){ if(w.parentNode!==$('dbl'))$('dbl').insertBefore(w,$('tikhint')); }
  else if(w.parentNode!==sc)sc.insertBefore(w,$('tikhint'));
+ var mr2=$('stmusrow');if(!narrow&&mr2&&mr2.parentNode!==sc){var wr=$('wheelrow');if(wr&&wr.parentNode===sc)sc.insertBefore(mr2,wr);else sc.insertBefore(mr2,$('bubble'));}
 }
 if(window.matchMedia){var mqS=window.matchMedia('(max-width:860px)');if(mqS.addEventListener)mqS.addEventListener('change',placeStage);else if(mqS.addListener)mqS.addListener(placeStage);}
 placeStage();
+/* laptop: de muziekbalk blijft onder het podium staan als de kaart zelf scrollt */
+function musKop(){var w=$('stagewrap'),sc=$('stagecard');if(w&&sc)sc.style.setProperty('--muskop',Math.round(w.getBoundingClientRect().height)+'px');}
+musKop();window.addEventListener('resize',musKop);window.addEventListener('load',musKop);if(window.ResizeObserver){try{new ResizeObserver(musKop).observe($('stagewrap'));}catch(e){}}
 /* muziekwiel (zoals een iPhone-keuzewiel), als uitklapvenster onder het kleine luidsprekerknopje */
 var WH_H=30,whProg=false,whT=0,whBuilt=false,whOpen=false;
 function whSel(){return musicOn?tuneI+1:0;}
@@ -2758,7 +2803,7 @@ renderChrome();
 /* first tap anywhere on Lena's page starts the music (a tap is needed: browsers block sound before) unless it was switched off on purpose */
 function firstGesture(e){
  if(autoTried||musicOn||S.mOff||!isLena())return;
- var tg=e.target;if(tg&&tg.closest&&tg.closest('#music,#mpill,#wheelbox,#tunes,#lang,#t-home,#demo'))return;
+ var tg=e.target;if(tg&&tg.closest&&tg.closest('#music,#mpill,#wheelbox,#tunes,#msel,#mspk,#musbar,#lang,#t-home,#demo'))return;
  autoTried=true;setMusic(true,false);
 }
 document.addEventListener('click',firstGesture,true);
