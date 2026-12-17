@@ -1280,6 +1280,10 @@ Fig.prototype.draw=function(p){
   var mid=[Aa[0]+sx*.55,Aa[1]+sy*.55];
   var sr=ribbon([[Aa[0]-su[0]*3,Aa[1]-su[1]*3],mid,Tt],male?[.02,.021,.019,.019,.011]:[.019,.02,.0185,.017,.0105],4,male?1.1:1);
   layer.set(off+1,sr.d,{fill:shoeFill,stroke:male?'#a3957c':'#c98393',sw:.7});
+  /* hiel: klein rondje aan de achterkant van de voet, zodat de uitgedraaide hiel zichtbaar is */
+  var hcx=Aa[0]-su[0]*2.2,hcy=Aa[1]-su[1]*2.2,hr0=male?2.6:2.4;
+  var hd='M'+f1(hcx-hr0)+','+f1(hcy)+'a'+hr0+','+hr0+' 0 1,0 '+(2*hr0)+',0a'+hr0+','+hr0+' 0 1,0 '+(-2*hr0)+',0Z';
+  layer.set(off+1,sr.d+' '+hd,{fill:shoeFill,stroke:male?'#a3957c':'#c98393',sw:.7});
   geo.shoes[idx]={L:sr.L,R:sr.R};
   if(!male){
    var ud=[Kk[0]-Aa[0],Kk[1]-Aa[1]],ul=Math.sqrt(ud[0]*ud[0]+ud[1]*ud[1])||1;ud=[ud[0]/ul,ud[1]/ul];
@@ -1907,6 +1911,32 @@ function jumpTrack(){
  return new Track(k,false,.3);
 }
 var M_JUMP=jumpTrack();
+/* schorpioen: standbeen op spitze, ander been ver naar achter en omhoog gebogen, voet achter het hoofd, beide armen omhoog naar de voet */
+var STAND={rf:0,ra:0,rr:15,rk:0,rp:1};
+var SCOR=P(STAND,ARMS2(10,170,10,-10,0,-30,70,5,0,0),{lf:125,la:10,lr:30,lk:-95,lp:1,yaw:60,tp:22,pp:4,hp:-6,ts:14,hr:-8,hy:0,x:0});
+var SCOR_PREP=P(FIFTH,B2L,plie(.45),{yaw:40,hp:2,tp:3});
+var M_SCOR=new Track([
+ K(0,P(FIFTH,BB,{hp:3})),
+ K(.5,SCOR_PREP),
+ K(1.0,P(STAND,B3,{lf:45,la:4,lr:20,lk:-60,lp:1,yaw:70,tp:-8,hp:-6})),
+ K(1.6,SCOR),
+ K(3.1,SCOR),
+ K(3.7,P(STAND,B2,{lf:40,la:4,lr:20,lk:-40,lp:1,yaw:60,tp:-6,hp:-4})),
+ K(4.2,P(FIFTH,B2L,plie(.4),{yaw:20,hp:2,tp:3})),
+ K(4.8,P(FIFTH,BB,{hp:3}))
+],false,.25);
+/* attitude derrière: standbeen op spitze, werkbeen achter met dij ongeveer horizontaal en gebogen knie, ene arm boven het hoofd, andere voor; instap met piqué */
+var ATT_ARMS=ARMS2(20,150,40,-40,0,55,35,60,0,0);
+var ATT=P(STAND,ATT_ARMS,{lf:65,la:25,lr:30,lk:-55,lp:1,yaw:55,tp:-4,hp:-4,x:0});
+var M_ATT=new Track([
+ K(0,P(FIFTH,BB,{hp:3})),
+ K(.45,P(FIFTH,B2L,plie(.5),{hp:2,tp:3})),
+ K(.8,P(STAND,B1,{lf:30,lk:-30,lp:1,rp:1,yaw:40,x:.03,hp:-2})),
+ K(1.4,ATT),
+ K(3.0,ATT),
+ K(3.6,P(FIFTH,B2L,plie(.35),{yaw:20,hp:1,tp:2})),
+ K(4.2,P(FIFTH,BB,{hp:3}))
+],false,.25);
 /* sprong op de plaats (sauté): plié, afzet, in de lucht met gestrekte voeten, landing in plié */
 var M_HOP=new Track([
  K(0,P(FIFTH,BB,{hp:3})),
@@ -1973,7 +2003,49 @@ function dressKeys(){
 var M_DRESS=new Track(dressKeys(),false,.3);
 var INTRO=P(FIFTH,ARMS2(22,150,34,-50,-4,28,112,30,-24,-4),rel(1),{hp:-6,tp:-3,ts:2});
 
-window.LenaDance={idle:idle,L:[null,L1,L2,L3,DL],DL:DL,DM:DM,introPose:INTRO,moves:{turn:M_TURN,jump:M_JUMP,hop:M_HOP,turnjump:M_TJ,walk:M_WALK,glide:M_GLIDE,dress:M_DRESS}};
+/* arabesque: standbeen in demi-plie, voet plat met de hiel op de vloer, uitgedraaid; werkbeen gestrekt naar achter, hiel zichtbaar; armen open opzij */
+var ARB_ARMS=ARMS2(-10,86,8,4,-4,-10,86,8,4,-4);
+var ARB=P(ARB_ARMS,{rf:0,ra:22,rr:62,rk:28,rp:0,lf:-90,la:4,lr:72,lk:0,lp:1,lfs:40,yaw:-30,tp:10,hp:-4,x:0});
+var M_ARB=new Track([
+ K(0,P(FIFTH,BB,{hp:3})),
+ K(.5,P(FIFTH,B2L,plie(.5),{hp:2,tp:3})),
+ K(1.0,P(ARB_ARMS,{rf:0,rk:20,ra:18,rp:0,lf:-45,lr:60,lp:1,yaw:-15,tp:5,hp:0})),
+ K(1.6,ARB),
+ K(3.2,ARB),
+ K(3.8,P(FIFTH,B2L,plie(.4),{yaw:20,hp:2,tp:3})),
+ K(4.4,P(FIFTH,BB,{hp:3}))
+],false,.25);
+/* zwaan: bourree couru op de spitzen met heel snelle kleine pasjes, armen golven als vleugels van hoge V naar wijde T, dan zacht naar de vloer zakken en weer opkomen */
+function swanArm(t,u){
+ var ph=(t/2.5)*Math.PI*2,A=9;
+ var sh=A*Math.sin(ph),el=A*Math.sin(ph-Math.PI/2),wr=A*Math.sin(ph-Math.PI),fg=A*Math.sin(ph-3*Math.PI/2);
+ var base=lerp(128,82,u);
+ return {ala:base+sh,ara:base+sh,alf:lerp(25,6,u),arf:lerp(25,6,u),ale:lerp(22,2,u)+el,are:lerp(22,2,u)+el,alw:-14+wr+fg*.4,arw:-14+wr+fg*.4,alr:lerp(-30,8,u),arr:lerp(-30,8,u)};
+}
+function swanKeys(){
+ var out=[],t0=.8,t1=5.0,dt=.11,i=0,t;
+ for(t=t0;t<=t1+1e-6;t+=dt,i++){
+  var a=(i%2)?1:-1,u=ss((t-t0)/(t1-t0)),x=lerp(0,.34,u);
+  var o=P(FIFTH,swanArm(t,u),{x:x,yaw:lerp(0,55,ss(u*3)),lp:1,rp:1,lf:2+1.8*a,rf:-2-1.8*a,la:-7,ra:-7,lk:a>0?1:3,rk:a>0?3:1,lr:15,rr:15,hp:-5,tp:-3,pp:-4,ts:.8*a,hy:-8,air:0});
+  out.push(K(t,o));
+ }
+ return out;
+}
+var SINK=SWP({alf:10,ala:12,ale:8,alr:-6,alw:0,arf:10,ara:66,are:60,arr:0,arw:0,lf:86,lk:0,rf:76,rk:150,tp:-40,hp:-25,ts:0,hy:0,x:.34});
+var SINK2=SWP({alf:10,ala:8,ale:6,alr:-6,alw:0,arf:10,ara:62,are:70,arr:0,arw:0,lf:88,lk:0,rf:78,rk:152,tp:-44,hp:-27,ts:0,hy:0,x:.34});
+var M_SWAN=new Track([
+ K(0,P(FIFTH,BB,{hp:3})),
+ K(.5,P(FIFTH,ARMS2(25,128,22,-30,-14,25,128,22,-30,-14),{lp:1,rp:1,hp:-4,tp:-3,pp:-4,hy:-8}))
+].concat(swanKeys()).concat([
+ K(5.5,SWP({alf:40,ala:70,ale:40,alr:-10,alw:0,arf:30,ara:60,are:40,arr:0,arw:0,lf:55,lk:0,rf:18,rk:62,tp:12,hp:2,x:.34})),
+ K(6.1,SINK),
+ K(6.6,SINK2),
+ K(7.1,SINK),
+ K(7.6,SWP({alf:40,ala:70,ale:40,alr:-10,alw:0,arf:30,ara:60,are:40,arr:0,arw:0,lf:55,lk:0,rf:18,rk:62,tp:12,hp:2,x:.34})),
+ K(8.1,P(FIFTH,B2L,{x:.34,yaw:0,hp:3})),
+ K(8.6,P(FIFTH,BB,{x:.34,hp:3}))
+]),false,.08);
+window.LenaDance={idle:idle,L:[null,L1,L2,L3,DL],DL:DL,DM:DM,introPose:INTRO,moves:{turn:M_TURN,jump:M_JUMP,hop:M_HOP,turnjump:M_TJ,scorpion:M_SCOR,attitude:M_ATT,arabesque:M_ARB,swan:M_SWAN,walk:M_WALK,glide:M_GLIDE,dress:M_DRESS}};
 })();
 (function(){
 'use strict';
@@ -1982,7 +2054,7 @@ var ADD={x:1,yaw:1,roll:1,air:1};
 function spotRel(yaw){var m=((yaw%360)+360)%360;if(m<70)return -m*(90/70);if(m<115)return lerp(-90,50,ss((m-70)/45));return lerp(50,0,ss((m-115)/245));}
 function wrap(d){return ((d+540)%360+360)%360-180;}
 /* ronde 11: dansen op de maat. De tunes hebben een gemeten beat-tabel (zie TUNES); tijdens muziek loopt de danstijd 'in pulsen' (1 puls = 1 danseconde) en wordt met een zachte fase-regeling vastgehouden aan de echte muziek-beat. */
-var QD={turn:4,jump:7,walk:5,glide:6,dress:5,hop:3,turnjump:3};
+var QD={turn:4,jump:7,walk:5,glide:6,dress:5,hop:3,turnjump:3,scorpion:5,attitude:4,arabesque:4,swan:9};
 function mkWarp(tr){
  if(tr._w)return tr._w;
  var T=tr.T,n=T.length,Pq=Math.max(1,Math.round(tr.dur)),qa=[0],ta=[0],last=0,i,s;
@@ -1995,7 +2067,7 @@ function mkWarp(tr){
 function warpT(tr,u){var w=mkWarp(tr),k=Math.floor(u/w.P),r=u-k*w.P,i=0,q=w.q;while(i<q.length-2&&r>=q[i+1])i++;
  var f=(r-q[i])/(q[i+1]-q[i]);return k*w.d+w.t[i]+(w.t[i+1]-w.t[i])*f;}
 function bump(d){if(d<0)return d<-.16?0:ss((d+.16)/.16);return d>.4?0:1-ss(d/.4);}
-var DUR={turn:3.6,jump:7.2,walk:4.7,glide:6.4,dress:4.8,hop:2.4,turnjump:2.4},DX={turn:0,jump:.57,walk:.42,glide:.62,dress:0,hop:0,turnjump:0};
+var DUR={turn:3.6,jump:7.2,walk:4.7,glide:6.4,dress:4.8,hop:2.4,turnjump:2.4,scorpion:4.8,attitude:4.2,arabesque:4.4,swan:8.6},DX={turn:0,jump:.57,walk:.42,glide:.62,dress:0,hop:0,turnjump:0,scorpion:0,attitude:0,arabesque:0,swan:.34};
 function Dancer(){this.level=0;this.t=0;this.mv=null;this.mname=null;this.mt=0;this.dir=1;this.queue=null;this.sx=0;this.from=null;this.bt=9;this.out=null;this.al=0;this.beat=null;}
 Dancer.prototype.setBeat=function(b){this.beat=b||null;};
 Dancer.prototype.tx=function(tr){var a=this.al;return a>.001?this.t+(warpT(tr,this.t)-this.t)*a:this.t;};
@@ -2013,7 +2085,7 @@ Dancer.prototype.start=function(name,pref){
  if(name==='left'||name==='right'){
   if(Math.abs(this.sx+d*DX.walk)>.62)d=-d;
  }else d=this.pickDir(key,pref);
- if(key==='turn'||key==='dress'||key==='hop'||key==='turnjump')d=1;
+ if(key==='turn'||key==='dress'||key==='hop'||key==='turnjump'||key==='scorpion'||key==='attitude'||key==='arabesque'||key==='swan')d=1;
  this.dir=d||this.dir;this.mv=key;this.mname=name;this.mt=0;this.mdir=d||1;
  if(this.beat&&this.al>.6&&key!=='dress'){var bp=this.beat.phi;this.mt=-(.5-(bp-Math.floor(bp*2)/2));} /* een nieuwe beweging begint op de volgende halve beat */
  return true;
@@ -2582,7 +2654,7 @@ var TUNES=[
 function lenaLv(){return lv(CH[0]);}
 function introDur(){if(LI)return 9;return isCalm()?3.2:6.5;}
 function startIntro(){introT=0;if(LS){LS.setIntro(0);}}
-var LDEF=[['turn','Draaien','Turn','D'],['jump','Springen','Leap','S'],['glide','Glijden','Glide','G'],['hop','Sprong','Jump',''],['turnjump','Springdraai','Turning jump',''],['left','Links','Left','←'],['right','Rechts','Right','→']];
+var LDEF=[['turn','Draaien','Turn','D'],['jump','Springen','Leap','S'],['glide','Glijden','Glide','G'],['hop','Sprong','Jump',''],['turnjump','Springdraai','Turning jump',''],['scorpion','Schorpioen','Scorpion',''],['attitude','Attitude','Attitude',''],['arabesque','Arabesque','Arabesque',''],['swan','Zwaan','Swan',''],['left','Links','Left','←'],['right','Rechts','Right','→']];
 var CREDIT_PHOTO='https://commons.wikimedia.org/wiki/File:KC_Ballet_Studio_3_(16676741080).jpg',CREDIT_MUSIC='https://commons.wikimedia.org/wiki/File:Waltz_of_the_Flowers_-_Concert_Band_-_United_States_Air_Force_Band.mp3';
 function isLena(){return CH[cur.ci].id==='lena'&&balletOpen();}
 var flipOn=false;
