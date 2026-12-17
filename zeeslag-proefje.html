@@ -171,6 +171,22 @@ footer{max-width:1200px;margin:0 auto;padding:0 16px 30px;font-size:13px;color:v
 .toon.flits{animation:toonop .18s ease-out}
 @keyframes toonop{from{transform:translateX(-50%) scale(.9)}to{transform:translateX(-50%) scale(1)}}
 @media(prefers-reduced-motion:reduce){.toon.flits{animation:none}}
+/* legenda: i-knop bij de kaart */
+.zeekop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;min-height:40px}
+.zeekop h2{margin:0}
+.zeeinfo{flex:none;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:50%;border:2px solid var(--ink);background:#e6edff;color:var(--ink);font-weight:900;font-style:italic;font-family:Georgia,serif;font-size:20px;line-height:1;box-shadow:2px 2px 0 var(--ink)}
+.zeeinfo[aria-expanded=true]{background:#ffd400}
+.zeelegenda{background:#fffbe6;border:3px solid var(--ink);border-left:10px solid #0b4fd1;padding:8px 10px;margin-bottom:8px;color:var(--ink);font-size:15px;font-weight:700;line-height:1.35}
+.zeelegenda[hidden]{display:none}
+.zeelegenda h3{margin:0 0 6px;font-size:17px;font-weight:900}
+.zeelegenda ul{list-style:none;margin:0;padding:0}
+.zeelegenda li{display:flex;align-items:center;gap:10px;margin:5px 0}
+.zeelegenda .lk{flex:none;width:40px;height:40px;font-size:16px;cursor:default;border-radius:0}
+.zeelegenda .lk .n{font-size:19px}
+.zeelegenda .lk3{flex:none;display:flex;gap:2px}
+.zeelegenda .lk3 .lk{width:30px;height:30px}
+.zeelegenda .lgzin{margin:8px 0 0;padding-top:6px;border-top:2px solid #d9cfae}
+.zeelegenda .lgdicht{display:inline-block;margin:8px 0 0;min-height:40px;padding:4px 14px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:800;font-size:15px}
 .cel.hs .e{transform:none}
 .cel .s{font-size:14px}
 .cel .s svg{width:16px;height:16px}
@@ -193,7 +209,8 @@ footer{max-width:1200px;margin:0 auto;padding:0 16px 30px;font-size:13px;color:v
    <div class="msg" id="msg" aria-live="polite"></div>
   </section>
   <section class="card" id="zeekaart">
-   <h2 id="kop-zee"></h2>
+   <div class="zeekop"><h2 id="kop-zee"></h2><button type="button" class="zeeinfo" id="zeeinfo" aria-expanded="false" aria-controls="zeelegenda">i</button></div>
+   <div class="zeelegenda" id="zeelegenda" hidden></div>
    <div class="seawrap" id="seawrap"><div class="sea" id="sea" role="grid"></div></div>
   </section>
   <section id="rest">
@@ -315,6 +332,7 @@ nl:{titel:'Zeeslag',badge:'PROEFJE',home:'← Startpagina',terugSpel:'← Terug 
  fregatWeg:'Het fregat is weg! Vaar naast {naam}\'s eiland en tik erop om {naam} te bevrijden.',
  dankKop:'🎉 {naam} is vrij!',dank1:'Dank je! Maar er zitten nog meer vrienden gevangen, verderop in de mist... Wie wil je nu bevrijden?', bevrijdWie:'Bevrijd {wie}',blijfKijken:'Verder kijken',
  vrijTeller:'Bevrijd: {n}',
+ legKop:'Wat zie je op de kaart?',legInfo:'Uitleg over de vakjes op de kaart',legDicht:'Sluiten',legendaLijst:[['palm','Palmboom: een eiland. Je boot kan er niet varen. Een kanonskogel kan er niet doorheen.'],['landn','Eiland met een getal: zoveel bommen liggen eromheen.'],['slot','Slot: het eiland waar {naam} gevangen zit. Laat eerst het fregat zinken. Vaar dan naast het eiland en tik erop.'],['lena','{naam} is vrij!'],['boot','Jouw stoomboot.'],['bootn','Jouw stoomboot met een getal: zoveel bommen liggen eromheen.'],['zee','Open water: hier kun je varen.'],['getal','Getal: zoveel bommen liggen in de 8 vakjes eromheen.'],['sonar','Bootje met getal: zoveel stukken schip liggen in de 8 vakjes eromheen.'],['fog','Mist: nog onbekend. Tik erop om te kijken.'],['vlag','Vlag: hier ligt misschien een bom.'],['schepen','Sloep, kotter en fregat: vijandelijke schepen. Laat ze zinken met lading uit het lab.'],['raak','Schip met een knal: dit deel is geraakt.'],['zonk','Gezonken schip: hier kun je nu varen.'],['mijn','Bom die je hebt gevonden zonder hem te raken.'],['boom','Bom die is ontploft: je romp is geraakt.'],['streep','Blauw streepjeskader: een mistvak naast je boot.'],['doel','Geel vak met rood kader: hier kun je je gekozen actie doen.']],
  aanraken:'Op telefoon of tablet: 1 vinger = tikken. 2 vingers = kaart schuiven of zoomen. 3 vingers = bom markeren aan of uit.',vlagModusAan:'🚩 Bom markeren aan',vlagModusUit:'Bom markeren uit',
  opnieuw:'Opnieuw beginnen',sluit:'Verder kijken',best:'Beste: {n} beurten',formaat:'Formaat:',f9:'Klein 9×9',f12:'Middel 12×12',f20:'Groot 20×20',
  legenda:['⛴️ jouw stoomboot','1 2 3 = bommen eromheen','🚢2 = scheepsdelen eromheen (sonar)','🚩 jouw vlag','🏝️🔒 Lena\'s gevangenis'],
@@ -383,6 +401,7 @@ en:{titel:'Sea Battle',badge:'PROTOTYPE',home:'← Home',terugSpel:'← Back to 
  fregatWeg:'The frigate is gone! Sail next to {naam}\'s island and tap it to free {naam}.',
  dankKop:'🎉 {naam} is free!',dank1:'Thank you! But more friends are held prisoner, further into the fog... Who do you want to free now?', bevrijdWie:'Free {wie}',blijfKijken:'Keep looking',
  vrijTeller:'Freed: {n}',
+ legKop:'What do you see on the map?',legInfo:'Explanation of the squares on the map',legDicht:'Close',legendaLijst:[['palm','Palm tree: an island. Your boat cannot sail there. A cannonball cannot pass through it.'],['landn','Island with a number: that many bombs are around it.'],['slot','Lock: the island where {naam} is held prisoner. Sink the frigate first. Then sail next to the island and tap it.'],['lena','{naam} is free!'],['boot','Your steamboat.'],['bootn','Your steamboat with a number: that many bombs are around it.'],['zee','Open water: you can sail here.'],['getal','Number: that many bombs are in the 8 squares around it.'],['sonar','Small boat with a number: that many ship parts are in the 8 squares around it.'],['fog','Fog: still unknown. Tap it to look.'],['vlag','Flag: maybe there is a bomb here.'],['schepen','Sloop, cutter and frigate: enemy ships. Sink them with a charge from the lab.'],['raak','Ship with a blast: this part is hit.'],['zonk','Sunken ship: you can sail here now.'],['mijn','Bomb you found without hitting it.'],['boom','Bomb that exploded: your hull was hit.'],['streep','Blue dashed outline: a fog square next to your boat.'],['doel','Yellow square with red outline: you can do your chosen action here.']],
  aanraken:'On a phone or tablet: 1 finger = tap. 2 fingers = move or zoom the map. 3 fingers = mark bomb on or off.',vlagModusAan:'🚩 Mark bomb on',vlagModusUit:'Mark bomb off',
  opnieuw:'Start again',sluit:'Keep looking',best:'Best: {n} turns',formaat:'Size:',f9:'Small 9×9',f12:'Medium 12×12',f20:'Large 20×20',
  legenda:['⛴️ your steamboat','1 2 3 = bombs around it','🚢2 = ship parts around it (sonar)','🚩 your flag','🏝️🔒 Lena\'s prison'],
@@ -777,7 +796,7 @@ function statisch(){
  var al=$('alleslijst');al.innerHTML='';var L=LEER[ST.lang];
  [['mist','🌫️'],['wind','🌬️'],['stoom','♨️'],['verken','🔢'],['sonar','🚢'],['nul','⛓️'],['vlag','🚩'],['varen','⛴️'],['mijn','💣'],['romp','❤️'],['eiland','🏝️'],['hout','🪵'],['knal','🎈'],['bus','💥'],['lena','💃']].forEach(function(k){var li=document.createElement('li');var b=document.createElement('b');b.textContent=k[1]+' '+L[k[0]][0]+': ';li.appendChild(b);li.appendChild(document.createTextNode(L[k[0]][1]));al.appendChild(li);});
  $('knal-uit').hidden=true;$('bus-uit').hidden=true;
- leer(LAATST);teken();
+ leer(LAATST);teken();legendaTeken();
 }
 
 /* ===== pop-ups bij de start ===== */
@@ -875,6 +894,47 @@ function vlagModusWissel(){if(G.dood)return;var aan=G.mode!=='vlag';if(aan)kies(
  ['gesturestart','gesturechange','gestureend'].forEach(function(n){sw.addEventListener(n,function(e){e.preventDefault();},{passive:false});});
  window.addEventListener('resize',function(){if(Math.abs(ZOOM-1)>0.001)document.documentElement.style.setProperty('--c',Math.round(basisC()*ZOOM*10)/10+'px');});
 })();
+/* ===== legenda: i-knop bij de kaart ===== */
+var LEG_OPEN=false;
+function legIcoon(k){
+ var d=document.createElement('span');d.className='cel lk';d.setAttribute('aria-hidden','true');
+ var n=function(x){return '<span class="n n'+x+'">'+x+'</span>';};
+ if(k==='schepen'){var w=document.createElement('span');w.className='lk3';['sloep','kotter','fregat'].forEach(function(q){var e=document.createElement('span');e.className='cel lk schip';e.innerHTML=ic(q);w.appendChild(e);});return w;}
+ if(k==='palm'){d.className+=' land';d.innerHTML=ic('palm');}
+ else if(k==='landn'){d.className+=' land';d.innerHTML=n(1);}
+ else if(k==='slot'){d.className+=' land';d.innerHTML=ic('slot');}
+ else if(k==='lena'){d.className+=' land';d.innerHTML=ic('lena');}
+ else if(k==='boot'){d.className+=' boot';d.innerHTML=ic('boot');}
+ else if(k==='bootn'){d.className+=' boot';d.innerHTML=ic('boot')+'<span class="nb n2">2</span>';}
+ else if(k==='zee'){d.className+=' zee';}
+ else if(k==='getal'){d.className+=' zee';d.innerHTML=n(2);}
+ else if(k==='sonar'){d.className+=' zee hs';d.innerHTML='<span class="s">'+PICT.sonar+'2</span>';}
+ else if(k==='fog'){d.className+=' fog';}
+ else if(k==='vlag'){d.className+=' fog';d.innerHTML=ic('vlag');}
+ else if(k==='raak'){d.className+=' schip';d.innerHTML=ic('kotter')+'<span class="hit">'+PICT.boem+'</span>';}
+ else if(k==='zonk'){d.className+=' zonk';d.innerHTML=ic('zonk');}
+ else if(k==='mijn'){d.className+=' zee';d.innerHTML=ic('mijn');}
+ else if(k==='boom'){d.className+=' boom';d.innerHTML=ic('boem');}
+ else if(k==='streep'){d.className+=' fog reach';}
+ else if(k==='doel'){d.className+=' schip target';d.innerHTML=ic('sloep');}
+ return d;
+}
+function legendaTeken(){
+ var box=$('zeelegenda'),b=$('zeeinfo');
+ b.setAttribute('aria-label',T('legInfo'));b.setAttribute('title',T('legInfo'));b.setAttribute('aria-expanded',LEG_OPEN?'true':'false');
+ box.hidden=!LEG_OPEN;if(!LEG_OPEN)return;
+ box.innerHTML='';
+ var h=document.createElement('h3');h.id='leg-kop';h.textContent=T('legKop');box.appendChild(h);box.setAttribute('role','region');box.setAttribute('aria-labelledby','leg-kop');
+ var ul=document.createElement('ul');
+ T('legendaLijst').forEach(function(r){var li=document.createElement('li');li.appendChild(legIcoon(r[0]));var t=document.createElement('span');t.textContent=r[1].replace(/\{naam\}/g,vriend());li.appendChild(t);ul.appendChild(li);});
+ box.appendChild(ul);
+ var z=document.createElement('p');z.className='lgzin';z.textContent=T('aanraken');box.appendChild(z);
+ var x=document.createElement('button');x.type='button';x.className='lgdicht';x.textContent=T('legDicht');
+ x.addEventListener('click',function(){LEG_OPEN=false;legendaTeken();try{b.focus({preventScroll:true});}catch(e){}});
+ box.appendChild(x);
+}
+$('zeeinfo').addEventListener('click',function(){LEG_OPEN=!LEG_OPEN;legendaTeken();});
+legendaTeken();
 window.__zeeslag={G:function(){return G;},tik:function(x,y){tik(cel(x,y));},kies:kies,stoom:stoom,knal:function(h,o){G.h=h;G.o=o;knalGo();},bus:function(c,s,k){G.rol={C:c,S:s,K:k};busGo();}};
 })();
 </script>
