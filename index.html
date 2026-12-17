@@ -47,6 +47,7 @@
   .toest-kaart p{margin:0 0 10px}
   .toest-acties{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}
   .toest-codevak{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:22px;letter-spacing:.06em;font-weight:bold;color:var(--kop);background:#E1EDF6;border:2px solid var(--kop);border-radius:8px;padding:10px 12px;text-align:center}
+  .toest-kaart input.ini-veld{width:7em;font-size:24px;font-weight:bold;letter-spacing:.15em;text-transform:uppercase;text-align:center;color:var(--kop)}
   .toest-kaart label{display:block;font-weight:bold;margin:8px 0 4px}
   .toest-kaart input,.toest-kaart select,.toest-kaart textarea{width:100%;font:inherit;padding:8px 10px;border:1.5px solid var(--rand);border-radius:8px;background:#fff;color:var(--ink)}
   .toest-kaart textarea{min-height:90px;resize:vertical}
@@ -835,7 +836,7 @@
   @media (prefers-reduced-motion:reduce){ .dt-ballet{animation:none} #lena-kaart{transition:opacity .2s ease;transform:none} }
   .taal-vlag{position:absolute;top:8px;right:10px;display:flex;gap:6px}
   #toest-titel{padding-right:90px}
-  .taal-vlag button{min-width:36px;min-height:34px;padding:0 6px;font-size:20px;line-height:1;background:#fff;border:2px solid var(--rand);border-radius:8px;cursor:pointer}
+  .taal-vlag button{min-width:36px;min-height:34px;padding:0 6px;font-size:15px;font-weight:bold;line-height:1;background:#fff;border:2px solid var(--rand);border-radius:8px;cursor:pointer}
   .taal-vlag button.aan{border-color:var(--kop);background:#E1EDF6}
   .toest-kaart{position:relative}
   .taal-keuze{display:flex !important;align-items:center;gap:6px;padding:6px 12px;font-weight:bold;color:var(--kop)}
@@ -985,6 +986,9 @@
   .mini-toast.tip{border-color:#C65A00;background:#FFF8E1}
   .mini-toast.fase{border-color:var(--fase-accent,#2E7D32)}
   .mini-toast.in{animation:toast-in .35s cubic-bezier(.2,1.3,.4,1)}
+  .mini-toast.rechts{left:auto;right:8px}
+  #uitslag .mini-toast.in-uitslag{position:static;left:auto;right:auto;bottom:auto;display:flex;width:max-content;max-width:100%;margin:10px auto 2px;box-shadow:0 2px 6px rgba(0,0,0,.15);z-index:auto;text-align:left}
+  #uitslag .mini-toast.in-uitslag[hidden]{display:none !important}
   @keyframes toast-in{0%{transform:translateY(14px) scale(.85);opacity:0}100%{transform:none;opacity:1}}
   #levelup{font-size:18px;padding:8px 16px;top:12%;border-radius:12px}
   .spook-rij{display:grid;grid-template-columns:repeat(auto-fill,minmax(28px,1fr));gap:4px;margin:6px 0 2px}
@@ -1200,6 +1204,31 @@ body.pbt #zij-tab-bord{display:none} body.pbt #knop-terug-start,body.pbt #knop-w
   body.breed.pt-aanwijs .pt-cel{min-height:22px}
   body.breed.pt-aanwijs .pt-cel .z{font-size:7px}
   body.breed.pt-aanwijs .pt-cel .s{font-size:9px}
+
+  /* Rustige lettergroottes: lopende tekst 16px, klein 14px, koppen 18-22px, zelfde lettertype overal. */
+  body, body.breed{font-family:Arial,"Atkinson Hyperlegible",sans-serif}
+  body h1, body h1.titel-lang, body.breed h1, body.breed h1.titel-lang{font-size:20px}
+  body #stoffen h2.ontdekt-titel, body.breed #stoffen h2.ontdekt-titel{font-size:20px}
+  body #meng-dock h2, body.breed #meng-dock h2, body.breed #meng-dock .meng-blok h2, body.breed #meng-dock h2.fase-label{font-size:18px}
+  body #ontdekt .groep, body.breed #ontdekt .groep{font-size:16px}
+  body #uitslag, body #meng-dock #uitslag, body.breed #meng-dock #uitslag, body.smal #uitslag, body.smal #meng-dock #uitslag{font-size:16px !important;line-height:1.45}
+  body #uitslag .uitleg, body.breed #uitslag .uitleg{font-size:16px;line-height:1.45}
+  body #meng-dock .meng-acties button, body.breed #meng-dock .meng-acties button, body #leegknop{font-size:15px}
+  body #meng-dock .slot .slot-leeg, body.breed #meng-dock .slot .slot-leeg{font-size:14px}
+  body #meng-dock .slot-label, body.breed #meng-dock .slot-label{font-size:13px}
+  body .stat, body.breed .stat, body #teller, body.breed #teller{font-size:15px}
+  body #speler-kop, body.breed #speler-kop, body .te-besteden, body.breed .te-besteden{font-size:14px}
+  body .niveau-badge, body.breed .niveau-badge{font-size:16px}
+  body .fase-badge, body.breed .fase-badge{font-size:15px}
+  body #zij-lade .zij-body, body.breed #zij-lade .zij-body{font-size:15px;line-height:1.45}
+  body .mini-toast, body.breed .mini-toast, body.smal .mini-toast{font-size:14px}
+  body .toest-kaart, body.breed .toest-kaart{font-size:16px;line-height:1.45}
+  body .toest-kaart h2, body.breed .toest-kaart h2{font-size:20px}
+  @media (max-width:700px){
+    body #uitslag, body #meng-dock #uitslag, body.smal #uitslag, body.smal #meng-dock #uitslag{font-size:15px !important;line-height:1.4}
+    body #uitslag .uitleg{font-size:15px;line-height:1.4}
+    body h1, body h1.titel-lang, body #stoffen h2.ontdekt-titel{font-size:18px}
+  }
 </style>
 </head>
 <body class="fase-1 niv-1">
@@ -1304,7 +1333,26 @@ body.pbt #zij-tab-bord{display:none} body.pbt #knop-terug-start,body.pbt #knop-w
 <div id="sluier" hidden></div>
 <div id="toestemming">
   <div class="toest-kaart" role="dialog" aria-modal="true" aria-labelledby="toest-titel">
-    <div class="taal-vlag" id="toest-taal"><button type="button" data-taal="nl" aria-label="Nederlands">🇳🇱</button><button type="button" data-taal="en" aria-label="English">🇬🇧</button></div>
+    <div class="taal-vlag" id="toest-taal"><button type="button" data-taal="nl" aria-label="Nederlands">NL</button><button type="button" data-taal="en" aria-label="English">EN</button></div>
+    <!-- Spelerscode: initialen (1-3 letters) -> code zoals PW-Kalium-42. Geen naam, geen land. -->
+    <div id="toest-initialen" hidden>
+      <h2 id="toest-ini-titel" data-i18n="ui.ini_titel">Jouw spelerscode</h2>
+      <label for="toest-ini-veld" data-i18n="ui.ini_label">Je initialen (1 tot 3 letters)</label>
+      <input id="toest-ini-veld" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" class="ini-veld">
+      <p id="toest-ini-fout" class="toest-fout" hidden></p>
+      <div class="toest-acties">
+        <button type="button" id="toest-ini-ok" data-i18n="ui.ini_verder">Verder</button>
+        <button type="button" id="toest-ini-annuleer" hidden data-i18n="ui.annuleren">Annuleren</button>
+      </div>
+    </div>
+    <div id="toest-spelcode" hidden>
+      <h2 data-i18n="ui.ini_titel">Jouw spelerscode</h2>
+      <p class="toest-codevak" id="toest-spelcode-waarde"></p>
+      <p data-i18n="ui.code_onthoud">Onthoud deze code.</p>
+      <div class="toest-acties">
+        <button type="button" id="toest-spelcode-ok" data-i18n="ui.code_start">Start</button>
+      </div>
+    </div>
     <div id="toest-start">
       <h2 id="toest-titel" data-i18n="ui.welkom_titel">Welkom bij Alleschemie</h2>
       <p data-i18n="ui.welkom_vraag">Wil je je naam erbij zetten?</p>
@@ -1648,8 +1696,8 @@ body.pbt #zij-tab-bord{display:none} body.pbt #knop-terug-start,body.pbt #knop-w
     </div>
   </div>
 </div>
-<script src="lang/nl.js?v=8.29.0"></script>
-<script src="lang/en.js?v=8.29.0"></script>
+<script src="lang/nl.js?v=8.30.0"></script>
+<script src="lang/en.js?v=8.30.0"></script>
 <script src="feedback.js?v=1" data-fb-pagina="spel" data-fb-plek="#kaart-tip" data-fb-wijze="na" data-fb-onderdeel="ontdekte-stoffen" defer></script>
 <script>
 "use strict";
@@ -2720,7 +2768,8 @@ const PBT=(function(){
     const q=new URLSearchParams(location.search||"");
     if(q.get("pbt")!=="1") return null;
     const lid=String(q.get("lid")||"").replace(/[^a-z0-9-]/gi,"").slice(0,40);
-    return {lid:lid||"anoniem"};
+    const code=String(q.get("code")||"").trim();
+    return {lid:lid||"anoniem", code:/^[A-Z]{1,3}-\p{L}+-[0-9]{2}$/u.test(code)?code:""};
   }catch(e){ return null; }
 })();
 if(PBT){
@@ -2836,8 +2885,8 @@ const Opslag={
     return this.stuur({
       actie:"save",
       id:id,
-      naam:actiefProfiel.toestemming==="ja"?(actiefProfiel.naam||""):"",
-      land:actiefProfiel.toestemming==="ja"?String(actiefProfiel.land||"").slice(0,30):"",
+      naam:isSpelerCode(actiefProfiel.code)?actiefProfiel.code:"",
+      land:"",
       toestemming:actiefProfiel.toestemming,
       voortgang
     });
@@ -2979,9 +3028,9 @@ function tekenNaamKnop(){
     if(wij) wij.hidden=true;
     return;
   }
-  const heeft=!!(actiefProfiel && profielHeeftNaam(actiefProfiel));
-  if(toe) toe.hidden=!(actiefProfiel && !heeft);
-  if(wij) wij.hidden=!heeft;
+  // spelerscode: geen naam meer toevoegen of wijzigen
+  if(toe) toe.hidden=true;
+  if(wij) wij.hidden=true;
 }
 
 // Uitbreidbare lijst: storende of Kwetsende getallen in (speler)namen. Alleen hier aanvullen.
@@ -5026,11 +5075,48 @@ function volgendeMiniToast(){
   $("mini-toast-tekst").innerHTML=o.tekst||"";
   const m=$("mini-toast-meer"); m.textContent=o.meer||""; m.hidden=!o.meer;
   el.hidden=false;
+  plaatsMiniToast(el);
   el.onclick=()=>{ clearTimeout(miniToastTimer); const k=o.klik; miniWachtrij.length=0; sluitMiniToast(); if(k) k(); };
   void el.offsetWidth; el.classList.add("in");
   clearTimeout(miniToastTimer);
   miniToastTimer=setTimeout(volgendeMiniToast, o.ms||(miniWachtrij.length?2200:3400));
 }
+// Hintbel onder de uitleg in het groene resultaatvak, zodat hij nooit tekst bedekt.
+// Past hij daar niet (telefoon, vak dichtgeklapt), dan rechtsonder in beeld in plaats van linksonder.
+// het resultaatvak wordt vaak leeggemaakt (innerHTML): de hintbel dan eerst veilig terugzetten
+(function(){
+  const d=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");
+  if(!d || !d.set) return;
+  Object.defineProperty(Element.prototype,"innerHTML",{
+    configurable:true, enumerable:d.enumerable, get:d.get,
+    set:function(v){
+      if(this.id==="uitslag"){ const m=this.querySelector(":scope > #mini-toast"); if(m) document.body.appendChild(m); }
+      d.set.call(this,v);
+      if(this.id==="uitslag"){ const m=document.getElementById("mini-toast"); if(m && !m.hidden && typeof plaatsMiniToast === "function") plaatsMiniToast(m); }
+    }
+  });
+})();
+function plaatsMiniToast(el){
+  const u=$("uitslag");
+  el.classList.remove("in-uitslag","rechts");
+  el.style.left=""; el.style.right=""; el.style.top=""; el.style.bottom="";
+  if(u && u.offsetParent!==null){
+    if(el.parentNode!==u) u.appendChild(el);
+    el.classList.add("in-uitslag");
+    const ru=u.getBoundingClientRect(), re=el.getBoundingClientRect();
+    const dicht=u.classList.contains("is-kort");
+    const inBeeld=re.bottom<=window.innerHeight-4 && re.bottom<=ru.bottom+1;
+    if(!dicht && inBeeld && ru.height>0) return;
+    el.classList.remove("in-uitslag");
+  }
+  if(el.parentNode!==document.body) document.body.appendChild(el);
+  el.classList.add("rechts");
+}
+let miniToastHerplaatsT=null;
+window.addEventListener("resize",()=>{
+  const el=$("mini-toast"); if(!el || el.hidden) return;
+  clearTimeout(miniToastHerplaatsT); miniToastHerplaatsT=setTimeout(()=>plaatsMiniToast(el), 120);
+});
 function sluitMiniToast(){
   clearTimeout(miniToastTimer); miniToastBezig=false;
   const el=$("mini-toast"); if(el){ el.hidden=true; el.onclick=null; }
@@ -5114,8 +5200,9 @@ function tekenStat(){
   const sp=$("speler-kop");
   if (sp){
     if (!actiefProfiel) sp.textContent="";
-    else if (actiefProfiel.toestemming==="ja" && actiefProfiel.naam) sp.textContent=t("ui.speler",{naam:actiefProfiel.naam});
-    else sp.textContent=t("ui.code",{id:actiefProfiel.id});
+    else if (PBT) sp.textContent=PBT.code?t("ui.code",{id:PBT.code}):"";   // in de PBT: alleen de code van de site, nooit een oude naam
+    else if (isSpelerCode(actiefProfiel.code)) sp.textContent=t("ui.code",{id:actiefProfiel.code});
+    else sp.textContent="";
     if(typeof tekenNaamKnop==="function") tekenNaamKnop();
   }
   const ws=$("winkel-saldo"); if(ws) ws.textContent=s;
@@ -5826,7 +5913,7 @@ if($("bohr-route")) $("bohr-route").addEventListener("click",()=>{ const id=bohr
 if($("bohr")) $("bohr").addEventListener("click",ev=>{ if(ev.target.id==="bohr") sluitExtraOfKies(ev); });
 
 function toonToestScherm(id){
-  ["toest-start","toest-naam","toest-code","toest-terugkeer"].forEach(x=>{ const el=$(x); if(el) el.hidden=(x!==id); });
+  ["toest-start","toest-naam","toest-code","toest-terugkeer","toest-initialen","toest-spelcode"].forEach(x=>{ const el=$(x); if(el) el.hidden=(x!==id); });
 }
 let naamAanvullen=false;
 let naamWijzigen=false;
@@ -6081,7 +6168,7 @@ $("feedback-export").addEventListener("click",()=>{
 $("knop-wissel").addEventListener("click",()=>{
   sluitMenu();
   if (typeof isTestModus==="function" && isTestModus()) return;
-  openToestemming(true); tekenProfielkeuze();
+  openInitialen(null, null, true);
 });
 if($("knop-naam-toevoegen")) $("knop-naam-toevoegen").addEventListener("click",()=>openNaamToevoegen());
 if($("knop-naam-wijzigen")) $("knop-naam-wijzigen").addEventListener("click",()=>openNaamWijzigen());
@@ -6376,6 +6463,95 @@ function checkViering(tot){
   setTimeout(()=>toonViering(toon), 900);
   return true;
 }
+
+// ---------- Spelerscode: initialen (1-3 letters) + element + nummer, bv. "PW-Kalium-42" ----------
+// Zelfde opbouw en zelfde elementenlijst als op de Power Brain Trainer-site (stap 18/18b).
+const SPELERCODE_ELEMENTEN=["Waterstof","Helium","Lithium","Koolstof","Stikstof","Zuurstof","Fluor","Neon","Natrium","Magnesium","Aluminium","Silicium","Fosfor","Zwavel","Chloor","Argon","Kalium","Calcium","IJzer","Koper","Zink","Broom","Zilver","Tin","Jood","Goud","Kwik","Lood"];
+const SPELERCODE_RE=/^([A-Z]{1,3})-(\p{L}+)-([0-9]{2})$/u;
+function isSpelerCode(c){ const m=SPELERCODE_RE.exec(String(c||"")); return !!(m && SPELERCODE_ELEMENTEN.includes(m[2]) && +m[3]>=10 && +m[3]<=99); }
+function schoneInitialen(x){ return String(x||"").normalize("NFD").replace(/\p{M}/gu,"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,3); }
+function initialenUitNaam(naam){
+  const woorden=String(naam||"").split(/[^\p{L}]+/u).filter(Boolean);
+  let vl="";
+  for(const w of woorden){ const l=schoneInitialen(Array.from(w)[0]); if(l) vl+=l; if(vl.length>=3) break; }
+  return vl.slice(0,3)||"X";
+}
+function willekeurigGetal(n){
+  try{ const a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; }catch(e){ return Math.floor(Math.random()*n); }
+}
+function maakSpelerCode(vl){
+  const e=SPELERCODE_ELEMENTEN[willekeurigGetal(SPELERCODE_ELEMENTEN.length)];
+  return vl+"-"+e+"-"+(10+willekeurigGetal(90));
+}
+let iniProfiel=null, iniNaStart=null, iniAnnuleerbaar=false;
+function bewaarProfielInLijst(prof){
+  const lijst=leesProfielen();
+  const i=lijst.findIndex(p=>p.id===prof.id);
+  if(i>=0) lijst[i]=Object.assign({}, lijst[i], prof); else lijst.push(prof);
+  bewaarProfielen(lijst);
+}
+// oude speler met naam: één keer stil een code maken uit de initialen van die naam; oude anonieme speler: initialen vragen
+function zetProfielOmNaarCode(prof){
+  if(!prof || prof.test || PBT) return "ok";
+  if(isSpelerCode(prof.code)){
+    if(prof.naam!==prof.code || prof.land || prof.toestemming!=="ja"){ prof.naam=prof.code; prof.land=""; prof.toestemming="ja"; bewaarProfielInLijst(prof); }
+    return "ok";
+  }
+  if(isSpelerCode(prof.naam)){ prof.code=prof.naam; prof.land=""; bewaarProfielInLijst(prof); return "ok"; }
+  const oud=String(prof.naam||"").trim();
+  if(oud){
+    prof.code=maakSpelerCode(initialenUitNaam(oud));
+    prof.naam=prof.code; prof.land=""; prof.toestemming="ja";
+    delete prof.voornaam;
+    bewaarProfielInLijst(prof);
+    return "tonen";
+  }
+  return "vragen";
+}
+function openInitialen(prof, naStart, annuleerbaar){
+  iniProfiel=prof||null; iniNaStart=naStart||null; iniAnnuleerbaar=!!annuleerbaar;
+  naamAanvullen=false; naamWijzigen=false;
+  document.body.classList.add("toest-open");
+  const priv=$("toest-privacy"); if(priv) priv.classList.remove("aan");
+  const veld=$("toest-ini-veld"), fout=$("toest-ini-fout");
+  if(veld) veld.value="";
+  if(fout){ fout.hidden=true; fout.textContent=""; }
+  const ann=$("toest-ini-annuleer"); if(ann) ann.hidden=!iniAnnuleerbaar;
+  toonToestScherm("toest-initialen");
+  if(veld) setTimeout(()=>{ try{ veld.focus(); }catch(e){} }, 50);
+}
+function toonSpelerCode(code, naStart){
+  iniNaStart=naStart||null;
+  document.body.classList.add("toest-open");
+  const w=$("toest-spelcode-waarde"); if(w) w.textContent=code;
+  toonToestScherm("toest-spelcode");
+}
+function initialenVerder(){
+  const veld=$("toest-ini-veld"), fout=$("toest-ini-fout");
+  const vl=schoneInitialen(veld&&veld.value);
+  if(!vl){ if(fout){ fout.hidden=false; fout.textContent=t("ui.ini_fout"); } if(veld) veld.focus(); return; }
+  let prof=iniProfiel, vg=null;
+  if(prof){
+    vg=Opslag.leesJSON(OPSLAG_SLEUTELS.voortgang, {})[prof.id]||null;
+  } else {
+    prof=maakProfiel("ja","","");
+  }
+  prof.code=maakSpelerCode(vl);
+  prof.naam=prof.code; prof.land=""; prof.toestemming="ja";
+  bewaarProfielInLijst(prof);
+  const na=iniNaStart;
+  toonSpelerCode(prof.code, ()=>{ if(na) na(prof, vg); else startMetProfiel(prof, vg||legeState()); });
+}
+(function(){
+  const ok=$("toest-ini-ok"), veld=$("toest-ini-veld"), ann=$("toest-ini-annuleer"), codeOk=$("toest-spelcode-ok");
+  if(ok) ok.addEventListener("click", initialenVerder);
+  if(veld){
+    veld.addEventListener("input",()=>{ const v=schoneInitialen(veld.value); if(veld.value!==v) veld.value=v; const f=$("toest-ini-fout"); if(f) f.hidden=true; });
+    veld.addEventListener("keydown", ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); initialenVerder(); } });
+  }
+  if(ann) ann.addEventListener("click",()=>{ if(actiefProfiel) sluitToestemming(); });
+  if(codeOk) codeOk.addEventListener("click",()=>{ const f=iniNaStart; iniNaStart=null; if(f) f(); else sluitToestemming(); });
+})();
 function startSessie(){
   if(PBT) document.body.classList.add("pbt");
   if (leesTestVlag()){ startTestSessie(); return; }
@@ -6384,7 +6560,14 @@ function startSessie(){
   const prof=id&&leesProfielen().find(p=>p.id===id);
   if (prof){
     const vg=Opslag.leesJSON(OPSLAG_SLEUTELS.voortgang, {})[prof.id];
+    const om=zetProfielOmNaarCode(prof);
+    if(om==="vragen"){
+      startMetProfiel(prof, vg);
+      openInitialen(prof, null, false);
+      return;
+    }
     startMetProfiel(prof, vg);
+    if(om==="tonen") toonSpelerCode(prof.code, null);
     if(PBT) setTimeout(()=>pbtStuur("start"), 800);
     return;
   }
@@ -6393,7 +6576,7 @@ function startSessie(){
     setTimeout(()=>pbtStuur("start"), 800);
     return;
   }
-  openToestemming(false);
+  openInitialen(null, null, false);
   if(typeof ontgrendelKoude==="function") ontgrendelKoude();
   tekenSlots(); tekenLijst(); tekenUitdagingKnoppen();
   if(typeof zetMengNudge==="function") zetMengNudge(true);
@@ -8092,8 +8275,8 @@ const bordStaat={laden:false, lijst:null, ik:"", fout:false, detail:null, laatst
 function eigenSamenvatting(){
   const ja=!!(actiefProfiel && actiefProfiel.toestemming==="ja");
   return {
-    naam:ja?(actiefProfiel.naam||""):"",
-    land:ja?(actiefProfiel.land||""):"",
+    naam:(actiefProfiel && isSpelerCode(actiefProfiel.code))?actiefProfiel.code:"",
+    land:"",
     punten:(state&&state.score)||0,
     items:(state&&state.ontdekt?state.ontdekt.length:0),
     zelf:(state&&state.zelfGebouwd?state.zelfGebouwd.length:0)
@@ -8136,22 +8319,7 @@ function tekenBordIn(b,k){
   mij.appendChild(bEl("span","",t("ui.bord_jij")+(e.naam?" ("+e.naam+")":"")+": "+bordStatTekst(e)+(mk?" · "+t("ui.bord_missies",{n:mk}):"")));
   if(routeStappen().length) mij.appendChild(bordKnop("▶ "+t("ui.bord_route"), ()=>openMijnRoute()));
   b.appendChild(mij);
-  if(actiefProfiel && actiefProfiel.toestemming==="ja"){
-    const inp=document.createElement("input");
-    inp.id=k?"zij-land":"bord-land"; inp.maxLength=30; inp.value=actiefProfiel.land||"";
-    inp.placeholder=t("ui.land_veld");
-    const lw=bEl("label","bord-stat",t("ui.land")+" "); lw.style.display="flex"; lw.style.alignItems="center"; lw.style.gap="6px"; lw.appendChild(inp);
-    inp.setAttribute("aria-label", t("ui.land_veld"));
-    inp.addEventListener("change",()=>{
-      actiefProfiel.land=inp.value.trim().slice(0,30);
-      const lijst=leesProfielen(); const i=lijst.findIndex(p=>p.id===actiefProfiel.id);
-      if(i>=0){ lijst[i].land=actiefProfiel.land; bewaarProfielen(lijst); }
-      bewaar(); Opslag.flushSave();
-    });
-    b.appendChild(lw);
-  } else {
-    b.appendChild(bEl("p","bord-stat",t("ui.bord_alleen_naam")));
-  }
+  /* spelerscode: geen landveld meer op het scorebord */
   if(bordStaat.laden && !bordStaat.lijst) b.appendChild(bEl("p","bord-stat",t("ui.bord_laden")));
   if(bordStaat.fout || !Opslag.remoteAan()){
     b.appendChild(bEl("p","bord-melding",t("ui.bord_offline")));
@@ -8165,7 +8333,6 @@ function tekenBordIn(b,k){
       const r=bEl("button","bord-rij"+(s.pid&&s.pid===bordStaat.ik?" ik":"")); r.type="button";
       r.appendChild(bEl("span","r",String(i+1)));
       const nm=bEl("span","nm",s.naam||"?");
-      if(s.land) nm.appendChild(bEl("small","",s.land));
       r.appendChild(nm);
       r.appendChild(bEl("span","pt",String(s.punten)));
       r.title=bordStatTekst(s);
