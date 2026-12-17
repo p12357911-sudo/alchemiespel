@@ -879,10 +879,10 @@ function ss(x){x=c01(x);return x*x*(3-2*x);}
 /* ---------- pose parameters ---------- */
 var KEYS=['x','yaw','roll','air','pp','tp','ts','tw','hp','hr','hy','spot',
  'lf','la','lr','lk','lp','lfs','rf','ra','rr','rk','rp','rfs',
- 'alf','ala','alr','ale','alw','arf','ara','arr','are','arw','lfwd'];
+ 'alf','ala','alr','ale','alw','arf','ara','arr','are','arw','lfwd','lfwdk'];
 var NEUTRAL={x:0,yaw:0,roll:0,air:0,pp:0,tp:0,ts:0,tw:0,hp:0,hr:0,hy:0,spot:0,
  lf:0,la:3,lr:62,lk:0,lp:0,lfs:0,rf:0,ra:3,rr:62,rk:0,rp:0,rfs:0,
- alf:6,ala:16,alr:24,ale:20,alw:0,arf:6,ara:16,arr:24,are:20,arw:0,lfwd:0};
+ alf:6,ala:16,alr:24,ale:20,alw:0,arf:6,ara:16,arr:24,are:20,arw:0,lfwd:0,lfwdk:0};
 function P(){var o={},i,k;for(k in NEUTRAL)o[k]=NEUTRAL[k];for(i=0;i<arguments.length;i++)for(k in arguments[i])o[k]=arguments[i][k];return o;}
 function ARMS(f,a,e,r,w){w=w||0;return {alf:f,ala:a,ale:e,alr:r,alw:w,arf:f,ara:a,are:e,arr:r,arw:w};}
 function ARMS2(f,a,e,r,w,f2,a2,e2,r2,w2){return {alf:f,ala:a,ale:e,alr:r,alw:w||0,arf:f2,ara:a2,are:e2,arr:r2,arw:w2||0};}
@@ -1284,7 +1284,9 @@ Fig.prototype.draw=function(p){
   /* hiel: klein rondje aan de achterkant van de voet, zodat de uitgedraaide hiel zichtbaar is */
   var hcx=Aa[0]-su[0]*2.2,hcy=Aa[1]-su[1]*2.2,hr0=male?2.6:2.4;
   var hd='M'+f1(hcx-hr0)+','+f1(hcy)+'a'+hr0+','+hr0+' 0 1,0 '+(2*hr0)+',0a'+hr0+','+hr0+' 0 1,0 '+(-2*hr0)+',0Z';
-  layer.set(off+1,sr.d+' '+hd,{fill:shoeFill,stroke:male?'#a3957c':'#c98393',sw:.7});
+  /* platte voet op de vloer: geen hielbobbel; de zichtbare hiel hoort bij de gestrekte voet (spitzen of opgetild) */
+  var pfH=p[idx===0?'lp':'rp']||0;
+  layer.set(off+1,sr.d+(pfH>=.55?' '+hd:''),{fill:shoeFill,stroke:male?'#a3957c':'#c98393',sw:.7});
   geo.shoes[idx]={L:sr.L,R:sr.R};
   if(!male){
    var ud=[Kk[0]-Aa[0],Kk[1]-Aa[1]],ul=Math.sqrt(ud[0]*ud[0]+ud[1]*ud[1])||1;ud=[ud[0]/ul,ud[1]/ul];
@@ -1306,7 +1308,7 @@ Fig.prototype.draw=function(p){
  if(this.A.s.length>7){}
  leg(this.Bn,0,nearLeg);
  arm(this.D,0,nearArm,true);
- if((p.lfwd||0)>.4)leg(this.E,0,0);else{for(var ei=0;ei<5;ei++)this.E.clear(ei);}
+ if((p.lfwd||0)>.4)leg(this.E,0,0);else if((p.lfwdk||0)>.4)leg(this.E,0,0);else{for(var ei=0;ei<5;ei++)this.E.clear(ei);}
  /* torso */
 
  /* torso: the contour is offset perpendicular to the spine, so it stays one connected shape when the body bends; it ends in the armpits */
@@ -2007,7 +2009,7 @@ var INTRO=P(FIFTH,ARMS2(22,150,34,-50,-4,28,112,30,-24,-4),rel(1),{hp:-6,tp:-3,t
 
 /* arabesque: standbeen in demi-plie, voet plat met de hiel op de vloer, uitgedraaid; werkbeen gestrekt naar achter, hiel zichtbaar; armen open opzij */
 var ARB_ARMS=ARMS2(-10,86,8,4,-4,-10,86,8,4,-4);
-var ARB=P(ARB_ARMS,{rf:0,ra:22,rr:62,rk:28,rp:0,lf:-90,la:4,lr:72,lk:0,lp:1,lfs:40,yaw:-30,tp:10,hp:-4,x:0});
+var ARB=P(ARB_ARMS,{rf:0,ra:0,rr:15,rk:0,rp:1,lf:-90,la:4,lr:72,lk:0,lp:1,lfs:40,yaw:-30,tp:10,hp:-4,x:0});
 var M_ARB=new Track([
  K(0,P(FIFTH,BB,{hp:3})),
  K(.5,P(FIFTH,B2L,plie(.5),{hp:2,tp:3})),
@@ -2073,7 +2075,21 @@ var M_BEEN=new Track([
  K(4.5,P(FIFTH,B2L,plie(.35),{yaw:20,hp:2,tp:3})),
  K(5.0,P(FIFTH,BB,{hp:3}))
 ],false,.25);
-window.LenaDance={idle:idle,L:[null,L1,L2,L3,DL],DL:DL,DM:DM,introPose:INTRO,moves:{turn:M_TURN,jump:M_JUMP,hop:M_HOP,turnjump:M_TJ,scorpion:M_SCOR,attitude:M_ATT,arabesque:M_ARB,swan:M_SWAN,jete:M_JETE,been:M_BEEN,walk:M_WALK,glide:M_GLIDE,dress:M_DRESS}};
+/* draaiende poses: in de houding blijven en een hele draai (360 graden) maken; lfwdk: werkbeen altijd voor de tutu zodat het niet wegvalt */
+function turnPoseKeys(pose,prep,mid,exit1,exit2){
+ var y=pose.yaw||0,ks=[K(0,P(FIFTH,BB,{hp:3})),K(.5,prep),K(1.0,mid),K(1.6,pose)],i;
+ for(i=1;i<=8;i++)ks.push(K(1.6+i*.3,P(pose,{yaw:y+i*45,lfwdk:1})));
+ ks.push(K(4.6,P(pose,{yaw:y+360,lfwdk:1})));
+ ks.push(K(5.2,P(exit1,{yaw:(exit1.yaw||0)+360})));
+ ks.push(K(5.7,P(exit2,{yaw:(exit2.yaw||0)+360})));
+ ks.push(K(6.3,P(FIFTH,BB,{yaw:360,hp:3})));
+ return ks;
+}
+var M_SCORT=new Track(turnPoseKeys(SCOR,SCOR_PREP,P(STAND,B3,{lf:45,la:4,lr:20,lk:-60,lp:1,yaw:-40,lfwd:1,tp:-8,hp:-6}),P(STAND,B2,{lf:40,la:4,lr:20,lk:-40,lp:1,yaw:-40,lfwd:1,tp:-6,hp:-4}),P(FIFTH,B2L,plie(.4),{yaw:20,hp:2,tp:3})),false,.25);
+var M_ATTT=new Track(turnPoseKeys(ATT,P(FIFTH,B2L,plie(.5),{hp:2,tp:3}),P(STAND,B1,{lf:30,lk:-30,lp:1,rp:1,yaw:40,x:.03,hp:-2}),P(FIFTH,B2L,plie(.35),{yaw:20,hp:1,tp:2}),P(FIFTH,B2L,plie(.35),{yaw:20,hp:1,tp:2})),false,.25);
+var M_ARBT=new Track(turnPoseKeys(ARB,P(FIFTH,B2L,plie(.5),{hp:2,tp:3}),P(ARB_ARMS,{rf:0,rk:20,ra:18,rp:0,lf:-45,lr:60,lp:1,yaw:-15,tp:5,hp:0}),P(FIFTH,B2L,plie(.4),{yaw:20,hp:2,tp:3}),P(FIFTH,B2L,plie(.4),{yaw:20,hp:2,tp:3})),false,.25);
+var M_BEENT=new Track(turnPoseKeys(BEEN,P(FIFTH,B2L,plie(.5),{yaw:60,hp:2,tp:3}),P(STAND,B1,{lf:80,lk:0,lp:1,yaw:85,tp:-4,hp:-4}),P(STAND,B2,{lf:60,lp:1,yaw:60,tp:-3,hp:-3}),P(FIFTH,B2L,plie(.35),{yaw:20,hp:2,tp:3})),false,.25);
+window.LenaDance={idle:idle,L:[null,L1,L2,L3,DL],DL:DL,DM:DM,introPose:INTRO,moves:{turn:M_TURN,jump:M_JUMP,hop:M_HOP,turnjump:M_TJ,scorpion:M_SCOR,attitude:M_ATT,arabesque:M_ARB,swan:M_SWAN,jete:M_JETE,been:M_BEEN,scorturn:M_SCORT,attturn:M_ATTT,arbturn:M_ARBT,beenturn:M_BEENT,walk:M_WALK,glide:M_GLIDE,dress:M_DRESS}};
 })();
 (function(){
 'use strict';
@@ -2082,7 +2098,7 @@ var ADD={x:1,yaw:1,roll:1,air:1};
 function spotRel(yaw){var m=((yaw%360)+360)%360;if(m<70)return -m*(90/70);if(m<115)return lerp(-90,50,ss((m-70)/45));return lerp(50,0,ss((m-115)/245));}
 function wrap(d){return ((d+540)%360+360)%360-180;}
 /* ronde 11: dansen op de maat. De tunes hebben een gemeten beat-tabel (zie TUNES); tijdens muziek loopt de danstijd 'in pulsen' (1 puls = 1 danseconde) en wordt met een zachte fase-regeling vastgehouden aan de echte muziek-beat. */
-var QD={turn:4,jump:7,walk:5,glide:6,dress:5,hop:3,turnjump:3,scorpion:5,attitude:4,arabesque:4,swan:9,jete:3,been:5};
+var QD={turn:4,jump:7,walk:5,glide:6,dress:5,hop:3,turnjump:3,scorpion:5,attitude:4,arabesque:4,swan:9,jete:3,been:5,scorturn:6,attturn:6,arbturn:6,beenturn:6};
 function mkWarp(tr){
  if(tr._w)return tr._w;
  var T=tr.T,n=T.length,Pq=Math.max(1,Math.round(tr.dur)),qa=[0],ta=[0],last=0,i,s;
@@ -2095,7 +2111,7 @@ function mkWarp(tr){
 function warpT(tr,u){var w=mkWarp(tr),k=Math.floor(u/w.P),r=u-k*w.P,i=0,q=w.q;while(i<q.length-2&&r>=q[i+1])i++;
  var f=(r-q[i])/(q[i+1]-q[i]);return k*w.d+w.t[i]+(w.t[i+1]-w.t[i])*f;}
 function bump(d){if(d<0)return d<-.16?0:ss((d+.16)/.16);return d>.4?0:1-ss(d/.4);}
-var DUR={turn:3.6,jump:7.2,walk:4.7,glide:6.4,dress:4.8,hop:2.4,turnjump:2.4,scorpion:4.8,attitude:4.2,arabesque:4.4,swan:8.6,jete:3.0,been:5.0},DX={turn:0,jump:.57,walk:.42,glide:.62,dress:0,hop:0,turnjump:0,scorpion:0,attitude:0,arabesque:0,swan:.34,jete:.55,been:0};
+var DUR={turn:3.6,jump:7.2,walk:4.7,glide:6.4,dress:4.8,hop:2.4,turnjump:2.4,scorpion:4.8,attitude:4.2,arabesque:4.4,swan:8.6,jete:3.0,been:5.0,scorturn:6.3,attturn:6.3,arbturn:6.3,beenturn:6.3},DX={turn:0,jump:.57,walk:.42,glide:.62,dress:0,hop:0,turnjump:0,scorpion:0,attitude:0,arabesque:0,swan:.34,jete:.55,been:0,scorturn:0,attturn:0,arbturn:0,beenturn:0};
 function Dancer(){this.level=0;this.t=0;this.mv=null;this.mname=null;this.mt=0;this.dir=1;this.queue=null;this.sx=0;this.from=null;this.bt=9;this.out=null;this.al=0;this.beat=null;}
 Dancer.prototype.setBeat=function(b){this.beat=b||null;};
 Dancer.prototype.tx=function(tr){var a=this.al;return a>.001?this.t+(warpT(tr,this.t)-this.t)*a:this.t;};
@@ -2109,12 +2125,15 @@ Dancer.prototype.pickDir=function(name,pref){
 Dancer.prototype.start=function(name,pref){
  var key=name==='left'||name==='right'?'walk':name,d=name==='left'?-1:name==='right'?1:0;
  if(!D.moves[key])return false;
- if(this.mv){this.queue=[name,pref];return false;}
+ if(this.mv&&!this.forceNow){this.queue=[name,pref];return false;}
+ this.mvFrom=null;
+ if(this.mv&&this.forceNow&&this.out){this.mvFrom=this.out;this.mvBt=0;}
+ this.forceNow=false;this.queue=null;
  if(name==='left'||name==='right'){
   if(Math.abs(this.sx+d*DX.walk)>.62)d=-d;
  }else d=this.pickDir(key,pref);
- if(key==='turn'||key==='dress'||key==='hop'||key==='turnjump'||key==='scorpion'||key==='attitude'||key==='arabesque'||key==='swan'||key==='been')d=1;
- this.dir=d||this.dir;this.mv=key;this.mname=name;this.mt=0;this.mdir=d||1;
+ if(key==='turn'||key==='dress'||key==='hop'||key==='turnjump'||key==='scorpion'||key==='attitude'||key==='arabesque'||key==='swan'||key==='been'||key==='scorturn'||key==='attturn'||key==='arbturn'||key==='beenturn')d=1;
+ this.dir=d||this.dir;this.mv=key;this.mname=name;this.mt=this.startAt||0;this.startAt=0;this.mdir=d||1;
  if(this.beat&&this.al>.6&&key!=='dress'){var bp=this.beat.phi;this.mt=-(.5-(bp-Math.floor(bp*2)/2));} /* een nieuwe beweging begint op de volgende halve beat */
  return true;
 };
@@ -2126,6 +2145,7 @@ Dancer.prototype.step=function(dt,calm){
   if(this.mv)ms=1+(DUR[this.mv]/QD[this.mv]-1)*this.al;
  }
  this.t+=dt*rate;if(this.bt<2)this.bt+=dt;
+ if(this.mvBt<2)this.mvBt+=dt;
  if(this.mv){this.mt+=dt*rate*ms;
   if(this.mt>=DUR[this.mv]){this.sx=this.mv==='dress'?0:this.sx+DX[this.mv]*this.mdir;this.mv=null;this.mt=0;
    if(this.queue){var q=this.queue;this.queue=null;this.start(q[0],q[1]);}}
@@ -2138,10 +2158,13 @@ Dancer.prototype.pose=function(calm){
  if(this.mv){
   var dur=DUR[this.mv],tau=this.mt,mp=D.moves[this.mv].at(tau);
   var w=ss(tau/.55)*(1-ss((tau-(dur-.7))/.7)),dir=this.mdir;
+  var fb=null,wb=1;
+  if(this.mvFrom&&this.mvBt<.7){wb=ss(this.mvBt/.7);fb=this.mvFrom;}
   for(k=0;k<KEYS.length;k++){var kk=KEYS[k];
    if(kk==='x'||kk==='yaw')o[kk]=base[kk]+mp[kk]*dir;
    else if(ADD[kk])o[kk]=base[kk]+mp[kk];
    else o[kk]=lerp(base[kk],mp[kk],w);
+   if(fb)o[kk]=lerp(fb[kk],o[kk],wb);
   }
  }else{for(k=0;k<KEYS.length;k++)o[KEYS[k]]=base[KEYS[k]];}
  if(this.mv==='dress')o.x+=this.sx*(1-ss(this.mt/1.3));else o.x+=this.sx;
@@ -2497,7 +2520,7 @@ function renderChars(){
 function renderHead(){var ch=CH[cur.ci];if(typeof dbrPas==='function')dbrPas();$('cname').textContent=L(ch.name);$('crole').textContent=L(ch.role);tikHint();
  if(isMH())$('t-intro').textContent=S.lang==='nl'?'Meta en Hans zijn twee houten poppen. Kies wie er danst (Meta, Hans of samen) en kies een dans. Zet de marionet aan om ze aan touwtjes zelf te bewegen.':'Meta and Hans are two wooden dolls. Choose who dances (Meta, Hans or together) and pick a dance. Switch the marionette on to move them yourself on strings.';}
 function tikHint(){var e=$('tikhint');if(!e)return;var nl=S.lang==='nl',lena=CH[cur.ci].id==='lena';e.hidden=lockedLena();
- e.textContent=isMH()&&mhState().strings?(nl?'🎭 Sleep met 1 of 2 vingers (of muis) om te lopen, springen, kantelen en spreiden — bij Samen kun je beide poppen tegelijk bewegen.':'🎭 Drag with 1 or 2 fingers (or the mouse) to walk, jump, tilt and spread — with Together you can move both puppets at once.'):isMH()?(nl?'🎭 Op “Samen” dansen Meta en Hans een solodans precies tegelijk; de walsen dansen ze altijd samen.':'🎭 On “Together”, Meta and Hans dance a solo dance at exactly the same time; the waltzes are always danced together.'):lena?(nl?'👆 Tik op Lena: kop = draaien, armen = glijden, buik = opzij, benen = springen. Kies hieronder kleding bij de spiegel.':'👆 Tap Lena: head = turn, arms = glide, belly = sideways, legs = jump. Choose clothes below, at the mirror.') :(nl?'👆 Tik op de danser (kop, buik of benen) voor een dansje. Geef de goede stof om nieuwe dansen te leren en kies kleding in de winkel.':'👆 Tap the dancer (head, belly or legs) for a dance. Give the right substance to learn new dances and choose clothes in the shop.');}
+ e.textContent=isMH()&&mhState().strings?(nl?'🎭 Sleep met 1 of 2 vingers (of muis) om te lopen, springen, kantelen en spreiden — bij Samen kun je beide poppen tegelijk bewegen.':'🎭 Drag with 1 or 2 fingers (or the mouse) to walk, jump, tilt and spread — with Together you can move both puppets at once.'):isMH()?(nl?'🎭 Op “Samen” dansen Meta en Hans een solodans precies tegelijk; de walsen dansen ze altijd samen.':'🎭 On “Together”, Meta and Hans dance a solo dance at exactly the same time; the waltzes are always danced together.'):lena?(nl?'👆 Tik op Lena: kop = draaien, armen = glijden, buik = opzij, benen = springen. Tik twee keer snel: kop = schorpioen draai, armen = arabesque draai, buik = attitude draai, benen = been omhoog draai. Staat ze in een pose? Tik op haar, dan draait ze in die pose. Kies hieronder kleding bij de spiegel.':'👆 Tap Lena: head = turn, arms = glide, belly = sideways, legs = jump. Tap twice quickly: head = scorpion turn, arms = arabesque turn, belly = attitude turn, legs = leg up turn. Is she in a pose? Tap her and she turns in that pose. Choose clothes below, at the mirror.') :(nl?'👆 Tik op de danser (kop, buik of benen) voor een dansje. Geef de goede stof om nieuwe dansen te leren en kies kleding in de winkel.':'👆 Tap the dancer (head, belly or legs) for a dance. Give the right substance to learn new dances and choose clothes in the shop.');}
 function renderDances(){
  var ch=CH[cur.ci],n=$('dances');n.innerHTML='';renderLQ();
  if(isMH()){renderMH(n);return;}
@@ -3087,7 +3110,7 @@ function duetMirror(){
 /* ---- tikzones ---- */
 var tikKantNr=0;
 function tikKant(){tikKantNr++;return tikKantNr%2?'left':'right';}
-var tapReady=false;
+var tapReady=false,tapLast=null;
 function tapEls(){
  if(isLena()&&LS){var a=[LS.fig.g];if(LS.hasPartner&&LS.partner)a.push(LS.partner.g);return a;}
  return FIGS||[];
@@ -3130,6 +3153,20 @@ function onStageTap(ev){
   if(flipOn)flipSet(false);
   var mv=['turn','glide',tikKant(),'jump'][z.z];
   label=(nl?['Draaien','Glijden',null,'Springen']:['Turn','Glide',null,'Jump'])[z.z]||(nl?(mv==='left'?'Naar links':'Naar rechts'):(mv==='left'?'To the left':'To the right'));
+  /* draaiende poses: in een pose tikken = in die pose draaien; twee keer snel op hetzelfde deel = draaiende pose van dat deel */
+  var TPOSE={scorpion:'scorturn',attitude:'attturn',arabesque:'arbturn',been:'beenturn',scorturn:'scorturn',attturn:'attturn',arbturn:'arbturn',beenturn:'beenturn'};
+  var DTURN=['scorturn','arbturn','attturn','beenturn'],DTXT=nl?['Schorpioen draai','Arabesque draai','Attitude draai','Been omhoog draai']:['Scorpion turn','Arabesque turn','Attitude turn','Leg up turn'];
+  var nowT=performance.now(),dbl=tapLast&&nowT-tapLast.t<480&&tapLast.z===z.z;
+  tapLast={t:nowT,z:z.z};
+  if(LD.mv&&TPOSE[LD.mv]&&LD.mt<window.LenaDur[LD.mv]-.9){
+   var tm=TPOSE[LD.mv];
+   LD.forceNow=true;LD.start(tm);LD.mt=1.6;
+   tapLast=null;renderLenaBusy();tapFx(ev,DTXT[DTURN.indexOf(tm)]);return;
+  }
+  if(dbl){
+   LD.forceNow=!!LD.mv;LD.start(DTURN[z.z]);
+   tapLast=null;renderLenaBusy();tapFx(ev,DTXT[z.z]);return;
+  }
   LD.start(mv);renderLenaBusy();tapFx(ev,label);return;
  }
  var want=z.z+1,have=lv(ch);
