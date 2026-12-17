@@ -216,6 +216,7 @@ html:not(.li) #stage{max-height:62vh;width:auto;max-width:100%;margin:0 auto}
 }
 @media(max-width:860px){
  #stickm{display:block;position:sticky;top:0;z-index:30;background:var(--paper);padding:6px 0 8px;margin:0 0 10px}
+ #stickm+ #givecard{margin-top:0}
  #stickm .stagewrap{border-width:3px}
  html:not(.li) #stage{max-height:34vh}
  .badge,header .brand h1{display:none}
@@ -352,6 +353,19 @@ body.calm .mspk.nudge{animation:none}
 #stickm .musbar{margin-top:0}
 #lbltn,#tunes{display:none}
 @media(min-width:861px){#stagecard>.stmusrow{position:sticky;top:var(--muskop,400px);z-index:19;background:#fff;padding:2px 0 6px;margin-top:6px}#stagecard>.stmusrow .musbar{margin-top:0}}
+.lfold{border:2px solid var(--ink);background:#fff;margin-top:8px}
+.lfold>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:10px;padding:6px 12px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;user-select:none}
+.lfold>summary::-webkit-details-marker{display:none}
+.lfold>summary::before{content:'▸';flex:none;font-size:20px;line-height:1;color:var(--ink)}
+.lfold[open]>summary::before{content:'▾'}
+.lfold>summary:focus-visible{outline:3px solid #0b4fd1;outline-offset:-3px}
+.lfold[open]>summary{border-bottom:2px solid var(--ink);background:#fff4c2}
+.lfoldtop>summary{background:#ffd400;font-size:17px}
+.lfoldtop[open]>summary{background:#ffd400}
+.lfoldtop{margin-top:6px}
+.lfoldtop>.lfold{margin:8px}
+.lfold .lrow{margin:0 10px}
+.lfold .lhint{margin:6px 10px 8px}
 </style>
 </head>
 <body>
@@ -1887,6 +1901,30 @@ function jumpTrack(){
  return new Track(k,false,.3);
 }
 var M_JUMP=jumpTrack();
+/* sprong op de plaats (sauté): plié, afzet, in de lucht met gestrekte voeten, landing in plié */
+var M_HOP=new Track([
+ K(0,P(FIFTH,BB,{hp:3})),
+ K(.5,P(FIFTH,B2L,plie(.75),{hp:1,tp:5})),
+ K(.72,P(FIFTH,B1,{lp:1,rp:1,hp:0,tp:1})),
+ K(.98,P(FIFTH,B5,{lp:1,rp:1,lk:0,rk:0,air:.17,hp:-6,tp:-5})),
+ K(1.2,P(FIFTH,B5,{lp:1,rp:1,lk:0,rk:0,air:.25,hp:-8,tp:-6})),
+ K(1.42,P(FIFTH,B5,{lp:1,rp:1,lk:0,rk:0,air:.16,hp:-5,tp:-4})),
+ K(1.62,P(FIFTH,B2L,plie(.25),{lp:.9,rp:.9,air:0,hp:0,tp:2})),
+ K(1.85,P(FIFTH,B2L,plie(.7),{hp:2,tp:5})),
+ K(2.4,P(FIFTH,BB,{hp:3}))
+],false,.3);
+/* springdraai (tour en l'air): dezelfde sprong, in de lucht één hele draai om de verticale as */
+var M_TJ=new Track([
+ K(0,P(FIFTH,BB,{hp:3})),
+ K(.5,P(FIFTH,B2L,plie(.75),{hp:1,tp:5,yaw:0})),
+ K(.72,P(FIFTH,B1,{lp:1,rp:1,hp:0,tp:1,yaw:0})),
+ K(.98,P(FIFTH,B1,{lp:1,rp:1,lk:0,rk:0,air:.18,hp:-6,tp:-5,yaw:80,spot:1})),
+ K(1.2,P(FIFTH,B1,{lp:1,rp:1,lk:0,rk:0,air:.26,hp:-8,tp:-6,yaw:185,spot:1})),
+ K(1.42,P(FIFTH,B1,{lp:1,rp:1,lk:0,rk:0,air:.17,hp:-5,tp:-4,yaw:290,spot:1})),
+ K(1.62,P(FIFTH,B2L,plie(.25),{lp:.9,rp:.9,air:0,hp:0,tp:2,yaw:360})),
+ K(1.85,P(FIFTH,B2L,plie(.7),{hp:2,tp:5,yaw:360})),
+ K(2.4,P(FIFTH,BB,{hp:3,yaw:360}))
+],false,.3);
 var M_WALK=new Track([
  K(0,P(FIRST,BB))
 ].concat(stepKeys(.7,3,.9,0,.42,62,B2L,{hy:0})).concat([K(3.9,P(FIFTH,B2L,{yaw:0,x:.42,hp:2})),K(4.7,P(FIFTH,BB,{x:.42,hp:4}))]),false,.3);
@@ -1918,7 +1956,7 @@ function dressKeys(){
 var M_DRESS=new Track(dressKeys(),false,.3);
 var INTRO=P(FIFTH,ARMS2(22,150,34,-50,-4,28,112,30,-24,-4),rel(1),{hp:-6,tp:-3,ts:2});
 
-window.LenaDance={idle:idle,L:[null,L1,L2,L3,DL],DL:DL,DM:DM,introPose:INTRO,moves:{turn:M_TURN,jump:M_JUMP,walk:M_WALK,glide:M_GLIDE,dress:M_DRESS}};
+window.LenaDance={idle:idle,L:[null,L1,L2,L3,DL],DL:DL,DM:DM,introPose:INTRO,moves:{turn:M_TURN,jump:M_JUMP,hop:M_HOP,turnjump:M_TJ,walk:M_WALK,glide:M_GLIDE,dress:M_DRESS}};
 })();
 (function(){
 'use strict';
@@ -1927,7 +1965,7 @@ var ADD={x:1,yaw:1,roll:1,air:1};
 function spotRel(yaw){var m=((yaw%360)+360)%360;if(m<70)return -m*(90/70);if(m<115)return lerp(-90,50,ss((m-70)/45));return lerp(50,0,ss((m-115)/245));}
 function wrap(d){return ((d+540)%360+360)%360-180;}
 /* ronde 11: dansen op de maat. De tunes hebben een gemeten beat-tabel (zie TUNES); tijdens muziek loopt de danstijd 'in pulsen' (1 puls = 1 danseconde) en wordt met een zachte fase-regeling vastgehouden aan de echte muziek-beat. */
-var QD={turn:4,jump:7,walk:5,glide:6,dress:5};
+var QD={turn:4,jump:7,walk:5,glide:6,dress:5,hop:3,turnjump:3};
 function mkWarp(tr){
  if(tr._w)return tr._w;
  var T=tr.T,n=T.length,Pq=Math.max(1,Math.round(tr.dur)),qa=[0],ta=[0],last=0,i,s;
@@ -1940,7 +1978,7 @@ function mkWarp(tr){
 function warpT(tr,u){var w=mkWarp(tr),k=Math.floor(u/w.P),r=u-k*w.P,i=0,q=w.q;while(i<q.length-2&&r>=q[i+1])i++;
  var f=(r-q[i])/(q[i+1]-q[i]);return k*w.d+w.t[i]+(w.t[i+1]-w.t[i])*f;}
 function bump(d){if(d<0)return d<-.16?0:ss((d+.16)/.16);return d>.4?0:1-ss(d/.4);}
-var DUR={turn:3.6,jump:7.2,walk:4.7,glide:6.4,dress:4.8},DX={turn:0,jump:.57,walk:.42,glide:.62,dress:0};
+var DUR={turn:3.6,jump:7.2,walk:4.7,glide:6.4,dress:4.8,hop:2.4,turnjump:2.4},DX={turn:0,jump:.57,walk:.42,glide:.62,dress:0,hop:0,turnjump:0};
 function Dancer(){this.level=0;this.t=0;this.mv=null;this.mname=null;this.mt=0;this.dir=1;this.queue=null;this.sx=0;this.from=null;this.bt=9;this.out=null;this.al=0;this.beat=null;}
 Dancer.prototype.setBeat=function(b){this.beat=b||null;};
 Dancer.prototype.tx=function(tr){var a=this.al;return a>.001?this.t+(warpT(tr,this.t)-this.t)*a:this.t;};
@@ -1958,7 +1996,7 @@ Dancer.prototype.start=function(name,pref){
  if(name==='left'||name==='right'){
   if(Math.abs(this.sx+d*DX.walk)>.62)d=-d;
  }else d=this.pickDir(key,pref);
- if(key==='turn'||key==='dress')d=1;
+ if(key==='turn'||key==='dress'||key==='hop'||key==='turnjump')d=1;
  this.dir=d||this.dir;this.mv=key;this.mname=name;this.mt=0;this.mdir=d||1;
  if(this.beat&&this.al>.6&&key!=='dress'){var bp=this.beat.phi;this.mt=-(.5-(bp-Math.floor(bp*2)/2));} /* een nieuwe beweging begint op de volgende halve beat */
  return true;
@@ -2506,7 +2544,7 @@ var TUNES=[
 function lenaLv(){return lv(CH[0]);}
 function introDur(){if(LI)return 9;return isCalm()?3.2:6.5;}
 function startIntro(){introT=0;if(LS){LS.setIntro(0);}}
-var LDEF=[['turn','Draaien','Turn','D'],['jump','Springen','Jump','S'],['glide','Glijden','Glide','G'],['left','Links','Left','←'],['right','Rechts','Right','→']];
+var LDEF=[['turn','Draaien','Turn','D'],['jump','Springen','Leap','S'],['glide','Glijden','Glide','G'],['hop','Sprong','Jump',''],['turnjump','Springdraai','Turning jump',''],['left','Links','Left','←'],['right','Rechts','Right','→']];
 var CREDIT_PHOTO='https://commons.wikimedia.org/wiki/File:KC_Ballet_Studio_3_(16676741080).jpg',CREDIT_MUSIC='https://commons.wikimedia.org/wiki/File:Waltz_of_the_Flowers_-_Concert_Band_-_United_States_Air_Force_Band.mp3';
 function isLena(){return CH[cur.ci].id==='lena'&&balletOpen();}
 var flipOn=false;
@@ -2538,11 +2576,19 @@ function lItemClick(it){
   if(l.eq[it.slot]===it.id){if(radio)return;delete l.eq[it.slot];}else l.eq[it.slot]=it.id;}
  save();renderPts();renderLena();startDress();
 }
+var FOLDK='alleschemie_dans_garderobe_v1';
+function foldState(){try{var o=JSON.parse(localStorage.getItem(FOLDK)||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}}
+function foldSave(k,v){try{var o=foldState();o[k]=!!v;localStorage.setItem(FOLDK,JSON.stringify(o));}catch(e){}}
 function renderLShop(){
  var box=$('lshop'),ae=document.activeElement,fid=ae&&ae.getAttribute?ae.getAttribute('data-li'):null,nl=S.lang==='nl',l=LN();
  box.innerHTML='';
+ var FO=foldState(),top=document.createElement('details');top.className='lfold lfoldtop';top.open=!!FO.all;
+ var ts=document.createElement('summary');ts.textContent=nl?'Garderobe & accessoires':'Wardrobe & accessories';top.appendChild(ts);
+ top.addEventListener('toggle',function(){foldSave('all',top.open);});
+ box.appendChild(top);
  LGROUPS.forEach(function(g){
-  var d=document.createElement('div');d.className='lgroup';var h=document.createElement('h4');h.textContent=nl?g[1]:g[2];d.appendChild(h);
+  var d=document.createElement('details');d.className='lgroup lfold';d.open=!!FO[g[0]];var h=document.createElement('summary');h.textContent=nl?g[1]:g[2];d.appendChild(h);
+  d.addEventListener('toggle',function(){foldSave(g[0],d.open);});
   LITEMS.forEach(function(it){if(it.slot!==g[0])return;
    var row=document.createElement('div');row.className='lrow';
    var own=lOwned(it),on=l.eq[it.slot]===it.id||(!l.eq[it.slot]&&(it.slot==='hs'?it.v==='bun':it.cost===0&&(it.slot==='style'||it.slot==='color')));
@@ -2555,7 +2601,7 @@ function renderLShop(){
    b.addEventListener('click',function(){lItemClick(it);});
    row.appendChild(sw);row.appendChild(nm);row.appendChild(b);d.appendChild(row);
   });
-  box.appendChild(d);
+  top.appendChild(d);
  });
  var pd=document.createElement('div');pd.className='lgroup';var ph=document.createElement('h4');ph.textContent=nl?'Danspartner: Piotr':'Dance partner: Piotr';pd.appendChild(ph);
  var pr=document.createElement('div');pr.className='lrow';var psw=document.createElement('span');psw.className='sw';psw.style.background='#dbe6f6';var pnm=document.createElement('span');pnm.className='nm';pnm.textContent=nl?'Piotr voor de pas de deux':'Piotr for the pas de deux';
@@ -2569,7 +2615,10 @@ function renderLShop(){
  pr.appendChild(psw);pr.appendChild(pnm);pr.appendChild(pb);pd.appendChild(pr);
  var hint=document.createElement('p');hint.className='lhint';
  hint.textContent=partnerOpen()?(nl?'Kies hierboven de dans Pas de deux.':'Choose the Pas de deux dance above.'):(nl?'Piotr kun je kopen als Lena alle dansen kent en alle kleding heeft.':'You can buy Piotr once Lena knows every dance and owns all clothing.');
- pd.appendChild(hint);box.appendChild(pd);
+ pd.appendChild(hint);
+ var pdet=document.createElement('details');pdet.className='lgroup lfold';pdet.open=!!FO.partner;var psum=document.createElement('summary');psum.textContent=ph.textContent;pdet.appendChild(psum);while(pd.children.length>1)pdet.appendChild(pd.children[1]);
+ pdet.addEventListener('toggle',function(){foldSave('partner',pdet.open);});
+ top.appendChild(pdet);
  if(fid){var nb=box.querySelector('[data-li="'+fid+'"]');if(nb&&!nb.disabled)try{nb.focus({preventScroll:true});}catch(e){}}
 }
 /* ---------- music ---------- */
@@ -2744,6 +2793,7 @@ function placeStage(){
  if(narrow){if(w.parentNode!==sm)sm.appendChild(w);var mr=$('stmusrow');if(mr&&mr.parentNode!==sm)sm.appendChild(mr);}
  else if($('dbl')){ if(w.parentNode!==$('dbl'))$('dbl').insertBefore(w,$('tikhint')); }
  else if(w.parentNode!==sc)sc.insertBefore(w,$('tikhint'));
+ var gc=$('givecard');if(gc){if(narrow){if(gc.previousElementSibling!==sm)sm.parentNode.insertBefore(gc,sm.nextSibling);}else{var sp=$('shopcard');if(gc.parentNode!==sp.parentNode)sp.parentNode.insertBefore(gc,sp);}}
  var mr2=$('stmusrow');if(!narrow&&mr2&&mr2.parentNode!==sc){var wr=$('wheelrow');if(wr&&wr.parentNode===sc)sc.insertBefore(mr2,wr);else sc.insertBefore(mr2,$('bubble'));}
 }
 if(window.matchMedia){var mqS=window.matchMedia('(max-width:860px)');if(mqS.addEventListener)mqS.addEventListener('change',placeStage);else if(mqS.addListener)mqS.addListener(placeStage);}
