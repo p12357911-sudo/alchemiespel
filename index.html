@@ -266,7 +266,16 @@
   .meng-acties{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:2px 0 8px}
   .meng-acties .hint{font-size:14px;color:var(--ink)}
   #leegknop{font-weight:bold}
-  #uitslag{min-height:96px;margin-top:4px;padding:14px 16px;border-radius:12px;background:#EEF2F5;font-size:16px;border:2px solid #C5CDD6}
+  #uitslag{position:relative;min-height:96px;margin-top:4px;padding:14px 16px;border-radius:12px;background:#EEF2F5;font-size:16px;border:2px solid #C5CDD6;opacity:1;transition:opacity .4s ease}
+  #uitslag:empty,#meng-dock #uitslag:empty{display:none}
+  #uitslag.verdwijn{opacity:0;pointer-events:none}
+  #uitslag.met-sluit,#meng-dock #uitslag.met-sluit,body.smal #uitslag.met-sluit,body.smal #meng-dock #uitslag.met-sluit{padding-right:42px !important}
+  .uitslag-sluit{position:absolute;top:6px;right:6px;z-index:4;width:32px;height:32px;min-width:32px;min-height:32px;padding:0;border-radius:999px;border:1.5px solid #6B7280;background:rgba(255,255,255,.94);color:#1F2933;font-size:20px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  #uitslag.nieuw .uitslag-sluit{border-color:#2E7D32;color:#1B5E20}
+  #uitslag.bekend .uitslag-sluit{border-color:var(--accent);color:var(--kop)}
+  #uitslag.niets .uitslag-sluit{border-color:var(--oranje);color:#8A2A00}
+  .uitslag-sluit:hover,.uitslag-sluit:focus-visible{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);outline:2px solid var(--kop);outline-offset:1px}
+  body.smal .uitslag-sluit{top:4px;right:4px}
   #uitslag.start{background:#FFF3C0;border:2px solid #D9A400;color:#3D2E00}
   #uitslag.start::before{content:"💡 "}
   .tip-chip{display:inline-block;background:#fff;border:1.5px solid #C98F00;border-radius:6px;padding:0 5px;margin:1px;font-weight:bold;color:#1F2933;line-height:1.35;white-space:nowrap}
@@ -1248,7 +1257,7 @@ body.pbt #zij-tab-bord{display:none} body.pbt #knop-terug-start,body.pbt #knop-w
   </div>
   <div class="kop-acties">
     <button type="button" id="knop-testmodus" hidden data-i18n="ui.test_badge" data-i18n-title="ui.test_titel" title="Testmodus">TESTMODUS</button>
-    <span id="app-versie" class="app-versie" aria-hidden="true">v8.25</span>
+    <span id="app-versie" class="app-versie" aria-hidden="true">v8.26</span>
     <button type="button" id="knop-tip" class="kop-icoon" data-i18n-aria="ui.tip_schakel" data-i18n-title="ui.tip" aria-label="Tip vragen" title="Tip">💡</button>
     <button type="button" id="knop-winkel-snel" class="kop-icoon" data-i18n-aria="ui.winkel_schakel" data-i18n-title="ui.winkel" aria-label="Winkel openen of sluiten" title="Winkel" aria-pressed="false" aria-expanded="false">🛒<span class="winkel-badge" id="winkel-badge" hidden></span></button>
     <button type="button" id="knop-gereedschap" class="kop-icoon" data-i18n-aria="ui.gereedschap_schakel" data-i18n-title="ui.gereedschap" aria-label="Hulpmiddelen openen of sluiten" title="Hulpmiddelen" aria-pressed="false" aria-expanded="false">🔧<span class="tool-badge" id="gereedschap-badge" hidden></span></button>
@@ -1289,7 +1298,7 @@ body.pbt #zij-tab-bord{display:none} body.pbt #knop-terug-start,body.pbt #knop-w
         <button type="button" role="menuitem" id="knop-naam-wijzigen" data-i18n="ui.naam_wijzigen" hidden>Naam wijzigen</button>
         <button type="button" role="menuitem" id="knop-wissen" data-i18n="ui.wissen">Mijn gegevens wissen</button>
         <button type="button" role="menuitem" id="reset" data-i18n="ui.opnieuw">Opnieuw beginnen</button>
-        <div class="app-versie" aria-hidden="true">v8.25</div>
+        <div class="app-versie" aria-hidden="true">v8.26</div>
         <div id="taal-keuze" class="taal-keuze">
           <span data-i18n="ui.taal">Taal</span>
           <button type="button" data-taal="nl">NL</button>
@@ -3910,8 +3919,11 @@ function zetMeerVak(el, opt){
   if(!el.querySelector(".kort-in")){
     const wrap=document.createElement("div");
     wrap.className="kort-in";
-    while(el.firstChild) wrap.appendChild(el.firstChild);
-    el.appendChild(wrap);
+    Array.from(el.childNodes).forEach(n=>{
+      if(n.nodeType===1 && n.classList && n.classList.contains("uitslag-sluit")) return;
+      wrap.appendChild(n);
+    });
+    el.insertBefore(wrap, el.querySelector(":scope > .uitslag-sluit") || null);
   }
   const open=!!(opt&&opt.open);
   el.classList.toggle("is-lang", open);
@@ -3925,6 +3937,7 @@ function zetMeerVak(el, opt){
     const nu=el.classList.toggle("is-lang");
     el.classList.toggle("is-kort", !nu);
     kn.textContent=nu?t("ui.minder"):t("ui.meer");
+    if(el.id==="uitslag" && nu && typeof pauzeerUitslagAutoSluit==="function") pauzeerUitslagAutoSluit();
     pasReactieSchaal(el);
   });
   el.appendChild(kn);
@@ -4347,12 +4360,118 @@ function schuifSlotsOp(){
   slots[0]=stoffen[0]||null;
   slots[1]=stoffen[1]||null;
 }
+let uitslagAutoTimer=null;
+let uitslagFadeTimer=null;
+let uitslagGepauzeerd=false;
+let uitslagHover=false;
+let uitslagFocus=false;
+const UITSLAG_TOON_MS=4500;
+const UITSLAG_FADE_MS=400;
+
+function stopUitslagTimer(){
+  if(uitslagAutoTimer!==null){ clearTimeout(uitslagAutoTimer); uitslagAutoTimer=null; }
+  if(uitslagFadeTimer!==null){ clearTimeout(uitslagFadeTimer); uitslagFadeTimer=null; }
+  const u=$("uitslag");
+  if(u) u.classList.remove("verdwijn");
+}
+function pauzeerUitslagAutoSluit(){
+  uitslagGepauzeerd=true;
+  stopUitslagTimer();
+}
+function isSluitbareUitslag(u){
+  return !!(u && (u.classList.contains("nieuw") || u.classList.contains("bekend") || u.classList.contains("niets")));
+}
+function startUitslagFade(){
+  const u=$("uitslag");
+  if(!u || !u.innerHTML || !isSluitbareUitslag(u)) return;
+  if(uitslagGepauzeerd || uitslagHover || uitslagFocus || u.classList.contains("is-lang")) return;
+  u.classList.add("verdwijn");
+  uitslagFadeTimer=setTimeout(()=>{
+    uitslagFadeTimer=null;
+    if(u.classList.contains("verdwijn")) wisUitslag();
+  }, UITSLAG_FADE_MS);
+}
+function planUitslagAutoSluit(ms){
+  stopUitslagTimer();
+  uitslagGepauzeerd=false;
+  const u=$("uitslag");
+  if(!isSluitbareUitslag(u) || u.classList.contains("is-lang")) return;
+  uitslagAutoTimer=setTimeout(()=>{
+    uitslagAutoTimer=null;
+    startUitslagFade();
+  }, typeof ms==="number" ? ms : UITSLAG_TOON_MS);
+}
+function voegUitslagSluitKnopToe(u){
+  if(!u) return;
+  u.querySelectorAll(":scope > .uitslag-sluit").forEach(k=>k.remove());
+  if(!isSluitbareUitslag(u) || !u.innerHTML){
+    u.classList.remove("met-sluit");
+    return;
+  }
+  u.classList.add("met-sluit");
+  const kn=document.createElement("button");
+  kn.type="button";
+  kn.className="uitslag-sluit";
+  const label=t("ui.sluiten");
+  kn.setAttribute("data-i18n-aria","ui.sluiten");
+  kn.setAttribute("data-i18n-title","ui.sluiten");
+  kn.setAttribute("aria-label", label);
+  kn.title=label;
+  kn.innerHTML='<span aria-hidden="true">&times;</span>';
+  kn.addEventListener("click",ev=>{
+    ev.preventDefault();
+    ev.stopPropagation();
+    sluitUitslagNu();
+  });
+  u.appendChild(kn);
+  if(typeof pasReactieSchaal==="function") requestAnimationFrame(()=>pasReactieSchaal(u));
+}
+function sluitUitslagNu(){
+  stopUitslagTimer();
+  uitslagGepauzeerd=false;
+  uitslagHover=false;
+  uitslagFocus=false;
+  wisUitslag();
+}
 function wisUitslag(){
+  stopUitslagTimer();
+  uitslagGepauzeerd=false;
+  uitslagHover=false;
+  uitslagFocus=false;
   const u=$("uitslag"); if(!u) return;
   u.className="";
   u.innerHTML="";
   if(typeof zetMeerVak==="function") zetMeerVak(u,{open:false});
 }
+(function(){
+  const u=$("uitslag"); if(!u) return;
+  const heeftHover=()=>typeof window.matchMedia==="function" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  u.addEventListener("mouseenter",()=>{
+    if(!heeftHover() || !isSluitbareUitslag(u)) return;
+    uitslagHover=true;
+    stopUitslagTimer();
+  });
+  u.addEventListener("mouseleave",()=>{
+    if(!uitslagHover) return;
+    uitslagHover=false;
+    if(!uitslagGepauzeerd && !uitslagFocus && isSluitbareUitslag(u) && !u.classList.contains("is-lang")){
+      planUitslagAutoSluit(2000);
+    }
+  });
+  u.addEventListener("focusin",()=>{
+    if(!isSluitbareUitslag(u)) return;
+    uitslagFocus=true;
+    stopUitslagTimer();
+  });
+  u.addEventListener("focusout",ev=>{
+    if(!uitslagFocus) return;
+    if(ev.relatedTarget && u.contains(ev.relatedTarget)) return;
+    uitslagFocus=false;
+    if(!uitslagGepauzeerd && !uitslagHover && isSluitbareUitslag(u) && !u.classList.contains("is-lang")){
+      planUitslagAutoSluit(2000);
+    }
+  });
+})();
 function verversUitslag(){
   if(slotInhoud().length>=2) reageer();
   else wisUitslag();
@@ -4491,6 +4610,8 @@ function speelKnal(){
 function reageer(){
   const ids=slotInhoud();
   if (ids.length<2) return;
+  stopUitslagTimer();
+  uitslagGepauzeerd=false;
   const u=$("uitslag");
   const n0=niveau();
   let r=null;
@@ -4573,6 +4694,8 @@ function reageer(){
   bewaar(); tekenSlots(); tekenLijst();
   const nieuwOntdekt=!!(r && typeof flitsIds!=="undefined" && flitsIds.length);
   zetMeerVak(u, {open:false});
+  voegUitslagSluitKnopToe(u);
+  planUitslagAutoSluit();
   if(nieuwOntdekt && r.uit && !missieKlaar){
     const nw=r.uit.filter(x=>flitsIds.includes(x));
     if(nw.length){
@@ -4832,9 +4955,12 @@ function slaagUitdaging(u){
   flitsIds=nieuw.slice();
   const uits=$("uitslag");
   if(uits){
+    stopUitslagTimer();
     uits.className="nieuw";
     uits.innerHTML=t("ui.uitdaging_gelukt")+" "+t("ui.uitdaging_bonus",{n:bonus});
-    if(typeof zetMeerVak==="function") zetMeerVak(uits,{open:true});
+    if(typeof zetMeerVak==="function") zetMeerVak(uits,{open:false});
+    voegUitslagSluitKnopToe(uits);
+    planUitslagAutoSluit();
     if(typeof vliegPunten==="function" && pts>0) vliegPunten(pts, uits);
   }
   const tip=$("speel-tip"); if(tip) tip.hidden=true;
@@ -5028,6 +5154,7 @@ function mengNudgeHTML(){
 function zetMengNudge(force){
   const u=$("uitslag"); if(!u) return;
   if(!force && !u.classList.contains("start")) return;
+  stopUitslagTimer();
   u.className="start";
   u.innerHTML=mengNudgeHTML();
   u.querySelectorAll(".meer-knop").forEach(k=>k.remove());
@@ -5100,7 +5227,7 @@ function plaatsMiniToast(el){
   const u=$("uitslag");
   el.classList.remove("in-uitslag","rechts");
   el.style.left=""; el.style.right=""; el.style.top=""; el.style.bottom="";
-  if(u && u.offsetParent!==null){
+  if(u && u.offsetParent!==null && !u.classList.contains("verdwijn")){
     if(el.parentNode!==u) u.appendChild(el);
     el.classList.add("in-uitslag");
     const ru=u.getBoundingClientRect(), re=el.getBoundingClientRect();
@@ -5129,6 +5256,7 @@ function toonSpeelTip(alsToast, opt){
   if(!(opt&&opt.tekst)){ const k=kiesTipKeuze(voorkeur); if(k&&k.r) noteerTip(k.r); }
   const u=$("uitslag");
   if (u && !(opt&&opt.bewaarUitslag)){
+    stopUitslagTimer();
     u.className="start"; u.innerHTML=tekst; zetMeerVak(u,{open:false});
     u.classList.add("tip-puls"); setTimeout(()=>{ u.classList.remove("tip-puls"); },900);
   }
@@ -5327,6 +5455,8 @@ function koop(id){
       : t("ui.gekocht_uitslag",{naam:esc(it.naam),gebruik:esc(it.gebruik)});
   }
   zetMeerVak(u,{open:false});
+  voegUitslagSluitKnopToe(u);
+  planUitslagAutoSluit();
   if (ovenPts) vliegPunten(ovenPts, u);
   if(typeof ontgrendelKoude==="function") ontgrendelKoude();
   bewaar(); tekenLijst(); tekenPT(); tekenStat(); tekenWinkel();
