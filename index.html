@@ -1238,6 +1238,34 @@ body.pbt #zij-tab-bord{display:none} body.pbt #knop-terug-start,body.pbt #knop-w
     body #uitslag .uitleg{font-size:15px;line-height:1.4}
     body h1, body h1.titel-lang, body #stoffen h2.ontdekt-titel{font-size:18px}
   }
+
+  /* v8.27: atoomtegels onder Ontdekte stoffen net als in het periodiek systeem: klein i-knopje rechtsboven naast het atoomnummer,
+     atoomsymbool vrij eronder en het paarse isotopenbolletje klein in de hoek rechtsonder, zonder overlap */
+  #ontdekt .ps-cel{justify-content:center;padding:13px 0 12px}
+  #ontdekt .ps-cel .z,body.breed #ontdekt .ps-cel .z{top:1px;left:2px;font-size:9px;line-height:11px}
+  #ontdekt .ps-cel .btn-info,#ontdekt .ps-cel .btn-3d,body.smal #ontdekt .ps-cel .btn-info,body.smal #ontdekt .ps-cel .btn-3d,body.breed #ontdekt .ps-cel .btn-info,body.breed #ontdekt .ps-cel .btn-3d{top:1px;right:1px;left:auto;width:13px;height:11px;font-size:7px;border-width:1px;border-radius:3px}
+  #ontdekt .ps-cel .s,body.breed #ontdekt .ps-cel .s,body.smal #ontdekt .ps-cel .s{margin-top:0;line-height:1;font-size:17px}
+  #ontdekt .ps-cel .iso-b{right:1px;bottom:1px;min-width:12px;height:11px;padding:0 2px;border-width:1px;border-radius:6px;font-size:8px;line-height:9px}
+  /* v8.27: welkomst-popup bij het eerste bezoek */
+  .wp-achter{position:fixed;inset:0;z-index:120;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;padding:12px}
+  .wp-achter[hidden]{display:none !important}
+  .wp-kaart{position:relative;max-width:440px;width:100%;background:#fff;color:#111;border:2px solid var(--kop,#003D6B);border-radius:14px;padding:18px 20px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:16px;line-height:1.4}
+  .wp-kaart h2{margin:0 0 8px;color:var(--kop,#003D6B);font-size:21px}
+  .wp-kaart p{margin:0 0 10px}
+  .wp-kaart ol{margin:6px 0 12px;padding-left:22px}
+  .wp-kaart li{margin:3px 0}
+  .wp-x{position:absolute;top:8px;right:8px;width:34px;height:34px;border:1.5px solid var(--kop,#003D6B);border-radius:8px;background:#fff;color:var(--kop,#003D6B);font-size:20px;line-height:1;cursor:pointer}
+  .wp-go{display:block;width:100%;min-height:44px;border:2px solid #003D6B;border-radius:10px;background:#0072B2;color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+  .wp-demo{position:relative;height:74px;margin:4px 0 6px;background:#F4F8FC;border:1.5px dashed #9AB3CC;border-radius:10px;overflow:hidden}
+  .wp-t{position:absolute;top:20px;width:40px;height:34px;border:2px solid #6A3FB5;border-radius:8px;background:#EFE7FB;color:#111;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .wp-p{left:14px;animation:wp-p 3.2s ease-in-out infinite}
+  .wp-e{left:62px;animation:wp-e 3.2s ease-in-out infinite}
+  .wp-bak{position:absolute;right:16px;top:12px;width:96px;height:48px;border:2px dashed #6B7280;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#374151;font-weight:700}
+  .wp-hand{position:absolute;left:30px;top:40px;font-size:24px;animation:wp-h 3.2s ease-in-out infinite}
+  @keyframes wp-p{0%,15%{transform:translateX(0)}45%,80%{transform:translateX(calc(100% + 190px))}100%{transform:translateX(0)}}
+  @keyframes wp-e{0%,35%{transform:translateX(0)}65%,80%{transform:translateX(calc(100% + 146px))}100%{transform:translateX(0)}}
+  @keyframes wp-h{0%,15%{transform:translate(0,0)}45%{transform:translate(230px,0)}50%{transform:translate(48px,0)}65%,80%{transform:translate(230px,0)}100%{transform:translate(0,0)}}
+  @media (prefers-reduced-motion:reduce){.wp-p,.wp-e,.wp-hand{animation:none}}
 </style>
 </head>
 <body class="fase-1 niv-1">
@@ -1257,7 +1285,7 @@ body.pbt #zij-tab-bord{display:none} body.pbt #knop-terug-start,body.pbt #knop-w
   </div>
   <div class="kop-acties">
     <button type="button" id="knop-testmodus" hidden data-i18n="ui.test_badge" data-i18n-title="ui.test_titel" title="Testmodus">TESTMODUS</button>
-    <span id="app-versie" class="app-versie" aria-hidden="true">v8.26</span>
+    <span id="app-versie" class="app-versie" aria-hidden="true">v8.27</span>
     <button type="button" id="knop-tip" class="kop-icoon" data-i18n-aria="ui.tip_schakel" data-i18n-title="ui.tip" aria-label="Tip vragen" title="Tip">💡</button>
     <button type="button" id="knop-winkel-snel" class="kop-icoon" data-i18n-aria="ui.winkel_schakel" data-i18n-title="ui.winkel" aria-label="Winkel openen of sluiten" title="Winkel" aria-pressed="false" aria-expanded="false">🛒<span class="winkel-badge" id="winkel-badge" hidden></span></button>
     <button type="button" id="knop-gereedschap" class="kop-icoon" data-i18n-aria="ui.gereedschap_schakel" data-i18n-title="ui.gereedschap" aria-label="Hulpmiddelen openen of sluiten" title="Hulpmiddelen" aria-pressed="false" aria-expanded="false">🔧<span class="tool-badge" id="gereedschap-badge" hidden></span></button>
@@ -1268,6 +1296,7 @@ body.pbt #zij-tab-bord{display:none} body.pbt #knop-terug-start,body.pbt #knop-w
       </button>
       <div id="menu-lijst" role="menu" hidden>
         <button type="button" role="menuitem" id="knop-winkel" data-i18n="ui.winkel">Winkel</button>
+        <button type="button" role="menuitem" id="knop-welkom">Uitleg: hoe begin ik?</button>
         <button type="button" role="menuitem" id="knop-pt" data-i18n="ui.periodiek">Periodiek systeem</button>
         <button type="button" role="menuitem" id="knop-uitdagingen" hidden data-i18n="ui.uitdaging_open">Open uitdagingen</button>
         <button type="button" role="menuitem" id="hintknop" data-i18n="ui.tip">Tip</button>
@@ -1298,7 +1327,7 @@ body.pbt #zij-tab-bord{display:none} body.pbt #knop-terug-start,body.pbt #knop-w
         <button type="button" role="menuitem" id="knop-naam-wijzigen" data-i18n="ui.naam_wijzigen" hidden>Naam wijzigen</button>
         <button type="button" role="menuitem" id="knop-wissen" data-i18n="ui.wissen">Mijn gegevens wissen</button>
         <button type="button" role="menuitem" id="reset" data-i18n="ui.opnieuw">Opnieuw beginnen</button>
-        <div class="app-versie" aria-hidden="true">v8.26</div>
+        <div class="app-versie" aria-hidden="true">v8.27</div>
         <div id="taal-keuze" class="taal-keuze">
           <span data-i18n="ui.taal">Taal</span>
           <button type="button" data-taal="nl">NL</button>
@@ -4195,7 +4224,7 @@ function maakPS(){
   const gr=document.createElement("div"); gr.className="ps-rooster";
   gr.style.setProperty("--ps-k",String(kol));
   gr.style.setProperty("--ps-min",(smal && kol>=18)?"42px":psMinBreedte(kol)+"px");
-  const rijen=[]; for(let r=1;r<=rijMax;r++) rijen.push(r===8?"10px":(smal?"48px":"44px"));
+  const rijen=[]; for(let r=1;r<=rijMax;r++) rijen.push(r===8?"10px":(smal?"50px":"50px"));
   gr.style.gridTemplateRows=rijen.join(" ");
   const isoM=isotopenMap();
   for(let z=1;z<ELEM.length;z++){
@@ -9653,5 +9682,56 @@ if(sTip) sTip.addEventListener("click",()=>{ sTip.hidden=true; });
 </div>
 <script>try{ sessionStorage.setItem("alchemie-start-gezien","1"); }catch(e){}</script>
 <script>if(typeof pasTekstenToe==="function") pasTekstenToe();</script>
+<div id="welkom-pop" class="wp-achter" hidden role="dialog" aria-modal="true" aria-labelledby="wp-kop">
+ <div class="wp-kaart">
+  <button type="button" class="wp-x" id="wp-x" aria-label="Sluiten">×</button>
+  <h2 id="wp-kop"></h2>
+  <p id="wp-doel"></p>
+  <div class="wp-demo" aria-hidden="true"><span class="wp-t wp-p">p⁺</span><span class="wp-t wp-e">e⁻</span><span class="wp-bak" id="wp-bak"></span><span class="wp-hand">👆</span></div>
+  <ol><li id="wp-s1"></li><li id="wp-s2"></li><li id="wp-s3"></li></ol>
+  <button type="button" class="wp-go" id="wp-go"></button>
+ </div>
+</div>
+<script>
+/* v8.27: welkomst-popup bij het eerste bezoek (één keer, daarna via Menu → Uitleg) */
+(function(){
+  const SLEUTEL="alleschemie-welkom-pop-v1";
+  const TX={
+    nl:{kop:"Welkom bij Alleschemie!",doel:"Doel: bouw zelf alle stoffen, van de kleinste deeltjes tot atomen, moleculen en zelfs medicijnen. Je begint met drie bouwsteentjes: proton (p⁺), neutron (n) en elektron (e⁻).",
+        s1:"Sleep of tik p⁺ naar de mengbak.",s2:"Sleep of tik e⁻ erbij.",s3:"Kijk wat je ontdekt: elke nieuwe stof komt bij Ontdekte stoffen en geeft punten.",
+        go:"Aan de slag!",bak:"mengbak",x:"Sluiten",menu:"Uitleg: hoe begin ik?"},
+    en:{kop:"Welcome to Allchemistry!",doel:"Goal: build every substance yourself, from the tiniest particles to atoms, molecules and even medicines. You start with three building blocks: proton (p⁺), neutron (n) and electron (e⁻).",
+        s1:"Drag or tap p⁺ to the mixing bowl.",s2:"Drag or tap e⁻ next to it.",s3:"See what you discover: every new substance goes to Discovered substances and earns points.",
+        go:"Let's go!",bak:"mixing bowl",x:"Close",menu:"How do I start?"}
+  };
+  const $w=id=>document.getElementById(id);
+  function L(){ return (document.documentElement.lang==="en")?"en":"nl"; }
+  function vul(){
+    const t=TX[L()];
+    $w("wp-kop").textContent=t.kop; $w("wp-doel").textContent=t.doel;
+    $w("wp-s1").textContent=t.s1; $w("wp-s2").textContent=t.s2; $w("wp-s3").textContent=t.s3;
+    $w("wp-go").textContent=t.go; $w("wp-bak").textContent=t.bak; $w("wp-x").setAttribute("aria-label",t.x);
+    const m=$w("knop-welkom"); if(m) m.textContent=t.menu;
+  }
+  function open(){ vul(); $w("welkom-pop").hidden=false; setTimeout(()=>{ try{$w("wp-go").focus();}catch(e){} },30); }
+  function dicht(){ $w("welkom-pop").hidden=true; try{ localStorage.setItem(SLEUTEL,"1"); }catch(e){} }
+  window.openWelkomPop=open;
+  $w("wp-x").addEventListener("click",dicht); $w("wp-go").addEventListener("click",dicht);
+  $w("welkom-pop").addEventListener("click",ev=>{ if(ev.target.id==="welkom-pop") dicht(); });
+  document.addEventListener("keydown",ev=>{ if(ev.key==="Escape" && !$w("welkom-pop").hidden) dicht(); });
+  const mk=$w("knop-welkom"); if(mk) mk.addEventListener("click",()=>{ open(); });
+  vul();
+  try{ new MutationObserver(vul).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]}); }catch(e){}
+  let gezien=false; try{ gezien=localStorage.getItem(SLEUTEL)==="1"; }catch(e){}
+  if(gezien) return;
+  /* wacht tot een andere melding (zoals de spelerscode) weg is */
+  let n=0;
+  const iv=setInterval(()=>{
+    n++;
+    const ander=[...document.querySelectorAll('[aria-modal="true"]')].some(d=>d.id!=="welkom-pop" && !d.closest("#welkom-pop") && d.id!=="pt-overlay" && d.offsetParent!==null && getComputedStyle(d).visibility!=="hidden");
+    if(!ander || n>240){ clearInterval(iv); if(!ander) open(); }
+  },500);
+})();
+</script>
 </body>
 </html>

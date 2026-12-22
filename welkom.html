@@ -432,6 +432,23 @@ $("bord-opnieuw").addEventListener("click", leesBord);
 
 zetTaal(leesTaal(), false);
 leesBord();
+
+/* v8.27: in de Power Braintrainer (?pbt=1) gaan spelerscode, lid en taal mee naar het speelveld en de proefjes */
+(function(){
+  const q=new URLSearchParams(location.search||""); if(q.get("pbt")!=="1") return;
+  const tq=q.get("taal"); if(tq==="nl"||tq==="en"){ try{ zetTaal(tq,false); }catch(e){} }
+  function fix(){
+    document.querySelectorAll("a[href]").forEach(a=>{
+      const h=a.getAttribute("href")||"";
+      if(!/^(index\.html|zeeslag-proefje\.html|dans-proefje\.html)/.test(h)) return;
+      const u=new URL(h,location.href);
+      ["pbt","lid","code"].forEach(k=>{ const v=q.get(k); if(v!=null) u.searchParams.set(k,v); });
+      u.searchParams.set("taal",taal);
+      a.setAttribute("href",u.pathname.split("/").pop()+"?"+u.searchParams.toString()); a.target="_self";
+    });
+  }
+  fix(); document.addEventListener("pointerdown",fix,true); document.addEventListener("focusin",fix,true); document.addEventListener("click",fix,true);
+})();
 </script>
 <script src="feedback.js?v=1" data-fb-pagina="welkom" data-fb-plek="footer" data-fb-wijze="voor" data-fb-onderdeel="welkom" data-fb-versie="2026-12-10" defer></script>
 </body>
