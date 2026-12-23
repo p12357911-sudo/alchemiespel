@@ -128,7 +128,7 @@ function voegStijlToe(){
 "@keyframes fbkOp{0%{opacity:0;transform:translate(0,0) scale(.5)}12%{opacity:1}100%{opacity:0;transform:translate(var(--dx,0px),-180px) scale(1.15)}}"+
 "@keyframes fbkFade{0%{opacity:0}30%{opacity:1}100%{opacity:0}}"+
 "@media(prefers-reduced-motion:reduce){.fbk-vlieg{animation:fbkFade .8s ease-out forwards}.fbk-knop{transition:none}}"+
-"@media(max-width:600px){.fbk-scherm{align-items:flex-end;padding:0}.fbk-kaart{max-width:none;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}}";
+"@media(max-width:600px){.fbk-scherm{align-items:flex-start;padding:16px 10px 10px}.fbk-kaart{max-width:none;border-radius:14px;padding:14px 14px 12px;max-height:calc(100% - 20px);overflow:auto}}";
   document.head.appendChild(s);
 }
 
@@ -222,6 +222,7 @@ var popup=null;
 function sluitPopup(terug){
   if(!popup) return; var p=popup; popup=null;
   document.removeEventListener("keydown",p.toets,true);
+  if(p.opruim){ try{ p.opruim(); }catch(e){} }
   if(p.scherm.parentNode) p.scherm.parentNode.removeChild(p.scherm);
   if(terug&&p.opener&&document.body.contains(p.opener)){ try{ p.opener.focus({preventScroll:true}); }catch(e){} }
 }
@@ -302,8 +303,32 @@ function openPopup(o,soort,opener,hartjes){
   document.addEventListener("keydown",toets,true);
   bouw();
   document.body.appendChild(scherm);
-  popup={scherm:scherm,opener:opener,toets:toets,herteken:function(){ if(els.stuur&&document.body.contains(scherm)) bouw(); }};
-  var eerste=kaart.querySelector(".fbk-chip"); if(eerste&&soort!=="heart") eerste.focus({preventScroll:true}); else els.inp.focus({preventScroll:true});
+  /* v2 (Alleschemie v8.28): op mobiel staat de kaart hoog in het zichtbare deel (vlak boven/bij de knop) en blijft hij
+     met visualViewport boven het toetsenbord; geen autofocus op touch, zodat het toetsenbord niet direct over de kaart valt. */
+  var vv=window.visualViewport||null;
+  function plaats(){
+    if(!document.body.contains(scherm)) return;
+    if(window.innerWidth>600){ scherm.style.paddingTop=""; scherm.style.top=""; scherm.style.height=""; return; }
+    var visTop=vv?vv.offsetTop:0, visH=vv?vv.height:window.innerHeight;
+    scherm.style.top=visTop+"px"; scherm.style.height=visH+"px"; scherm.style.bottom="auto";
+    var h=kaart.offsetHeight||300, top=16;
+    if(window.parent!==window && opener && opener.getBoundingClientRect){
+      // in een iframe (bijv. powerbraintrainer.com) is het venster vaak langer dan het scherm: zet de kaart bij de knop
+      var r=opener.getBoundingClientRect(); top=r.top-visTop-h-10; if(top<8) top=Math.max(8, r.bottom-visTop+10);
+    }
+    top=Math.max(8, Math.min(top, visH-h-8));
+    scherm.style.paddingTop=top+"px";
+  }
+  function bijVV(){ plaats(); var a=document.activeElement; if(a===els.inp){ try{ kaart.scrollTop=0; }catch(e){} } }
+  if(vv){ vv.addEventListener("resize",bijVV); vv.addEventListener("scroll",bijVV); }
+  window.addEventListener("resize",bijVV);
+  popup={scherm:scherm,opener:opener,toets:toets,herteken:function(){ if(els.stuur&&document.body.contains(scherm)){ bouw(); plaats(); } },
+         opruim:function(){ if(vv){ vv.removeEventListener("resize",bijVV); vv.removeEventListener("scroll",bijVV); } window.removeEventListener("resize",bijVV); }};
+  plaats();
+  var touch=false; try{ touch=window.matchMedia("(pointer:coarse)").matches; }catch(e){}
+  var eerste=kaart.querySelector(".fbk-chip");
+  if(touch){ kaart.setAttribute("tabindex","-1"); try{ kaart.focus({preventScroll:true}); }catch(e){} }
+  else if(eerste&&soort!=="heart") eerste.focus({preventScroll:true}); else els.inp.focus({preventScroll:true});
 }
 
 /* ===== Automatisch plaatsen (voor pagina's met alleen een scripttag) ===== */

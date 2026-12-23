@@ -1266,6 +1266,18 @@ body.pbt #zij-tab-bord{display:none} body.pbt #knop-terug-start,body.pbt #knop-w
   @keyframes wp-e{0%,35%{transform:translateX(0)}65%,80%{transform:translateX(calc(100% + 146px))}100%{transform:translateX(0)}}
   @keyframes wp-h{0%,15%{transform:translate(0,0)}45%{transform:translate(230px,0)}50%{transform:translate(48px,0)}65%,80%{transform:translate(230px,0)}100%{transform:translate(0,0)}}
   @media (prefers-reduced-motion:reduce){.wp-p,.wp-e,.wp-hand{animation:none}}
+
+  /* v8.28: rustige mix-vakjes op mobiel (alleen een subtiele +), formules passen netjes in het vakje */
+  @media (max-width:699px){
+    body #meng-dock .slot:not(.slot-wacht) .slot-leeg{font-size:0 !important;line-height:0;display:flex;align-items:center;justify-content:center}
+    body #meng-dock .slot:not(.slot-wacht) .slot-leeg::after{content:"+";font-size:22px;line-height:1;font-weight:700;color:#7B8794}
+    body #meng-dock .slot.vol{width:auto !important;min-width:46px;max-width:104px;padding:1px 3px}
+    body #meng-dock .slot.vol .item{max-width:100%;padding:1px 3px}
+    body #meng-dock .slot.vol .item .f{white-space:nowrap;font-size:12px;letter-spacing:-.2px}
+  }
+  /* v8.28: Recent blijft bovenin zichtbaar, ook als je naar een categorie (zoals Biomoleculen) springt */
+  body.met-tabs #recent-sectie{position:sticky;top:0;z-index:4;background:var(--card,#fff);padding-bottom:4px;border-bottom:1.5px solid #C3CBD4}
+  body.met-tabs.met-recent #ontdekt .cat-sectie .groep{top:var(--recent-h,0px)}
 </style>
 </head>
 <body class="fase-1 niv-1">
@@ -1285,7 +1297,7 @@ body.pbt #zij-tab-bord{display:none} body.pbt #knop-terug-start,body.pbt #knop-w
   </div>
   <div class="kop-acties">
     <button type="button" id="knop-testmodus" hidden data-i18n="ui.test_badge" data-i18n-title="ui.test_titel" title="Testmodus">TESTMODUS</button>
-    <span id="app-versie" class="app-versie" aria-hidden="true">v8.27</span>
+    <span id="app-versie" class="app-versie" aria-hidden="true">v8.28</span>
     <button type="button" id="knop-tip" class="kop-icoon" data-i18n-aria="ui.tip_schakel" data-i18n-title="ui.tip" aria-label="Tip vragen" title="Tip">💡</button>
     <button type="button" id="knop-winkel-snel" class="kop-icoon" data-i18n-aria="ui.winkel_schakel" data-i18n-title="ui.winkel" aria-label="Winkel openen of sluiten" title="Winkel" aria-pressed="false" aria-expanded="false">🛒<span class="winkel-badge" id="winkel-badge" hidden></span></button>
     <button type="button" id="knop-gereedschap" class="kop-icoon" data-i18n-aria="ui.gereedschap_schakel" data-i18n-title="ui.gereedschap" aria-label="Hulpmiddelen openen of sluiten" title="Hulpmiddelen" aria-pressed="false" aria-expanded="false">🔧<span class="tool-badge" id="gereedschap-badge" hidden></span></button>
@@ -1327,7 +1339,7 @@ body.pbt #zij-tab-bord{display:none} body.pbt #knop-terug-start,body.pbt #knop-w
         <button type="button" role="menuitem" id="knop-naam-wijzigen" data-i18n="ui.naam_wijzigen" hidden>Naam wijzigen</button>
         <button type="button" role="menuitem" id="knop-wissen" data-i18n="ui.wissen">Mijn gegevens wissen</button>
         <button type="button" role="menuitem" id="reset" data-i18n="ui.opnieuw">Opnieuw beginnen</button>
-        <div class="app-versie" aria-hidden="true">v8.27</div>
+        <div class="app-versie" aria-hidden="true">v8.28</div>
         <div id="taal-keuze" class="taal-keuze">
           <span data-i18n="ui.taal">Taal</span>
           <button type="button" data-taal="nl">NL</button>
@@ -1736,7 +1748,7 @@ body.pbt #zij-tab-bord{display:none} body.pbt #knop-terug-start,body.pbt #knop-w
 </div>
 <script src="lang/nl.js?v=8.30.0"></script>
 <script src="lang/en.js?v=8.30.0"></script>
-<script src="feedback.js?v=1" data-fb-pagina="spel" data-fb-plek="#kaart-tip" data-fb-wijze="na" data-fb-onderdeel="ontdekte-stoffen" defer></script>
+<script src="feedback.js?v=2" data-fb-pagina="spel" data-fb-plek="#kaart-tip" data-fb-wijze="na" data-fb-onderdeel="ontdekte-stoffen" defer></script>
 <script>
 "use strict";
 // ---------- Taal ----------
@@ -4023,7 +4035,7 @@ function werkCatTabAan(cat){
     }
   });
 }
-let catSpringt=false, catSpringTimer=0, catScrollTick=0;
+let catSpringt=false, catSpringTimer=0, catScrollTick=0, catGekozen=null;
 function springNaarCat(cat){
   const el=$(catSectieId(cat));
   const vak=$("stoffen");
@@ -4034,12 +4046,15 @@ function springNaarCat(cat){
   clearTimeout(catSpringTimer);
   const schuif=vak.scrollHeight>vak.clientHeight+4;
   if(schuif){
-    const top=el.getBoundingClientRect().top - vak.getBoundingClientRect().top + vak.scrollTop - 4;
+    const rs=$("recent-sectie"); const recentH=(rs && document.body.classList.contains("met-tabs"))?rs.offsetHeight:0; // v8.28
+    const top=el.getBoundingClientRect().top - vak.getBoundingClientRect().top + vak.scrollTop - 4 - recentH;
     vak.scrollTo({top:Math.max(0,top), behavior:"smooth"});
   } else {
     el.scrollIntoView({block:"start", behavior:"smooth", inline:"nearest"});
   }
   catSpringTimer=setTimeout(()=>{ catSpringt=false; volgCatInBeeld(); }, 750);
+  catGekozen=cat; // v8.28: tipbalk volgt de gekozen categorie
+  if(typeof zetMengNudge==="function") zetMengNudge(false);
 }
 function volgCatInBeeld(){
   const vak=$("stoffen");
@@ -4318,6 +4333,10 @@ function tekenLijst(opt){
       rs.appendChild(rl); doel.appendChild(rs);
     }
   }
+  // v8.28: hoogte van de vaste Recent-rij doorgeven, zodat categoriekoppen eronder blijven
+  setTimeout(()=>{ const rs=$("recent-sectie"), vak=$("stoffen");
+    document.body.classList.toggle("met-recent", !!rs);
+    if(vak) vak.style.setProperty("--recent-h", rs?rs.offsetHeight+"px":"0px"); },0);
   for (const cat of zichtbare){
     if (cat==="missie"){ doel.appendChild(maakMissieSectie()); continue; }
     const ids=inCat(cat,true);
@@ -5099,6 +5118,24 @@ function zelfdeElementDiatomisch(voorkeur){
   }
   return null;
 }
+/* v8.28: nog niet ontdekte, nu al haalbare reactie waarvan de uitkomst in categorie cat valt */
+function kiesTipVoorCat(cat){
+  if(!cat || cat==="missie") return null;
+  const heb=id=>(state.ontdekt||[]).includes(id);
+  const haal=haalbareRecepten().filter(receptHeeftNieuw);
+  const alle=Object.values(RECIPES);
+  // doel: nog niet ontdekte stoffen in deze categorie; lukt dat nog niet direct, dan een stap ernaartoe (tot 3 stappen terug)
+  let doel=new Set(Object.keys(ITEMS).filter(id=>ITEMS[id].cat===cat && !heb(id)));
+  const gezien=new Set(doel);
+  for(let diepte=0; diepte<4 && doel.size; diepte++){
+    const lijst=haal.filter(r=>(r.uit||[]).some(id=>doel.has(id)));
+    if(lijst.length) return lijst.slice().sort((a,b)=>receptIngangen(a).length-receptIngangen(b).length)[0];
+    const volgende=new Set();
+    alle.forEach(r=>{ if((r.uit||[]).some(id=>doel.has(id))) receptIngangen(r).forEach(id=>{ if(!heb(id) && !gezien.has(id)){ gezien.add(id); volgende.add(id); } }); });
+    doel=volgende;
+  }
+  return null;
+}
 function kiesTipKeuze(voorkeurIds){
   const voorkeur=(voorkeurIds||[]).filter(Boolean);
   const alle=haalbareRecepten();
@@ -5169,6 +5206,9 @@ function zin(sleutel, vars, fallback){
 function mengNudgeHTML(){
   const heb=id=>!!(state.ontdekt||[]).includes(id);
   if(!heb("H")) return zin("ui.nudge_start",null,"Wat als je <b>proton + elektron</b> samenvoegt?");
+  // v8.28: eerst een nog niet ontdekte reactie binnen de gekozen categorie (bijv. Biomoleculen)
+  const kc=catGekozen && typeof kiesTipVoorCat==="function"?kiesTipVoorCat(catGekozen):null;
+  if(kc){ noteerTip(kc); return tipVoorRecept(kc, false); }
   const k=typeof kiesTipKeuze==="function"?kiesTipKeuze([]):null;
   if(k && k.r){
     const ins=typeof receptIngangen==="function"?receptIngangen(k.r):(k.r.ins||[]);
